@@ -62,7 +62,9 @@ The eight points ruled on 2026-11-20, in this order:
 
 Revisit trigger: after the second text pass and the illustration pass of the CSI deck, re-read the skill against what happened and retire any point that proved specific to that deck.
 
-## Implementation owed, not done here
+## Implemented 2026-11-20
 
-Write `SKILL.md`, run `prose-lint` on it, stow the new link into `~/.claude/skills`, and smoke-test an empty `/slide` from a scratch project.
-Nothing lints or tests a user-level skill, which the placement criterion names and accepts.
+`claude/.claude/skills/slide/SKILL.md` carries the eight points and the speaking-rate parameter, with no deviation from this note.
+Nothing lints or tests a user-level skill beyond `prose-lint` and a `yaml.safe_load` of its frontmatter, which the placement criterion names and accepts.
+The stow trace is `_meta/notes/stow-slide-skill.md`.
+An empty `/slide` run headless from a directory outside any project loaded the skill and asked for the framing.
