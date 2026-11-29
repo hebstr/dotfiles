@@ -73,7 +73,7 @@ Concepts:
 
 Revisit trigger: code of the user's own, run on a server, starts accepting input from lower-trust users (a third-party proxy deployed for the CMS does not count), and either upstream `main` resumes merging with a source-only confirmation path (#160), or a published comparison shows the skill's recall above a single-agent control.
 
-Revert path: nothing was installed or cloned. Were it installed later: `npx skills remove --global security-audit` (upstream CLI docs, not run here), then `rm -rf ~/security-audit-skill`.
+Revert path: nothing was installed. The trial clone is removed with `rm -rf /tmp/security-audit-skill`. Were the skill installed later: `npx skills remove --global security-audit` (upstream CLI docs, not run here), then `rm -rf ~/security-audit-skill`.
 
 ## Re-assessed 2026-11-29: token cost is not a criterion
 
@@ -85,6 +85,10 @@ The user runs Claude Code on a Max subscription and does not count token cost. T
 - Median wall time 2392 s against 412 s.
 
 A one-off `quick` run from a scratch clone, without install, now costs quota and time only. It is a fair way to judge the skill, and not the recommended way to audit the site.
+
+## Trial: accepted 2026-11-29, outcome pending
+
+The user proposed using the skill as the reviewer of `audit:walkthrough` on site-alisp, from a clone at `c1c8a8c`, without install. This reopens Decision 1 for that form only: the comparison above measures the full `quick` audit, not a single reviewer in guidance mode, and the walkthrough adds an independent source-level check of each finding, not the sandboxed observation the skill asks for. The install verdict is unchanged. Pending until this heading says otherwise.
 
 ## What stays uncovered
 
