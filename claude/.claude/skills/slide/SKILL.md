@@ -11,7 +11,8 @@ disable-model-invocation: true
 # Writing the text of a talk deck, slide by slide
 
 The argument is the talk, in the user's words: its kind, its length, the documents it draws on.
-With no argument, ask for the framing of step 1.
+When the project's plan already holds a validated skeleton, the pass continues from it and from its speaking rate, without framing again.
+Otherwise, with no argument, ask for the framing of step 1.
 Conduct the conversation in the user's language and write the slides and notes in the deck's language.
 The pass writes the slide text and the speaker notes of the deck source and updates the project's plan.
 It writes no illustration, never prunes the notes, and carries nothing about the slide stack: a limit of the theme or the renderer belongs to the project's own notes.
@@ -19,7 +20,8 @@ It writes no illustration, never prunes the notes, and carries nothing about the
 ## 1. Frame before any slide
 
 Ask for what the user has not given: the kind of talk, the time cap, the documents it rests on (a written report, or source documents alone), the deck's language, the deck source file.
-Propose a skeleton, then wait for the user's validation before writing any slide.
+No slide is written before the user has validated the skeleton.
+Record the validated skeleton and its speaking rate in the project's plan.
 The skeleton states:
 
 - the sections and the slides of each;
@@ -32,14 +34,14 @@ That rate was never timed: say "untimed" each time the budget is reported, and l
 
 Structure of the skeleton:
 
-- For a research progress talk, ruled: IMRaD (introduction, methods, results, conclusion), then the sections the audience asks for.
+- For a research progress talk, propose the skeleton: IMRaD (introduction, methods, results, conclusion), then the sections the audience asks for.
 - For any other kind of talk, ask the user for the skeleton and propose none.
 - With a written report behind the talk, the content aligns on the report.
   Without one, it aligns on the source documents.
 
 ## 2. Write one slide
 
-Before writing it, re-read every slide already written, each with its notes, to keep terms, figures, and what each slide announces and the next one delivers consistent across the deck.
+Before writing it, re-read every slide already written, each with its notes, to keep terms, numbers, and what each slide announces and the next one delivers consistent across the deck.
 
 A slide holds:
 
@@ -47,20 +49,23 @@ A slide holds:
 - at most 4 bullets, each at most 20 words;
 - at most one figure.
 
-The notes enrich the slide: the reasoning, the figures the slide leaves out, the limits, the link to the next slide.
+The notes enrich the slide: the reasoning, the limits, the link to the next slide.
 They never read the slide aloud.
+A number spoken in a note is written on its slide: either it matters and goes on the slide, or it leaves the note.
+A term is defined at its first use.
 They use the impersonal first person of the deck's language ("on" in French) and never the singular first person or its possessives.
 
-## 3. Verify the notes
+## 3. Verify the slide and its notes
 
-Every figure and every claim of a note is checked against two things:
+Every number and every claim of the title, the bullets and the notes is checked against two things:
 
 - the rendered report, when one exists: a rendered report beats a number hard-coded in the deck, and a disagreement is fixed in the deck;
 - the cited sources, read in their PDF and never through the report's paraphrase alone.
 
 Find each source and its PDF with the `zotero` skill, and read it with `pdftotext` as `rules/pdf.md` prescribes.
 A claim that goes beyond its source is rewritten to what the source says.
-A source absent from the library is reported as unverified, never passed.
+When the report itself goes beyond its source, tell the user: this pass does not edit the report.
+A source absent from the library or without a readable PDF, and a claim that neither the report nor a source carries, are reported as unverified, never passed.
 
 ## 4. Report the slide
 
@@ -68,6 +73,8 @@ End each slide with:
 
 - its word count against its budget, the budget marked untimed;
 - a visual candidate for the slide, or "none", with the reason.
+
+Record each candidate in the project's plan.
 
 The word ceiling is soft during the text pass: report an overrun and keep the notes that enrich the slide.
 The illustration is a second pass in a separate conversation, started by the user: this skill cannot launch `/diagram`, and it routes there by naming the candidates.
@@ -83,6 +90,7 @@ Before reporting the slide done:
 - the project's plan is updated with the slide done.
 
 A failure of any of the four is investigated and fixed before the next slide.
+Write one slide per turn: the next one waits for the user's validation of this one.
 
 ## 6. Pruning
 

@@ -56,7 +56,7 @@ The eight points ruled on 2026-11-20, in this order:
 ## Open, none decided by default
 
 - The speaking rate of 130 words per minute was never timed. The deck defers the timed read to the end of its rewrite.
-- The procedure of the second text pass, of the pruning of the notes and of the illustration pass is not written: those passes are not done.
+- The skill carries no procedure for the second text pass, the pruning of the notes or the illustration pass. The sourcing of illustrations has one in `DESIGN-ILLUSTRATIONS.md` of `eds-prise`, written as raw material for a future user-level skill.
 - Whether the eight points hold beyond a CSI, a French talk and a deck with a written report behind it. This is the weakest assumption of the decision, untested without a second deck.
 - Whether the revealjs limits move into the `quarto-hebstr-slide` repository once the theme retouches are ported upstream, the skill then reading them by absolute path as `diagram` reads `DIAGRAM-OUT.md`.
 
@@ -68,3 +68,40 @@ Revisit trigger: after the second text pass and the illustration pass of the CSI
 Nothing lints or tests a user-level skill beyond `prose-lint` and a `yaml.safe_load` of its frontmatter, which the placement criterion names and accepts.
 The stow trace is `_meta/notes/stow-slide-skill.md`.
 An empty `/slide` run headless from a directory outside any project loaded the skill and asked for the framing.
+
+## Adversarial review, 2026-11-29
+
+`/audit:skill-adversary` on the skill as committed at `3696f37`: 20 trigger prompts and 24 instruction findings.
+Applied the same day on the user's approval, all seven accepted points and the two rules listed at the end of this section.
+This amends points 1, 3, 4, 6 and 7 above, as the list below says.
+
+Accepted:
+
+1. No stop after a slide (critical). The writing, report and gate steps never wait for the user, so a session may chain the whole deck. The worked example ruled one slide per turn, each validated (`DESIGN-DIAPO.md` of `eds-prise`), and the eight points lost it.
+2. Verification covers the notes only (important): the title and bullets the audience reads are unchecked. Closing this extends point 4.
+3. No continuation path (important): the validated skeleton, the rate and the visual candidates have no named home, and a bare `/slide` on a started deck asks for the framing again.
+4. A report that overstates its source (important): the deck is rewritten to the source and nothing says to tell the user that the report diverges.
+5. "Propose a skeleton" is unconditional, then "propose none" for other kinds of talk (minor).
+6. "figure" means a graphic in the slide spec and a number in the notes and verification steps (minor).
+7. A source in the library with no readable PDF, and a claim that neither report nor source carries, have no verdict (minor).
+
+Rejected:
+
+- The 20 trigger prompts, merged: the skill is explicit-only (pattern 4 of `feedback_review_severity_skill_audits.md`).
+- "The build" is undefined: the skill is stack-independent (decision 3), and `rules/quarto.md` carries the render gate for a `.qmd`.
+- Fixing a failed build contradicts "carries nothing about the slide stack": that sentence governs what the skill holds, not what a session may fix.
+- `rules/pdf.md` prescribes more than `pdftotext`: `inject-rules.sh` injects the whole rule on a Bash command naming `pdftotext`, and `zotero` routes to it with `detect-pdf` first.
+- "The project's plan" is unidentified: `CLAUDE.md`, "Plans and tracking", owns it.
+- Which words the count and the soft ceiling cover: the framing step defines the budget as words of notes and the pruning step names the notes. The counting command belongs to the stack.
+- Inserting an existing figure: "writes no illustration" forbids creating one.
+- Which talk is a research progress talk, the audience's sections, the split of the minutes, divider slides: the user names the kind of talk and validates the skeleton before any slide.
+- The voice of an English deck, and what to do on a pruning request: both restate open items above, and the pruning step already says what happens.
+- A deck file absent or already holding slides: the framing step asks for the file, and the writing step orders a re-read, never a rewrite.
+- `prose-lint` failures that predate the slide: `CLAUDE.md` already has every error investigated.
+- A stale render of the report: speculative, no clause earned.
+- "End of the text pass" and the language of the word "untimed": cosmetic.
+
+Found while adjudicating, outside the skill directory the attackers read:
+
+- Two rules acquired in the second text pass of the CSI deck, absent from the skill until this day: a number spoken in a note is on its slide, and a term is defined at its first use. The first reverses "the figures the slide leaves out" of point 3.
+- The `eds-prise` notes record the second text pass and the illustration pass as done, so the revisit trigger above has fired. This review did not discharge it.
