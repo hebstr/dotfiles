@@ -90,9 +90,23 @@ The contract (`enc` and the blocker list in `src/python/runner.py`, the launcher
 
 In the local projects the heavy work visible by reading is a request to a model server (`infer_one` in `pred/lib/inference.py` of `eds-avc`, I/O, with the time spent in the server), dataframe work in polars or pandas, and `httpx` or `pdftext` calls in `litrev`. No timer or tracking note searched records a CPU-bound Python slowness. The Python scripts of dotfiles were not examined.
 
+A search for per-row Python over dataframes, the one shape that would fit inside pandas or polars code, found nothing to port: `map_elements(progress)` in `crpv-hyperprogression` spends its time in the model call, the Excel export loops take openpyxl objects, `code_badges` in `eds-prise` takes a DataFrame, and `cs_badges` and the number formatting in `apply` are too small to gain.
+
+The `streamlit run` refusal concerns the profiling launcher only. `enable` appends the swap to the module itself (`shim` in `src/python.rs`), so a `lib/` function profiled from a plain `python` script is also replaced in the app that imports it, on the machine where the library was built. Elsewhere the import fails and the Python function stays, silently.
+
 ### Other languages: nothing to apply it to
 
 The own JavaScript and TypeScript found is a VS Code extension (`collab-comments`), the `pele` render scripts of `R-hebstr`, the opencode plugin `claude-hooks.ts` of dotfiles, and front-end, build or lint files: no app launched by `node` with a recorded slowness. No own Ruby, Java, Kotlin, Go, PHP, C, C++ or C# was found, hence no Android app to rank either. Shell, Lua and Rust are not supported languages.
+
+### A fork to close the gaps: declined
+
+The user proposed a fork under `~/Documents/packages/` to implement what the tool lacks. Declined on 2026-11-29: no local code would consume the result.
+
+- Upstream moves fast (255 commits between 2026-11-21 and v0.9.1) and takes contributions (93 of the 98 closed pull requests from others merged), and a fork carries every language for an R backend of about 56 KB out of 1.36 MB of sources.
+- The R verification gaps are small upstream pull requests. Data frames and packaging are the large part, and `rextendr` already serves Rust inside an R package.
+- The data and permission concerns need no fork: `--agent` takes any command that reads the prompt on stdin, split on whitespace, so a wrapper script can set a local model and narrower rights.
+
+It reopens on the first revisit trigger above, or on the user wanting to learn Rust or contribute for its own sake, in which case an upstream pull request comes before any fork.
 
 ### Keeping it at hand: no
 
