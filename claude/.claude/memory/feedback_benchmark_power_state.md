@@ -1,6 +1,6 @@
 ---
 name: Benchmarks on this laptop carry a power state
-description: This machine runs ~2x slower on battery than on AC, uniformly across CPU-bound work; check the power state before comparing any two timings, and never claim a perf gain from unpaired runs
+description: This machine runs ~2x slower on battery than on AC, uniformly across CPU-bound work; check the power state before comparing any two timings, never claim a perf gain from unpaired runs, and measure the noise with an A/A control
 metadata:
   type: feedback
 ---
@@ -26,6 +26,7 @@ On battery the governor is `powersave` and cores sit at 0.7-1.5 GHz; the platfor
 - Record the regime alongside every measurement written to a note or a design doc. A bare number in a perf record is a trap for whoever reads it next.
 - Claim gains as **shares or ratios**, not wall-clock deltas: shares are regime-invariant (verified stage by stage on the same workload), seconds are not.
 - Require **paired runs in a fixed regime**, ideally back to back, before calling any optimisation a win. Do not accept a single before/after pair separated by hours.
+- Measure the noise with an **A/A control** instead of assuming the ~8% above: each round runs the original twice and the candidate once, in rotating order, and a gain counts only when it falls outside the original-against-original spread.
 - Applies to test-suite wall times too, not just profiling: any "~N s" in project documentation inherits the same ambiguity.
 
 Related: [[feedback_verify_before_claiming]].

@@ -15,6 +15,7 @@
 - project_qmd_format_hook.md: panache on .qmd/.md: prek gate, excludes, the `smart` and lint-rule toggles, splitter defects
 - project_shellharden_dotfiles_normalized.md: dotfiles `$VAR` style is shellharden output: never revert or flag it
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
+- project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
 - project_closed_tool_evaluations.md: Closed verdicts: arity, autoresearch, gortex, pnpm, SAS, git-guard scope, YAML gate
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
 - project_md_nesrine_render_pitfalls.md: md-nesrine render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
@@ -107,7 +108,7 @@
 - feedback_commit_sequence_add_all.md: `git add .`, explicit paths in shared trees, the peer sweep, a dirty file to the user
 - feedback_r_environment.md: rv not renv (no install.packages), `system2` over `system`, how an rv project activates
 - feedback_env_var_presence_check.md: `${VAR:-fallback}` prints the secret; test presence with `[ -n "$VAR" ]`
-- feedback_benchmark_power_state.md: This machine is ~2x slower on battery: check the power state, pair the runs
+- feedback_benchmark_power_state.md: ~2x slower on battery: check the power state, pair the runs, A/A control
 - feedback_verify_before_claiming.md: Verify every factual claim with tools; never reason from absence, recompute the number
 - feedback_sourcing_follows_the_claim.md: Rewriting a sourced claim inherits its citation obligation
 - feedback_no_literal_matching_on_natural_language.md: Regex belongs on formal input, never on natural language
