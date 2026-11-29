@@ -6,10 +6,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/lucifer1004/claude-skill-typst.git",
       "skillPath": "skills/typst/SKILL.md",
-      "skillFolderHash": "7c72989f601fc1ad19a3dd2514eb077f1b9dcbd1",
+      "skillFolderHash": "4f506228f186cebf25084f23e507c7c287b0e234",
       "installedAt": "2026-10-17T08:47:06.936Z",
-      "updatedAt": "2026-11-17T08:37:05.201Z",
-      "commit": "3540b897b79c053b6cd822e307ffa691066fec19"
+      "updatedAt": "2026-11-29T10:51:39.651Z",
+      "commit": "ae7689066598881ee8e5d1309999bb92fcdeca9c"
     },
     "prek": {
       "source": "j178/prek",
