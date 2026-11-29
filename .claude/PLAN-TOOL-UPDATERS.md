@@ -4,7 +4,7 @@ Design note and implementation plan for `lua-toolchain-update` (StyLua + lua-lan
 A second script, `pandoc-update`, was written here and deleted on 2026-09-29 with the apt pandoc it kept current: **everything this plan says about it is record, not current state**, and the motive and the measurements are in the closing section of `_meta/notes/pandoc-upgrade.md`.
 A third, `zotero-update`, was added 2026-09-23 under its own section "Design: `zotero-update`": implemented, and the snap-to-deb migration done the same day.
 
-**Only the adversarial reviews remain (step 7), user-run in a fresh conversation.**
+**Remaining: the adversarial reviews (step 7), user-run in a fresh conversation, and step 9, unscheduled.**
 The step numbering is load-bearing: one live passage of `PLAN-SESSION-DISCIPLINE.md` cites "step 7" by ordinal, down from two at its prune pass of 2026-10-15, and the cloudflared row of `DEFERRED.md` cites step 8 for the fixture miss below, so the executed steps keep their positions.
 
 A post-change grep recorded as "N/A vacuously" for test fixtures was wrong: `_meta/tests/sys-update.bats` hardcodes two module-enumeration lists and a sudo-flag test, so adding a `sys-update` module always touches that suite.
@@ -111,6 +111,7 @@ The deb leaves Zotero's add-on updater on: its `defaults/preferences/zotero.js` 
 Both installed plugins declare an `update_url` on their GitHub releases (Better BibTeX, SciPDF), from which Zotero installs the newest version whose manifest accepts the running Zotero.
 A script would have to write into the randomly named profile with Zotero closed and redo that compatibility choice, duplicating the mechanism less well; `rules/install.md` excludes Positron extensions on the same ground.
 The accepted limit is that updates land only while Zotero runs, once a day, or at once through "Check for Updates" in Tools > Plugins.
+Counter-example: SciPDF's `update.json` has offered 8.1.1 since 2026-09-09, yet 8.0.4 was still installed on 2026-11-19 and 8.1.1 went in by hand from a downloaded `.xpi` (cause not established).
 
 ### The snap-to-deb migration is a one-shot manual step, outside the module
 
@@ -119,7 +120,3 @@ No local backup of `zotero.sqlite` is taken before the 9 to 10 schema upgrade: t
 That path only covers attachments because file syncing (Zotero Storage or WebDAV) is on for this account, confirmed 2026-09-23: data syncing alone carries library items and no attached file.
 Zotero's sync page says nothing about `styles`, `translators`, the `better-bibtex` folder or the profile preferences, so treat them as local and carried by the data directory itself.
 Done 2026-09-23, data now at `~/Zotero` and the profile at `~/.zotero`.
-
-### Open points
-
-- SciPDF is still 8.0.4, whose `strict_max_version` of `9.*` has Zotero 10.0.3 disabling it, awaiting Zotero's own add-on update to 8.1.1 (released 2026-09-09, declaring `10.*`).
