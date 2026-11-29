@@ -31,6 +31,9 @@ The content, the parameters and the mechanics of the stamp are in `verifier.md`,
   The transcript format is undocumented, but a drift in it produces no invocation, hence no finding, never a false block.
 - **Weakest assumption**: a `/commit` runs in the repository between the action and the next reading that relies on it; if sessions open on a recommendation drawn from stale tracking before any `/commit`, the damage happens in that interval, and the lever then becomes verification at reading time, which this decision does not rule out.
   The frequency of sessions closed without a `/commit` is not measured.
+- **Decision (2026-11-29): the verifier runs no code it is checking, tests included, and the rule is a line of its prompt.** On 2026-11-29 a pass probed `agent-skills-update` with `--help` and the real update ran, past the "Read-only" bullet.
+  Rejected mechanisms: a `PreToolUse` hook, which cannot tell the verifier from another `general-purpose` agent (first bullet of this section) and would have to guess execution from a command string; a `deny` rule per script, which binds the user's own sessions too.
+  Rejected carve-out: letting the cited test run. A test executes repository code and may write caches or snapshots, and the 21 verifier transcripts retained from 2026-11-22 to 2026-11-29 (12 in `eds-prise`, 9 in dotfiles) show no test run.
 
 ## Section 5 of the verifier runs once a day per repository, not once per pass (design approved on 2026-09-30)
 
