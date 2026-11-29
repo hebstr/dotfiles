@@ -6,6 +6,7 @@ metadata:
 ---
 
 - GitHub account: hebstr
+- Claude Code runs on a Max subscription: do not weigh token cost when assessing a tool or a method (stated 2026-11-29). The plan's usage limits and wall time still count.
 - Has multiple active R packages (edstr, hebstr)
 - Data engineer / data scientist at CHU de Lille, on real-world-evidence / pharmaco-epidemiology work in a hospital EDS (Entrepôt de Données de Santé) context; works at the intersection of health data engineering and biostatistics
 - Asks short questions and expects the assistant to infer the full context; comfortable with technical depth when needed

@@ -75,6 +75,17 @@ Revisit trigger: code of the user's own, run on a server, starts accepting input
 
 Revert path: nothing was installed or cloned. Were it installed later: `npx skills remove --global security-audit` (upstream CLI docs, not run here), then `rm -rf ~/security-audit-skill`.
 
+## Re-assessed 2026-11-29: token cost is not a criterion
+
+The user runs Claude Code on a Max subscription and does not count token cost. This removes price from the grounds of Decision 1 and 2. Both verdicts hold on what remains: Decision 1 on the small surface with its decisive controls outside the source, the seven-agent floor now weighing as quota and time only; Decision 2 on the points below, the unmeasured guidance mode and the stalled upstream.
+
+- Usage stays capped: five-hour and weekly limits, shared with claude.ai (Claude help center, "What is the Max plan?"), drawn on by every subagent request (Claude Code documentation, costs page).
+- Same median recall as a single agent, lower precision.
+- Repeating does not rescue it. The benchmark record lists 7 seeds the skill missed in all three rounds and 4 the single agent missed in all three: the union of three rounds is 8 of 15 against 11 of 15.
+- Median wall time 2392 s against 412 s.
+
+A one-off `quick` run from a scratch clone, without install, now costs quota and time only. It is a fair way to judge the skill, and not the recommended way to audit the site.
+
 ## What stays uncovered
 
 - No security audit of site-alisp was done by this pass.
