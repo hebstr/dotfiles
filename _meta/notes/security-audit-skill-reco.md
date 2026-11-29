@@ -73,7 +73,7 @@ Concepts:
 
 Revisit trigger: code of the user's own, run on a server, starts accepting input from lower-trust users (a third-party proxy deployed for the CMS does not count), and either upstream `main` resumes merging with a source-only confirmation path (#160), or a published comparison shows the skill's recall above a single-agent control.
 
-Revert path: nothing was installed. The trial clone is removed with `rm -rf /tmp/security-audit-skill`. Were the skill installed later: `npx skills remove --global security-audit` (upstream CLI docs, not run here), then `rm -rf ~/security-audit-skill`.
+Revert path: nothing was installed. Were the skill installed later: `npx skills remove --global security-audit` (upstream CLI docs, not run here), then `rm -rf ~/security-audit-skill`.
 
 ## Re-assessed 2026-11-29: token cost is not a criterion
 
@@ -86,14 +86,22 @@ The user runs Claude Code on a Max subscription and does not count token cost. T
 
 A one-off `quick` run from a scratch clone, without install, now costs quota and time only. It is a fair way to judge the skill, and not the recommended way to audit the site.
 
-## Trial: accepted 2026-11-29, outcome pending
+## Trial: accepted 2026-11-29, run the same day, criterion met
 
-The user proposed using the skill as the reviewer of `audit:walkthrough` on site-alisp, from a clone at `c1c8a8c`, without install. This reopens Decision 1 for that form only: the comparison above measures the full `quick` audit, not a single reviewer in guidance mode, and the walkthrough adds an independent source-level check of each finding, not the sandboxed observation the skill asks for. The install verdict is unchanged. Pending until this heading says otherwise.
+The user proposed using the skill as the reviewer of `audit:walkthrough` on site-alisp, from a clone at `c1c8a8c`, without install. This reopens Decision 1 for that form only: the comparison above measures the full `quick` audit, not a single reviewer in guidance mode, and the walkthrough adds an independent source-level check of each finding, not the sandboxed observation the skill asks for. The install verdict is unchanged. The sections above that call guidance mode, or what the skill would find on site-alisp, unmeasured predate this run: only the comparison with another reviewer remains unmeasured.
+
+Success criterion: at least one real finding beyond those already known before the trial. Met: the skill reported findings beyond them that held after the walkthrough's verification.
+
+- Guidance mode, one agent, no sub-agent, no audit artifact: 150 s wall time, about 109k subagent tokens, 14 tool calls, 9 findings, none rejected in the walkthrough. A first launch the same day was cut off during the first finding; these figures are those of the second.
+- The walkthrough's own checks supplied facts the report left open, and several proposed remedies were corrected or replaced before being applied.
+- The reviewer file is `skills/security-audit/SKILL.md`.
+- No other reviewer ran on the same files, so the trial does not show that the skill finds more than a single installed reviewer would.
+- Nothing was installed, `~/security-audit-skill/` was not created, and the clone is gone from `/tmp`.
 
 ## What stays uncovered
 
-- No security audit of site-alisp was done by this pass.
+- No full audit of site-alisp was run: the trial was a guidance-mode review of 8 files.
 - Hosted configuration of a static site, the CMS OAuth proxy included: no source-first audit of the repository covers it.
-- Guidance mode: read, not tried.
+- Guidance mode against a single reviewer on the same files: not compared.
 - No dependency-advisory scanner is installed (`osv-scanner`, `trivy` absent).
 - The XuanJian fork.
