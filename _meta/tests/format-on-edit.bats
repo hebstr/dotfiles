@@ -36,6 +36,7 @@ setup() {
   make_stub stylelint
   make_stub prettier
   make_stub sqlfluff
+  make_stub typstyle
 }
 
 teardown() {
@@ -538,6 +539,68 @@ STUB
   assert_ran sqlfluff
   [[ $(sed -n 2p "$CAPTURE_DIR/sqlfluff") == "lint $f" ]]
   [ "$(wc -l <"$CAPTURE_DIR/sqlfluff")" -eq 2 ]
+}
+
+@test "formats a .typ in place at width 100" {
+  f=$(fixture "template.typ")
+
+  run_hook "$f"
+
+  [ "$status" -eq 0 ]
+  assert_ran typstyle
+  [[ $(cat "$CAPTURE_DIR/typstyle") == "-l 100 -i $f" ]]
+  assert_not_ran panache
+  assert_not_ran prose-lint
+}
+
+@test "skips a .typ installed under _extensions/<owner>/<name>/" {
+  fixture "_extensions/hebstr/hebstr-doc/_extension.yml" >/dev/null
+  f=$(fixture "_extensions/hebstr/hebstr-doc/template.typ")
+
+  run_hook "$f"
+
+  [ "$status" -eq 0 ]
+  assert_not_ran typstyle
+}
+
+@test "formats a .typ in an extension source under _extensions/<name>/" {
+  for manifest in _extension.yml _extension.yaml; do
+    rm -f "$CAPTURE_DIR/typstyle"
+    fixture "$manifest.d/_extensions/hebstr-doc/$manifest" >/dev/null
+    f=$(fixture "$manifest.d/_extensions/hebstr-doc/resources/typst/page.typ")
+
+    run_hook "$f"
+
+    assert_ran typstyle || {
+      printf 'source skipped with manifest: %s\n' "$manifest" >&2
+      return 1
+    }
+  done
+}
+
+@test "skips a .typ installed inside an extension source's own _extensions/" {
+  fixture "_extensions/hebstr-book/_extension.yml" >/dev/null
+  f=$(fixture "_extensions/hebstr-book/_extensions/mcanouil/code-window/window.typ")
+
+  run_hook "$f"
+
+  [ "$status" -eq 0 ]
+  assert_not_ran typstyle
+}
+
+@test "surfaces the warning typstyle writes to stderr on an unparsable .typ" {
+  cat >"$STUB_DIR/typstyle" <<STUB
+#!/bin/bash
+echo "warn: Failed to parse" >&2
+exit 0
+STUB
+  chmod +x "$STUB_DIR/typstyle"
+  f=$(fixture "broken.typ")
+
+  run_hook "$f"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"warn: Failed to parse"* ]]
 }
 
 @test "no-ops on a payload carrying no file_path" {

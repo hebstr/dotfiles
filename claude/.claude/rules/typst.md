@@ -35,6 +35,10 @@ A project that wants the step resolves the binary itself; `~/admin/pro-cv` does,
 
 Run the gate when the edit meets the non-trivial threshold in `rules/code.md` (new file, new top-level `#let` function, logic change beyond ~10 lines or adding a branch); skip for one-line typo fixes.
 
+The `format-on-edit` hook already does the formatting step (`typstyle -l 100 -i`) on every `.typ` edit under the working directory; `--check` and the compile smoke test stay manual.
+It skips a copy installed by `quarto add owner/repo`, recognised by a first level under `_extensions/` that holds no `_extension.yml` or `_extension.yaml` (`_extensions/<owner>/<name>/`).
+An extension's own source (`_extensions/<name>/`) is formatted, and so is a copy installed from a local path, which has the same shape.
+
 Fixer-first ordering, matching the shared principle in `rules/code.md`:
 
 ```sh
@@ -45,6 +49,7 @@ typst compile <file>.typ             # smoke test: does it compile?
 
 The `-l 100` line width is not typstyle's default (80): it is set to match the editor and the commit gate (see Line width below).
 For a no-mutation CI gate, run `typstyle -l 100 --check` alone (it exits non-zero when a reformat is required, mutating nothing).
+On a file it cannot parse, typstyle only prints `warn: Failed to parse` and exits 0, under `-i` (file left as is) as under `--check` (measured on 0.15.3): a syntax error is caught by `typst compile`, never by the formatting steps.
 A *hard failure* is `typst compile` exiting non-zero, or `typstyle --check` still reporting after `-i` ran.
 On a hard failure, fix and re-run from the top at most once; if the second pass still fails, surface the residual error to the user.
 
@@ -53,21 +58,25 @@ In that case the format steps still apply, and the compile check is satisfied by
 
 ## Line width
 
-typstyle's line width must agree across the three places it runs, or one reverts the other (the failure mode `rules/shell.md` calls out for shfmt).
-The chosen value is **100**, set in all three:
+typstyle's line width must agree across the five places it runs, or one reverts or contradicts another (the failure mode `rules/shell.md` calls out for shfmt).
+The chosen value is **100**, set in all five:
 
 - editor: `tinymist.formatterPrintWidth` in the active Positron profile (typstyle's default is 80, so this must be set explicitly)
+- edit hook: the `*.typ` arm of `claude/.claude/hooks/format-on-edit.sh`
 - manual gate: `typstyle -l 100` (see the pipeline above)
 - commit hook: `args = ["-i", "-l", "100"]` in `_meta/profiles/prek.toml`
+- review: `typstyle -l 100 --check` in `claude/.claude/skills/typst-review/SKILL.md`
 
-Changing the width means changing all three together.
+Changing the width means changing all five together.
+
+The vendored `typst` skill writes its `typstyle` commands without `-l`, so at width 80: add `-l 100` when running one of them here, and leave its files as they are, an update replacing them.
 
 ## Pre-commit hook (prek)
 
 The `_meta/profiles/prek.toml` scaffold carries a `typstyle` hook (`typstyle-rs/pre-commit-typstyle`, scoped to `\.typ$`).
 It runs `-i -l 100` (format in place at width 100; see Line width above), matching the formatter convention of the other hooks (`ruff-format`, `air-format`, `shfmt -w`), not a non-mutating `--check`.
 Do not copy its `rev` here (it drifts; the template is the source of truth).
-The dotfiles repo's own root `prek.toml` has no typstyle hook by design: that repo contains no `.typ` files.
+The dotfiles repo's own root `prek.toml` has no typstyle hook by design: its only `.typ` files are the examples of the vendored `typst` skill, under `agents/.agents/skills/typst/examples/`.
 
 ## Editor tooling
 

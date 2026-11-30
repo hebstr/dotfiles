@@ -38,6 +38,11 @@ case "$FILE" in
   } 2>&1 | tail -30 ;;
   esac
   ;;
+*.typ)
+  if ! [[ "$REAL" =~ ^(.*/_extensions/[^/]+)/ ]] || [[ -f "${BASH_REMATCH[1]}/_extension.yml" || -f "${BASH_REMATCH[1]}/_extension.yaml" ]]; then
+    typstyle -l 100 -i "$FILE" 2>&1 | tail -30
+  fi
+  ;;
 *.sql)
   # SQLFluff exits 2 with no dialect configured, so an unconfigured project would fail on
   # every edit rather than lint one file. The line-5 guard already places the file under
