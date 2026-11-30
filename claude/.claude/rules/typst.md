@@ -39,6 +39,7 @@ Run the gate when the edit meets the non-trivial threshold in `rules/code.md` (n
 The `format-on-edit` hook already does the formatting step (`typstyle -l 100 -i`) on every `.typ` edit under the working directory; `--check` and the compile smoke test stay manual.
 It skips a copy installed by `quarto add owner/repo`, recognised by a first level under `_extensions/` that holds no `_extension.yml` or `_extension.yaml` (`_extensions/<owner>/<name>/`).
 An extension's own source (`_extensions/<name>/`) is formatted, and so is a copy installed from a local path, which has the same shape.
+A Pandoc template saved as `.typ` (`$if(...)$`, as in `claude-code-litrev`) is formatted too: typstyle leaves the ones it cannot parse, but rewrites the others, reading `$...$` as math, and indents a `$notes$` interpolation (simulated 2026-11-30, render not checked), so read the diff after editing one.
 
 Fixer-first ordering, matching the shared principle in `rules/code.md`:
 
@@ -83,6 +84,9 @@ The dotfiles repo's own root `prek.toml` has no typstyle hook by design: its onl
 
 Positron uses Open VSX; the `myriad-dreamin.tinymist` extension is published there and bundles its own server binary (no separate install, no `serverPath` config).
 The legacy `nvarner.typst-lsp` and `typst-preview` are deprecated and folded into tinymist; never install them alongside it (two LSPs for one language conflict).
+No Typst language server is wired into Claude Code, by choice (2026-11-30): `tinymist lsp` publishes syntax and unknown-variable diagnostics, which the gate's `typst compile` already catches, and wiring it takes a local plugin.
+That plugin can ship the script resolving the versioned path, `${CLAUDE_PLUGIN_ROOT}` being substituted in an LSP `command`, so no `PATH` entry is needed.
+Reopen if errors in `.typ` files surface late.
 Settings live in the active Positron profile (`tinymist.lint.enabled: true`, `tinymist.formatterPrintWidth: 100`, plus a `[typst]` block holding `formatOnSave` and `editor.wordWrap: "off"`). No `tinymist.formatterMode` key is set: typstyle is the extension's own declared default.
 The wordWrap key overrides the extension rather than restating a default: tinymist ships `"[typst][typst-code]": { "editor.wordWrap": "on" }` in the `configurationDefaults` of its `package.json`, so a `.typ` soft-wraps like prose until a user-level setting turns it off, unlike every other code language here.
 
