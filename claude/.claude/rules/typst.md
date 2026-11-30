@@ -28,8 +28,9 @@ A path under `/tmp` fails with `error: input file not found`, because the snap g
 Compile a smoke test in the project directory, and never in an agent scratchpad.
 
 No Typst linter sits on `PATH`, though one exists: the bundled tinymist binary carries a `lint` subcommand, which takes the same `--root` and `--font-path` as its compiler and exits non-zero on a diagnostic.
-Its path carries the extension version (`~/.positron/extensions/myriad-dreamin.tinymist-<version>-linux-x64/out/tinymist`), so it moves at every update, which is why the gate below has no lint step where `rules/r.md` and `rules/rust.md` have one.
-A project that wants the step resolves the binary itself; `~/admin/pro-cv` does, in its `.claude/DESIGN-TYPST-LAYOUT.md`.
+Its path carries the extension version (`~/.positron/extensions/myriad-dreamin.tinymist-<version>-linux-x64/out/tinymist`), so it moves at every update.
+The gate below has no lint step, where `rules/r.md` and `rules/rust.md` have one: the linter already runs in `/typst-review`, which resolves the binary itself, and the `--root` and `--font-path` it needs are proper to each project.
+A project that wants the step in its own gate resolves the binary the same way; `~/admin/pro-cv` does, in its `.claude/DESIGN-TYPST-LAYOUT.md`.
 
 ## Mandatory pipeline after every create/edit of a `.typ`
 
