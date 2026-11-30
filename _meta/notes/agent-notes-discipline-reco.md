@@ -241,5 +241,4 @@ All verified in the session that produced this note.
 
 ## Next step
 
-A `/design` taking this note as input, where a change to the global `CLAUDE.md`, to a rules file or to `inject-project-context.sh` is decided.
-The hook instruction on `PLAN.md` was confirmed negotiable by the user on 2026-11-06, so the digest and hook-side remedies are in scope there, under the 10 000-character cap.
+Done 2026-11-06: the `/design` taking this note as input ran and was approved, in `.claude/DESIGN-INSTRUCTION-ROUTING.md` § "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form".
