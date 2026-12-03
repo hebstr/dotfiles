@@ -14,7 +14,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.17.3"
+rev = "v0.17.6"
 hooks = [
   { id = "ruff-check", args = ["--fix"], exclude = '^(agents|_meta/session-discipline)/' },
   { id = "ruff-format", exclude = '^(agents|_meta/session-discipline)/' },
