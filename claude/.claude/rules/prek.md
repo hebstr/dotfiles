@@ -5,6 +5,8 @@ paths:
 
 # prek configuration
 
+prek's documentation index for agents is `https://prek.j178.dev/llms.txt`: read it before using a key or a subcommand from memory.
+
 ## The `commit-msg` stage of the scaffold
 
 In `~/dotfiles/_meta/profiles/prek.toml`, `default_install_hook_types` and `default_stages` serve the `conventional-pre-commit` block: a project keeps the three or prunes the three together.

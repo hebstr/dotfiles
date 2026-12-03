@@ -4,7 +4,7 @@ Design note for where agent skills live, both the third-party ones installed fro
 
 ## Third-party skills go through the `agents` package and its lock
 
-Decision, implemented 2026-09-18 with the `skills` CLI 1.7.0: the official prek skill (`skills/prek/SKILL.md` in `j178/prek`) is installed at user scope with the same CLI that wrote `agents/.agents/.skill-lock.json`, so it lands in `agents/.agents/skills/prek/` and gets a lock entry whose `skillFolderHash` tracks upstream's tree sha.
+Decision, implemented 2026-09-18 with the `skills` CLI 1.7.0: a third-party skill is installed at user scope with the same CLI that wrote `agents/.agents/.skill-lock.json`, so it lands in `agents/.agents/skills/<name>/` and gets a lock entry whose `skillFolderHash` tracks upstream's tree sha.
 The lock holds its own fields, `agent-skills-update` holds the install form in its repair line, and `_meta/notes/dotfiles-bootstrap.md` § "Agent skills" holds the two-package split, the plain-`stow claude` rule a skill's symlinked directory requires and the `agents` folding carve-out.
 What none of them holds: `~/.claude/skills/<name>` is a per-machine relative symlink to `../../.agents/skills/<name>`, created by the installer and never tracked in git, and it reaches the WSL machine through Syncthing, whose `syncthing/.claude/.stignore` does not exclude `skills/`, resolving there because `stow agents` provides `~/.agents` (checked on WSL for prek by the user, 2026-09-18).
 
@@ -18,11 +18,12 @@ Verdict, measurements and revert path in `~/dotfiles/_meta/notes/typst-skill-rec
 The CLI forces copy mode whenever the targets resolve to one directory (`uniqueDirs.size <= 1` in `dist/cli.mjs` of 1.7.0) and `--copy` has no symlink counterpart.
 Adding `cline`, whose skills directory is the canonical `~/.agents/skills` itself, makes two directories, so the CLI keeps symlink mode and writes no extra file for Cline.
 
-## Why this skill is worth a slot
+## The prek skill was removed
 
-prek's config surface (`repo = "builtin"` and `"meta"`, `priority` and `priorities`, `prek util yaml-to-toml`, `prek util identify`) is recent and thin in training data, which is the argument of upstream issue #1920 that produced the skill.
-
-One of its conventions is not adopted: its examples use TOML 1.1 multiline inline tables, while the three `prek.toml` files here that carry hooks keep one per line.
+Decided 2026-12-03: `rules/prek.md` takes its place, loaded on reading a `prek.toml` and pointing to `https://prek.j178.dev/llms.txt`.
+The skill had been adopted because prek's config surface is thin in training data and reading the docs on demand depends on remembering to look.
+Against it: the user never invoked it, it was not loaded during a full day of prek work its description matched, it covers none of the traps that day met, and its example uses the legacy `ruff` hook id.
+Accepted loss: creating a first `prek.toml` reads no file that would load the rule.
 
 ## `gh skill install`, the README's method, was rejected
 
@@ -30,7 +31,6 @@ One of its conventions is not adopted: its examples use TOML 1.1 multiline inlin
 At its default user scope it writes into `~/.claude/skills/`, a plain directory outside stow, so the skill would be synced by Syncthing but never tracked in git.
 With `--dir ~/dotfiles/agents/.agents/skills` it reaches the dotfiles, but puts a second installer in the directory: `gh skill` injects its own metadata into the `SKILL.md` frontmatter and the lock would not know the skill; `gh skill update` scans a fixed list of host directories (whether it reads a custom `--dir` is unverified) and prompts for the source of every skill lacking its metadata.
 
-Doing nothing (reading `prek --help` and `https://prek.j178.dev/llms.txt` on demand) was rejected because it depends on remembering to look, which is the failure the skill exists to prevent.
 Vendoring a copy into `claude/.claude/skills/` was rejected: that directory holds the user's own skills, and a copy has no update path.
 
 ## Updates run through a dedicated `agent-skills-update` script and module
@@ -91,7 +91,7 @@ Measured that day, twice, in a throwaway `HOME` under the session scratchpad, th
 That is not what either the CLI or its documentation announces: its bundle declares `globalSkillsDir: join(configHome, "opencode/skills")` for the `opencode` agent and detects it by `existsSync` on `~/.config/opencode`, which the scratch `HOME` provided, and `docs/agents.md` gives `~/.config/opencode/skills/` as the global path.
 So the installer's canonical store is the only destination it uses, and the documented per-agent path is not honoured on this build.
 
-Why that disqualifies the route here, and it is not the overwrite argument above: `~/.agents` is a stow link into `~/dotfiles/agents/.agents`, whose 48 files including `.skill-lock.json` are tracked by git.
+Why that disqualifies the route here, and it is not the overwrite argument above: `~/.agents` is a stow link into `~/dotfiles/agents/.agents`, whose files, `.skill-lock.json` included, are tracked by git.
 The only destination therefore sits inside the dotfiles working tree, which `DESIGN-CPD.md` § "Open points" declares read-only on `cpd` ("The clone is a consumer, never a place the repository is edited").
 An install there leaves seven untracked directories and one modified tracked file in a clone whose update path is `git pull --ff-only`, which refuses rather than reconciles, and `_meta/notes/backup-cpd000001-setup.md` would copy the duplicates out.
 Committing them instead would duplicate 30 prose files in a second repository, against the one-`SKILL.md` rule of `_meta/notes/skills-repo-portability-reco.md`, and would hand the user's own skills to `agent-skills-update`, which exists to treat that store as wholly replaceable.
