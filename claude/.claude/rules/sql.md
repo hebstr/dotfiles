@@ -118,7 +118,7 @@ Keep it out of the gate: it rejects DuckDB syntax outright, and it only attaches
 
 Upstream publishes `sqlfluff-fix` (`sqlfluff fix --show-lint-violations --processes 0 --disable-progress-bar`) and `sqlfluff-lint` (`sqlfluff lint --processes 0 --disable-progress-bar`).
 
-Both sit in `_meta/profiles/prek.toml`, pinned at `rev = "4.3.0"` (the upstream tags carry no `v` prefix). `types: [sql]` is declared upstream, so a project holding no SQL never triggers them.
+Both sit in `_meta/profiles/prek.toml`; the upstream tags carry no `v` prefix. `types: [sql]` is declared upstream, so a project holding no SQL never triggers them.
 
 The prerequisite is the exit-2 behavior above: seeded into a project that has `.sql` files but no config, the hooks fail every commit touching one, with a configuration error rather than a violation to act on. Prune them, or add the config, at the same time the template is seeded. `pyrefly-check` sits in the template on the same terms, active and waiting on a config table the project must declare, but its unconfigured failure mode is the opposite: it exits 0 and validates nothing, where these two block the commit outright.
 
