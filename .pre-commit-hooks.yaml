@@ -1,0 +1,5 @@
+- id: prose-lint
+  name: prose lint (.md/.qmd)
+  entry: _meta/hooks/launch prose-lint
+  language: script
+  files: '\.(md|qmd)$'

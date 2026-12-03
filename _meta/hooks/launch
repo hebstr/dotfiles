@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+name=$1
+shift
+
+if command -v "$name" >/dev/null; then
+  exec "$name" "$@"
+fi
+exec "$(dirname -- "$0")/../../bin/.local/bin/$name" "$@"

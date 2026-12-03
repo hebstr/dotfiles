@@ -4,13 +4,15 @@ Design note on making the project prek configs run on a machine without these do
 
 ## `dotfiles` is the hook repository for the own scripts
 
-Approved by the user on 2026-12-03, not implemented:
+Approved by the user on 2026-12-03.
+Of the decisions below, `dotfiles` carries the manifest and the launcher for `prose-lint`; no consumer uses them yet.
 
-1. A `.pre-commit-hooks.yaml` and a launcher in `dotfiles` serve `prose-lint`, then `metadata-only`.
+1. `.pre-commit-hooks.yaml` and the launcher `_meta/hooks/launch` in `dotfiles` serve `prose-lint`, then `metadata-only`.
    The launcher runs the script found on the PATH, else the repository copy at `rev`.
 2. The project configs and the scaffold `_meta/profiles/prek.toml` consume both by `rev`.
+   `dotfiles` tags are semver from `v0.1.0` (user, 2026-12-04).
 3. The local `panache-format` and `pyrefly` hooks of the projects and the scaffold move to the upstream hooks `jolars/panache-pre-commit` and `facebook/pyrefly-pre-commit`, each project carrying the tool config it needs.
-4. `shellharden` stays a local hook and becomes `language = "rust"` with `additional_dependencies = ["cli:shellharden"]`.
+4. `shellharden` stays a local hook and becomes `language = "rust"` with `additional_dependencies = ["cli:shellharden:4.3.2"]`, bumped by hand (user, 2026-12-04).
    `stylelint`, `prettier` and the hooks of the `dotfiles` config stay as they are.
 5. The CI workflows drop the `--skip` entries that become useless.
 
@@ -122,13 +124,13 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 
 ## Open points
 
-- Not tested: a `language: script` hook served by prek from a remote repository.
-  The launcher was tried as a bare script only.
-- Not tested: the managed `rust` form of `shellharden`, read from the prek documentation.
+- Tested 2026-12-04 on prek 0.6.0, with a probe: a `language: script` hook cloned by `rev` from a local scratch repository, its launcher at the root, entry `launch <name>`.
+  The launcher ran the PATH copy when present, else the copy in the clone, and a faulty file was refused in both cases.
+  Not run through prek: the manifest of `dotfiles`, whose nested entry `_meta/hooks/launch` falls back through `../../`.
+  Not tested: a clone from GitHub, with the real `prose-lint`.
+- Tested 2026-12-04: a local `language = "rust"` hook with `additional_dependencies = ["cli:shellharden"]` built 4.3.2, passed a clean file and refused a faulty one.
+  The versioned form `cli:<crate>[:<version>]` is read from the prek 0.6.0 documentation (`docs/reference/language-support.md`), not run.
 - Not tested: the upstream `pyrefly` and `panache` hooks in the projects to move, CI included.
-- Undecided: whether `cli:shellharden` carries a version.
-- Undecided: the tag scheme of `dotfiles`, which had no tag on `origin`.
-- Undecided: the path of the launcher.
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
 - `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.
