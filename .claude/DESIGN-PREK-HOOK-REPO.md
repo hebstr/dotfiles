@@ -57,7 +57,8 @@ What the moved hooks need:
 - The upstream `panache-format` passes `--force-exclude`, which `eds-prise` and `md-nesrine` do not pass today.
 - `eds-prise` must keep `--ignore-missing-imports pyodbc`.
 - `quarto-hebstr-doc` has no pyrefly config, without which the upstream hook checks nothing, and its `-p default` must move into that config.
-- A pyrefly config under the upstream hook needs `python-interpreter-path` (`rules/python.md`, section "Pre-commit hook (prek)").
+- A pyrefly config under the upstream hook needs `python-interpreter-path` and `project-excludes` (`rules/python.md`, section "Pre-commit hook (prek)").
+  `quarto-hebstr-doc` had no `.venv` on 2026-12-03, so its interpreter path is to be settled first.
 
 The CI skips concerned are `--skip prose-lint` in `R-edstr`, `skills` and `quarto-hebstr-doc`, and `--skip pyrefly` in the last.
 
@@ -70,10 +71,11 @@ The consuming project keeps its `.gitattributes`, and a third party needs `uv`.
 ## Rollout starts with one hook in one project
 
 1. Serve `prose-lint` from the remote repository and adopt it in `eds-avc`, together with the `shellharden` change.
-   Done when `eds-avc` passes `prek run --all-files` and the hook refuses a faulty file with and without `prose-lint` on the PATH.
+   Done when `eds-avc` passes `prek run --all-files`, its `shellharden` hook is `language = "rust"`, and the `prose-lint` hook refuses a faulty file with and without the script on the PATH.
 2. Generalize to the other consumers, then handle `metadata-only`, `panache` and `pyrefly`.
    Done when no project config or scaffold names `prose-lint`, `metadata-only`, `panache` or `pyrefly` in a `repo = "local"` hook, and the `shellharden` hooks of the scaffold, `eds-avc`, `crpv-ciclo` and `crpv-aod` are `language = "rust"`.
-   Also done only when none of the three CI workflows skips `prose-lint` or `pyrefly`, and the CI sentence of the `R-edstr` `.claude/CLAUDE.md` says so.
+   It also requires each moved project to carry its tool config and pass `prek run --all-files`, and none of the three CI workflows to skip `prose-lint` or `pyrefly`.
+   The text describing the old hooks follows: the comment above the skip in `render.yml`, and in the `R-edstr` `.claude/CLAUDE.md` both the CI sentence and the list of hooks.
 
 ## Rejected routes
 
@@ -129,5 +131,7 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 - Undecided: the path of the launcher.
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
+- `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.
+- `eds-prise` `.claude/DESIGN-CI.md` records a skip list naming `prose-lint`, `panache-format` and `metadata-only`, which the rollout makes stale.
 - Decisions 3 and 4 take tool versions from a `rev` or from the hook config, where `_meta/notes/prek-hook-versions-reco.md` requires the installed binary when the machine has it.
   That note stays deferred.
