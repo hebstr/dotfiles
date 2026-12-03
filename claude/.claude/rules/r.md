@@ -162,14 +162,14 @@ Rscript -e "parse('script.R')"
 
 The `_meta/profiles/prek.toml` scaffold carries one live family of R hooks, scoped to `\.(R|r)$`: `air-format` (`posit-dev/air-pre-commit`) and `jarl-check` (`etiennebacher/jarl-pre-commit`), the mutating-plus-reporting pair matching the local pipeline.
 
-A second family, `lorenzwalthert/precommit` (`no-browser-statement`, `no-debug-statement`, `deps-in-desc`), sits commented out in the scaffold alongside its rationale.
+A second family, `lorenzwalthert/precommit` (`no-browser-statement`, `no-debug-statement`, `deps-in-desc`), stays out of the scaffold.
 Those hooks run in an renv-sandboxed environment whose lockfile does not build under R 4.6: `v0.4.3` pins digest 0.6.36, which uses the removed `Calloc`/`Free` macros, and the main branch pulls V8 and so needs `libnode.so.109`, absent on nodesource setups.
 The value forgone is small: the first two are greps for stray debug calls, and `deps-in-desc` duplicates `R CMD check`.
-`roxygenize` stays excluded on its own merits even if that family is re-enabled: it runs `pkgload::load_all()` on the package, so the hook's isolated environment must provide every `Import`, which is slow and fails on packages with system dependencies (`magick`, `rsvg`, `svglite`, `systemfonts`, ...).
+`roxygenize` stays excluded on its own merits even if that family is adopted: it runs `pkgload::load_all()` on the package, so the hook's isolated environment must provide every `Import`, which is slow and fails on packages with system dependencies (`magick`, `rsvg`, `svglite`, `systemfonts`, ...).
 Regenerate `man/` via `devtools::document()` locally or in CI instead.
 
 The live pair needs no R at all: `air-format` and `jarl-check` are both `language: python` upstream, shipping their binary from PyPI, so a machine that only runs them commits without an R install.
-That changes if the `lorenzwalthert/precommit` family is ever re-enabled: those are `language: r`, and prek runs them through the system `Rscript` (it does not manage R toolchains) and rejects any `language_version`, so R then has to be present on every machine and CI runner that commits.
+That changes if the `lorenzwalthert/precommit` family is ever adopted: those are `language: r`, and prek runs them through the system `Rscript` (it does not manage R toolchains) and rejects any `language_version`, so R then has to be present on every machine and CI runner that commits.
 Do not copy the hook `rev` values into a project config: they drift, and the scaffold is the source of truth.
 The dotfiles repo's own root `prek.toml` carries no R hooks: that repo has no `.R` package, only an empty `.Rprofile`, following the precedent set for typstyle and StyLua.
 
