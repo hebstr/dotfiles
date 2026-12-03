@@ -2,3 +2,4 @@
 
 [update]
 cooldown_days = 7
+exclude_tags = ["*.dev*"]
