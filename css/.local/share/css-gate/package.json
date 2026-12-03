@@ -4,7 +4,7 @@
   "description": "Pinned toolchain backing the CSS/SCSS lint/format gate (rules/css.md)",
   "type": "module",
   "devDependencies": {
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "stylelint": "18.2.0",
     "stylelint-config-standard-scss": "18.0.0"
   }
