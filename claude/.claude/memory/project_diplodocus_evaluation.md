@@ -1,0 +1,14 @@
+---
+name: diplodocus rejected for eds-avc technical docs
+description: jolars/diplodocus (multi-language package documentation site) rejected 2026-12-04 for eds-avc technical docs, its R extraction needing a package; a shared site for the user's packages was not evaluated
+metadata:
+  type: project
+---
+
+`jolars/diplodocus` was rejected on 2026-12-04 for the technical documentation of eds-avc, before any install or trial.
+
+Revisit trigger: diplodocus accepting an R target without `DESCRIPTION`, or the eds-avc R helpers becoming a package. A site shared by the user's own packages was not evaluated and is a separate question.
+
+**Why:** eds-avc is an analysis pipeline rather than a set of packages, so its R code gets no API reference, and hand-written pages are already covered by Quarto.
+
+**How to apply:** for eds-avc technical documentation, reason from Quarto and what the repository already holds. Reading and trial warning (roxygen regeneration writes into the checkout): `~/dotfiles/_meta/notes/diplodocus-reco.md`.
