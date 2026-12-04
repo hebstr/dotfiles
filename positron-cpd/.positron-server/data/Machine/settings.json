@@ -671,6 +671,15 @@
     "sqlfluff.executablePath": "/home/edjulien/.local/bin/sqlfluff",
     "sqlfluff.linter.run": "onSave",
 
+    "SAS.connectionProfiles": {
+        "activeProfile": "",
+        "profiles": {}
+    },
+    "[sas]": {
+        "editor.formatOnSave": false,
+        "editor.defaultFormatter": "SASjs.sasjs-for-vscode"
+    },
+
     "python.createEnvironment.contentButton": "show",
     "python.installModulesInTerminal": true,
     "python.globalModuleInstallation": true,
@@ -695,7 +704,7 @@
 
     "[typst]": {
         "editor.formatOnSave": true,
-        // "editor.defaultFormatter": "myriad-dreamin.tinymist",
+        "editor.defaultFormatter": "myriad-dreamin.tinymist",
     },
     "tinymist.formatterMode": "typstyle",
     "tinymist.lint.enabled": true,
