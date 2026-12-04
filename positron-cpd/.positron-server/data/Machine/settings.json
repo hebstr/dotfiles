@@ -760,6 +760,7 @@
     "interpreters.showSessions": true,
     "interpreters.startupBehavior": "manual",
     "dataConnections.enabled": false,
+    "ai.enabled": false,
 
 // EXTENSIONS ------------------------------------------------------------------
 
