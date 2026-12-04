@@ -5,7 +5,8 @@ Design note on making the project prek configs run on a machine without these do
 ## `dotfiles` is the hook repository for the own scripts
 
 Approved by the user on 2026-12-03.
-Of the decisions below, `dotfiles` carries the manifest and the launcher for `prose-lint`; no consumer uses them yet.
+Of the decisions below, `dotfiles` carries the manifest and the launcher for `prose-lint`, which `eds-avc` alone consumes, at `v0.1.0`, its `shellharden` hook following decision 4.
+Measured there 2026-12-04 on prek 0.6.0: `prek run --all-files` passed and rewrote nothing, `cli:shellharden:4.3.2` built 4.3.2, and the `prose-lint` hook cloned from GitHub passed a clean file and refused a faulty one, both with and without the script on the PATH.
 
 1. `.pre-commit-hooks.yaml` and the launcher `_meta/hooks/launch` in `dotfiles` serve `prose-lint`, then `metadata-only`.
    The launcher runs the script found on the PATH, else the repository copy at `rev`.
@@ -38,16 +39,18 @@ A `language = "system"` hook assumes the tool is installed, while a managed lang
 - `stylelint` and `prettier` serve `quarto-hebstr-doc` alone, which pins them through its `npm` install.
 - `shellharden` has no upstream hook repository, is published on crates.io, and is used by the scaffold, `eds-avc`, `crpv-ciclo` and `crpv-aod`.
 
-## Scope measured 2026-12-03
+## Scope left to change
+
+Measured 2026-12-03, the `prose-lint` and `shellharden` rows again on 2026-12-04.
 
 ```
 | Hook | To change |
 |---|---|
-| prose-lint | 11 project configs and the scaffold |
+| prose-lint | 10 project configs and the scaffold |
 | metadata-only | eds-avc, eds-prise, crpv-ciclo, crpv-aod, md-nesrine, the scaffold |
 | panache-format | eds-avc, eds-prise, crpv-ciclo, crpv-aod, md-nesrine, py-edscrib, the scaffold |
 | pyrefly | eds-prise, quarto-hebstr-doc |
-| shellharden | eds-avc, crpv-ciclo, crpv-aod, the scaffold |
+| shellharden | crpv-ciclo, crpv-aod, the scaffold |
 ```
 
 `pyrefly-check` already comes from upstream in the scaffold, `eds-avc`, `crpv-ciclo`, `crpv-aod` and `py-edscrib`.
@@ -72,8 +75,8 @@ The consuming project keeps its `.gitattributes`, and a third party needs `uv`.
 
 ## Rollout starts with one hook in one project
 
-1. Serve `prose-lint` from the remote repository and adopt it in `eds-avc`, together with the `shellharden` change.
-   Done when `eds-avc` passes `prek run --all-files`, its `shellharden` hook is `language = "rust"`, and the `prose-lint` hook refuses a faulty file with and without the script on the PATH.
+1. Done 2026-12-04: `prose-lint` served from the remote repository and adopted in `eds-avc`, with the `shellharden` change.
+   The remote block sits above the local one there, so that `prose-lint` still runs before `panache-format`.
 2. Generalize to the other consumers, then handle `metadata-only`, `panache` and `pyrefly`.
    Done when no project config or scaffold names `prose-lint`, `metadata-only`, `panache` or `pyrefly` in a `repo = "local"` hook, and the `shellharden` hooks of the scaffold, `eds-avc`, `crpv-ciclo` and `crpv-aod` are `language = "rust"`.
    It also requires each moved project to carry its tool config and pass `prek run --all-files`, and none of the three CI workflows to skip `prose-lint` or `pyrefly`.
@@ -124,12 +127,6 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 
 ## Open points
 
-- Tested 2026-12-04 on prek 0.6.0, with a probe: a `language: script` hook cloned by `rev` from a local scratch repository, its launcher at the root, entry `launch <name>`.
-  The launcher ran the PATH copy when present, else the copy in the clone, and a faulty file was refused in both cases.
-  The manifest of `dotfiles`, run by `prek try-repo` on 2026-12-04, refused a faulty file with and without `prose-lint` on the PATH, and passed a clean one without it.
-  Not tested: a clone from GitHub, with the real `prose-lint`.
-- Tested 2026-12-04: a local `language = "rust"` hook with `additional_dependencies = ["cli:shellharden"]` built 4.3.2, passed a clean file and refused a faulty one.
-  The versioned form `cli:<crate>[:<version>]` is read from the prek 0.6.0 documentation (`docs/reference/language-support.md`), not run.
 - Not tested: the upstream `pyrefly` and `panache` hooks in the projects to move, CI included.
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
