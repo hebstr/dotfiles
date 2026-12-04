@@ -1,6 +1,6 @@
 ---
 name: "Quarto theming changes: always render and scan output to verify"
-description: For any SCSS/CSS/theme edit in a Quarto project or extension, render and inspect the compiled CSS before claiming the change is applied
+description: For any SCSS/CSS/theme edit in a Quarto project or extension, render and inspect the compiled CSS before claiming the change is applied; to prove it has no side effect, compare all compiled bundles against a HEAD render
 metadata:
   type: feedback
 ---
@@ -17,6 +17,8 @@ For any theming change in a Quarto project or extension (SCSS, CSS, `_brand.yml`
 4. Quarto title-block defaults use selectors like `#title-block-header.quarto-title-block.default …` : match that structure when overriding nested theme rules. Bootstrap defaults often need `:root` or component-scoped selectors.
 5. If the rule is overridden, fix specificity. Never reach for `!important` as the first lever.
 6. When the render check is not conclusive, or when a rule is present and the result still looks wrong, **measure the computed styles instead of iterating on screenshots**. Copy the rendered HTML to `probe.html`, inject before `</body>` a script that writes `getComputedStyle(el)` of the target element into a `<pre>` prepended to `body`, then dump the DOM with chromium per `rules/chromium.md`, which carries the throwaway profile and where the snap lets the probe live. To see the result, `--screenshot` with `--window-size`, cloning the target element to the top of `body`: in headless, programmatic scrolling does not move the viewport and the capture comes back blank.
+
+7. To show that an edit has only its intended effects (a lint cleanup, a refactor), render a clean baseline from `HEAD` (`git archive HEAD | tar -x -C <scratch>`, then `quarto render` there) and compare the set of compiled rules across **all** the bootstrap bundles of each side, light and dark apart. A website project emits one bundle per page grid configuration, so comparing one file with one file pairs different pages and reports grid differences no edit made (site-alisp, 2026-12-04). A peer session writing in the tree calls for [[feedback_isolate_render_comparison]].
 
 **Why step 6 exists.** A screenshot shows the result, never the cause: it cannot separate "the rule does not apply" from "it applies and the look is wrong", and it never names the winning rule. The case that established it: half a rule applied (`color`, `font-size`) and half did not (`background-color`, `padding`), because the competing theme rule carried `!important` on those two properties only. Three turns were spent guessing; one measurement settled it.
 

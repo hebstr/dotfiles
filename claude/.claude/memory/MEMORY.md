@@ -143,7 +143,7 @@
 - feedback_review_severity_git_filters.md: Reviews of the git filters of ~/.config/git/: a Word-save claim is not a finding
 - feedback_review_severity_typst_documents.md: Calibrating reviews of Typst sources and their PDF: five measured non-defects
 - feedback_litrev_pipeline_patterns.md: Recurring scoping decisions on `/litrev` runs
-- feedback_verify_quarto_theming.md: After a Quarto SCSS, CSS or theme edit, inspect the compiled CSS, not a screenshot
+- feedback_verify_quarto_theming.md: After a Quarto theme edit: read compiled CSS, not screenshots; diff all bundles vs HEAD
 - feedback_quarto_render_disabled_chapter.md: Rendering a chapter commented out of `chapters:` can uncomment it in `_quarto.yml`
 - feedback_french_prose.md: Authorities, anglicisms, typography, straight quotes in eds-prise, EN/FR only, inclusive writing
 - feedback_fr_to_en_translation.md: Claude-facing content into English: migration keeps fidelity, a Claude draft is re-authored
