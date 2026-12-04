@@ -11,4 +11,4 @@ Revisit trigger: diplodocus accepting an R target without `DESCRIPTION`, or the 
 
 **Why:** eds-avc is an analysis pipeline rather than a set of packages, so its R code gets no API reference, and hand-written pages are already covered by Quarto.
 
-**How to apply:** for eds-avc technical documentation, reason from Quarto and what the repository already holds. Reading and trial warning (roxygen regeneration writes into the checkout): `~/dotfiles/_meta/notes/diplodocus-reco.md`.
+**How to apply:** the technical documentation of eds-avc, written for a successor, is the section « Reprendre le projet » of its `README.md`, in plain Markdown: extend it there. Reading and trial warning (roxygen regeneration writes into the checkout): `~/dotfiles/_meta/notes/diplodocus-reco.md`.
