@@ -126,7 +126,7 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 
 - Tested 2026-12-04 on prek 0.6.0, with a probe: a `language: script` hook cloned by `rev` from a local scratch repository, its launcher at the root, entry `launch <name>`.
   The launcher ran the PATH copy when present, else the copy in the clone, and a faulty file was refused in both cases.
-  Not run through prek: the manifest of `dotfiles`, whose nested entry `_meta/hooks/launch` falls back through `../../`.
+  The manifest of `dotfiles`, run by `prek try-repo` on 2026-12-04, refused a faulty file with and without `prose-lint` on the PATH, and passed a clean one without it.
   Not tested: a clone from GitHub, with the real `prose-lint`.
 - Tested 2026-12-04: a local `language = "rust"` hook with `additional_dependencies = ["cli:shellharden"]` built 4.3.2, passed a clean file and refused a faulty one.
   The versioned form `cli:<crate>[:<version>]` is read from the prek 0.6.0 documentation (`docs/reference/language-support.md`), not run.
