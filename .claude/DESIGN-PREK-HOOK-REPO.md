@@ -5,8 +5,11 @@ Design note on making the project prek configs run on a machine without these do
 ## `dotfiles` is the hook repository for the own scripts
 
 Approved by the user on 2026-12-03.
-Of the decisions below, `dotfiles` carries the manifest and the launcher for `prose-lint`, which `eds-avc` alone consumes, at `v0.1.0`, its `shellharden` hook following decision 4.
-Measured there 2026-12-04 on prek 0.6.0: `prek run --all-files` passed and rewrote nothing, `cli:shellharden:4.3.2` built 4.3.2, and the `prose-lint` hook cloned from GitHub passed a clean file and refused a faulty one, both with and without the script on the PATH.
+Of the decisions below, `dotfiles` carries the manifest and the launcher for `prose-lint`, which the project configs and the scaffold consume at `v0.1.0`, the `shellharden` hooks of decision 4 being in place.
+Measured on `eds-avc` 2026-12-04, prek 0.6.0: `cli:shellharden:4.3.2` built 4.3.2, and the `prose-lint` hook cloned from GitHub passed a clean file and refused a faulty one, both with and without the script on the PATH.
+Measured the same day over the other consumers, `prek run --all-files` rewrote nothing and the two moved hooks passed wherever they are declared.
+Two repositories fail on an unrelated hook: `md-nesrine` on `jarl-check` (`undesirable_operator` in `lib/out_helpers.R`) and `py-edscrib` on `pyrefly-check` (its `.venv/bin/python3` dangles, the uv 3.13 interpreter it targets being gone).
+In `eds-prise` and `umb-rmi` the fixer matching an uncommitted file (`panache-format`, `air-format`) ran on the other files only.
 
 1. `.pre-commit-hooks.yaml` and the launcher `_meta/hooks/launch` in `dotfiles` serve `prose-lint`, then `metadata-only`.
    The launcher runs the script found on the PATH, else the repository copy at `rev`.
@@ -41,16 +44,14 @@ A `language = "system"` hook assumes the tool is installed, while a managed lang
 
 ## Scope left to change
 
-Measured 2026-12-03, the `prose-lint` and `shellharden` rows again on 2026-12-04.
+Measured 2026-12-03.
 
 ```
 | Hook | To change |
 |---|---|
-| prose-lint | 10 project configs and the scaffold |
 | metadata-only | eds-avc, eds-prise, crpv-ciclo, crpv-aod, md-nesrine, the scaffold |
 | panache-format | eds-avc, eds-prise, crpv-ciclo, crpv-aod, md-nesrine, py-edscrib, the scaffold |
 | pyrefly | eds-prise, quarto-hebstr-doc |
-| shellharden | crpv-ciclo, crpv-aod, the scaffold |
 ```
 
 `pyrefly-check` already comes from upstream in the scaffold, `eds-avc`, `crpv-ciclo`, `crpv-aod` and `py-edscrib`.
@@ -65,7 +66,7 @@ What the moved hooks need:
 - A pyrefly config under the upstream hook needs `python-interpreter-path` and `project-excludes` (`rules/python.md`, section "Pre-commit hook (prek)").
   `quarto-hebstr-doc` had no `.venv` on 2026-12-03, so its interpreter path is to be settled first.
 
-The CI skips concerned are `--skip prose-lint` in `R-edstr`, `skills` and `quarto-hebstr-doc`, and `--skip pyrefly` in the last.
+The CI skip left to drop is `--skip pyrefly` in `quarto-hebstr-doc`.
 
 ## `metadata-only` needs a script change first
 
@@ -73,14 +74,13 @@ It relies on the `diff.out-textconv.textconv` git config, which a third party la
 Its refusal must stop telling the reader to run `metadata-only --restore` from the PATH.
 The consuming project keeps its `.gitattributes`, and a third party needs `uv`.
 
-## Rollout starts with one hook in one project
+## Rollout order
 
-1. Done 2026-12-04: `prose-lint` served from the remote repository and adopted in `eds-avc`, with the `shellharden` change.
-   The remote block sits above the local one there, so that `prose-lint` still runs before `panache-format`.
-2. Generalize to the other consumers, then handle `metadata-only`, `panache` and `pyrefly`.
-   Done when no project config or scaffold names `prose-lint`, `metadata-only`, `panache` or `pyrefly` in a `repo = "local"` hook, and the `shellharden` hooks of the scaffold, `eds-avc`, `crpv-ciclo` and `crpv-aod` are `language = "rust"`.
-   It also requires each moved project to carry its tool config and pass `prek run --all-files`, and none of the three CI workflows to skip `prose-lint` or `pyrefly`.
-   The text describing the old hooks follows: the comment above the skip in `render.yml`, and in the `R-edstr` `.claude/CLAUDE.md` both the CI sentence and the list of hooks.
+1. Done 2026-12-04: `prose-lint` and `shellharden` moved to their portable form in every consumer.
+   The remote block sits above the local one, so that `prose-lint` still runs before `panache-format`.
+2. Handle `metadata-only`, `panache` and `pyrefly`.
+   Done when no project config or scaffold names `metadata-only`, `panache` or `pyrefly` in a `repo = "local"` hook.
+   It also requires each moved project to carry its tool config and pass `prek run --all-files`, and the `render.yml` of `quarto-hebstr-doc` to skip no hook, its comment above the skip going with it.
 
 ## Rejected routes
 
@@ -130,7 +130,8 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 - Not tested: the upstream `pyrefly` and `panache` hooks in the projects to move, CI included.
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
+- On 2026-12-04 the remote `prose-lint` had not run in the CI of `R-edstr`, `skills` or `quarto-hebstr-doc`, their `--skip prose-lint` being dropped but not pushed.
 - `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.
-- `eds-prise` `.claude/DESIGN-CI.md` records a skip list naming `prose-lint`, `panache-format` and `metadata-only`, which the rollout makes stale.
+- `eds-prise` `.claude/DESIGN-CI.md` records the local `system` hooks and the skip list they impose, which step 2 makes stale.
 - Decisions 3 and 4 take tool versions from a `rev` or from the hook config, where `_meta/notes/prek-hook-versions-reco.md` requires the installed binary when the machine has it.
   That note stays deferred.

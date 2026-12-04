@@ -2,10 +2,16 @@ default_install_hook_types = ["pre-commit", "commit-msg"]
 default_stages = ["pre-commit"]
 
 [[repos]]
+repo = "https://github.com/hebstr/dotfiles"
+rev = "v0.1.0"
+hooks = [
+  { id = "prose-lint", exclude = '(^|/)\.claude/|-context\.md$' },
+]
+
+[[repos]]
 repo = "local"
 hooks = [
-  { id = "shellharden", name = "shellharden (fix with: shellharden --replace <file>)", entry = "shellharden --check", language = "system", types = ["shell"], exclude = '\.bats$' },
-  { id = "prose-lint", name = "prose lint (.md/.qmd)", entry = "prose-lint", language = "system", files = '\.(md|qmd)$', exclude = '(^|/)\.claude/|-context\.md$' },
+  { id = "shellharden", name = "shellharden (fix with: shellharden --replace <file>)", entry = "shellharden --check", language = "rust", additional_dependencies = ["cli:shellharden:4.3.2"], types = ["shell"], exclude = '\.bats$' },
   { id = "panache-format", name = "panache format (.md/.qmd)", entry = "panache format --force-exclude", language = "system", files = '\.(md|qmd)$', exclude = '(^|/)(\.claude/|CLAUDE\.md$|PLAN\.md$|DEFERRED\.md$|LICENSE\.md$)|-context\.md$' },
   { id = "metadata-only", name = "metadata-only rewrite (.docx/.pptx/.xlsx/.png)", entry = "metadata-only", language = "system", files = '\.(docx|pptx|xlsx|png)$', require_serial = true },
 ]
