@@ -118,7 +118,7 @@ The tell is a diff limited to one element under `### docProps/`; the fix is one 
 
 It does not reduce the weight of the repository: a commit still stores the full new blob.
 It makes the decision possible, restoring the noise instead of committing it, and that decision was manual until 2026-10-24.
-The `metadata-only` prek hook (`bin/.local/bin/metadata-only`, declared in `_meta/profiles/prek.toml`) enforces it at commit: a staged, modified binary with an empty patch body fails the commit and the hook points to `metadata-only --restore`, while restoring stayed the user's act until 2026-10-24, when the `out-meta` clean filter took the common case: see "A clean filter keeps the noise out of the index" below.
+The `metadata-only` prek hook (`bin/.local/bin/metadata-only`, declared in `.pre-commit-hooks.yaml`) enforces it at commit: a staged, modified binary with an empty patch body fails the commit and the hook points to `metadata-only --restore`, while restoring stayed the user's act until 2026-10-24, when the `out-meta` clean filter took the common case: see "A clean filter keeps the noise out of the index" below.
 
 ## The hook's failure message prints once and ends on a short command
 
@@ -129,8 +129,7 @@ Plain text, no colour, no symbol.
 The trigger was a real commit on md-nesrine the same day: 14 files reported under 5 repeated headers, each followed by a `for` loop of at least 208 characters, its length with a single path.
 The repetition is prek's, not the script's: without `require_serial`, prek 0.5.3 splits filenames into batches of `max(4, ceil(n / CPU count))` (`Partitions::split` in `crates/prek/src/run.rs`) and runs the script once per batch, each invocation printing its own header and command.
 With `require_serial` the whole list goes to one invocation, ARG_MAX permitting, which is also how ruff-pre-commit declares its hooks.
-The flag belongs in `_meta/profiles/prek.toml`, in `.pre-commit-hooks.yaml` and in every project copy of the hook.
-Measured 2026-10-24, eds-prise's `prek.toml` is the only copy still without it, md-nesrine's having been aligned since: the condition to check is that `rg -c require_serial` answers on all five of eds-prise, md-nesrine, crpv-ciclo, crpv-aod and eds-avc.
+The flag belongs in `.pre-commit-hooks.yaml`, which the scaffold and the projects consume by `rev`.
 
 The shape follows clig.dev (read in full 2026-09-16): same-type errors grouped under one explanatory header, the most important information last, a suggested next command that stays short, as its own examples `chmod +w file.txt` and `git restore <file>...` do.
 The layout mirrors `sys-orphans`, which lists findings under a counted header and closes on the reminder that fixes are the user's to run.

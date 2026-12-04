@@ -172,7 +172,7 @@ The `_meta/profiles/prek.toml` scaffold carries two Python families. From `astra
 
 From `facebook/pyrefly-pre-commit`, `pyrefly-check`. Two properties to keep in mind. It declares `pass_filenames: false`, so it type-checks the whole project rather than the staged files, which makes it slower than the ruff pair and makes its result independent of what is being committed. And it inherits the config caveat above: on a project with no `[tool.pyrefly]` table and no `pyrefly.toml` it exits 0 without checking anything, so adopting the hook means adding that table. Do not give it `-p`: the scaffold is generic, and the flag would override the preset of any project that pinned its own.
 
-Adopting the hook takes two config keys the plain CLI does not need, both learned the hard way and both to add when wiring it into a project:
+Adopting the hook in a project with third-party imports or vendored Python takes two config keys the plain CLI does not need, both learned the hard way:
 
 - **`python-interpreter-path`.** prek runs the hook in its own isolated environment, so pyrefly queries prek's interpreter and resolves site-packages to `~/.cache/prek/hooks/python-*/`. Every third-party import then reads as `missing-import`, while the same check from the terminal passes because it auto-detects `.venv`. Pin it: `python-interpreter-path = ".venv/bin/python3"`.
 - **`project-excludes`.** Whole-project mode reaches directories a hand-scoped `pyrefly check <dir>` never sees, including vendored Python inside other ecosystems' package libraries (an R project's `rv/library/**` holds one, openxlsx2 ships a fontTools script). The value is appended to pyrefly's defaults, not substituted, unless `disable-project-excludes-heuristics` is set.
