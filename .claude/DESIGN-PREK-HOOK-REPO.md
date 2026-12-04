@@ -129,7 +129,6 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 - Not tested: the upstream `pyrefly` and `panache` hooks in the projects to move, CI included.
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
-- On 2026-12-04 the remote `prose-lint` had not run in the CI of `R-edstr`, `skills` or `quarto-hebstr-doc`, their `--skip prose-lint` being dropped but not pushed.
 - `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.
 - `eds-prise` `.claude/DESIGN-CI.md` records the local `system` hooks and the skip list they impose, which step 2 makes stale.
 - Decisions 3 and 4 take tool versions from a `rev` or from the hook config, where `_meta/notes/prek-hook-versions-reco.md` requires the installed binary when the machine has it.
