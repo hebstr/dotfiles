@@ -123,12 +123,13 @@ The `metadata-only` prek hook (`bin/.local/bin/metadata-only`, declared in `_met
 ## The hook's failure message prints once and ends on a short command
 
 Decided and implemented 2026-09-16: the hook runs with `require_serial = true`, prints one header counting the files, the file list, and ends on `metadata-only --restore`, a mode that recomputes the noise set and applies the restore-or-unstage split when it runs.
+Where the `metadata-only` of the PATH is not the script that ran, the command carries that script's absolute path (`.claude/DESIGN-PREK-HOOK-REPO.md`).
 Plain text, no colour, no symbol.
 
 The trigger was a real commit on md-nesrine the same day: 14 files reported under 5 repeated headers, each followed by a `for` loop of at least 208 characters, its length with a single path.
 The repetition is prek's, not the script's: without `require_serial`, prek 0.5.3 splits filenames into batches of `max(4, ceil(n / CPU count))` (`Partitions::split` in `crates/prek/src/run.rs`) and runs the script once per batch, each invocation printing its own header and command.
 With `require_serial` the whole list goes to one invocation, ARG_MAX permitting, which is also how ruff-pre-commit declares its hooks.
-The flag belongs in `_meta/profiles/prek.toml` and in every project copy of the hook.
+The flag belongs in `_meta/profiles/prek.toml`, in `.pre-commit-hooks.yaml` and in every project copy of the hook.
 Measured 2026-10-24, eds-prise's `prek.toml` is the only copy still without it, md-nesrine's having been aligned since: the condition to check is that `rg -c require_serial` answers on all five of eds-prise, md-nesrine, crpv-ciclo, crpv-aod and eds-avc.
 
 The shape follows clig.dev (read in full 2026-09-16): same-type errors grouped under one explanatory header, the most important information last, a suggested next command that stays short, as its own examples `chmod +w file.txt` and `git restore <file>...` do.
@@ -156,7 +157,7 @@ Decided 2026-09-16, the three points left open by the first pass.
 Paths would repeat the list already printed and bring back the quoting of spaces and brackets that made the loop unreadable.
 The set is defined by a property rather than a snapshot, so the worst case of an index that moved since the message is restoring a file whose only change is write metadata, which loses nothing.
 It prints one line per file it acts on, `restored  <path>` or `unstaged  <path> (working copy re-rendered, kept)`, after clig.dev's "If you change state, tell the user", so a set that drifted is visible.
-Without the driver configured it refuses with the hook's message, having no way to classify; a file not routed through `out-textconv` is left alone.
+Without the driver of its own clone it refuses with the hook's message, having no way to classify; a file not routed through `out-textconv` is left alone.
 
 A file staged between the message and the command is in scope when it is noise, and two bats tests pin both sides: a noise file staged late is restored, a file with a real content change staged late is untouched.
 The second is the load-bearing one, since it guarantees drift never destroys content.

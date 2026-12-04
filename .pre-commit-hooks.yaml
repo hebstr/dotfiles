@@ -3,3 +3,9 @@
   entry: _meta/hooks/launch prose-lint
   language: script
   files: '\.(md|qmd)$'
+- id: metadata-only
+  name: metadata-only rewrite (.docx/.pptx/.xlsx/.png)
+  entry: _meta/hooks/launch metadata-only
+  language: script
+  files: '\.(docx|pptx|xlsx|png)$'
+  require_serial: true

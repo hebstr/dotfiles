@@ -67,11 +67,13 @@ What the moved hooks need:
 
 The CI skip left to drop is `--skip pyrefly` in `quarto-hebstr-doc`.
 
-## `metadata-only` needs a script change first
+## `metadata-only` brings its own textconv driver
 
-It relies on the `diff.out-textconv.textconv` git config, which a third party lacks: published, it must call `git/.config/git/out-textconv.py` from the hook repository clone.
-Its refusal must stop telling the reader to run `metadata-only --restore` from the PATH.
+The script resolves its own real path and passes `git/.config/git/out-textconv.py` of that same clone to `git -c diff.out-textconv.textconv=...`, so no git config is read and a third party has nothing to set up.
+The path is quoted with `%q` because git hands the textconv value to a shell.
+Its refusal names `metadata-only --restore` when the `metadata-only` of the PATH is the script that ran, which keeps the short command of `_meta/notes/git-out-textconv.md`, and the absolute path of that script otherwise.
 The consuming project keeps its `.gitattributes`, and a third party needs `uv`.
+The consumers reach it only through a tag newer than `v0.1.0`.
 
 ## Rollout order
 
@@ -127,6 +129,7 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 ## Open points
 
 - Not tested: the upstream `pyrefly` and `panache` hooks in the projects to move, CI included.
+- `metadata-only` run from a clone is covered by `_meta/tests/metadata-only.bats` through the launcher, not yet by prek fetching it from GitHub.
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
 - `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.

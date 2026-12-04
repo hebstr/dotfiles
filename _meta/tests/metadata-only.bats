@@ -6,9 +6,10 @@ bats_require_minimum_version 1.5.0
 
 SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/metadata-only"
 DRIVER="${BATS_TEST_DIRNAME}/../../git/.config/git/out-textconv.py"
+LAUNCHER="${BATS_TEST_DIRNAME}/../hooks/launch"
 
-# Each test runs in a fresh repository under a git config of its own, so neither
-# the user's global config nor a system one decides whether the driver exists.
+# Each test runs in a fresh repository under a git config of its own, which
+# declares no diff driver: the script must bring its own.
 setup() {
   mapfile -t git_env < <(git rev-parse --local-env-vars)
   unset "${git_env[@]}"
@@ -20,8 +21,6 @@ setup() {
   email = test@example.com
 [init]
   defaultBranch = main
-[diff "out-textconv"]
-  textconv = ${DRIVER}
 EOF
 
   REPO="${BATS_TEST_TMPDIR}/repo"
@@ -114,6 +113,33 @@ EOF
 _commit() {
   git add -A
   git commit -qm fixture
+}
+
+# A copy of what a consumer clones, away from this repository. The driver is the
+# real one unless the test passes "none" or "broken".
+_clone() {
+  local root=$1 driver=${2-real}
+
+  mkdir -p "${root}/_meta/hooks" "${root}/bin/.local/bin" "${root}/git/.config/git"
+  cp "$LAUNCHER" "${root}/_meta/hooks/launch"
+  cp "$SCRIPT" "${root}/bin/.local/bin/metadata-only"
+
+  case $driver in
+  real) cp "$DRIVER" "${root}/git/.config/git/out-textconv.py" ;;
+  broken)
+    printf '%s\n' '#!/bin/sh' 'exit 1' >"${root}/git/.config/git/out-textconv.py"
+    chmod +x "${root}/git/.config/git/out-textconv.py"
+    ;;
+  none) ;;
+  *) return 1 ;;
+  esac
+}
+
+_staged_noise() {
+  _docx out/a.docx
+  _commit
+  _docx out/a.docx --stamp 2027-01-01T00:00:00Z
+  git add out/a.docx
 }
 
 # ─── exit 1: metadata-only rewrites are refused ─────────────────────────────
@@ -244,8 +270,10 @@ _commit() {
   _docx out/a.docx --stamp 2027-01-01T00:00:00Z
   _docx "out dir/b c.docx" --stamp 2027-01-01T00:00:00Z
   git add -A
+  mkdir "${BATS_TEST_TMPDIR}/onpath"
+  ln -s "$(readlink -f "$SCRIPT")" "${BATS_TEST_TMPDIR}/onpath/metadata-only"
 
-  run -1 "$SCRIPT" out/a.docx "out dir/b c.docx"
+  PATH="${BATS_TEST_TMPDIR}/onpath:${PATH}" run -1 "$SCRIPT" out/a.docx "out dir/b c.docx"
   [ "$output" = "2 staged outputs changed only in write metadata (timestamps, IDs), not in content:
 
   out dir/b c.docx
@@ -254,6 +282,15 @@ _commit() {
 To drop these rewrites (a file re-rendered since staging is only unstaged):
 
   metadata-only --restore" ]
+}
+
+@test "failure message: the restore command runs as printed, script off the PATH" {
+  _clone "${BATS_TEST_TMPDIR}/hook clone"
+  _staged_noise
+
+  run -1 "${BATS_TEST_TMPDIR}/hook clone/bin/.local/bin/metadata-only" out/a.docx
+  run -0 bash -c "${lines[-1]}"
+  [ "$output" = "restored  out/a.docx" ]
 }
 
 @test "failure message: singular header for one file" {
@@ -372,52 +409,73 @@ To drop these rewrites (a file re-rendered since staging is only unstaged):
   [[ "$output" == *"usage:"* ]]
 }
 
+# ─── the driver comes with the script ───────────────────────────────────────
+
+@test "a configured out-textconv driver is not the one used" {
+  git config --file "$GIT_CONFIG_GLOBAL" diff.out-textconv.textconv "${BATS_TEST_TMPDIR}/missing.py"
+  _staged_noise
+
+  run -1 "$SCRIPT" out/a.docx
+  [[ "$output" == *$'\n  out/a.docx\n'* ]]
+}
+
+@test "called through a symlink: the driver is found beside the real script" {
+  ln -s "$(readlink -f "$SCRIPT")" "${BATS_TEST_TMPDIR}/metadata-only"
+  _staged_noise
+
+  run -1 "${BATS_TEST_TMPDIR}/metadata-only" out/a.docx
+  [[ "$output" == *$'\n  out/a.docx\n'* ]]
+}
+
+@test "launched from a clone, no copy on the PATH: refuses the metadata-only rewrite" {
+  _clone "${BATS_TEST_TMPDIR}/hook clone"
+  _staged_noise
+  mkdir "${BATS_TEST_TMPDIR}/tools"
+  ln -s "$(command -v uv)" "${BATS_TEST_TMPDIR}/tools/uv"
+
+  PATH="${BATS_TEST_TMPDIR}/tools:/usr/bin:/bin" \
+    run -1 "${BATS_TEST_TMPDIR}/hook clone/_meta/hooks/launch" metadata-only out/a.docx
+  [[ "$output" == *$'\n  out/a.docx\n'* ]]
+  [[ "$output" == *"hook\\ clone/bin/.local/bin/metadata-only --restore" ]]
+}
+
 # ─── fails closed on a missing driver ───────────────────────────────────────
 
-@test "driver not configured: exit 1 with a message" {
+@test "driver missing from the clone: exit 1 with a message" {
+  _clone "${BATS_TEST_TMPDIR}/clone" none
   _docx out/a.docx
   _commit
   _docx out/a.docx --body "Age median 65"
   git add out/a.docx
-  git config --file "$GIT_CONFIG_GLOBAL" --unset diff.out-textconv.textconv
 
-  run -1 "$SCRIPT" out/a.docx
-  [[ "$output" == *"out-textconv is not configured"* ]]
+  run -1 "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" out/a.docx
+  [[ "$output" == *"textconv driver"* ]]
 }
 
-@test "--restore without the driver configured: exit 1, nothing restored" {
-  _docx out/a.docx
-  _commit
-  _docx out/a.docx --stamp 2027-01-01T00:00:00Z
-  git add out/a.docx
-  git config --file "$GIT_CONFIG_GLOBAL" --unset diff.out-textconv.textconv
+@test "--restore with the driver missing: exit 1, nothing restored" {
+  _clone "${BATS_TEST_TMPDIR}/clone" none
+  _staged_noise
 
-  run -1 "$SCRIPT" --restore
-  [[ "$output" == *"out-textconv is not configured"* ]]
+  run -1 "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" --restore
+  [[ "$output" == *"textconv driver"* ]]
   run -0 git diff --cached --name-only
   [ "$output" = "out/a.docx" ]
 }
 
-@test "driver configured but not executable: non-zero exit" {
-  _docx out/a.docx
-  _commit
-  _docx out/a.docx --stamp 2027-01-01T00:00:00Z
-  git add out/a.docx
-  git config --file "$GIT_CONFIG_GLOBAL" diff.out-textconv.textconv "${BATS_TEST_TMPDIR}/missing.py"
+@test "failing driver: non-zero exit" {
+  _clone "${BATS_TEST_TMPDIR}/clone" broken
+  _staged_noise
 
-  run "$SCRIPT" out/a.docx
+  run "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" out/a.docx
   [ "$status" -ne 0 ]
   [[ "$output" != *"write metadata"* ]]
 }
 
-@test "--restore with the driver configured but not executable: non-zero exit, nothing restored" {
-  _docx out/a.docx
-  _commit
-  _docx out/a.docx --stamp 2027-01-01T00:00:00Z
-  git add out/a.docx
-  git config --file "$GIT_CONFIG_GLOBAL" diff.out-textconv.textconv "${BATS_TEST_TMPDIR}/missing.py"
+@test "--restore with a failing driver: non-zero exit, nothing restored" {
+  _clone "${BATS_TEST_TMPDIR}/clone" broken
+  _staged_noise
 
-  run "$SCRIPT" --restore
+  run "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" --restore
   [ "$status" -ne 0 ]
   [[ "$output" != *"restored"* ]]
   run -0 git diff --cached --name-only

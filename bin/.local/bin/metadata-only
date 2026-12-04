@@ -14,13 +14,20 @@
 # each file from HEAD, or only unstages it when its working copy was re-rendered
 # since staging. Files not routed through out-textconv are left alone.
 #
-# Fails closed: without a diff.out-textconv.textconv entry, or on a file whose
-# diff attribute is not out-textconv, git would print
-# "Binary files differ", a non-empty patch that would let the noise through.
+# The driver is the copy shipped beside this script, passed to git on the command
+# line, so no git config is needed.
+#
+# Fails closed: without that driver, or on a file whose diff attribute is not
+# out-textconv, git would print "Binary files differ", a non-empty patch that
+# would let the noise through.
 
 set -euo pipefail
 
 export GIT_LITERAL_PATHSPECS=1
+
+self=$(readlink -f -- "${BASH_SOURCE[0]}")
+driver="${self%/*}/../../../git/.config/git/out-textconv.py"
+printf -v driver_command '%q' "$driver"
 
 usage() {
   echo "usage: metadata-only <file>... | metadata-only --restore" >&2
@@ -34,8 +41,18 @@ is_routed() {
 is_noise() {
   local patch
   # errexit is off inside a condition, and a failing driver must not read as an empty patch
-  patch="$(git diff --cached --textconv --no-ext-diff --no-color -- "$1")" || exit
+  patch="$(git -c diff.out-textconv.textconv="$driver_command" diff --cached --textconv --no-ext-diff --no-color -- "$1")" || exit
   [[ -z "$patch" ]]
+}
+
+restore_command() {
+  local on_path
+
+  if on_path=$(command -v metadata-only) && [[ "$(readlink -f -- "$on_path")" == "$self" ]]; then
+    echo metadata-only
+  else
+    printf '%q\n' "$self"
+  fi
 }
 
 restore() {
@@ -66,8 +83,8 @@ else
   mode=check
 fi
 
-if [[ -z "$(git config --get diff.out-textconv.textconv)" ]]; then
-  echo "diff driver out-textconv is not configured (stow git): cannot tell write metadata from content" >&2
+if [[ ! -x "$driver" ]]; then
+  echo "textconv driver missing or not executable, cannot tell write metadata from content: $driver" >&2
   exit 1
 fi
 
@@ -109,6 +126,6 @@ fi
   printf '%s changed only in write metadata (timestamps, IDs), not in content:\n\n' "$subject"
   printf '  %s\n' "${noise[@]}"
   printf '\nTo drop these rewrites (a file re-rendered since staging is only unstaged):\n\n'
-  printf '  metadata-only --restore\n'
+  printf '  %s --restore\n' "$(restore_command)"
 } >&2
 exit 1
