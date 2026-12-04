@@ -5,7 +5,6 @@ Design note on making the project prek configs run on a machine without these do
 ## `dotfiles` is the hook repository for the own scripts
 
 Approved by the user on 2026-12-03.
-Of the decisions below, `dotfiles` carries the manifest and the launcher for `prose-lint`, which the project configs and the scaffold consume at `v0.1.0`, the `shellharden` hooks of decision 4 being in place.
 Measured on `eds-avc` 2026-12-04, prek 0.6.0: `cli:shellharden:4.3.2` built 4.3.2, and the `prose-lint` hook cloned from GitHub passed a clean file and refused a faulty one, both with and without the script on the PATH.
 Measured the same day over the other consumers, `prek run --all-files` rewrote nothing and the two moved hooks passed wherever they are declared.
 Two repositories fail on an unrelated hook: `md-nesrine` on `jarl-check` (`undesirable_operator` in `lib/out_helpers.R`) and `py-edscrib` on `pyrefly-check` (its `.venv/bin/python3` dangles, the uv 3.13 interpreter it targets being gone).
