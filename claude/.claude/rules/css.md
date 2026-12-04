@@ -12,7 +12,9 @@ This file governs hand-authored `.css` and `.scss`, the dominant case being Quar
 It does not govern CSS written inside a `.qmd` (a `<style>` block or an inline chunk): that path stays under `rules/quarto.md`, whose render gate is what validates it.
 It does not govern generated CSS either: compiled Bootstrap under `_site/`, `*_files/libs/`, or `_freeze/` is build output, never linted and never formatted.
 
-Sass is a means, not a goal: prefer native CSS (custom properties, nesting, `@layer`, `color-mix()`, `light-dark()`) and keep Sass to what Quarto's theming actually requires, which is `!default` variable overrides and the region layering below.
+Sass is a means, not a goal: prefer native CSS (custom properties, nesting, `color-mix()`, `light-dark()`) and keep Sass to what Quarto's theming actually requires, which is `!default` variable overrides and the region layering below.
+
+Never wrap theme rules in a cascade `@layer` when they sit beside an unlayered framework, as in a Quarto HTML theme: a normal declaration outside any layer beats a layered one whatever the specificity, so the wrapped rule loses to Bootstrap. Measured 2026-12-04: Quarto 1.11.9 compiles its Bootstrap bundle with no `@layer`, and in Chromium a layered `#a.x` rule loses to an unlayered `div` rule.
 
 ## CLI tools
 
