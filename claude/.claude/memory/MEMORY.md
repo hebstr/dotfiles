@@ -18,6 +18,7 @@
 - project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
 - project_security_audit_skill_evaluation.md: cloudflare/security-audit-skill rejected 2026-11-29; reviewer trial passed
 - project_closed_tool_evaluations.md: Closed verdicts: arity, autoresearch, gortex, pnpm, SAS, git-guard scope, YAML gate
+- project_processx_deferred.md: R driving external programs: processx kept for later 2026-12-04
 - project_salsa_evaluation.md: Long-running Rust program (LSP, watch mode): salsa kept in mind 2026-12-03
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
 - project_md_nesrine_render_pitfalls.md: md-nesrine render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
