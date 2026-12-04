@@ -69,6 +69,6 @@ project:
 
 ### Pièges rencontrés
 
-- Un champ de frontmatter non déclaré dans `admin/config.yml` est perdu sans message à la sauvegarde.
+- Un champ non déclaré dans `admin/config.yml` n'est pas éditable mais survit à la sauvegarde. Celle-ci réécrit tout le YAML ou le frontmatter : champs déclarés en tête, les autres triés par ordre alphabétique, commentaires et lignes vides perdus (mesuré le 2026-12-04, Sveltia 5.4.1, mode dépôt local).
 - `widget: markdown` reformate le texte et peut casser les shortcodes et les divs Quarto : utiliser `widget: text` pour ces contenus.
 - Donner un `media_folder` à chaque collection, sinon les fichiers téléversés tombent dans le dossier global.
