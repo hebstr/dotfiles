@@ -25,11 +25,17 @@ _probe() {
   [ "${lines[0]}" = "copy=repo" ]
 }
 
-@test "PATH copy present: it takes precedence" {
+@test "PATH copy present: it alone runs, with the arguments unsplit" {
   _probe "${STUBS}/probe-tool" path
-  PATH="${STUBS}:${PATH}" run "${CLONE}/_meta/hooks/launch" probe-tool a.md
+  PATH="${STUBS}:${PATH}" run "${CLONE}/_meta/hooks/launch" probe-tool "a b.md" c.md
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = "copy=path" ]
+  [ "$output" = $'copy=path\narg=a b.md\narg=c.md' ]
+}
+
+@test "PATH copy present: its exit status is propagated" {
+  _probe "${STUBS}/probe-tool" path
+  PATH="${STUBS}:${PATH}" PROBE_STATUS=3 run "${CLONE}/_meta/hooks/launch" probe-tool a.md
+  [ "$status" -eq 3 ]
 }
 
 @test "arguments reach the script unsplit" {
@@ -56,8 +62,11 @@ _probe() {
   local entries launcher name
   entries=$(sed -n 's/^ *entry: //p' "${REPO}/.pre-commit-hooks.yaml")
   [ "$entries" != "" ]
+  [ "$(grep -c . <<<"$entries")" -eq "$(grep -c '^- ' "${REPO}/.pre-commit-hooks.yaml")" ]
   while read -r launcher name; do
+    [ "$launcher" = _meta/hooks/launch ]
     [ -x "${REPO}/${launcher}" ]
+    [ -f "${REPO}/bin/.local/bin/${name}" ]
     [ -x "${REPO}/bin/.local/bin/${name}" ]
   done <<<"$entries"
 }
