@@ -16,7 +16,8 @@ Approved by the user on 2026-12-05.
    - A WHY is checked to be true before it moves: the `site-alisp` pass of 2026-12-05 met a comment justifying an `!important` by the wrong cause, repeated in a tracking note.
    - Before a deletion it checks that nothing reads the comment.
    - The user validates the table of fates, then the skill applies it.
-   - Where the tree comparison does not hold, it compares compiled output or runs the suite, else it reports the change as unproven.
+   - `identical` does not settle a cleanup on its own: the skill also runs the project's test suite when there is one, or compares compiled output (accepted by the user on 2026-12-05, the review of `--verify` that day having found several false `identical`).
+   - Where the tree comparison does not hold, those checks are what is left, and without either it reports the change as unproven.
 3. A `PreToolUse` hook on added lines, on the model of `prose-lint-pretool.sh`.
    It waits for two real triage passes in which the detector missed no comment and reported no non-comment.
 
