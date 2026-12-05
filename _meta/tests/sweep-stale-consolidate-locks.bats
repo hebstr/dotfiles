@@ -53,10 +53,12 @@ log_contents() {
   cat "$TMPHOME/.claude/logs/dream-sweeper.log" 2>/dev/null
 }
 
-@test "exits 0 and creates the log dir" {
+@test "with no lock, exits 0 silently, creates the log dir and logs nothing" {
   run_hook
   [ "$status" -eq 0 ]
+  [ -z "$output" ]
   [ -d "$TMPHOME/.claude/logs" ]
+  [ ! -e "$TMPHOME/.claude/logs/dream-sweeper.log" ]
 }
 
 @test "removes a lock held by a dead PID" {
@@ -68,11 +70,13 @@ log_contents() {
   [[ "$(log_contents)" == *stale* ]]
 }
 
-@test "removes a lock with empty content" {
+@test "removes a lock with empty content and logs its project and lock date" {
   make_lock ""
+  touch -d '2020-01-02 03:04:05' "$LOCK"
   run_hook
   [ "$status" -eq 0 ]
   [ ! -e "$LOCK" ]
+  [[ "$(log_contents)" == *" removed $PROJECT (pid=empty, stale, locked since 2020-01-02 03:04:05)" ]]
 }
 
 @test "removes a lock with non-numeric content" {
@@ -99,6 +103,18 @@ log_contents() {
   [ -e "$LOCK" ]
 }
 
+@test "sweeps a later project after keeping a live holder's lock" {
+  later_dir="$TMPHOME/.claude/projects/-z-later/memory"
+  mkdir -p "$later_dir"
+  : >"$later_dir/.consolidate-lock"
+  spawn_live
+  make_lock "$LIVE_PID"
+  run_hook
+  [ "$status" -eq 0 ]
+  [ -e "$LOCK" ]
+  [ ! -e "$later_dir/.consolidate-lock" ]
+}
+
 @test "removes a lock whose live PID is a recycled one (process started after the lock)" {
   spawn_live
   make_lock "$LIVE_PID"
@@ -117,16 +133,16 @@ log_contents() {
   run_hook_stubbed
   [ "$status" -eq 0 ]
   [ -e "$LOCK" ]
-  [[ "$(log_contents)" != *"$PROJECT"* ]]
+  [ ! -e "$TMPHOME/.claude/logs/dream-sweeper.log" ]
 }
 
 @test "keeps a live lock when the holder's start time cannot be read" {
   stub_failing ps
   spawn_live
   make_lock "$LIVE_PID"
-  touch -d '1 hour ago' "$LOCK"
+  touch -d '2 days ago' "$LOCK"
   run_hook_stubbed
   [ "$status" -eq 0 ]
   [ -e "$LOCK" ]
-  [[ "$(log_contents)" != *"$PROJECT"* ]]
+  [ ! -e "$TMPHOME/.claude/logs/dream-sweeper.log" ]
 }
