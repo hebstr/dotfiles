@@ -191,16 +191,33 @@ _staged_noise() {
   [[ "$output" != *$'\n  out/fig1.docx\n'* ]]
 }
 
-@test "type with no out-textconv attribute: exit 1, file listed" {
+@test "type with no out-textconv attribute: exit 1, only that file listed" {
+  _docx out/a.docx
+  _docx out/table.xlsx
+  _commit
+  _docx out/a.docx --stamp 2027-01-01T00:00:00Z
+  _docx out/table.xlsx --stamp 2027-01-01T00:00:00Z
+  git add -A
+
+  run -1 "$SCRIPT" out/a.docx out/table.xlsx
+  [[ "$output" == *"not routed through the out-textconv diff driver"* ]]
+  [[ "$output" == *$'\n  out/table.xlsx\n'* ]]
+  [[ "$output" != *"out/a.docx"* ]]
+  [[ "$output" == *"and git add it"* ]]
+}
+
+@test "an out-textconv mapping counts only once staged" {
   _docx out/table.xlsx
   _commit
   _docx out/table.xlsx --stamp 2027-01-01T00:00:00Z
   git add out/table.xlsx
+  echo '*.xlsx diff=out-textconv' >>.gitattributes
 
   run -1 "$SCRIPT" out/table.xlsx
-  [[ "$output" == *"not routed through the out-textconv diff driver"* ]]
-  [[ "$output" == *$'\n  out/table.xlsx\n'* ]]
-  [[ "$output" == *"and git add it"* ]]
+  [[ "$output" == *"not routed through"* ]]
+  git add .gitattributes
+  run -1 "$SCRIPT" out/table.xlsx
+  [[ "$output" == *"write metadata"* ]]
 }
 
 # ─── exit 0: real changes and untouched cases pass ──────────────────────────
@@ -241,6 +258,16 @@ _staged_noise() {
   git add out/2027-01-01_report.docx
 
   run -0 "$SCRIPT" out/2027-01-01_report.docx
+}
+
+@test "added file of a type with no out-textconv attribute: exit 0, no output" {
+  _docx out/a.docx
+  _commit
+  _docx out/new.xlsx
+  git add out/new.xlsx
+
+  run -0 "$SCRIPT" out/new.xlsx
+  [ "$output" = "" ]
 }
 
 @test "metadata-only rewrite left unstaged: exit 0" {
@@ -285,12 +312,15 @@ To drop these rewrites (a file re-rendered since staging is only unstaged):
   metadata-only --restore" ]
 }
 
-@test "failure message: the restore command runs as printed, script off the PATH" {
+@test "failure message: another copy on the PATH, the restore command runs the script that refused" {
   _clone "${BATS_TEST_TMPDIR}/hook clone"
   _staged_noise
+  mkdir "${BATS_TEST_TMPDIR}/other"
+  printf '%s\n' '#!/bin/sh' 'echo other copy' >"${BATS_TEST_TMPDIR}/other/metadata-only"
+  chmod +x "${BATS_TEST_TMPDIR}/other/metadata-only"
 
-  run -1 "${BATS_TEST_TMPDIR}/hook clone/bin/.local/bin/metadata-only" out/a.docx
-  run -0 bash -c "${lines[-1]}"
+  PATH="${BATS_TEST_TMPDIR}/other:${PATH}" run -1 "${BATS_TEST_TMPDIR}/hook clone/bin/.local/bin/metadata-only" out/a.docx
+  PATH="${BATS_TEST_TMPDIR}/other:${PATH}" run -0 bash -c "${lines[-1]}"
   [ "$output" = "restored  out/a.docx" ]
 }
 
@@ -302,6 +332,11 @@ To drop these rewrites (a file re-rendered since staging is only unstaged):
 
   run -1 "$SCRIPT" out/a.docx
   [[ "$output" == "1 staged output changed only in write metadata"* ]]
+}
+
+@test "failure message: the manifest runs the hook in one batch, so it prints once" {
+  run -0 sed -n '/^- id: metadata-only$/,/^- id: /p' "${BATS_TEST_DIRNAME}/../../.pre-commit-hooks.yaml"
+  [[ "$output" == *$'\n  require_serial: true'* ]]
 }
 
 _install_hook() {
@@ -339,14 +374,14 @@ _install_hook() {
 
 # ─── --restore ──────────────────────────────────────────────────────────────
 
-@test "--restore restores a path with spaces from HEAD and reports it" {
-  _docx "out dir/a b.docx"
+@test "--restore restores a path with spaces and accents from HEAD and reports it" {
+  _docx "out dir/é b.docx"
   _commit
-  _docx "out dir/a b.docx" --stamp 2027-01-01T00:00:00Z
+  _docx "out dir/é b.docx" --stamp 2027-01-01T00:00:00Z
   git add -A
 
   run -0 "$SCRIPT" --restore
-  [ "$output" = "restored  out dir/a b.docx" ]
+  [ "$output" = "restored  out dir/é b.docx" ]
   run -0 git status --porcelain -- "out dir"
   [ "$output" = "" ]
 }
@@ -419,9 +454,11 @@ _install_hook() {
 }
 
 @test "--restore leaves a file not routed through out-textconv alone" {
+  git config diff.blind.textconv true
+  echo '*.xlsx diff=blind' >>.gitattributes
   _docx out/table.xlsx
   _commit
-  _docx out/table.xlsx --stamp 2027-01-01T00:00:00Z
+  _docx out/table.xlsx --body "Age median 65"
   git add out/table.xlsx
 
   run -0 "$SCRIPT" --restore
@@ -466,6 +503,14 @@ _install_hook() {
 
   run -1 "$SCRIPT" out/a.docx
   [[ "$output" == *$'\n  out/a.docx\n'* ]]
+}
+
+@test "a configured external diff does not replace the patch" {
+  git config --file "$GIT_CONFIG_GLOBAL" diff.external echo
+  _staged_noise
+
+  run -1 "$SCRIPT" out/a.docx
+  [[ "$output" == *"write metadata"* ]]
 }
 
 @test "called through a symlink: the driver is found beside the real script" {
