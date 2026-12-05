@@ -136,6 +136,9 @@ That step of the skill goes once the hook is built or dropped.
 - 2026-12-05, `dotfiles`, `claude/.claude/hooks`: 6 files read, 3 of them flagged for candidates and 3 reported unreliable.
   No comment missed, in the unreliable files or elsewhere, and no non-comment reported.
   `git-write-guard.jq` was not analysed, jq being no language the detector knows.
+- 2026-12-05, `R-hebstr`, `R/`: 8 files read, all of them flagged for candidates and none reported unreliable.
+  No comment missed and no non-comment reported.
+  One detector defect, not repaired during the pass: the two `usethis namespace` block markers of the package documentation file, R comments that `usethis` reads, were listed as candidates.
 
 ## Open points
 
