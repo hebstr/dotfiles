@@ -10,11 +10,11 @@ for lock in "$HOME"/.claude/projects/*/memory/.consolidate-lock; do
   pid=$(tr -d '[:space:]' <"$lock" 2>/dev/null)
   reason="stale"
   if [ "$pid" != "" ] && kill -0 "$pid" 2>/dev/null; then
-    # PID-reuse guard: a live PID whose process started after the lock was
-    # written is a recycled PID, not the original holder. /proc/<pid> mtime is
-    # the process start time; keep the lock only when the holder predates it
-    # (or when either timestamp can't be read, to avoid dropping a live lock).
-    proc_start=$(stat -c %Y "/proc/$pid" 2>/dev/null)
+    started=$(LC_ALL=C TZ=UTC0 ps -o lstart= -p "$pid" 2>/dev/null)
+    proc_start=""
+    if [ "$started" != "" ]; then
+      proc_start=$(date -u -d "$started" +%s 2>/dev/null)
+    fi
     lock_mtime=$(stat -c %Y "$lock" 2>/dev/null)
     if [ "$proc_start" = "" ] || [ "$lock_mtime" = "" ] || [ "$proc_start" -le "$lock_mtime" ]; then
       continue

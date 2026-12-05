@@ -36,13 +36,13 @@ run_hook() {
   run env HOME="$TMPHOME" /bin/bash "$SCRIPT"
 }
 
-# The PID-reuse guard reads two timestamps through stat; a stat that always
-# fails is the only way to reach the branch that keeps the lock when neither
-# can be read.
-stub_failing_stat() {
+# The PID-reuse guard reads the holder's start through ps and the lock's mtime
+# through stat; a command that always fails is the only way to reach the branch
+# that keeps the lock when one of them cannot be read.
+stub_failing() {
   STUBS=$(mktemp -d)
-  printf '%s\n' '#!/usr/bin/env bash' 'exit 1' >"$STUBS/stat"
-  chmod +x "$STUBS/stat"
+  printf '%s\n' '#!/usr/bin/env bash' 'exit 1' >"$STUBS/$1"
+  chmod +x "$STUBS/$1"
 }
 
 run_hook_stubbed() {
@@ -90,6 +90,15 @@ log_contents() {
   [ -e "$LOCK" ]
 }
 
+@test "keeps a live holder's lock when the hook runs seconds after it was taken" {
+  spawn_live
+  make_lock "$LIVE_PID"
+  sleep 3
+  run_hook
+  [ "$status" -eq 0 ]
+  [ -e "$LOCK" ]
+}
+
 @test "removes a lock whose live PID is a recycled one (process started after the lock)" {
   spawn_live
   make_lock "$LIVE_PID"
@@ -100,8 +109,19 @@ log_contents() {
   [[ "$(log_contents)" == *recycled* ]]
 }
 
-@test "keeps a live lock when neither timestamp can be read" {
-  stub_failing_stat
+@test "keeps a live lock when its mtime cannot be read" {
+  stub_failing stat
+  spawn_live
+  make_lock "$LIVE_PID"
+  touch -d '1 hour ago' "$LOCK"
+  run_hook_stubbed
+  [ "$status" -eq 0 ]
+  [ -e "$LOCK" ]
+  [[ "$(log_contents)" != *"$PROJECT"* ]]
+}
+
+@test "keeps a live lock when the holder's start time cannot be read" {
+  stub_failing ps
   spawn_live
   make_lock "$LIVE_PID"
   touch -d '1 hour ago' "$LOCK"
