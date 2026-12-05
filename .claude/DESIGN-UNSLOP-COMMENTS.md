@@ -1,19 +1,15 @@
 # DESIGN-UNSLOP-COMMENTS.md
 
 Design note on automating the "no comments in code" discipline of `claude/.claude/rules/code.md`, section "Comments and code text", decided 2026-12-05.
-Nothing is implemented.
+Step 1 is implemented, steps 2 and 3 are not.
+The docstring of `bin/.local/bin/comment-lint.py` and `_meta/tests/comment-lint.bats` are the authority on what the detector reports; this note holds what they cannot.
 
 ## A detector, then a skill, then a hook on new writes
 
 Approved by the user on 2026-12-05.
 
-1. `bin/.local/bin/comment-lint.py`, a `uv run --script` file pinning `tree-sitter-language-pack==1.29.0`, with bats tests in `_meta/tests/` that include the trap cases listed below.
-   - It reports each comment as allowed or candidate.
-   - The allowed list is closed and mirrors `rules/code.md`: section headers, API documentation, lines a tool reads.
-     A form it does not know is a candidate, a wrong candidate costing one triage decision where a wrong allowance is silent.
-   - It names the files it could not analyse reliably (parse error, unknown language).
-   - The language comes from the extension, then from the shebang.
-   - A verify mode compares the syntax tree without its comments, before and after.
+1. The detector, `bin/.local/bin/comment-lint.py`.
+   Its list of allowed forms is closed: a form it does not know is a candidate, a wrong candidate costing one triage decision where a wrong allowance is silent.
 2. A skill, `unslop-comments`, user-invocable only, on the model of `prune`.
    - It takes the inventory from the detector and reads each flagged file whole.
    - Each candidate gets a fate: deletion, tracking note, rule, or a fix of the code.
@@ -24,12 +20,40 @@ Approved by the user on 2026-12-05.
 3. A `PreToolUse` hook on added lines, on the model of `prose-lint-pretool.sh`.
    It waits for two real triage passes in which the detector missed no comment and reported no non-comment.
 
-## The default scope
+## Allowed forms the user ruled on 2026-12-05
 
-- Configuration files (YAML, TOML, JSONC) are out, and inventoried when named.
-- In a `.qmd`, executable chunks and raw blocks such as `{=typst}` count, display-only code blocks do not.
-- Vendored trees (`_extensions/` in a consuming project, `node_modules`, `rv`, `.venv`, `dotfiles/agents/`) are out, and scanned when named.
-- `.bats` suites are out, the debt staying closed (`feedback_bats_comment_carve_out`).
+- A section header is a titled trailing rule, a three-line banner or a bare rule.
+- LuaLS `---` and JSDoc `/**` blocks are API documentation only when code follows at once.
+- A comment above a shell function is not API documentation, those of `dotfiles` being mostly whys.
+- The block touching the shebang of a shell script is API documentation, the counterpart of a module docstring.
+  The accepted cost: a WHY placed in it, as in a docstring, is never reported.
+
+## Choices the code cannot explain
+
+- In CSS `//` opens no comment, though the grammar returns it as `js_comment`.
+- `# jarl-ignore` counts only on its own line, Jarl reporting a trailing one as misplaced.
+- The directive spellings were checked on 2026-12-05 against each tool's documentation, or against the installed Quarto, SQLFluff and TypeScript sources.
+  `# fmt: table` (Air) and `yaml-language-server-disable` joined the ruled list as further forms of tools already in it.
+- Comments of a `.qmd` front matter count, an omission being silent.
+- `--verify` also requires every shebang, directive, API documentation and shell file header comment to survive: removing `#| echo: false` or `#' @export` leaves the tree identical and changes the behaviour.
+- `--verify` keeps whitespace verbatim in nodes whose type names a string-like thing, because grammars leave part of a string or of a YAML block scalar outside any child node.
+- `--verify` compares the text around `.qmd` chunks byte for byte, so removing a whole chunk reads as a difference.
+- `.bats` suites are out of a directory walk, the debt staying closed (`feedback_bats_comment_carve_out`).
+- A source repository carries its product in `_extensions/<name>/`, which is therefore scanned, while `_extensions/<owner>/<name>/` is an installed copy.
+  A copy installed without its owner level, as `site-alisp/_extensions/hebstr-template`, is scanned too.
+- A named directory in which git lists nothing is walked, so that an ignored tree is scanned when named.
+
+## What the grammars cannot parse
+
+Observed on 2026-12-05 over `dotfiles` and the repositories under `~/Documents/{packages,services}`:
+
+- the bash grammar fails on scripts that `bash -n` accepts, among them `llama-session`, `word-render`, `commit-stale.sh`, `git-write-guard.sh`, `inject-project-context.sh` and the `handoff` skill's `tail.sh`, `((10#$x > y))` being one trigger;
+- the SCSS grammar fails on the `hebstr` themes;
+- the Typst grammar fails on files of `hebstr-template`;
+- the CSS grammar fails on the Obsidian `Minimal` theme and on the minified Bootstrap of `collab-comments`.
+
+For such a file the inventory exits 2 and `--verify` answers unproven.
+The skill falls back as step 2 says, and the hook of step 3 has to decide what exit 2 means.
 
 ## The name is `unslop-comments`
 
@@ -46,11 +70,9 @@ A deterministic check is the first route of `rules/claude-files.md`, section "Wh
 
 ## Measurements of 2026-12-05 chose tree-sitter
 
-The tracked files measured are those of `dotfiles` and of the repositories under `~/Documents/{des,packages,services,m2}`, the tree comparison leaving out their vendored `_extensions/`.
+The tracked files measured are those of `dotfiles` and of the repositories under `~/Documents/{des,packages,services,m2}`.
 The trap cases ran on Pygments 2.17.2 (system) and 2.21.0, the tracked files on 2.21.0.
-The corpus and the probe scripts are not in the repository: the corpus is to be rebuilt from the cases below.
-
-The trap cases, each real comment and each lookalike carrying its own marker: shell expansions (`${v#x}`, `${#a[@]}`, `$#`), heredocs, comments inside `$(…)` and backticks, strings and raw strings holding the marker, URLs, template and regex literals in JS, nested block comments in Rust and Typst, long brackets in Lua, dollar quoting in SQL, `url(...)` in CSS, POD and `s#a#b#` in Perl, YAML block scalars.
+The trap corpus section of `_meta/tests/comment-lint.bats` was rebuilt from the measured cases and holds others the table does not cover: JSONC, TypeScript and the arithmetic base prefix, which Pygments reports as a comment.
 
 ```
 | Case | tree-sitter-language-pack 1.29.0 | Pygments |
@@ -61,17 +83,6 @@ The trap cases, each real comment and each lookalike carrying its own marker: sh
 | tracked Lua, 387 files | no parse error | 2853 comment lines fewer |
 | tracked SCSS, 61 files | parse errors in 58, 2 comment lines missed | 48 comment lines fewer |
 ```
-
-The tracked files include vendored copies of the `hebstr` extensions.
-In tracked bash, Pygments also reports the arithmetic base prefix of `((10#$x > y))` as a comment, a trap case to add to the corpus.
-
-Comment node types are not uniform: SQL block comments are `marginalia`, Perl documentation is `pod`, the others hold `comment` in their name.
-A filter on `comment` alone misses every SQL `/* */` block.
-
-Removing every comment node left the tree identical in the R, bash, Python and YAML files tried.
-It did not on 31 of 66 `.bats` suites, and each SCSS file tried parsed with errors.
-
-The `markdown` grammar returns each fenced block of a `.qmd` with its info string, including one nested in a callout, which separates `{r}` and `{=typst}` from a display `r` block.
 
 The dependency costs a download of compiled grammar libraries into `~/.cache/tree-sitter-language-pack` on first use, and about 0.1 s per call offline against 0.03 s for the system Pygments.
 
@@ -86,7 +97,7 @@ The inventory's completeness cannot be checked, and it allows neither the hook n
 Its `scan` subcommand is a read-only inventory in JSONL.
 Judged from its source at 3.12.2, never run, the auto mode classifier having refused a sandboxed execution:
 
-- SQL declares the node `comment` alone, so `marginalia` blocks would be missed (inferred);
+- SQL declares the node `comment` alone, so SQL block comments (`marginalia` nodes) would be missed (inferred);
 - no parse error test was found;
 - the language comes from the file name, never from a shebang;
 - neither Typst nor `.qmd` chunks were found.
@@ -109,10 +120,9 @@ The rule exists and the pass was still asked for by hand.
 
 - Not tested: that every comment tree-sitter misses comes with a parse error.
   The skill can recover by reading, the hook cannot, hence its condition.
-- Not tested: JSONC, comments in a `.qmd` YAML front matter, and the hook's behaviour when the first use finds no network.
-- The exact shape of a section header is not decided.
-  Shapes seen in `dotfiles`: `### X ----`, `// X ----`, `# ---- X ----`.
-- Whether LuaLS `---` blocks, JSDoc `/**` blocks and shell function headers count as API documentation is not decided.
-- The list of tool-read directives is to be written with the detector.
+- Not tested: the hook's behaviour when the first use finds no network.
+- Perl POD is reported as a candidate, no ruling covering it.
+- Tracked `.luals/` stubs and rendered `*_files/libs/` trees are not in the vendored list, so they are scanned and hold many candidates in `quarto-hebstr-doc` and `collab-comments`.
+- Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.
 - Whether the "No comments in code" line of `CLAUDE.md` goes once the hook exists is not decided.
 - A `prek` hook over whole repositories is out of scope: the existing stock would block commits.
