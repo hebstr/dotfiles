@@ -345,6 +345,16 @@ slept() {
   [[ $(reason) == *peer-two* ]]
 }
 
+@test "denies again for the same peer in a second repository" {
+  listing "p1 peer-one $REPO"
+  journal p1 "$OTHER/x"
+  run_hook "$(file_call Write "$REPO/a.txt")"
+  denied
+  run_hook "$(file_call Write "$OTHER/a.txt")"
+  denied
+  [[ $(reason) == *peer-one* ]]
+}
+
 @test "resolves a link and a directory that does not exist yet" {
   mkdir -p "$REPO/memory"
   ln -s "$REPO/memory" "$WORK/linked"
@@ -490,6 +500,17 @@ slept() {
   run_hook "$(file_call Write "$REPO/a.txt")"
   passed
   slept 0
+}
+
+@test "asks for the listing as JSON and for the user's prek by exact name" {
+  listing "p1 peer-one $REPO"
+  prek_in "$REPO"
+  run_hook "$(file_call Write "$REPO/a.txt")"
+  denied
+  [ "$(<"$CALLS")" = "agents --json" ]
+  run_hook "$(file_call Write "$REPO/a.txt")"
+  passed
+  [ "$(sort -u "$LOOKUPS")" = "-x -u $EUID prek" ]
 }
 
 @test "exits 0 on malformed input or an unsafe session id" {
