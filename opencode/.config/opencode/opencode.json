@@ -715,6 +715,11 @@
     },
     {
       "action": "skill",
+      "resource": "slide",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
       "resource": "sweep",
       "effect": "ask"
     },
@@ -726,6 +731,11 @@
     {
       "action": "skill",
       "resource": "typst-review",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "unslop-comments",
       "effect": "ask"
     },
     {
