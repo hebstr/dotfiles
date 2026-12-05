@@ -57,9 +57,8 @@ The consuming project keeps its `.gitattributes`, and a third party needs `uv`.
 
 1. Done 2026-12-04: `prose-lint` and `shellharden` in their portable form in every consumer.
    The `dotfiles` block sits above the others, so that `prose-lint` still runs before `panache-format`.
-2. `metadata-only`, `panache` and `pyrefly`.
-   Done when no project config or scaffold names one of them in a `repo = "local"` hook, each moved project carries its tool config and passes `prek run --all-files`, and the `render.yml` of `quarto-hebstr-doc` skips no hook.
-   Open on one count: `prek run --all-files` fails in `md-nesrine` on `jarl-check` (`undesirable_operator` in `lib/out_helpers.R`) and in `py-edscrib` on `pyrefly-check` (its `.venv/bin/python3` dangles), both failures predating the move.
+2. Done 2026-12-05: `metadata-only`, `panache` and `pyrefly`, with `py-edscrib` set aside as dormant (user, 2026-12-05).
+   `prek run --all-files` fails there on `pyrefly-check`, its `.venv/bin/python3` dangling since before the move.
 
 ## Rejected routes
 
