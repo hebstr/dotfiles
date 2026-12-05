@@ -575,7 +575,6 @@
         "ignore": "ignore",
         ".prekignore": "ignore",
         ".stignore": "ignore",
-        "**/dotfiles/bin/.local/bin/*": "shellscript",
     },
 
 // EXCLUSIONS DE FICHIERS ------------------------------------------------------

@@ -70,7 +70,6 @@
 
   "files.associations": {
     ".*ignore": "ignore",
-    "**/dotfiles/bin/.local/bin/*": "shellscript",
     "**/.blerc": "shellscript",
     "*.bats": "shellscript",
     "renv.lock": "json",
