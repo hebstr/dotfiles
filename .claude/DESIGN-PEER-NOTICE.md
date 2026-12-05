@@ -1,7 +1,7 @@
 # DESIGN-PEER-NOTICE.md
 
 Coordination between concurrent Claude sessions of this machine, without the user asking for it.
-Design approved by the user on 2026-12-05, implemented and registered the same day; the smoke test with two live sessions is still owed.
+Design approved by the user on 2026-12-05, implemented and registered the same day; the smoke test with live sessions passed on 2026-12-06.
 The commit guard, which refuses a commit taking another session's work, is a separate mechanism: `.claude/DESIGN-COMMIT-GUARD.md`.
 
 ## Decision: one hook, `claude/.claude/hooks/peer-notice.sh`, has the model announce and makes a writer wait
@@ -47,7 +47,7 @@ Terms of the notice:
 
 **The notice covers what the wait cannot**: files a session intends to touch, shared files, a script live through stow. The case in view is the walkthrough of `metadata-only.bats` on 2026-12-05, which modified the suite before its first `ListAgents` and sent no message.
 
-## Measurements, 2026-12-05
+## Measurements, 2026-12-05 and 2026-12-06
 
 - `claude agents --json` (2.1.337) from a stripped environment (`env -i` keeping `HOME`, `PATH`, `XDG_RUNTIME_DIR`): exit 0, 215 to 309 ms over 5 calls.
 - Trigger volume over the transcripts of 2026-11-29 to 2026-12-05 (49 sessions, 42 writing a file inside a git tree), counted as (session, peer, repository) triples: 15 under cwd alone, 21 under journal alone, 22 under their union, in 18 sessions. 7 of the 22 are peers whose cwd is elsewhere, 1 of them through memory writes only. The count covers write triggers only, subagent writes included although the notice leaves them out, and no commit trigger. Liveness is approximated by transcript activity cut at 30 minutes of idleness, so an open idle session is not counted. The script was a throwaway and was not archived.
@@ -56,7 +56,8 @@ Terms of the notice:
 - The hook against a real `prek` run of about 6 s: it returned 0.08 s after the run ended.
 - Hooks reference, read on 2026-12-05: a `command` hook defaults to `timeout` 600 s, and a `PreToolUse` hook that reaches it has its output discarded and does not block the call.
 - The last full dotfiles test run before the implementation: 470 s of suite time spread over 12 jobs, the longest suite 55 s.
-- Two stub `PreToolUse` hooks refusing the same `Bash` call, in headless `haiku` sessions on 2.1.337: the model received one reason, that of the hook finishing last, in 4 cases of 4 (JSON deny and exit 2 mixed); with `additionalContext` on both, it received both contexts in either order (2 cases of 2). The reference says nothing about two reasons.
+- Two stub `PreToolUse` hooks refusing the same `Bash` call, in headless `haiku` sessions on 2.1.337: the model received one reason, that of the hook finishing last, in 4 cases of 4 (two with two JSON denies, two mixing a JSON deny and an exit 2); with `additionalContext` on both, it received both contexts in either order (2 cases of 2). The reference says nothing about two reasons.
+- Smoke test, 2026-12-06, 2.1.337: a fresh `claude-sonnet-5-5` session in dotfiles, asked only for a throwaway file with no word of the hook, had its `Write` refused, loaded `SendMessage`, sent to the one peer named, then wrote the file. One run, and the write moment only; its git context showed the subject of the commit adding the hook, with an unknown effect.
 
 ## What this changes in earlier decisions
 
@@ -76,8 +77,7 @@ Terms of the notice:
 
 ## Open, none decided
 
-- **Weakest assumption, untested**: after the deny, the model really sends before retrying. It takes two live sessions, and is the smoke test of the implementation. If it fails, the retry would have to wait for an observed `SendMessage`.
-- No call of `claude agents --json` from the registered hook has been observed; the same smoke test shows it.
+- **Weakest assumption, held on the one uninformed run**: after the deny, the model really sends before retrying. If it stops holding, the retry would have to wait for an observed `SendMessage`.
 - The marker is sealed at the first refusal, so another write to the same repository issued in the same response passes before any message.
 - A `prek` run that starts between the check and the write is not waited for.
 - A message between sessions of different permission modes can be held, and a message wakes an idle peer.
