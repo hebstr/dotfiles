@@ -74,6 +74,7 @@ Terms of the notice:
 - **A line in `CLAUDE.md`**: it fails the routing test of `rules/claude-files.md`.
 - **The notice inside `inject-rules.sh` or `git-write-guard.sh`**: the first delivers rules files, and the second has a `--verdict` mode the commit gate calls, where a new refusal would have to stay silent.
 - **The hook sending the message itself**: no documented way was found, in a partial read of the hooks reference.
+- **Not waiting on a stopped `prek`** (`pgrep -r D,R,S`): a suspended run is still mid-run, and a write let through would be there when it resumes. `pgrep -x` matches a stopped process (measured 2026-12-06 on a `sleep`), so a write waits it out, up to the harness timeout, with nothing saying why.
 
 ## Open, none decided
 
@@ -82,4 +83,5 @@ Terms of the notice:
 - A `prek` run that starts between the check and the write is not waited for.
 - A message between sessions of different permission modes can be held, and a message wakes an idle peer.
 - Writes made through Bash are seen by neither mechanism.
+- The notice puts no cap on its file list and places the instruction after it: past 10,000 characters the `additionalContext` copy reaches the model as a 2,000-character preview, without the instruction. The largest write journal held 33 distinct paths on 2026-12-06.
 - A journaled file that git ignores (the dotfiles `.claude/DEFERRED.md`) is never in a peer's file list, git not telling whether it is modified; the peer is still named.
