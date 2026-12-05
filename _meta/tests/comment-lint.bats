@@ -801,6 +801,116 @@ OUT
   [ "$output" = 'repo/skip/a.py:1: candidate: # ignored' ]
 }
 
+@test "a gitlink folder git cannot list is walked, empty or not" {
+  git init -q repo
+  mkdir repo/empty repo/full
+  git -C repo update-index --add --cacheinfo 160000,0123456789012345678901234567890123456789,empty
+  git -C repo update-index --add --cacheinfo 160000,0123456789012345678901234567890123456789,full
+  _file repo/full/a.py <<<'# NC'
+  run --separate-stderr timeout 30 "$SCRIPT" repo
+  [ "$status" -eq 1 ]
+  [ "$output" = 'repo/full/a.py:1: candidate: # NC' ]
+}
+
+@test "a lua --- comment before a block closer documents nothing" {
+  _file a.lua <<'FIXTURE'
+while x do
+  --- NC
+end
+if a then
+  --- NC
+elseif b then
+  --- NC
+else
+  c()
+end
+repeat
+  --- NC
+until g
+--- RC
+function endless() end
+--- RC
+elsewhere()
+FIXTURE
+  _lint a.lua
+  _expect <<'EXPECTED'
+a.lua:2: candidate: --- NC
+a.lua:5: candidate: --- NC
+a.lua:7: candidate: --- NC
+a.lua:12: candidate: --- NC
+a.lua:14: allowed (api doc): --- RC
+a.lua:16: allowed (api doc): --- RC
+EXPECTED
+}
+
+@test "qmd: a chunk opening outside every code block is unreliable" {
+  _file div.qmd <<'FIXTURE'
+<div>
+```{r}
+# unread
+```
+</div>
+FIXTURE
+  _file list.qmd <<'FIXTURE'
+Term
+:   def
+
+    ```{r}
+    # unread
+    ```
+FIXTURE
+  _file shown.qmd <<'FIXTURE'
+````markdown
+```{r}
+```
+````
+FIXTURE
+  _lint div.qmd list.qmd shown.qmd
+  [ "$status" -eq 2 ]
+  [[ $stderr == *"div.qmd: chunk left unread at line 2"* ]]
+  [[ $stderr == *"list.qmd: chunk left unread at line 4"* ]]
+  [[ $stderr != *"shown.qmd"* ]]
+}
+
+@test "python: prose after type: is no directive" {
+  _file a.py <<'FIXTURE'
+# type: the kind of study
+x = []  # type: list[int]
+# type: ignore
+# type: (int) -> str
+FIXTURE
+  _lint a.py
+  _expect <<'EXPECTED'
+a.py:1: candidate: # type: the kind of study
+a.py:2: allowed (directive): # type: list[int]
+a.py:3: allowed (directive): # type: ignore
+a.py:4: allowed (directive): # type: (int) -> str
+EXPECTED
+}
+
+@test "qmd: chunk options count only at the top of a chunk" {
+  _file a.qmd <<'FIXTURE'
+```{r}
+#| label: a
+#| eval: false
+x <- 1
+#| NC
+```
+
+```{python}
+
+#| NC
+```
+FIXTURE
+  _lint a.qmd
+  _expect <<'EXPECTED'
+a.qmd:2: allowed (directive): #| label: a
+a.qmd:3: allowed (directive): #| eval: false
+a.qmd:5: candidate: #| NC
+a.qmd:10: candidate: #| NC
+EXPECTED
+}
+
 @test "dotfiles/agents is vendored, and scanned when named" {
   export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
   export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -858,6 +968,60 @@ _pair() {
   [ "$status" -eq 1 ]
 }
 
+@test "verify: the blank lines a yaml keep scalar holds are code" {
+  _pair yaml 'a: |+\n  x\n# k\n\nb: 1\n' 'a: |+\n  x\n\nb: 1\n'
+  [ "$status" -eq 1 ]
+  _pair yaml 'a: >+\n  x\n\nb: 1\n' 'a: >+\n  x\nb: 1\n'
+  [ "$status" -eq 1 ]
+  _pair yaml 'a: |+\n  x\n# k\nb: 1\n' 'a: |+\n  x\nb: 1\n'
+  [ "$status" -eq 0 ]
+  _pair yaml 'a: |\n  x\n# k\n\nb: 1\n' 'a: |\n  x\n\nb: 1\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: whitespace between typst markup or math nodes is code" {
+  _pair typ '$ x $\n' '$x$\n'
+  [ "$status" -eq 1 ]
+  _pair typ '*a* *b*\n' '*a**b*\n'
+  [ "$status" -eq 1 ]
+  _pair typ 'see $x$\n' 'see$x$\n'
+  [ "$status" -eq 1 ]
+  _pair typ 'a #emph[b]\n' 'a#emph[b]\n'
+  [ "$status" -eq 1 ]
+  _pair typ '// h\na // c\n// d\nb /* e */ *c*\n#f(\n  // g\n  x,\n)\n// i\n' 'a\nb  *c*\n#f(\n  x,\n)\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: whitespace an f-string prints is code" {
+  _pair py "f'{n: d}'\n" "f'{n:d}'\n"
+  [ "$status" -eq 1 ]
+  _pair py "f'{n:{w} d}'\n" "f'{n:{w}d}'\n"
+  [ "$status" -eq 1 ]
+  _pair py "f'{a=}'\n" "f'{a = }'\n"
+  [ "$status" -eq 1 ]
+  _pair py "f'{a + b=}'\n" "f'{a+b=}'\n"
+  [ "$status" -eq 1 ]
+  _pair py "f'{ a }'  # c\n" "f'{a}'\n"
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: a blank perl transliteration list is code" {
+  _pair pl 'tr/a/ /;\n' 'tr/a//;\n'
+  [ "$status" -eq 1 ]
+  _pair pl 'y/a/ /;\n' 'y/a//;\n'
+  [ "$status" -eq 1 ]
+  _pair pl 'tr/a/ /; # c\n' 'tr/a/ /;\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: a change of line endings is reported" {
+  _pair sh 'echo a\nif true; then\n  b\nfi\n' 'echo a\r\nif true; then\r\n  b\r\nfi\r\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: the line endings changed"* ]]
+  _pair sh 'echo a # c\r\n' 'echo a\r\n'
+  [ "$status" -eq 0 ]
+}
+
 @test "verify: a python dedent is code" {
   _pair py 'if a:\n    b()\n    c()\n' 'if a:\n    b()\nc()\n'
   [ "$status" -eq 1 ]
@@ -873,6 +1037,58 @@ _pair() {
   [ "$status" -eq 1 ]
   [[ $output == *"removed or edited (1): # shellcheck disable=SC2086"* ]]
   _pair R "#' @export\nf <- 1\n" 'f <- 1\n'
+  [ "$status" -eq 1 ]
+}
+
+@test "verify: a moved directive or api doc is reported" {
+  _pair sh '# shellcheck disable=SC2086\necho $a\necho $b\n' 'echo $a\n# shellcheck disable=SC2086\necho $b\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: moved (1): # shellcheck disable=SC2086"* ]]
+  _pair py 'x = 1  # noqa\ny = 2\n' 'x = 1\n# noqa\ny = 2\n'
+  [ "$status" -eq 1 ]
+  _pair R "#' @export\nf <- 1\ng <- 2\n" "f <- 1\n#' @export\ng <- 2\n"
+  [ "$status" -eq 1 ]
+  _pair qmd '```{r}\n#| eval: false\na()\n```\n\n```{r}\nb()\n```\n' '```{r}\na()\n```\n\n```{r}\n#| eval: false\nb()\n```\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: moved (1): #| eval: false"* ]]
+}
+
+@test "verify: an added directive is reported" {
+  _pair py 'import os\n' '# ruff: noqa\nimport os\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: added (1): # ruff: noqa"* ]]
+}
+
+@test "verify: a directive activated by removing another comment is reported" {
+  _pair qmd '```{r}\n# why\n#| eval: false\na()\n```\n' '```{r}\n#| eval: false\na()\n```\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: added (1): #| eval: false"* ]]
+  _pair py '# a\n# b\n# -*- coding: latin-1 -*-\nx = 1\n' '# -*- coding: latin-1 -*-\nx = 1\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: added (1): # -*- coding: latin-1 -*-"* ]]
+  _pair js '/** doc */\n// why\nfunction f() {}\n' '/** doc */\nfunction f() {}\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: added (1): /** doc */"* ]]
+}
+
+@test "verify: removing the comments around a directive or api doc keeps it in place" {
+  _pair sh '# why\n# shellcheck disable=SC2086\necho $a # b\n' '# shellcheck disable=SC2086\necho $a\n'
+  [ "$status" -eq 0 ]
+  _pair js '// why\n/** doc */\nfunction f() {} // b\n' '/** doc */\nfunction f() {}\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "COMMENT statements and mermaid attribute labels are code" {
+  _file ddl.sql <<'FIXTURE'
+COMMENT ON COLUMN t.a IS 'age';
+CREATE TABLE t (a int COMMENT 'x');
+-- NC
+FIXTURE
+  _lint ddl.sql
+  [ "$output" = 'ddl.sql:3: candidate: -- NC' ]
+  _pair sql "COMMENT ON COLUMN t.a IS 'age';\n" "COMMENT ON COLUMN t.b IS 'sex';\n"
+  [ "$status" -eq 1 ]
+  _pair qmd '```{mermaid}\nerDiagram\n  P {\n    int id "one"\n  }\n```\n' '```{mermaid}\nerDiagram\n  P {\n    int id "two"\n  }\n```\n'
   [ "$status" -eq 1 ]
 }
 

@@ -17,13 +17,15 @@ candidates, 2 when a file could not be analysed reliably.
 
 `--verify` compares two versions of a file by their syntax trees without comments,
 and requires every shebang, directive, API documentation and shell file header
-comment of BEFORE to survive. Exit status is 0 when identical, 1 when they differ, 2 when unproven.
+comment to stay in place, none being removed, moved or added. Exit status is 0
+when identical, 1 when they differ, 2 when unproven.
 """
 
 import argparse
 import re
 import subprocess
 import sys
+from bisect import bisect_left
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -124,6 +126,7 @@ CHUNK_OPTIONS = {
 }
 SCRIPT_CHUNK_OPTIONS = ("r", "python")
 CONFIG_LANGUAGES = frozenset({"yaml", "toml", "json5"})
+CODE_NODES = frozenset({"comment_statement", "keyword_comment", "er_attribute_comment"})
 VENDORED = frozenset({"node_modules", "rv", ".venv"})
 PRUNED = frozenset({".git", "__pycache__"})
 STRING_LIKE = (
@@ -138,6 +141,8 @@ STRING_LIKE = (
     "content",
     "word",
     "text",
+    "format_specifier",
+    "transliteration",
 )
 
 JS_DIRECTIVE = (
@@ -151,7 +156,7 @@ CSS_DIRECTIVE = (
 DIRECTIVES = {
     "bash": r"#\s*shellcheck\s+(disable|enable|source|source-path|shell|external-sources)=",
     "python": (
-        r"#\s*((?i:noqa)\b|ruff\s*:|flake8\s*:\s*noqa|type\s*:|pyrefly\s*:"
+        r"#\s*((?i:noqa)\b|ruff\s*:|flake8\s*:\s*noqa|type\s*:\s*(ignore\b|\()|pyrefly\s*:"
         r"|fmt\s*:\s*(off|on|skip)\b|isort\s*:|pragma\s*:|%%)"
     ),
     "r": r"#\s*(nolint\b|fmt\s*:\s*(skip|table)\b|%%)",
@@ -179,6 +184,7 @@ ATTACHED_DOCS = {
     "tsx": "/**",
 }
 RULE = r"[-=─]{3,}"
+CHUNK_OPENING = re.compile(rb"^[ \t>]*(`{3,}|~{3,})[ \t]*\{=?[A-Za-z]", re.MULTILINE)
 
 
 @dataclass
@@ -196,6 +202,7 @@ class Unit:
 class Comment:
     """A comment node, positioned within its unit."""
 
+    start: int
     row: int
     end_row: int
     text: str
@@ -227,7 +234,7 @@ def parse(lang: str, data: bytes) -> Any:
 
 def is_comment(node: Any, lang: str) -> bool:
     kind = node.type
-    if lang == "css" and kind == "js_comment":
+    if kind in CODE_NODES or (lang == "css" and kind == "js_comment"):
         return False
     return "comment" in kind or kind in ("marginalia", "pod")
 
@@ -262,6 +269,7 @@ def collect(unit: Unit, root: Any) -> list[Comment]:
         row = node.start_point.row
         found.append(
             Comment(
+                start=start,
                 row=row,
                 end_row=row + raw.count(b"\n"),
                 text=raw.decode(errors="replace"),
@@ -337,6 +345,8 @@ def documents_code(
     if row in own or row >= len(lines):
         return False
     first = lines[row].strip()
+    if marker == ATTACHED_DOCS["lua"] and re.match(rb"(end|else|elseif|until)\b", first):
+        return False
     return bool(first) and not first.startswith((b"}", b")", b"]"))
 
 
@@ -348,9 +358,15 @@ def is_directive(unit: Unit, comment: Comment) -> bool:
         return True
     if lang == "python" and unit.row + comment.row < 2 and comment.own and CODING.match(text):
         return True
-    reads_options = unit.chunk or lang in SCRIPT_CHUNK_OPTIONS
+    if lang == "python" and not comment.own and re.match(r"#\s*type\s*:", text):
+        return True
     prefix = CHUNK_OPTIONS.get(lang)
-    return bool(reads_options and prefix and comment.own and text.startswith(prefix))
+    if not prefix or not comment.own or not text.startswith(prefix):
+        return False
+    if unit.chunk:
+        above = unit.data.split(b"\n")[: comment.row]
+        return all(line.startswith(prefix.encode()) for line in above)
+    return lang in SCRIPT_CHUNK_OPTIONS
 
 
 def is_api_doc(unit: Unit, comment: Comment, own: dict[int, Comment], lines: list[bytes]) -> bool:
@@ -436,16 +452,23 @@ def split(lang: str, data: bytes) -> tuple[list[Unit], list[str]]:
         return [Unit(lang, data, span=(0, len(data)))], []
     units: list[Unit] = []
     problems: list[str] = []
+    blocks: list[tuple[int, int]] = []
     for node in nodes(parse("markdown", data)):
         if node.type == "minus_metadata":
             span = (node.start_byte, node.end_byte)
             units.append(Unit("yaml", data[slice(*span)], node.start_point.row, True, span))
         elif node.type == "fenced_code_block":
+            blocks.append((node.start_byte, node.end_byte))
             unit, problem = fence_unit(data, node)
             if unit:
                 units.append(unit)
             if problem:
                 problems.append(problem)
+    for opening in CHUNK_OPENING.finditer(data):
+        at = opening.start(1)
+        if not any(start <= at < end for start, end in blocks):
+            line = data.count(b"\n", 0, at) + 1
+            problems.append(f"chunk left unread at line {line}")
     return units, problems
 
 
@@ -477,7 +500,8 @@ def git_files(root: Path) -> list[str]:
     )
     if res.returncode:
         return []
-    return [name for name in res.stdout.decode(errors="surrogateescape").split("\0") if name]
+    names = res.stdout.decode(errors="surrogateescape").split("\0")
+    return [name for name in names if name not in ("", "./")]
 
 
 def listed(root: Path) -> Iterator[Path]:
@@ -596,18 +620,32 @@ def inventory(targets: list[Path]) -> int:
     return 1 if report.candidates else 0
 
 
+def kept_lines(node: Any, unit: Unit) -> bytes:
+    if unit.lang != "yaml" or node.type != "block_scalar":
+        return b""
+    text = unit.data[node.start_byte : node.end_byte]
+    if b"+" not in text.split(b"\n", 1)[0].split(b"#", 1)[0]:
+        return b""
+    rest = unit.data[node.start_byte + len(text.rstrip()) :]
+    blank = rest[: len(rest) - len(rest.lstrip())]
+    return blank[: blank.rfind(b"\n") + 1]
+
+
 def signature(node: Any, unit: Unit) -> tuple[Any, ...] | None:
     if is_comment(node, unit.lang):
         return None
-    if not node.children:
+    echoed = node.type == "interpolation" and any(c.type == "=" for c in node.children)
+    if echoed or not node.children:
         return (node.type, unit.data[node.start_byte : node.end_byte])
     string_like = any(word in node.type for word in STRING_LIKE)
     items: list[Any] = []
     gap = b""
     cursor = node.start_byte
 
-    def flush() -> None:
+    def flush(spaced: bool) -> None:
         kept = gap if string_like else gap.strip()
+        if spaced and gap and not kept:
+            kept = b" "
         if kept:
             items.append(kept)
 
@@ -617,11 +655,14 @@ def signature(node: Any, unit: Unit) -> tuple[Any, ...] | None:
         part = signature(child, unit)
         if part is None:
             continue
-        flush()
+        beside_break = "parbreak" in (child.type, items[-1][0] if items else None)
+        flush(spaced=unit.lang == "typst" and bool(items) and not beside_break)
         items.append(part)
         gap = b""
     gap += unit.data[cursor : node.end_byte]
-    flush()
+    flush(spaced=False)
+    if kept := kept_lines(node, unit):
+        items.append(kept)
     return (node.type, tuple(items)) if items else None
 
 
@@ -640,13 +681,52 @@ def skeleton(data: bytes, units: list[Unit]) -> bytes:
     return bytes(out + data[cursor:])
 
 
-def protected(analysed: list[tuple[Unit, Any, list[Comment]]]) -> Counter[str]:
-    return Counter(
-        c.text
-        for _, _, comments in analysed
-        for c in comments
-        if c.reason in ("shebang", "directive", "api doc", "file header")
-    )
+def code_starts(unit: Unit, root: Any) -> list[int]:
+    starts: list[int] = []
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if is_comment(node, unit.lang):
+            continue
+        if node.children:
+            stack.extend(reversed(node.children))
+        elif unit.data[node.start_byte : node.end_byte].strip():
+            starts.append(node.start_byte)
+    return starts
+
+
+def placed(
+    analysed: list[tuple[Unit, Any, list[Comment]]], exact: bool
+) -> list[tuple[tuple[Any, ...], str | None]]:
+    found: list[tuple[tuple[Any, ...], str | None]] = []
+    for index, (unit, root, comments) in enumerate(analysed):
+        starts = code_starts(unit, root) if exact else []
+        for c in comments:
+            where = (index, bisect_left(starts, c.start), c.own) if exact else ()
+            found.append(((*where, c.text), c.reason))
+    return found
+
+
+def protected_changes(
+    old: list[tuple[Unit, Any, list[Comment]]],
+    new: list[tuple[Unit, Any, list[Comment]]],
+    exact: bool,
+) -> list[str]:
+    reasons = ("shebang", "directive", "api doc", "file header")
+    before, after = placed(old, exact), placed(new, exact)
+    kept = Counter(key for key, reason in after if reason in reasons)
+    lost = Counter(key for key, reason in before if reason in reasons) - kept
+    gained = kept - Counter(key for key, reason in before if reason in reasons)
+    lost_texts = {key[-1] for key in lost}
+    gained_texts = {key[-1] for key in gained}
+    changes = []
+    for key, count in lost.items():
+        verb = "moved" if key[-1] in gained_texts else "removed or edited"
+        changes.append(f"{verb} ({count}): {key[-1].splitlines()[0]}")
+    for key, count in gained.items():
+        if key[-1] not in lost_texts:
+            changes.append(f"added ({count}): {key[-1].splitlines()[0]}")
+    return changes
 
 
 def verify(before: Path, after: Path) -> int:
@@ -675,8 +755,9 @@ def verify(before: Path, after: Path) -> int:
             for (a, a_root, _), (b, b_root, _) in zip(old_units, new_units, strict=True):
                 if a.lang != b.lang or tree_of(a_root, a) != tree_of(b_root, b):
                     differences.append(f"the code changed in the unit at line {b.row + 1}")
-        for text, count in (protected(old_units) - protected(new_units)).items():
-            differences.append(f"removed or edited ({count}): {text.splitlines()[0]}")
+        if (b"\r\n" in old) != (b"\r\n" in new):
+            differences.append("the line endings changed")
+        differences += protected_changes(old_units, new_units, exact=not differences)
     except Exception as exc:
         print(f"unproven: {type(exc).__name__}: {exc}")
         return 2

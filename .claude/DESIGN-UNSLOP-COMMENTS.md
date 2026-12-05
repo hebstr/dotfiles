@@ -32,16 +32,26 @@ Approved by the user on 2026-12-05.
 
 - In CSS `//` opens no comment, though the grammar returns it as `js_comment`.
 - `# jarl-ignore` counts only on its own line, Jarl reporting a trailing one as misplaced.
+- In a `.qmd` chunk, option lines (`#|`, `--|`, `//|`, `%%|`) count only as its leading run: on 2026-12-05, knitr 1.52 ran a chunk whose `#| eval: false` followed code or a blank line. An R or Python script keeps `#|` anywhere, cells starting mid-file.
+- On its own line, `# type:` counts only as `# type: ignore` or a signature `# type: (...)`, prose starting the same way; a trailing one counts as written.
 - The directive spellings were checked on 2026-12-05 against each tool's documentation, or against the installed Quarto, SQLFluff and TypeScript sources.
   `# fmt: table` (Air) and `yaml-language-server-disable` joined the ruled list as further forms of tools already in it.
 - Comments of a `.qmd` front matter count, an omission being silent.
-- `--verify` also requires every shebang, directive, API documentation and shell file header comment to survive: removing `#| echo: false` or `#' @export` leaves the tree identical and changes the behaviour.
+- `--verify` also requires every shebang, directive, API documentation and shell file header comment to stay in place: removing, moving or adding `#| echo: false` or `#' @export` leaves the tree identical and changes the behaviour. A place is the unit, the number of code tokens before the comment, and whether it stands on its own line. Removing comments changes none of these, except that a comment preceded on its line by a removed one becomes own-line and reads `moved`, the safe side.
+A comment that becomes one of these forms because another was removed reads `added`: a `#|` line brought to the top of its chunk, which knitr then obeys, or a coding cookie brought into the first two lines. A JSDoc or LuaLS block that reaches its code that way reads `added` too, the safe side. When another difference is already reported, only the texts are compared.
 - `--verify` keeps whitespace verbatim in nodes whose type names a string-like thing, because grammars leave part of a string or of a YAML block scalar outside any child node.
+- The blank lines after a YAML keep scalar (`|+`, `>+`) belong to its value and sit outside its node, so they are compared separately; a comment ends that run.
+- In Typst, `--verify` also records that two neighbouring nodes are separated by whitespace, spaces deciding block against inline math and word joins. Space and newline count as one, and a gap beside a `parbreak` is ignored: telling them apart took the corpus from 11 `identical` of 26 stripped files to 2 (2026-12-05).
+- A Python f-string `format_specifier` keeps its whitespace, and an interpolation with `=` is compared byte for byte, its source text being printed.
+- `comment_statement`, `keyword_comment` and `er_attribute_comment` are code despite their node names: SQL `COMMENT ON`, the SQL keyword and a mermaid attribute label.
 - `--verify` compares the text around `.qmd` chunks byte for byte, so removing a whole chunk reads as a difference.
+- knitr runs a chunk the markdown grammar does not see as one (in an HTML `<div>` or `<details>`, a definition list, a footnote), so a chunk opening outside every fenced code block makes the file unreliable.
+  A mid-document YAML block and a front matter closed with `...` are not read either and raise nothing: noted, none in the corpus on 2026-12-05.
 - `.bats` suites are out of a directory walk, the debt staying closed (`feedback_bats_comment_carve_out`).
 - A source repository carries its product in `_extensions/<name>/`, which is therefore scanned, while `_extensions/<owner>/<name>/` is an installed copy.
   A copy installed without its owner level, as `site-alisp/_extensions/hebstr-template`, is scanned too.
 - A named directory in which git lists nothing is walked, so that an ignored tree is scanned when named.
+- A gitlink folder with no `.git` of its own is listed by git as `./` alone, which counts as nothing: it is walked, so that files left in it are not skipped.
 
 ## What the grammars cannot parse
 
@@ -54,6 +64,11 @@ Observed on 2026-12-05 over `dotfiles` and the repositories under `~/Documents/{
 
 For such a file the inventory exits 2 and `--verify` answers unproven.
 The skill falls back as step 2 says, and the hook of step 3 has to decide what exit 2 means.
+
+`--verify` also answers `differs` on some files where only comments went, the safe direction: in a string-like node the whitespace around a removed comment is kept (Typst `content`, a bash heredoc line).
+Removing every candidate of each file of `dotfiles` and of the repositories under `~/Documents/{des,packages,services,m2}` (`.qmd` apart) on 2026-12-05 gave `differs` for 15 of 26 Typst files and 13 of 43 `.bats` suites, `identical` for every other file that parsed.
+The cause for the `.bats` suites was not isolated.
+Step 2 has to treat `differs` on Typst, on a `.bats` suite or after a comment on a heredoc line as a diff to read, not as proof of a code change.
 
 ## The name is `unslop-comments`
 
