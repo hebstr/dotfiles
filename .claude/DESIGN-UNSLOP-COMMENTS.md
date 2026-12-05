@@ -1,8 +1,8 @@
 # DESIGN-UNSLOP-COMMENTS.md
 
 Design note on automating the "no comments in code" discipline of `claude/.claude/rules/code.md`, section "Comments and code text", decided 2026-12-05.
-Step 1 is implemented, steps 2 and 3 are not.
-The docstring of `bin/.local/bin/comment-lint.py` and `_meta/tests/comment-lint.bats` are the authority on what the detector reports; this note holds what they cannot.
+Steps 1 and 2 are implemented, step 3 is not.
+The docstring of `bin/.local/bin/comment-lint.py` and `_meta/tests/comment-lint.bats` are the authority on what the detector reports, and the skill's `SKILL.md` on the procedure of a pass; this note holds what they cannot.
 
 ## A detector, then a skill, then a hook on new writes
 
@@ -10,14 +10,10 @@ Approved by the user on 2026-12-05.
 
 1. The detector, `bin/.local/bin/comment-lint.py`.
    Its list of allowed forms is closed: a form it does not know is a candidate, a wrong candidate costing one triage decision where a wrong allowance is silent.
-2. A skill, `unslop-comments`, user-invocable only, on the model of `prune`.
-   - It takes the inventory from the detector and reads each flagged file whole.
-   - Each candidate gets a fate: deletion, tracking note, rule, or a fix of the code.
+2. The skill, `claude/.claude/skills/unslop-comments/SKILL.md`, user-invocable only, on the model of `prune`.
    - A WHY is checked to be true before it moves: the `site-alisp` pass of 2026-12-05 met a comment justifying an `!important` by the wrong cause, repeated in a tracking note.
-   - Before a deletion it checks that nothing reads the comment.
-   - The user validates the table of fates, then the skill applies it.
-   - `identical` does not settle a cleanup on its own: the skill also runs the project's test suite when there is one, or compares compiled output (accepted by the user on 2026-12-05, the review of `--verify` that day having found several false `identical`).
-   - Where the tree comparison does not hold, those checks are what is left, and without either it reports the change as unproven.
+   - `identical` does not settle a cleanup on its own (accepted by the user on 2026-12-05, the review of `--verify` that day having found several false `identical`).
+   - The copy `--verify` compares against is a `cp` of the working tree. `git show` would miss uncommitted changes and write through a redirect.
 3. A `PreToolUse` hook on added lines, on the model of `prose-lint-pretool.sh`.
    It waits for two real triage passes in which the detector missed no comment and reported no non-comment.
 
@@ -49,6 +45,7 @@ A comment that becomes one of these forms because another was removed reads `add
 - knitr runs a chunk the markdown grammar does not see as one (in an HTML `<div>` or `<details>`, a definition list, a footnote), so a chunk opening outside every fenced code block makes the file unreliable.
   A mid-document YAML block and a front matter closed with `...` are not read either and raise nothing: noted, none in the corpus on 2026-12-05.
 - `.bats` suites are out of a directory walk, the debt staying closed (`feedback_bats_comment_carve_out`).
+- `.luals/` stubs and the `libs/` of a rendered `*_files/` folder are vendored though tracked (ruled by the user on 2026-12-05). Any other `libs/` folder is the project's own code.
 - A source repository carries its product in `_extensions/<name>/`, which is therefore scanned, while `_extensions/<owner>/<name>/` is an installed copy.
   A copy installed without its owner level, as `site-alisp/_extensions/hebstr-template`, is scanned too.
 - A named directory in which git lists nothing is walked, so that an ignored tree is scanned when named.
@@ -64,12 +61,11 @@ Observed on 2026-12-05 over `dotfiles` and the repositories under `~/Documents/{
 - the CSS grammar fails on the Obsidian `Minimal` theme and on the minified Bootstrap of `collab-comments`.
 
 For such a file the inventory exits 2 and `--verify` answers unproven.
-The skill falls back as step 2 says, and the hook of step 3 has to decide what exit 2 means.
+The hook of step 3 has to decide what exit 2 means.
 
 `--verify` also answers `differs` on some files where only comments went, the safe direction: in a string-like node the whitespace around a removed comment is kept (Typst `content`, a bash heredoc line).
 Removing every candidate of each file of `dotfiles` and of the repositories under `~/Documents/{des,packages,services,m2}` (`.qmd` apart) on 2026-12-05 gave `differs` for 15 of 26 Typst files and 13 of 43 `.bats` suites, `identical` for every other file that parsed.
 The cause for the `.bats` suites was not isolated.
-Step 2 has to treat `differs` on Typst, on a `.bats` suite or after a comment on a heredoc line as a diff to read, not as proof of a code change.
 
 ## The name is `unslop-comments`
 
@@ -132,13 +128,19 @@ It misses more in Lua and SCSS, has no Typst lexer in the system version, and gi
 
 The rule exists and the pass was still asked for by hand.
 
+## Triage passes
+
+The record step 3 waits on, one entry per pass, written by the last step of the skill.
+That step of the skill goes once the hook is built or dropped.
+
+No pass recorded on 2026-12-05.
+
 ## Open points
 
 - Not tested: that every comment tree-sitter misses comes with a parse error.
-  The skill can recover by reading, the hook cannot, hence its condition.
+  The skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounds the "missed no comment" condition of step 3 too. The hook cannot recover at all, hence its condition.
 - Not tested: the hook's behaviour when the first use finds no network.
 - Perl POD is reported as a candidate, no ruling covering it.
-- Tracked `.luals/` stubs and rendered `*_files/libs/` trees are not in the vendored list, so they are scanned and hold many candidates in `quarto-hebstr-doc` and `collab-comments`.
 - Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.
 - Whether the "No comments in code" line of `CLAUDE.md` goes once the hook exists is not decided.
 - A `prek` hook over whole repositories is out of scope: the existing stock would block commits.
