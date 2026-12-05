@@ -127,7 +127,7 @@ CHUNK_OPTIONS = {
 SCRIPT_CHUNK_OPTIONS = ("r", "python")
 CONFIG_LANGUAGES = frozenset({"yaml", "toml", "json5"})
 CODE_NODES = frozenset({"comment_statement", "keyword_comment", "er_attribute_comment"})
-VENDORED = frozenset({"node_modules", "rv", ".venv"})
+VENDORED = frozenset({"node_modules", "rv", ".venv", ".luals"})
 PRUNED = frozenset({".git", "__pycache__"})
 STRING_LIKE = (
     "string",
@@ -528,7 +528,7 @@ def vendored_tree(root: Path, path: Path) -> Path | None:
     parts = path.relative_to(root).parts[:-1]
     for i, part in enumerate(parts):
         here = root.joinpath(*parts[: i + 1])
-        if part in VENDORED:
+        if part in VENDORED or (part == "libs" and here.resolve().parent.name.endswith("_files")):
             return here
         if part == "_extensions" and i + 1 < len(parts):
             extension = here / parts[i + 1]

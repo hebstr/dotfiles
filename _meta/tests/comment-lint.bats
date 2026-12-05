@@ -748,7 +748,9 @@ _tree() {
   local f
   for f in proj/a.py proj/node_modules/m.js proj/rv/r.R proj/.venv/v.py \
     proj/_extensions/mine/e.lua proj/_extensions/owner/theirs/e.lua \
-    proj/_extensions/mine/_extensions/owner/dep/e.lua proj/t.bats; do
+    proj/_extensions/mine/_extensions/owner/dep/e.lua proj/t.bats \
+    proj/.luals/types/t.lua proj/demo_files/libs/q/l.js \
+    proj/demo_files/chart.py proj/libs/own.py; do
     mkdir -p "$(dirname "$f")"
     case $f in
     *.js) printf '// c\n' >"$f" ;;
@@ -768,7 +770,11 @@ _tree() {
   _expect <<'OUT'
 proj/a.py:1: candidate: # c
 proj/_extensions/mine/e.lua:1: candidate: -- c
+proj/demo_files/chart.py:1: candidate: # c
+proj/libs/own.py:1: candidate: # c
 OUT
+  [[ $stderr == *"skipped (vendored): proj/.luals"* ]]
+  [[ $stderr == *"skipped (vendored): proj/demo_files/libs"* ]]
   [[ $stderr == *"skipped (vendored): proj/node_modules"* ]]
   [[ $stderr == *"skipped (vendored): proj/rv"* ]]
   [[ $stderr == *"skipped (vendored): proj/.venv"* ]]
@@ -787,6 +793,19 @@ proj/_extensions/owner/theirs/e.lua:1: candidate: -- c
 proj/c.yml:1: candidate: # c
 proj/t.bats:1: candidate: # c
 OUT
+}
+
+@test "stubs and rendered libraries are scanned when named, and libs stays out of a named _files folder" {
+  _tree
+  _lint proj/.luals proj/demo_files/libs
+  [ "$status" -eq 1 ]
+  _expect <<'OUT'
+proj/.luals/types/t.lua:1: candidate: -- c
+proj/demo_files/libs/q/l.js:1: candidate: // c
+OUT
+  cd proj/demo_files
+  _lint .
+  [ "$output" = 'chart.py:1: candidate: # c' ]
 }
 
 @test "in a git repository ignored files are out, untracked ones in, ignored trees scanned when named" {
