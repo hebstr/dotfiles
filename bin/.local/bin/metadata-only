@@ -7,8 +7,8 @@
 # diff driver (git/.config/git/out-textconv.py) differed in timestamps, font keys
 # or PNG tIME chunks alone; the hook lists them and points to --restore,
 # restoring being left to the user. Added files always pass, so a new dated
-# deliverable is never blocked. The hook runs with require_serial in prek.toml,
-# so the message prints once rather than once per batch.
+# deliverable is never blocked. The hook runs with require_serial, declared in
+# .pre-commit-hooks.yaml, so the message prints once rather than once per batch.
 #
 # --restore recomputes that set over the whole index when it runs and restores
 # each file from HEAD, or only unstages it when its working copy was re-rendered
@@ -56,8 +56,11 @@ restore_command() {
 }
 
 restore() {
-  local file restored=0
+  local file top restored=0
+  top=$(git rev-parse --show-toplevel)
+  cd -- "$top"
   mapfile -d '' -t modified < <(git diff --cached --name-only -z --diff-filter=M)
+  wait "$!"
 
   for file in "${modified[@]}"; do
     if ! is_routed "$file" || ! is_noise "$file"; then
@@ -94,6 +97,7 @@ if [[ "$mode" == restore ]]; then
 fi
 
 mapfile -d '' -t modified < <(git diff --cached --name-only -z --diff-filter=M -- "$@")
+wait "$!"
 
 unmapped=()
 for file in "${modified[@]}"; do
@@ -104,7 +108,7 @@ if ((${#unmapped[@]} > 0)); then
   {
     echo "staged outputs not routed through the out-textconv diff driver: cannot tell write metadata from content:"
     printf '  %s\n' "${unmapped[@]}"
-    echo "map their type in .gitattributes (e.g. *.png diff=out-textconv) or narrow the hook's files pattern in prek.toml"
+    echo "map their type in .gitattributes (e.g. *.png diff=out-textconv) and git add it, or narrow the hook's files pattern in prek.toml"
   } >&2
   exit 1
 fi
@@ -125,6 +129,9 @@ fi
 {
   printf '%s changed only in write metadata (timestamps, IDs), not in content:\n\n' "$subject"
   printf '  %s\n' "${noise[@]}"
+  if [[ "${GIT_INDEX_FILE-}" == *.lock ]]; then
+    printf '\nThis commit used a temporary index (git commit -a, or with paths): git add the files above first.\n'
+  fi
   printf '\nTo drop these rewrites (a file re-rendered since staging is only unstaged):\n\n'
   printf '  %s --restore\n' "$(restore_command)"
 } >&2

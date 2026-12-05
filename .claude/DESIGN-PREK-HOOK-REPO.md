@@ -116,5 +116,8 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
 - `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.
+- The fixes of the 2026-12-05 review of `metadata-only` (`--restore` from a subdirectory, the `git add` line under `git commit -a` or with paths, a failing `git diff` no longer read as clean, the "not routed" advice) are not in `v0.2.0`: a machine without the script gets them with `v0.2.1` and a `rev` update.
+- The same review noted without fixing: under `LC_ALL=C`, a clone path holding a non-ASCII character is quoted by `%q` in a form `dash` misreads, so the hook fails closed (exit 128, reproduced; no known occurrence).
+  The remedy, if one occurs, is to pass the path through an environment variable named in the textconv value instead of quoting it.
 - Decisions 3 and 4 take tool versions from a `rev` or from the hook config, where `_meta/notes/prek-hook-versions-reco.md` requires the installed binary when the machine has it.
   That note stays deferred.

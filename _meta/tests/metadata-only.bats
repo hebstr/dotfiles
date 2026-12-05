@@ -200,6 +200,7 @@ _staged_noise() {
   run -1 "$SCRIPT" out/table.xlsx
   [[ "$output" == *"not routed through the out-textconv diff driver"* ]]
   [[ "$output" == *$'\n  out/table.xlsx\n'* ]]
+  [[ "$output" == *"and git add it"* ]]
 }
 
 # ─── exit 0: real changes and untouched cases pass ──────────────────────────
@@ -303,6 +304,39 @@ To drop these rewrites (a file re-rendered since staging is only unstaged):
   [[ "$output" == "1 staged output changed only in write metadata"* ]]
 }
 
+_install_hook() {
+  printf '#!/usr/bin/env bash\nexec %q out/a.docx\n' "$SCRIPT" >.git/hooks/pre-commit
+  chmod +x .git/hooks/pre-commit
+}
+
+@test "commit -a or with paths: the refusal asks for git add, then --restore works" {
+  _docx out/a.docx
+  _commit
+  _docx out/a.docx --stamp 2027-01-01T00:00:00Z
+  _install_hook
+
+  run -1 git commit -m rewrite -- out/a.docx
+  [[ "$output" == *"temporary index"*"git add the files above first"* ]]
+  run -1 git commit -am rewrite
+  [[ "$output" == *"temporary index"*"git add the files above first"* ]]
+  [[ "$output" == *"--restore" ]]
+
+  git add out/a.docx
+  run -0 "$SCRIPT" --restore
+  [ "$output" = "restored  out/a.docx" ]
+  run -0 git status --porcelain -- out
+  [ "$output" = "" ]
+}
+
+@test "plain git commit: the refusal does not ask for git add" {
+  _staged_noise
+  _install_hook
+
+  run -1 git commit -m rewrite
+  [[ "$output" == *"write metadata"* ]]
+  [[ "$output" != *"git add"* ]]
+}
+
 # ─── --restore ──────────────────────────────────────────────────────────────
 
 @test "--restore restores a path with spaces from HEAD and reports it" {
@@ -396,6 +430,21 @@ To drop these rewrites (a file re-rendered since staging is only unstaged):
   [ "$output" = "out/table.xlsx" ]
 }
 
+@test "--restore from a subdirectory restores what is staged across the repository" {
+  _docx out/a.docx
+  _docx root.docx
+  _commit
+  _docx out/a.docx --stamp 2027-01-01T00:00:00Z
+  _docx root.docx --stamp 2027-01-01T00:00:00Z
+  git add -A
+  cd out
+
+  run -0 "$SCRIPT" --restore
+  [ "$output" = $'restored  out/a.docx\nrestored  root.docx' ]
+  run -0 git status --porcelain
+  [ "$output" = "" ]
+}
+
 @test "--restore with nothing staged: exit 0, says so" {
   _docx out/a.docx
   _commit
@@ -460,6 +509,17 @@ To drop these rewrites (a file re-rendered since staging is only unstaged):
   [[ "$output" == *"textconv driver"* ]]
   run -0 git diff --cached --name-only
   [ "$output" = "out/a.docx" ]
+}
+
+@test "failing git diff: non-zero exit, in check and restore modes" {
+  _staged_noise
+  printf 'garbage' >.git/index
+
+  run "$SCRIPT" out/a.docx
+  [ "$status" -ne 0 ]
+  run "$SCRIPT" --restore
+  [ "$status" -ne 0 ]
+  [[ "$output" != *"no staged output"* ]]
 }
 
 @test "failing driver: non-zero exit" {

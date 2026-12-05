@@ -140,6 +140,18 @@ The restore is conditional per file: a working copy re-rendered after staging is
 A printed command can only keep that guarantee by carrying the condition, which is what made the loop unreadable.
 `--restore` keeps it by deciding at execution time, and costs a second mode in the script with its own tests.
 
+### Under a temporary index, the files are added first
+
+`git commit -a` and `git commit -- <paths>` hand the hook a temporary index through `GIT_INDEX_FILE`, which git discards when the commit fails, so what only that commit added is not staged afterwards and `--restore` run from the shell does not see it.
+The refusal then asks for `git add` on the listed files before `--restore`.
+The test is the `.lock` suffix of `GIT_INDEX_FILE`, measured 2026-12-05: `index.lock` under `-a`, with and without prek, and `next-index-<pid>.lock` with paths, without prek.
+A plain commit sets the variable too, to `.git/index` or to the index of a linked worktree.
+
+### `--restore` runs from the top, and a failing listing fails the run
+
+`--restore` moves to the top of the work tree first, because `git diff --name-only` returns root-relative paths that the later commands would read against the current directory.
+Both listings are followed by `wait "$!"`, since a failing `git diff` inside a process substitution is otherwise read as an empty list and a clean result.
+
 ### Ways rejected
 
 - Reformatting around the existing loop: the loop stays a compound shell construct to read before running, the exact complaint.
