@@ -116,7 +116,8 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
 - `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.
-- The fixes of the 2026-12-05 review of `metadata-only` (`--restore` from a subdirectory, the `git add` line under `git commit -a` or with paths, a failing `git diff` no longer read as clean, the "not routed" advice) are not in `v0.2.0`: a machine without the script gets them with `v0.2.1` and a `rev` update.
+- The fixes of the 2026-12-05 review of `metadata-only` (`--restore` from a subdirectory, the `git add` line under `git commit -a` or with paths, a failing `git diff` no longer read as clean, the "not routed" advice) are not in `v0.2.0`.
+  `v0.2.1` carries them; a machine without the script misses them in a project whose `prek.toml` declares `metadata-only` and still pins `v0.2.0` for `hebstr/dotfiles`, and the point stays open while one of `md-nesrine`, `crpv-ciclo`, `crpv-aod`, `eds-avc` or `eds-prise` pins that tag.
 - The same review noted without fixing: under `LC_ALL=C`, a clone path holding a non-ASCII character is quoted by `%q` in a form `dash` misreads, so the hook fails closed (exit 128, reproduced; no known occurrence).
   The remedy, if one occurs, is to pass the path through an environment variable named in the textconv value instead of quoting it.
 - Noted without fixing at the 2026-12-05 review of `_meta/tests/metadata-only.bats`: `metadata-only` reads the `diff` attribute from the index while `git diff` honours the worktree `.gitattributes`, so with the mapping staged but removed from the worktree file, a direct call passes a metadata-only rewrite with exit 0 and no output (fails open, reproduced; no known occurrence).

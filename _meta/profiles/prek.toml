@@ -3,7 +3,7 @@ default_stages = ["pre-commit"]
 
 [[repos]]
 repo = "https://github.com/hebstr/dotfiles"
-rev = "v0.2.0"
+rev = "v0.2.1"
 hooks = [
   { id = "prose-lint", exclude = '(^|/)\.claude/|-context\.md$' },
   { id = "metadata-only" },
