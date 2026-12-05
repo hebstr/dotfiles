@@ -85,7 +85,7 @@ field() {
   [ "$status" -eq 0 ]
   [ "$(field permissionDecision)" = deny ]
   [[ $(field permissionDecisionReason) == *bats-testing-patterns* ]]
-  [ -z "$(field additionalContext)" ]
+  [ "$(field additionalContext)" = "$(field permissionDecisionReason)" ]
 }
 
 @test "lets a later write to a bats suite through" {

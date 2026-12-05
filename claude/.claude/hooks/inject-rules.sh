@@ -193,7 +193,8 @@ Edit | Write | MultiEdit)
   *.bats)
     if ! injected bats-skill; then
       seal bats-skill
-      decide deny "Call the Skill tool on bats-testing-patterns before writing this suite, then retry this edit: it carries the forms the suites here follow, among them run ! for a negative assertion with bats_require_minimum_version 1.5.0 at the top of the file, the stub and fixture patterns, and the rule that a failure path is covered and not only the happy one. For a file under claude/, the name is claude:bats-testing-patterns."
+      context="Call the Skill tool on bats-testing-patterns before writing this suite, then retry this edit: it carries the forms the suites here follow, among them run ! for a negative assertion with bats_require_minimum_version 1.5.0 at the top of the file, the stub and fixture patterns, and the rule that a failure path is covered and not only the happy one. For a file under claude/, the name is claude:bats-testing-patterns."
+      decide deny "$context"
     fi
     ;;
   esac
