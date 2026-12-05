@@ -119,5 +119,7 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 - The fixes of the 2026-12-05 review of `metadata-only` (`--restore` from a subdirectory, the `git add` line under `git commit -a` or with paths, a failing `git diff` no longer read as clean, the "not routed" advice) are not in `v0.2.0`: a machine without the script gets them with `v0.2.1` and a `rev` update.
 - The same review noted without fixing: under `LC_ALL=C`, a clone path holding a non-ASCII character is quoted by `%q` in a form `dash` misreads, so the hook fails closed (exit 128, reproduced; no known occurrence).
   The remedy, if one occurs, is to pass the path through an environment variable named in the textconv value instead of quoting it.
+- Noted without fixing at the 2026-12-05 review of `_meta/tests/metadata-only.bats`: `metadata-only` reads the `diff` attribute from the index while `git diff` honours the worktree `.gitattributes`, so with the mapping staged but removed from the worktree file, a direct call passes a metadata-only rewrite with exit 0 and no output (fails open, reproduced; no known occurrence).
+  prek sets unstaged changes aside, so the hook path should not reach this case; that was not measured.
 - Decisions 3 and 4 take tool versions from a `rev` or from the hook config, where `_meta/notes/prek-hook-versions-reco.md` requires the installed binary when the machine has it.
   That note stays deferred.
