@@ -504,10 +504,11 @@ This is the current-intent rule of the reco's section "The plan-versus-design sp
 ### The stale-figure gate is a `prose-lint` rule on the copula form, not a ban on the shape
 
 **Decision.** A `[live-count]` rule in `bin/.local/bin/prose-lint`, at error level, matching a copula or possession verb immediately followed by a cardinal number and a plural artefact noun, exempting a line that carries an ISO date and a line carrying the `<!-- prose-lint:ignore -->` marker.
-It reports only on lines a write adds, and its scope is the agent-facing trees that the dash rules exempt, so `prose-lint` carries two rule families with two scopes.
+Its scope is the agent-facing corpus the header of `prose-lint` names, which overlaps the dash scope only in part, so `prose-lint` carries two rule families with two scopes.
 Delivery is the existing `prose-lint-pretool.sh` at write time and the existing `prose-lint` entry of `prek.toml` at commit time.
+At write time the hook drops a `[live-count]` finding on a line the write does not add, since a whole-file report would refuse every edit to a file already carrying one.
 
-**Why that home.** `prose-lint-pretool.sh` already reconstructs the post-edit file so fence and display-math context survive, already strips inline code, already owns the ignore marker, and already turns a violation into a refused write; and the opencode plugin `claude-hooks.ts` forwards it and translates its exit 2 into a blocked edit, so the one capability the reco keeps vendor-locked arrives on a portable instrument.
+**Why that home.** `prose-lint-pretool.sh` already reconstructs the post-edit file so fence and display-math context survive and already turns a violation into a refused write, `prose-lint` itself already strips inline code and owns the ignore marker; and the opencode plugin `claude-hooks.ts` forwards it and translates its exit 2 into a blocked edit, so the one capability the reco keeps vendor-locked arrives on a portable instrument.
 `refs-lint.py` has the right scope and is invoked by hand, which is the prune-time firing the defect is defined against.
 
 **Why the shape ban narrows.** Re-derive with the two patterns over `.claude/*.md` and `_meta/notes/*.md`, under `prose-lint`'s own skips plus an ISO-date exemption.

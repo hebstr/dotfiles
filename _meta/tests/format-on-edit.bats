@@ -604,7 +604,7 @@ STUB
 }
 
 @test "no-ops on a payload carrying no file_path" {
-  # realpath resolves the literal "null" against PWD, so the line-5 guard passes:
+  # realpath resolves the literal "null" against PWD, so the containment guard passes:
   # what rejects the payload is the extension dispatch, not the containment check.
   run_hook_raw '{"tool_input": {}}'
 

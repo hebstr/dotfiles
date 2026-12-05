@@ -133,7 +133,9 @@ The rule exists and the pass was still asked for by hand.
 The record step 3 waits on, one entry per pass, written by the last step of the skill.
 That step of the skill goes once the hook is built or dropped.
 
-No pass recorded on 2026-12-05.
+- 2026-12-05, `dotfiles`, `claude/.claude/hooks`: 6 files read, 3 of them flagged for candidates and 3 reported unreliable.
+  No comment missed, in the unreliable files or elsewhere, and no non-comment reported.
+  `git-write-guard.jq` was not analysed, jq being no language the detector knows.
 
 ## Open points
 

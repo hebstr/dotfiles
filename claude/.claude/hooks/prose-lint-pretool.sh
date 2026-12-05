@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
+# opencode's plugins/claude-hooks.ts builds this payload too: keep the keys read here in step with it.
 set -eu
 
 command -v prose-lint >/dev/null 2>&1 || exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
 
-# opencode's plugins/claude-hooks.ts builds this payload too: keep the keys read here in step with it.
 INPUT=$(cat)
 FILE=$(jq -r '.tool_input.file_path // empty' <<<"$INPUT")
 [ "$FILE" = "" ] && exit 0
@@ -16,29 +16,17 @@ esac
 
 REAL=$(realpath -m "$FILE")
 
-# The dash rules reach the stowed global config and ordinary prose; every other
-# .claude/ tree keeps its exemption. [live-count] is scoped by prose-lint
-# itself and reported wherever it fires, which is why no branch exits here.
 DASH=1
 case "$REAL" in
 */dotfiles/claude/.claude/*) ;;
 */.claude/* | *-context.md) DASH=0 ;;
 esac
 
-# Mirror the real path under a temp root so prose-lint's path/basename scopes
-# (.claude/memory/, PLAN.md, etc.) apply exactly as they would on the real file.
 TMPROOT=$(mktemp -d)
 trap 'rm -rf "$TMPROOT"' EXIT
 TMP="$TMPROOT/${REAL#/}"
 mkdir -p "$(dirname "$TMP")"
 
-# Reconstruct the full post-edit file. prose-lint skips fenced code blocks and
-# display-math blocks, so it must see the whole file with those intact; linting
-# the bare Edit fragment (new_string) misreads such lines as prose. Write
-# carries full content; Edit carries old_string/new_string applied against the
-# current on-disk file. The line numbers the write adds come back on stdout:
-# [live-count] fires on pre-existing text all over the corpus, so reporting it
-# whole-file would refuse every edit to a file already carrying one.
 ADDED=$(
   HOOK_INPUT="$INPUT" python3 - "$FILE" "$TMP" <<'PY'
 import difflib, json, os, sys
