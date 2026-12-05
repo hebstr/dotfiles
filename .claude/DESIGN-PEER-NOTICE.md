@@ -1,16 +1,18 @@
 # DESIGN-PEER-NOTICE.md
 
 Coordination between concurrent Claude sessions of this machine, without the user asking for it.
-Design approved by the user on 2026-12-05; nothing is implemented yet.
+Design approved by the user on 2026-12-05, implemented and registered the same day; the smoke test with two live sessions is still owed.
 The commit guard, which refuses a commit taking another session's work, is a separate mechanism: `.claude/DESIGN-COMMIT-GUARD.md`.
 
 ## Decision: one hook, `claude/.claude/hooks/peer-notice.sh`, has the model announce and makes a writer wait
+
+Its suite is `_meta/tests/peer-notice.bats`.
 
 Five points, approved together.
 
 1. **Notice (push).** The hook denies, once, the first write and the first `git commit` in a repository where a peer lives, with the instruction to message that peer and then retry the same call.
 2. **Wait.** Before an `Edit` or `Write`, when a `prek` process runs in the target's repository, the hook waits for it to end and then lets the write through. It needs no peer and no message, so it also covers a commit the user runs.
-3. Section "4. Execute" of the `commit` skill gains one sentence: this refusal is retried after the message is sent and does not end the commit sequence.
+3. Section "4. Execute" of the `commit` skill says that this refusal is retried after the message is sent and does not end the commit sequence.
 4. The "already notified" markers survive a compaction, so that a peer is not woken twice. This differs on purpose from the rules markers, which `inject-project-context.sh` removes on `compact` and `clear`.
 5. The `DEFERRED.md` row of 2026-09-30 (`unsealed` not telling a live peer from an ended one) stays separate: it changes a commit refusal, this note only notifies.
 
@@ -18,9 +20,19 @@ Terms of the notice:
 
 - **Peer**: a live session of `claude agents --json` whose cwd is in the repository, or whose write journal (`claude-code-writes-<sessionId>.log`) has an entry there. The repository is that of the target file or of the commit, never that of the session's cwd. Memory writes count.
 - **Frequency**: once per (peer, repository, moment), the moment being the write or the commit. Keyed on `sessionId`; the name is resolved when the message is requested, a session name having changed across a restart.
-- **Refusal text**: the peers' names, their journaled files in the repository still modified, the instruction to load `SendMessage`, to announce the files this session expects to touch and the shared ones (`DEFERRED.md`, memory), to ask for a reply only on overlap, to announce the start and the end of a commit, then to retry. Nothing is resent to a peer that already has it, a reply to its own message included.
+- **Refusal text**: the peers' names, their journaled files in the repository still modified, the instruction to load `SendMessage`, to ask for a reply only on overlap, then to retry. At the write it asks to announce the files this session expects to touch, the shared ones (`DEFERRED.md`, memory), and that each commit will be announced; at the commit, to announce its start and the files it takes, then its end. Nothing is resent to a peer that already has it, a reply to its own message included.
 - **Left out**: subagent calls (their `SendMessage` goes out under the parent's address), files outside a git tree, opencode. A failing session listing lets the call through.
 - The instruction lives in the hook's message, so nothing enters the always-loaded instruction set (steps 1 and 3 of "Where a new instruction goes" in `rules/claude-files.md`).
+
+## Settled during implementation, 2026-12-05
+
+- **A `<project>/.claude` repository counts with its parent**, for the notice and for the wait (user's choice). The shared files the notice names live there, and read literally a peer whose cwd is the project was no peer of a write to its `DEFERRED.md`. A `.claude` repository whose parent is no repository stays on its own.
+- **The wait has no bound of its own and the entry declares no `timeout`**: the harness default (600 s) is the bound, and at expiry the write goes through.
+- **A notice that is due is refused before any wait**, and the retry waits. A hook canceled at its timeout has its output discarded, which after a wait would lose a refusal whose marker is already sealed.
+- **Subagent writes wait**: what excludes subagents from the notice is `SendMessage`, which the wait does not use.
+- **The notice is repeated in `additionalContext`**, and so is the `bats-skill` refusal of `inject-rules.sh`. Of two hooks refusing one call, only one reason reaches the model, while both contexts do (measured below). Without it the notice, answering in about 0.3 s, would overwrite the instruction of `bats-skill`, whose marker is already sealed. The other refusals on the same events come back on the retry.
+- The commit and its repository are read from the `shfmt` syntax tree, so that a quoted `git commit` is not taken for one. A directory that cannot be read (a variable in `cd` or `-C`) leaves the commit unjudged.
+- The marker is written before the refusal, and a marker that cannot be written lets the call through: otherwise the retry would be refused for ever.
 
 ## Why a refusal, and why two mechanisms
 
@@ -39,10 +51,16 @@ Terms of the notice:
 
 - `claude agents --json` (2.1.337) from a stripped environment (`env -i` keeping `HOME`, `PATH`, `XDG_RUNTIME_DIR`): exit 0, 215 to 309 ms over 5 calls.
 - Trigger volume over the transcripts of 2026-11-29 to 2026-12-05 (49 sessions, 42 writing a file inside a git tree), counted as (session, peer, repository) triples: 15 under cwd alone, 21 under journal alone, 22 under their union, in 18 sessions. 7 of the 22 are peers whose cwd is elsewhere, 1 of them through memory writes only. The count covers write triggers only, subagent writes included although the notice leaves them out, and no commit trigger. Liveness is approximated by transcript activity cut at 30 minutes of idleness, so an open idle session is not counted. The script was a throwaway and was not archived.
+- The hook against the real listing, one session listed and counted as peer: 0.31 s end to end.
+- `prek` 0.6.0 moves to the repository root: its `/proc/<pid>/cwd` was the root for `prek run` from the root and from a subdirectory, for `prek run -C` from outside, and for the hook of a `git commit` run from a subdirectory or through `git -C`.
+- The hook against a real `prek` run of about 6 s: it returned 0.08 s after the run ended.
+- Hooks reference, read on 2026-12-05: a `command` hook defaults to `timeout` 600 s, and a `PreToolUse` hook that reaches it has its output discarded and does not block the call.
+- The last full dotfiles test run before the implementation: 470 s of suite time spread over 12 jobs, the longest suite 55 s.
+- Two stub `PreToolUse` hooks refusing the same `Bash` call, in headless `haiku` sessions on 2.1.337: the model received one reason, that of the hook finishing last, in 4 cases of 4 (JSON deny and exit 2 mixed); with `additionalContext` on both, it received both contexts in either order (2 cases of 2). The reference says nothing about two reasons.
 
 ## What this changes in earlier decisions
 
-- **The requirement of 2026-09-27 that simultaneous sessions never block each other is amended by the wait**: a write will wait for a `prek` run in its repository to end. It was set in the section "A session is refused only for content its commit takes unverified" of `DESIGN-COMMIT-GUARD.md`.
+- **The requirement of 2026-09-27 that simultaneous sessions never block each other is amended by the wait**: a write waits for a `prek` run in its repository to end. It was set in the section "A session is refused only for content its commit takes unverified" of `DESIGN-COMMIT-GUARD.md`.
 - The one-time deny of the notice depends on no answer from the peer: the retry passes.
 - "Why the journal and not the session list" holds: presence triggers a notice, and no commit is refused on it beyond the one-time deny, whose retry passes. Its "needs nothing built" is true of sending, not of triggering.
 - "Gate C" is not reopened.
@@ -59,10 +77,9 @@ Terms of the notice:
 ## Open, none decided
 
 - **Weakest assumption, untested**: after the deny, the model really sends before retrying. It takes two live sessions, and is the smoke test of the implementation. If it fails, the retry would have to wait for an observed `SendMessage`.
-- Detecting a running `prek` through its working directory is untested.
-- How long a hook may wait, and what the hook does when that runs out.
-- `claude agents --json` has not been called from a registered hook.
+- No call of `claude agents --json` from the registered hook has been observed; the same smoke test shows it.
+- The marker is sealed at the first refusal, so another write to the same repository issued in the same response passes before any message.
+- A `prek` run that starts between the check and the write is not waited for.
 - A message between sessions of different permission modes can be held, and a message wakes an idle peer.
 - Writes made through Bash are seen by neither mechanism.
-
-Trap for the suite: it runs under `prek`, so the process lookup of the wait has to be stubbed or a case would wait on the very run that executes it.
+- A journaled file that git ignores (the dotfiles `.claude/DEFERRED.md`) is never in a peer's file list, git not telling whether it is modified; the peer is still named.

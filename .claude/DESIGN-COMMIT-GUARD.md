@@ -351,7 +351,7 @@ Each case pinning a branch fails against a copy with that branch mutated.
 ## A session is refused only for content its commit takes unverified (design approved on 2026-09-27)
 
 **Decision: the guard and the gate judge the same thing with the same computation, the paths the commit takes, compared by content with the session's snapshot; a file the commit does not take never blocks, whoever wrote it and in whichever repository.** The requirement is the user's, on 2026-09-27: simultaneous sessions never block each other, in different repositories and, by the user's choice the same day, in the same repository.
-Amended on 2026-12-05, approved and not yet implemented: a write will wait for a `prek` run in its repository to end, and the first write and the first `git commit` beside a peer will be denied once, the retry passing (`.claude/DESIGN-PEER-NOTICE.md`). The decision on what a commit refusal judges is unchanged.
+Amended on 2026-12-05: a write waits for a `prek` run in its repository to end, and the first write and the first `git commit` beside a peer are denied once, the retry passing (`.claude/DESIGN-PEER-NOTICE.md`). The decision on what a commit refusal judges is unchanged.
 The decision of 2026-09-27 overturns four parts of the decision "the stale check compares content, on the paths the commit takes": the `cd` and the `git mv` entries of its fallback list, its trade "a file another session creates still blocks a closing response that shows commit blocks, through `commit-gate.sh`", and its reason for keeping the whole `git status` in the gate ("it sees text, not the paths a block stages").
 The user approved, each by name:
 

@@ -124,6 +124,7 @@ Right after the blocks, in the same response, run them, one Bash call per block,
 - The first refused call ends the sequence: run nothing after it, and say which blocks remain.
 - A failed call ends it too, a prek hook rewriting a file included: report the output and run nothing more. The rewritten file is newer than the tracking verification, so the next attempt starts from this skill again.
 - A refusal from the `git-write-guard.sh` hook is not a failure to work around: it names the reason (a rerouted form, `--no-verify` or `--amend`, a git write left to the user, files changed since the verification, files the verification never sealed, which may be another session's, a source of the verification left unreadable). Follow what it says, never another form of the same command.
+- A refusal from the `peer-notice.sh` hook does not end the sequence: send the message it asks for, then retry the same call, unchanged.
 - A block the user must run themselves (a `git add -p`, named in section 2) is left to them: say so, and stop the sequence before it.
 - So is a block holding any command other than `git add`, `git rm`, `git mv` or `git commit`, except a leading `cd` or `pushd` into the repository the commit takes place in, which is what sections 3 and 5 prescribe and what the guard allows ("A command holding git commit runs only cd or pushd and git add, rm, mv or commit"): stop the sequence before it, and say which blocks remain.
 

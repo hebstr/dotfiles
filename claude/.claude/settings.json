@@ -152,6 +152,15 @@
             "command": "bash ~/.claude/hooks/inject-rules.sh"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/peer-notice.sh"
+          }
+        ]
       }
     ],
     "PostToolUse": [
