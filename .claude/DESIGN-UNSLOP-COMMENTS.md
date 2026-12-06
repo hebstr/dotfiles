@@ -166,12 +166,41 @@ It closed on 2026-12-06 with the hook built, and the skill no longer writes here
   No comment missed and no non-comment reported.
   Three detector observations, reported and not repaired: the nested repositories' `.gitignore` files are not consulted when the argument is not itself a repository, so ignored generated trees are analysed; a backup copy of a vendored extension (`.bak` suffix) is not skipped as vendored; the summary line counts 78 problems where the output lists 69 `unreliable` files and no other kind, the 9 left unexplained.
 
+## Review of the hook, 2026-12-06
+
+`posit-dev:critical-code-reviewer` reviewed `unslop-comments-pretool.sh`, and each finding was reproduced by hand before a verdict.
+Eleven findings, none above Minor, all noted and none fixed: each is real on a synthetic input and has no producer in the tracked corpus, which is the stop rule of `feedback_review_severity_heuristic_code.md`.
+The self-check of `rules/code.md` backs every silent pass below, as it does the files the detector cannot read.
+A finding reopens on one real file that triggers it.
+
+What the hook does on each shape, from worst to harmless:
+
+- Silent pass, the comment is not seen:
+  - a payload past about 128 KiB of JSON (a Write of 18 KB blocks, one of 120 KB passes): the payload travels in the environment of `python3`, whose per-string cap of 131072 bytes makes the call fail with `E2BIG`, and `|| exit 0` swallows it;
+  - a form feed, a vertical tab, `\x1c` to `\x1e`, `\x85`, U+2028, U+2029 or a lone `\r` in the file: `splitlines()` numbers lines differently from the detector, so the added lines shift;
+  - a CRLF file edited with an `old_string` that spans lines with `\r\n`: `open().read()` folds the newlines, the replacement never matches and no line counts as added (a single-line edit and a Write still block);
+  - a path holding a backslash followed by `n` or `t`: `awk -v` unescapes it and the detector's path stops matching.
+- Block kept, wrong message: an `&` in the path expands to the matched text in `${HITS//$TMP/$FILE}`, a `[` or `]` makes the unquoted `$TMP` a glob that never matches, so the message names the mirror path.
+- False block, visible: an allowed comment whose text holds `: candidate: ` on an added line, when the file has a real candidate elsewhere, because the awk test reads the whole line; a `.jsonc` write, which the detector maps to `json5` and skips as configuration in a directory walk but scans when the file is named, as the hook names its mirror.
+- Cost: `SequenceMatcher(autojunk=False)` took 81.8 s on a synthetic 28,500-line file of identical lines, against a default hook timeout of 60 s. No tracked code file approaches that.
+- Harmless, measured: non-UTF-8 and non-BMP content, a path with spaces, a relative path, a symlink to a real or vendored file, a dangling symlink under Write. `MultiEdit` and `NotebookEdit` never reach the hook, the matcher being `Edit|Write`.
+- Path skips: parity with the detector holds on a 26-file tree except `.jsonc`, `*/dotfiles/agents/*` (the detector skips `~/dotfiles/agents` only) and `.git/` and `__pycache__/` (pruned by the detector's walk, absent from the hook's skips), none with a producer.
+
+The detector unable to start, measured:
+
+- With no network and an empty grammar cache, the hook exits 0 in about 0.1 s with no output, its `2>/dev/null` discarding the detector's stderr.
+  uv's resolution error exits 1, the code the detector uses for candidates found, so only the awk filter on a candidate line keeps it from a false block.
+- With network and an empty cache, one run took 8.2 s before it blocked correctly (0.08 s offline, same fixture). `settings.json` sets no hook timeout.
+- The four `real detector:` tests of the suite, run with `UV_OFFLINE=1` and an empty `UV_CACHE_DIR`: three fail at `assert_blocked`, the clean-file test passes because a dead detector lets a write through.
+  The failure stays: a skip on a failed probe would also skip a detector that is broken, the reasoning that kept the live test of `zotero-skill.bats` failing on an API that answers and refuses.
+
+Fixes ready if a finding gains a producer: `.split("\n")` on both sides of the opcodes; `open(..., newline="")`; `*.jsonc` in the extension case; the payload written to a file under `$TMPROOT` instead of the environment; `TMP` and `ADDED` passed through `ENVIRON`; the candidate test anchored on `substr($0, length(tmp) + 2) ~ /^[0-9]+(-[0-9]+)?: candidate: /`; `"${HITS//"$TMP"/"$FILE"}"` under `shopt -u patsub_replacement`.
+
 ## Open points
 
 - Not tested: that every comment tree-sitter misses comes with a parse error.
   The skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounded the "missed no comment" condition of step 3 too. The hook cannot recover at all, hence the condition.
-- Not measured: the hook's behaviour when the first use of the detector finds no network.
-  Its suite pins the outcome with a stub, a detector failure naming no candidate letting the write through, and never ran `uv` offline with an empty grammar cache.
+- Measured on 2026-12-06 and closed in "Review of the hook, 2026-12-06": the hook with no network and an empty grammar cache.
 - Perl POD is reported as a candidate, no ruling covering it.
 - Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.
 - Whether the "No comments in code" line of `CLAUDE.md` goes once the hook exists is not decided.
