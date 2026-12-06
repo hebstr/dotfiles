@@ -103,4 +103,4 @@ Conclusions that survive without reopening the research:
 - **No schema validation on Quarto configs.** SchemaStore has zero Quarto and zero pkgdown entries (catalogue inspected directly, 1402 schemas), and `rules/quarto.md` already forces a full `quarto render` on any `_quarto.yml` edit, which is stricter than a generic schema.
 
 **Why:** the research cost two parallel web agents and a round of URL verification, and the note captures the reasoning that overturned the obvious choice (yamlfmt), which is not recoverable from the tool docs alone.
-**How to apply:** if the YAML gate comes back up, read the note first and start at its "Suite proposée" section (install yamllint, measure violations on existing files, only then write `rules/yaml.md`). Do not re-run `/workflow:reco` on this topic. Full write-up: `~/dotfiles/_meta/notes/yaml-gate-reco.md`.
+**How to apply:** if the YAML gate comes back up, read the note first and start at its "Proposed next step" section (install yamllint, measure violations on existing files, only then write `rules/yaml.md`). Do not re-run `/workflow:reco` on this topic. Full write-up: `~/dotfiles/_meta/notes/yaml-gate-reco.md`.

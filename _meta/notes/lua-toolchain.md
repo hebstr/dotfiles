@@ -1,55 +1,20 @@
 # Lua toolchain install: StyLua + lua-language-server
 
-*2026-07-20T15:13:52Z by Showboat 0.6.1*
-<!-- showboat-id: b484c009-0742-44a0-87b8-ac664810307a -->
+Installed on 2026-07-20, condensed on 2026-12-06 from a replayed trace to the layout and the one upstream oddity.
+Since then `bin/.local/bin/lua-toolchain-update` (the `lua-toolchain` module of `sys-update`) installs and updates both tools and always tracks the latest release: the versions pinned in the original trace (StyLua v2.5.2, lua-language-server 3.18.2) were for reproducing that one install, not a policy.
 
 Installs the two binaries backing the Lua lint/format gate (`rules/lua.md`).
 StyLua is a single prebuilt binary; lua-language-server ships as a runtime tree with a launcher script.
-Both from upstream GitHub releases (apt lags), pinned: StyLua v2.5.2, lua-language-server 3.18.2, linux x86_64/x64.
-Targets `~/.local/bin` (already on PATH).
+Both come from upstream GitHub releases (apt lags), linux x86_64/x64, into `~/.local/bin` (already on the PATH).
 
-## StyLua v2.5.2 --- download, extract, install to ~/.local/bin
+## Layout
 
-```bash
-set -euo pipefail
-ver=v2.5.2
-tmp=$(mktemp -d)
-curl -sSL -o "$tmp/stylua.zip" "https://github.com/JohnnyMorganz/StyLua/releases/download/${ver}/stylua-linux-x86_64.zip"
-unzip -o -q "$tmp/stylua.zip" -d "$tmp"
-install -m 0755 "$tmp/stylua" "$HOME/.local/bin/stylua"
-rm -rf "$tmp"
-command -v stylua
-stylua --version
-```
+- `stylua` is the self-contained binary at `~/.local/bin/stylua` (zip asset `stylua-linux-x86_64.zip`, installed with mode 0755).
+- `lua-language-server` is a runtime tree under `~/.local/share/lua-language-server/` (asset `lua-language-server-<ver>-linux-x64.tar.gz` extracted there), with a launcher symlink `~/.local/bin/lua-language-server` to its `bin/lua-language-server`.
 
-```output
-/home/julien/.local/bin/stylua
-stylua 2.5.2
-```
+## Upstream oddity
 
-## lua-language-server 3.18.2 --- extract runtime to ~/.local/share, symlink launcher into ~/.local/bin
-
-```bash
-set -euo pipefail
-ver=3.18.2
-dest="$HOME/.local/share/lua-language-server"
-tmp=$(mktemp -d)
-curl -sSL -o "$tmp/luals.tar.gz" "https://github.com/LuaLS/lua-language-server/releases/download/${ver}/lua-language-server-${ver}-linux-x64.tar.gz"
-rm -rf "$dest"; mkdir -p "$dest"
-tar -xzf "$tmp/luals.tar.gz" -C "$dest"
-rm -rf "$tmp"
-ln -sf "$dest/bin/lua-language-server" "$HOME/.local/bin/lua-language-server"
-command -v lua-language-server
-lua-language-server --version
-```
-
-```output
-/home/julien/.local/bin/lua-language-server
-3.18.2-dev
-```
-
-Install locations: `stylua` → `~/.local/bin/stylua` (self-contained binary); `lua-language-server` runtime → `~/.local/share/lua-language-server/` with a launcher symlink at `~/.local/bin/lua-language-server`.
-LuaLS self-reports `3.18.2-dev` --- that is the upstream build string for the 3.18.2 release tag, not a nightly.
-Rows added to `rules/environment.md`.
+LuaLS self-reports `3.18.2-dev` for the `3.18.2` release tag: that is the upstream build string of the release, not a nightly.
+A version check that parses the self-reported string has to tolerate the `-dev` suffix (`installed_semver` in `lua-toolchain-update` does).
 
 Next: wire `.luarc.json` + vendored LuaCATS stubs in quarto-hebstr-doc (PLAN-LUA step 2).

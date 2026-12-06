@@ -1,141 +1,100 @@
-# Gate YAML : recherche préalable, rien d'installé
+# YAML gate: prior research, nothing installed
 
-Note de recherche issue de `/workflow:reco` (2026-07-30), différée.
-Aucun outil installé, aucun fichier de config écrit, aucun hook ajouté.
-Elle existe pour que la décision n'ait pas à être reprise de zéro.
+Research note from `/workflow:reco` (2026-07-30), deferred; condensed on 2026-12-06.
+No tool installed, no config file written, no hook added.
+It exists so that the decision does not have to be restarted from zero.
 
-## État actuel
+## Current state
 
-La seule couverture YAML est le hook `check-yaml` (parse PyYAML) présent dans `prek.toml` et `_meta/profiles/prek.toml`.
-C'est un contrôle de validité syntaxique au commit, rien de plus.
+The only YAML coverage is the `check-yaml` hook (PyYAML parse) in `prek.toml` and `_meta/profiles/prek.toml`: a syntactic validity check at commit, nothing more.
+Absent: `rules/yaml.md`, a `*.yml|*.yaml` branch in `claude/.claude/hooks/format-on-edit.sh`, a `sys-update` module, a YAML extension in the Positron settings.
 
-Absents : `rules/yaml.md`, branche `*.yml|*.yaml` dans `claude/.claude/hooks/format-on-edit.sh`, entrée dans `rules/environment.md`, module `sys-update`, extension YAML dans les settings Positron.
+## Surface to cover
 
-## Surface à couvrir
+Hand-written files, excluding vendored `_extensions/` and `node_modules/`:
 
-Fichiers écrits à la main, hors `_extensions/` vendorisés et `node_modules/` :
+- Quarto config (`_quarto.yml`, `_metadata.yml`, `_variables.yml`, `_brand.yml`, `_extension.yml`, `_publish.yml`, `filetree.yml`): already validated by `quarto render`, which `rules/quarto.md` imposes.
+- pkgdown (`_pkgdown.yml` of R-edstr and R-hebstr): `pkgdown::build_site()`.
+- GitHub Actions workflows of 4 repositories (R-edstr, claude-code-plugins, quarto-hebstr-doc, pingfanhu-website): no validation.
+- dotfiles: `gh/.config/gh/config.yml`, no validation.
 
-  | Classe         | Fichiers                                                                                                         | Validation déjà en place                      |
-  | -------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-  | Config Quarto  | `_quarto.yml`, `_metadata.yml`, `_variables.yml`, `_brand.yml`, `_extension.yml`, `_publish.yml`, `filetree.yml` | `quarto render`, imposé par `rules/quarto.md` |
-  | pkgdown        | `_pkgdown.yml` (R-edstr, R-hebstr)                                                                               | `pkgdown::build_site()`                       |
-  | GitHub Actions | 4 repos : R-edstr, claude-code-plugins, quarto-hebstr-doc, pingfanhu-website                                     | aucune                                        |
-  | dotfiles       | `gh/.config/gh/config.yml`                                                                                       | aucune                                        |
+The volume is dominated by Quarto, but that class is already validated; the class with no coverage at all is the GitHub Actions workflows.
 
-Le volume est dominé par Quarto, mais c'est la classe déjà validée.
-La classe sans aucune couverture est celle des workflows GitHub Actions.
+## Recommendation retained
 
-## Recommandation retenue
+Three pieces, reusing what exists rather than adding a toolchain:
 
-Trois pièces, en réutilisant l'existant plutôt qu'en ajoutant une toolchain.
+1. **Formatter: `prettier`**, not `yamlfmt`. Already installed, pinned in `~/.local/share/css-gate/`, already tracked by the `css-toolchain` module of `sys-update`: nothing new to maintain for this layer.
+2. **Linter: `yamllint`**, through `uv tool install` (module `uv-tools`), as a validating pass with `--strict`.
+3. **Workflows: `actionlint`**, on `.github/workflows/` only.
 
-1. **Formateur : `prettier`**, pas `yamlfmt`.
-   Déjà installé, épinglé dans `~/.local/share/css-gate/`, déjà suivi par le module `css-toolchain` de `sys-update`.
-   Zéro nouvel outil à maintenir pour cette couche.
-2. **Linter : `yamllint`**, via `uv tool install` (module `uv-tools`), en pass validante avec `--strict`.
-3. **Workflows : `actionlint`**, en surcouche sur `.github/workflows/` uniquement.
+Editor: the `redhat.vscode-yaml` extension (Open VSX `redhat/vscode-yaml`) for completion and SchemaStore schema validation.
+It does not replace the gate: `yaml-language-server` has no batch mode, only the LSP transports `--stdio`, `--socket` and `--node-ipc`.
+The order follows the other gates: formatter first, then a validating linter whose exit code decides.
 
-Éditeur : extension `redhat.vscode-yaml` (Open VSX : `redhat/vscode-yaml`) pour la complétion et la validation par schéma SchemaStore.
-Elle ne remplace pas le gate : le `yaml-language-server` n'a aucun mode batch, seulement les transports LSP `--stdio`, `--socket`, `--node-ipc`.
+## Why prettier and not yamlfmt
 
-L'ordre suit la forme des autres gates : formateur, puis linter validant dont le code de sortie décide.
+This reversed the initial intuition, which leaned to yamlfmt.
+`yamlfmt` converts `|` block scalars into escaped strings with `\n` (google/yamlfmt issue #185, open, labelled `yaml_v3_problem`, "A bug in the underlying yaml library. These issues are vastly harder to fix"), and `run: |` blocks are exactly the content of the four workflow repositories.
+Its single maintainer explains that yamlfmt parses nothing itself and inherits `gopkg.in/yaml.v3`, whose change is out of reach; the README states the project is not officially supported by Google.
 
-## Pourquoi prettier et pas yamlfmt
+Prettier leaves `|` and `>` blocks intact. Its cost is elsewhere and is settled by one setting: it rewrites `'simple'` to `"double"` and brings end-of-line comment padding down to one space, which conflicts with yamllint's default `comments.min-spaces-from-content: 2`, hence the setting at 1 on the `.yamllint` side.
+Trap to avoid: `proseWrap: always`, which reflows and corrupts quoted scalars; the default `preserve` is safe.
 
-C'est le point qui a renversé l'intuition de départ, qui allait vers yamlfmt.
+`yq` is ruled out without hesitation: it swallows leading comments, flattens blank lines and flattens `|-`; it is not a formatter, as its maintainer admits.
+`Biome` is unusable, not only "not yet": on its language-support matrix YAML parsing and formatting are "in progress" but **linting is "not in progress"**.
 
-`yamlfmt` convertit les blocs scalaires `|` en chaînes échappées avec `\n` : [issue #185](https://github.com/google/yamlfmt/issues/185), **ouverte**, labellisée `yaml_v3_problem` (« A bug in the underlying yaml library.
-These issues are vastly harder to fix »).
-Or les blocs `run: |` sont exactement le contenu des quatre repos à workflows.
-Le mainteneur (unique, et la note du README précise que le projet n'est pas officiellement supporté par Google) explique que yamlfmt ne parse rien lui-même et hérite de `gopkg.in/yaml.v3`, dont la modification est hors de portée.
+## yamllint config to plan
 
-Prettier laisse les blocs `|` et `>` intacts.
-Son coût est ailleurs, et se règle en un réglage : il réécrit `'simple'` en `"double"` et ramène le padding des commentaires de fin de ligne à un espace.
-Ce second point entre en conflit avec le défaut `comments.min-spaces-from-content: 2` de yamllint, d'où le réglage à 1 côté `.yamllint`.
-Piège prettier à éviter : `proseWrap: always`, qui reflowe et corrompt les scalaires quotés.
-Le défaut `preserve` est sûr.
+The three rules everyone disables, measured on about 8,200 public `.yamllint` files: `line-length` (6,944 occurrences), `truthy` (6,056), `document-start` (5,376). `extends: relaxed` stays a minority (876): the practice is to adjust `default`, not to fall to relaxed.
 
-`yq` est écarté sans hésitation : il avale les commentaires de tête, écrase les lignes vides et aplatit les `|-`.
-Ce n'est pas un formateur, le mainteneur l'assume.
+The false positive to know is the `on:` key of GitHub workflows, which yamllint treats as a boolean under YAML 1.1 semantics (adrienverge/yamllint issue #430, closed).
+Three fixes, narrowest first: `truthy: {check-keys: false}`, `truthy: {allowed-values: [..., 'on']}`, or `# yamllint disable-line rule:truthy`.
+The official documentation never mentions this case; it is knowledge passed on by the community.
 
-`Biome` est inutilisable et pas seulement « pas encore » : sur sa [matrice de support](https://biomejs.dev/internals/language-support/), YAML est en parsing et formatage « en cours », mais **linting « pas en cours »**.
+Config discovery: `.yamllint`, `.yamllint.yaml`, `.yamllint.yml`, then `$YAMLLINT_CONFIG_FILE`, then `~/.config/yamllint/config`.
+Exit codes: 1 on error; 2 on a warning alone, and only with `--strict`.
 
-## Config yamllint à prévoir
+## Blocker to lift first: lifted
 
-Les trois règles que tout le monde désactive, mesuré sur environ 8 200 fichiers `.yamllint` publics : `line-length` (6 944 occurrences), `truthy` (6 056), `document-start` (5 376).
-`extends: relaxed` reste minoritaire (876) : la pratique est d'ajuster `default`, pas de tomber en relaxed.
+On 2026-07-30, `/usr/local/bin/yamllint` was not `adrienverge/yamllint` but a symlink to the npm package `yaml-lint` 1.7.0, which only parses and has no style rule.
+Lifted 2026-09-25: that npm package was uninstalled and the path no longer exists (`.claude/PLAN-ORPHANS.md`, pass of 2026-09-24).
+The real yamllint is not installed: noble's apt offers 1.33.0-1 against 1.38.0 upstream, so `uv tool install yamllint` is the right channel.
+Also absent from the machine: `yamlfmt`, `actionlint`, `go`, `yaml-language-server`.
 
-Le faux positif à connaître est la clé `on:` des workflows GitHub, que yamllint traite en booléen sous la sémantique YAML 1.1 ([issue #430](https://github.com/adrienverge/yamllint/issues/430), fermée).
-Trois correctifs, du plus étroit au plus large : `truthy: {check-keys: false}`, `truthy: {allowed-values: [..., 'on']}`, ou `# yamllint disable-line rule:truthy`.
-La doc officielle ne mentionne jamais ce cas ; c'est un savoir transmis par la communauté.
+## Schema validation: what exists and what does not
 
-Découverte de config : `.yamllint`, `.yamllint.yaml`, `.yamllint.yml`, puis `$YAMLLINT_CONFIG_FILE`, puis `~/.config/yamllint/config`.
-Codes de sortie : 1 sur erreur ; 2 sur warning seul, et seulement avec `--strict`.
+The SchemaStore catalogue was downloaded and inspected directly (HTTP 200, 1,402 schemas):
 
-## Blocage à lever en premier
+- **Present**: `GitHub Workflow`, `yamllint`, `.pre-commit-config`.
+- **Absent**: zero occurrence of `quarto` or `pkgdown`, zero schema whose `fileMatch` targets `_quarto`, `_brand`, `_extension` or `_pkgdown`.
 
-`/usr/local/bin/yamllint` **n'est pas** `adrienverge/yamllint`.
-C'est un symlink vers `../lib/node_modules/yaml-lint/dist/cli.js`, soit le paquet npm `yaml-lint` 1.7.0, qui ne fait qu'un contrôle de parse et n'a aucune règle de style.
+Schema validation is therefore useful only on `.github/workflows/`; do not seek one for the Quarto configs, `rules/quarto.md` already imposing a full `quarto render` on any edit of `_quarto.yml`, stricter than any generic schema.
 
-```
-lrwxrwxrwx 1 root root 41 Jan 29  2025 /usr/local/bin/yamllint -> ../lib/node_modules/yaml-lint/dist/cli.js
-$ yamllint --version
-1.7.0
-```
+One exception: `_brand.yml` has a valid JSON Schema draft 2020-12, outside the catalogue, at Posit: `posit-dev/brand-yml/schema/brand.schema.json`, root `$ref: #/$defs/Brand`.
+It is generated from `quarto-cli` at a pinned tag, so it lags Quarto releases. Usable through a `# yaml-language-server: $schema=...` modeline or through `yaml.schemas`.
 
-Le vrai yamllint n'est pas installé.
-L'apt de noble propose 1.33.0-1 contre 1.38.0 upstream, donc `uv tool install yamllint` est le bon canal.
-Il faudra retirer ou renommer le symlink npm avant, sinon le PATH continuera de résoudre le mauvais binaire.
+The `json-schemas.json` shipped by quarto-cli is not conformant JSON Schema (about fifty of its `$defs` wrap their body in a non-standard `object:` keyword, which a conformant validator ignores, so those defs accept anything).
+Quarto's editor tooling is an in-house tree-sitter worker shipped in the CLI, not an LSP plus JSON Schema stack.
 
-Lifted 2026-09-25: the npm `yaml-lint` package was uninstalled and `/usr/local/bin/yamllint` no longer exists (`.claude/PLAN-ORPHANS.md`, pass of 2026-09-24).
+## Points not rechecked
 
-Également absents de la machine : `yamlfmt`, `actionlint`, `go`, `yaml-language-server`.
+Reported by the research agents, not confirmed live; plausible, not established.
 
-## Validation par schéma : ce qui existe et ce qui n'existe pas
+- Quarto would catch `toc: yes` with an explicit YAML 1.2 message but **not** unknown keys under `format: html:`: a typo would pass silently as pandoc metadata. This is the real validation gap if it holds.
+- `actionlint` would have a possible deadlock of its shellcheck integration on a large `run:` script, fixed on `main` and in no published binary (last release v1.7.12 of 2026-03-30, last commit 2026-04-19).
+- Reformatting and even reordering all keys of a `_quarto.yml` would produce a bit-identical `index.html` on Quarto 1.10.18.
 
-Catalogue SchemaStore téléchargé et inspecté directement (HTTP 200, 1402 schémas) :
+## Further points to keep in mind
 
-- **Présents** : `GitHub Workflow`, `yamllint`, `.pre-commit-config`.
-- **Absents** : zéro occurrence de `quarto` ou `pkgdown`, zéro schéma dont le `fileMatch` cible `_quarto`, `_brand`, `_extension` ou `_pkgdown`.
+- `check-yaml` accepts `--unsafe`, which switches to a syntax-only check and allows custom YAML tags: relevant if a `_quarto.yml` or `_metadata.yml` carries an `!expr` tag. The current hook does not pass it.
+- Never point a YAML linter at a `.qmd`: it parses past the closing `---` and breaks on the first markdown bullet; yamllint declines to assume that case upstream. Front matter is already better covered by `panache`, which also diagnoses the js-yaml (YAML 1.2, Quarto) against libyaml (YAML 1.1, pandoc) divergence on `yes` / `no` values.
+- `actionlint` is commonly paired with `zizmor` (correctness on one side, security on the other); out of scope for now.
+- actionlint's shellcheck noise: SC2086 is not pre-disabled and inline `# shellcheck disable=` directives are not honoured. The escape hatches are `SHELLCHECK_OPTS`, an `-ignore` regex, or an empty `-shellcheck=`.
+- Official pre-commit hooks exist for the three tools, and `prek` reads upstream `.pre-commit-hooks.yaml` files without adaptation.
+- A `yamlfmt` hook, if ever retained, is configured only through a `.yamlfmt` file at the root, with `language: system` to target a local binary and `pass_filenames: false` as soon as a config is supplied.
 
-Conséquence : la validation par schéma n'est utile que sur `.github/workflows/`.
-Ne pas chercher à en mettre sur les configs Quarto ; `rules/quarto.md` impose déjà un `quarto render` complet sur toute édition de `_quarto.yml`, plus strict que n'importe quel schéma générique.
+## Proposed next step
 
-Une exception : `_brand.yml` a un schéma JSON Schema draft 2020-12 valide, hors catalogue, chez Posit : [`posit-dev/brand-yml/schema/brand.schema.json`](https://github.com/posit-dev/brand-yml/blob/main/schema/brand.schema.json), racine `$ref: #/$defs/Brand`.
-Il est généré depuis `quarto-cli` à un tag épinglé, donc il retarde sur les releases Quarto.
-Utilisable via un modeline `# yaml-language-server: $schema=...` ou via `yaml.schemas`.
-
-À noter : le fichier `json-schemas.json` livré par quarto-cli n'est pas du JSON Schema conforme (une cinquantaine de ses `$defs` enveloppent leur corps dans un mot-clé non standard `object:`, qu'un validateur conforme ignore, si bien que ces defs acceptent n'importe quoi).
-L'outillage éditeur de Quarto est un worker tree-sitter maison livré dans le CLI, pas une pile LSP + JSON Schema.
-
-## Points non revérifiés
-
-Rapportés par les agents de recherche, non confirmés en direct.
-À traiter comme plausibles, pas comme acquis.
-
-- Quarto attraperait `toc: yes` avec un message explicite sur YAML 1.2, mais **pas** les clés inconnues sous `format: html:` : une faute de frappe passerait silencieusement en métadonnée pandoc.
-  C'est la vraie lacune de validation si elle se confirme.
-- `actionlint` aurait un deadlock possible de l'intégration shellcheck sur gros script `run:`, corrigé sur `main` et dans aucun binaire publié (dernière release v1.7.12 du 2026-03-30, dernier commit 2026-04-19).
-- Reformater et même réordonner toutes les clés d'un `_quarto.yml` produirait un `index.html` identique au bit près sur Quarto 1.10.18.
-
-## Compléments à garder en tête
-
-- `check-yaml` accepte `--unsafe`, qui bascule sur un contrôle syntaxique seul et autorise les tags YAML personnalisés.
-  Pertinent si un `_quarto.yml` ou `_metadata.yml` porte un tag `!expr`.
-  Le hook actuel ne le passe pas.
-- Ne pas pointer un linter YAML sur un `.qmd` : il parse au-delà du `---` fermant et casse sur la première puce markdown.
-  yamllint refuse d'assumer ce cas en amont.
-  Le front matter est déjà mieux couvert par `panache`, qui diagnostique en plus la divergence js-yaml (YAML 1.2, Quarto) contre libyaml (YAML 1.1, pandoc) sur les valeurs `yes` / `no`.
-- `actionlint` s'apparie couramment à `zizmor` : correctness d'un côté, sécurité de l'autre.
-  Hors périmètre pour l'instant.
-- Bruit shellcheck d'actionlint : SC2086 n'est pas pré-désactivé, et les directives `# shellcheck disable=` inline ne sont pas honorées.
-  Les échappatoires sont `SHELLCHECK_OPTS`, un `-ignore` regex, ou `-shellcheck=` vide.
-- Hooks pre-commit officiels disponibles pour les trois outils, et `prek` lit les `.pre-commit-hooks.yaml` upstream sans adaptation.
-- Le hook `yamlfmt`, s'il était retenu un jour, ne se configure que par un fichier `.yamlfmt` à la racine, avec `language: system` pour viser un binaire local et `pass_filenames: false` dès qu'une config est fournie.
-
-## Suite proposée
-
-Installer et cadrer yamllint d'abord, puis mesurer le volume de violations sur l'existant avant de figer la config.
-Le nombre de `line-length` et de `truthy` remontés sur les `_quarto.yml` et les workflows déjà écrits décidera de la config mieux qu'un choix a priori.
-
-Ensuite seulement : `rules/yaml.md` sur le modèle de `rules/css.md`, branche dans `format-on-edit.sh`, hooks dans `prek.toml` et `_meta/profiles/prek.toml`.
+Install and frame yamllint first, then measure the violation count on the existing files before freezing the config: the number of `line-length` and `truthy` reports on the `_quarto.yml` files and workflows already written will decide the config better than an a priori choice.
+Only then: `rules/yaml.md` on the model of `rules/css.md`, a branch in `format-on-edit.sh`, hooks in `prek.toml` and `_meta/profiles/prek.toml`.

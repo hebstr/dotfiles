@@ -334,7 +334,7 @@ What each injected rules file is made of, its `paths:` being in its own frontmat
 
 ### Steps 2 to 4 (2026-09-26, committed with step 1 in `daa2729`)
 
-**Step 2.** `CLAUDE.md` rewritten by the table, 41,056 bytes down to 12,092 (`wc -c`), its former text archived verbatim in `_meta/notes/claude-md-archive.md` as the record of the rationale the rewrite cut. No rules file loads at launch any more.
+**Step 2.** `CLAUDE.md` rewritten by the table, 41,056 bytes down to 12,092 (`wc -c`), its former text recoverable verbatim with `git show 4cfcd0b:claude/.claude/CLAUDE.md`, the record of the rationale the rewrite cut (it was archived in `_meta/notes/claude-md-archive.md` until that note was deleted on 2026-12-06). No rules file loads at launch any more.
 Why the root keeps what the table routed nowhere: "No comments in code" and "run the gate" as bare rules (decision in "A `paths:` rule loads on a native `Read` only (2026-09-26)" below), their detail in the new `code.md`; the soft-wrap and deprecated-form rules; the tracking-update and verify-before-done bullets, whose trigger is a session moment no hook sees; and a sentence telling Claude to read a language's rules file before creating a file in it, since a `Write` loads none.
 `inject-rules.sh` injects the new `claude-files.md` on the session's first write to a `.claude/` markdown file, `CLAUDE.md` or `AGENTS.md`, since the baseline `cite` runs edit `PLAN.md` after a `cat` and load no `paths:` rule.
 

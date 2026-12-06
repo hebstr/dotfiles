@@ -1,107 +1,92 @@
-# autoresearch : adopter ou non le skill d'itération autonome
+# autoresearch: adopt the autonomous-iteration skill or not
 
-2026-09-11. Décision demandée : le skill `uditgoenka/autoresearch` mérite-t-il d'entrer dans le stack Claude Code de la machine.
+Evaluated on 2026-09-11, condensed on 2026-12-06.
+Decision asked: does the `uditgoenka/autoresearch` skill belong in this machine's Claude Code stack.
 
-Verdict : non, pas en l'état. Le seul apport net est inopérant sous la politique git en vigueur, et le reste doublonne ce qui est déjà installé. Conditions de réouverture en fin de note.
+Verdict: no, not as it stands. Its one net contribution is inoperative under the git policy in force, and the rest duplicates what is installed.
+The verdict and the reopening conditions are also in `~/.claude/memory/project_closed_tool_evaluations.md`, section "uditgoenka/autoresearch"; this note holds the measurements behind them.
 
-## L'outil
+## The tool
 
-Vérifié le 2026-09-11 : dépôt `uditgoenka/autoresearch`, licence MIT, 6 288 étoiles, 462 forks, 4 issues ouvertes. Version `v2.2.2` publiée le 2026-08-12, dernier commit le même jour. 72 des 78 commits viennent d'un seul auteur. Cadence de publication soutenue de mars à juin 2026, puis une seule livraison en août.
+Checked on 2026-09-11: repository `uditgoenka/autoresearch`, MIT, 6,288 stars, 462 forks, 4 open issues, `v2.2.2` released 2026-08-12, last commit the same day, 72 of 78 commits by one author.
+It presents itself as a generalisation of Karpathy's autoresearch, a 630-line Python script that optimises a GPT unattended overnight (`karpathy/autoresearch`, created 2026-03-06, a single 26 KB `train.py`).
+The content is 95% markdown: a 107-line `SKILL.md` routing to 13 command files of 94 to 136 lines.
+The only executables are `scripts/orchestrate.sh` (448 lines, the "deterministic seam" where routing lives), `score-regression.sh` and 9 Node hooks of about 900 lines in total.
+The repository ships the same content five times, once per supported host (Claude Code, OpenCode, Codex), hence its 256 files for a much smaller real surface.
 
-Se présente comme une généralisation de l'autoresearch de Karpathy, que son README décrit comme un script Python de 630 lignes optimisant un GPT en autonomie pendant la nuit. Le dépôt d'origine (`karpathy/autoresearch`, 95 591 étoiles, créé le 2026-03-06) tient effectivement dans un unique `train.py` de 26 Ko.
+## The mechanism
 
-Le contenu est à 95 % du markdown : un `SKILL.md` de 107 lignes qui route vers 13 fichiers de commande de 94 à 136 lignes. Les seuls artefacts exécutables sont `scripts/orchestrate.sh` (448 lignes, présenté comme le « seam déterministe » où vit le routage), `score-regression.sh`, et 9 hooks Node d'environ 900 lignes cumulées. Le dépôt livre le même contenu en cinq copies, une par hôte supporté (Claude Code, OpenCode, Codex), ce qui explique ses 256 fichiers pour une surface réelle bien plus petite.
-
-## Le mécanisme
-
-Une seule idée porte l'ensemble, et elle est correctement écrite :
+One idea carries it, and it is well written:
 
 ```
-baseline (itération 0) → UNE modification atomique → git commit
-  → Verify: <commande qui sort un nombre> → delta
-  → Guard: <commande qui doit toujours passer>
-  → keep, ou `git revert HEAD --no-edit`
-  → ligne TSV → itération suivante
+baseline (iteration 0) -> ONE atomic change -> git commit
+  -> Verify: <command printing a number> -> delta
+  -> Guard: <command that must always pass>
+  -> keep, or `git revert HEAD --no-edit`
+  -> TSV line -> next iteration
 ```
 
-Git tient lieu de mémoire : à chaque tour l'agent lit `git log --oneline -20` et `git diff HEAD~1` pour savoir ce qui a fonctionné et ce qui a échoué. Le journal TSV donne la trajectoire de la métrique, et `--evals` insère des points de contrôle qui détectent les plateaux.
+Git serves as memory: each round the agent reads `git log --oneline -20` and `git diff HEAD~1`; the TSV journal gives the metric's trajectory and `--evals` inserts checkpoints that detect plateaus.
+The 14 commands are variants of that loop with a preset metric (`fix` on the error count, `debug` on refuted hypotheses, `security` on findings), persona protocols with no loop (`predict`, `probe`, `reason`, `improve`), or journal analyses (`evals`, `regression`).
 
-Les 14 commandes sont soit des variantes de cette boucle avec une métrique préconfigurée (`fix` sur le compte d'erreurs, `debug` sur les hypothèses réfutées, `security` sur les findings), soit des protocoles de personas sans boucle (`predict`, `probe`, `reason`, `improve`), soit des analyses de journal (`evals`, `regression`).
+## The hard blocker
 
-## Le blocage dur
+Every looping command requires "git repo exists, clean working tree", a commit per iteration and `git revert` as rollback.
+The machine's `settings.json` denied `git add`, `git commit`, `git reset`, `git checkout`, `git stash` and `git restore`, and the global `CLAUDE.md` says the user handles all git operations alone: the loop stops at the first iteration, at the commit phase.
+Since 2026-09-25 `git add` and `git commit` moved from `deny` to `ask`, running only through the `commit` skill with the user's confirmation at each call (`.claude/DESIGN-COMMIT-GUARD.md`): an unattended loop that commits is therefore still stopped at every iteration, and the verdict holds.
+Without commits the rollback disappears too and `git log` stops being a memory; what remains is "change, measure, keep or undo by hand", the private skeleton of its engine.
+Lifting the guard would leave dozens of `experiment: ...` commits in the hand-kept history of `R-hebstr` or `R-edstr`.
 
-Chaque commande bouclante impose en préconditions explicites « git repo exists, clean working tree », puis un commit à chaque itération et `git revert` comme rollback.
+## Redundancy with the installed stack (2026-09-11)
 
-Le `settings.json` de la machine refuse `Bash(git add*)`, `Bash(git commit*)`, `Bash(git reset*)`, `Bash(git checkout*)`, `Bash(git stash*)` et `Bash(git restore*)`, et le CLAUDE.md global pose que l'utilisateur gère seul toutes les opérations git. Les règles `deny` sont dures : la boucle s'arrête à la première itération, phase commit.
+- `:probe` (8 personas question the requirements): `/ouroboros:interview`, `/ouroboros:pm`.
+- `:predict` (5 experts debate before implementation): `ouroboros_lateral_think` (`/think`, a Waza skill removed on 2026-09-18).
+- `:reason` (adversarial debate, blind judges): `/audit:blindspot`, `/audit:skill-adversary`.
+- `:plan` (goal to validated Scope/Metric/Verify): the "what does done look like" discipline, `ouroboros_generate_seed`.
+- `:fix` and `:debug`: the per-language lint, format and test gate, `/audit:walkthrough`.
+- `:evals` and `:regression`: `/ouroboros:evaluate`, `ouroboros_measure_drift`.
+- `:learn` (scout, doc generation, validation): `posit-dev:describe-design`, `/workflow:doc-structure` (removed 2026-10-14), `/init`.
+- `:security`: the builtin `security-review`. `:ship`: git and deployment kept by hand. Scheduled loop: the builtin `/loop`. Endless autonomous loop: `ouroboros:ralph`.
 
-Depuis le 2026-09-25, `Bash(git add*)` et `Bash(git commit*)` passent de `deny` à `ask` : ces deux commandes ne tournent que par la skill `commit`, avec une confirmation de l'utilisateur à chaque appel (`.claude/DESIGN-COMMIT-GUARD.md`, « Any agent runs `git add` and `git commit` at closure, each call confirmed in its native permission dialog »). Une boucle qui committe sans surveillance reste donc arrêtée à chaque itération, et le verdict tient.
+The only brick truly absent from the stack is the keep/discard metric loop with a TSV journal, the one the git policy renders inoperative.
 
-Sans commit, le rollback disparaît aussi, et `git log` cesse d'être une mémoire. Il ne reste que « fais une modification, mesure, garde ou défais à la main », soit le squelette privé de son moteur.
+## Cost of the hooks
 
-Lever la garde aurait une conséquence directe et durable : des dizaines de commits `experiment: ...` dans l'historique de `R-hebstr` ou `R-edstr`, historique tenu à la main.
+The plugin install registers 9 global hooks, active in every session and not only during a loop:
 
-## Redondance avec le stack installé
+- `scout-block` on `Read|Edit|Write|Glob|Grep|Bash`: blocks paths containing `.git/`, `node_modules/`, `__pycache__/`.
+- `privacy-block` on the same events: blocks `.env`, `.pem`, `.ssh/`, `credentials.json`. It overlaps `rules/secrets.md` and ignores its exemptions (`.env.example`, the `~/dotfiles/**` allowlist).
+- `simplify-gate` on `UserPromptSubmit`, 30 s timeout: if the prompt holds `ship|merge|deploy|pr|publish|release` as a whole word and `git diff HEAD --numstat` exceeds 800 cumulated lines, it blocks the prompt. Its defusing phrases are English only, so a French "do not merge yet" does not cancel it, and it reads every untracked file in full to count lines.
+- `dev-rules-reminder` and `session-init` re-inject their own project context, competing with `inject-project-context.sh`.
 
-| Commande autoresearch | Déjà couvert |
-|---|---|
-| `:probe` (8 personas interrogent les exigences) | `/ouroboros:interview`, `/ouroboros:pm` |
-| `:predict` (5 experts débattent avant implémentation) | `ouroboros_lateral_think` (`/think`, skill Waza, retiré le 2026-09-18) |
-| `:reason` (débat adversarial, juges aveugles) | `/audit:blindspot`, `/audit:skill-adversary` |
-| `:plan` (objectif vers Scope/Metric/Verify validés) | discipline « what does done look like », `ouroboros_generate_seed` |
-| `:fix` et `:debug` | gate lint+format+test par langage, `/audit:walkthrough` |
-| `:evals` et `:regression` | `/ouroboros:evaluate`, `ouroboros_measure_drift` |
-| `:learn` (scout, génération de docs, validation) | `posit-dev:describe-design`, `/workflow:doc-structure` (retiré le 2026-10-14), `/init` |
-| `:security` | `security-review` (builtin) |
-| `:ship` | git et déploiement tenus à la main |
-| boucle planifiée | `/loop` (builtin) |
-| boucle autonome sans fin | `ouroboros:ralph` |
+Three local hooks already occupy `PreToolUse(Edit|Write)`, `PostToolUse(Edit|Write)` and `SessionStart`. Nothing breaks mechanically, but it adds 9 Node processes on very frequent events for a tool whose main function stays out of reach.
+The manual-copy install (option C of its README) lays down the skill and the commands without the hooks: the only defensible form of adoption if the question reopens.
 
-La seule brique authentiquement absente du stack est la boucle métrique keep/discard avec journal TSV, celle que la politique git rend inopérante.
+## The one viable niche, and what to take instead
 
-## Le coût des hooks
+R package test coverage: `covr`, `testthat` and `devtools` are installed, `covr::package_coverage()` returns a scalar and `devtools::test()` is a credible Guard. `R-hebstr` (55 `.R` files, 22 test files on 2026-09-11) and `R-edstr` (43 and 12) are the natural targets: Karpathy's canonical case transposed as is.
+Two reservations: the git guard would have to be lifted on that project, and every check is a full `package_coverage()`, so the loop is slow.
 
-L'installation en plugin enregistre 9 hooks globaux, actifs dans toutes les sessions et pas seulement pendant une boucle :
+The other candidates collapse on inspection:
 
-- `scout-block` sur `Read|Edit|Write|Glob|Grep|Bash` : bloque les chemins contenant `.git/`, `node_modules/`, `__pycache__/`.
-- `privacy-block` sur les mêmes événements : bloque `.env`, `.pem`, `.ssh/`, `credentials.json`. Recouvre `rules/secrets.md`, dont il ignore les exemptions (`.env.example`, allowlist `~/dotfiles/**`).
-- `simplify-gate` sur `UserPromptSubmit`, timeout 30 s : si le prompt contient `ship|merge|deploy|pr|publish|release` en mot entier et que `git diff HEAD --numstat` dépasse 800 lignes cumulées, il bloque le prompt. Les phrases de désamorçage sont uniquement anglaises, donc un « ne pas merger encore » ne l'annule pas. Il lit aussi intégralement chaque fichier non suivi pour en compter les lignes, ce qui coûte cher si un gros fichier non ignoré traîne.
-- `dev-rules-reminder` et `session-init` réinjectent leur propre contexte projet, en concurrence avec `inject-project-context.sh`.
+- Shell scripts of `~/dotfiles` (shellcheck violation count, bats tests): the metric exists, but the lint, format and test gate runs at every edit, so the "broken base with N errors to flatten" state that `:fix` presupposes never occurs. Nothing would consume the loop.
+- Quarto, Typst, docx: out of reach by construction. `rules/docx.md` establishes that no tool on the machine renders a docx like Word, and the LibreOffice divergence falls precisely on justification and line breaks; `hyphens: auto` is not measurable locally either, Chromium lacking a hyphenation dictionary. No mechanical metric, no loop.
+- Biostatistics analysis code: out of scope by the preservation rule.
+- Repository conventions: the examples and the auto-detection are npm and TypeScript (`npm test`, `tsc --noEmit`, bundle size). Nothing knows R, Quarto, `air`, `jarl` or `rv`.
 
-Trois hooks locaux occupent déjà `PreToolUse(Edit|Write)`, `PostToolUse(Edit|Write)` et `SessionStart`. Rien ne casse mécaniquement, mais cela ajoute 9 processus Node sur des événements très fréquents pour un outil dont la fonction principale reste hors d'atteinte.
+What remains to take is the pattern, not the tooling. On R coverage a dedicated session is enough: fix the `covr::package_coverage()` baseline, apply one atomic change per round, run the existing gate as Guard, journal in a TSV, keep or undo through git by hand. That reproduces Karpathy's mechanism without surrendering the git guard or installing 9 hooks; `/loop` can pace the rounds if automation becomes desirable.
 
-L'installation par copie manuelle (option C du README) ne pose que le skill et les commandes, sans les hooks. C'est la seule forme d'adoption défendable si la question se rouvre.
+## Reopening conditions
 
-## Le seul créneau viable
+The decision changes if one of these holds:
 
-La couverture de tests des packages R. `covr`, `testthat` et `devtools` sont installés, `covr::package_coverage()` sort un scalaire, `devtools::test()` fait un Guard crédible. `R-hebstr` (55 fichiers `.R`, 22 fichiers de test) et `R-edstr` (43 et 12) sont les cibles naturelles. C'est le cas canonique de Karpathy transposé tel quel.
+1. The git policy loosens on a specific repository, for instance a throwaway `experiment/` branch where automatic commits are acceptable: the loop becomes executable again and the R coverage niche opens.
+2. A project of the stack acquires a fast scalar metric it lacks today, typically a Quarto render time or a measurable conformance score on a template.
+3. The tool decouples the loop from git, for instance with a file-copy rollback. Nothing in the current repository goes that way.
 
-Deux réserves : il faudrait lever la garde git sur ce projet précis, et chaque vérification est un `package_coverage()` complet, donc la boucle est lente.
+Do not redo the analysis: the measurements and the redundancy survey above hold as long as the stack does not move.
 
-Les autres candidats s'effondrent à l'examen.
+## References
 
-**Scripts shell de `~/dotfiles`** (23 scripts dans `bin/.local/bin/`, 26 fichiers `.bats` dans `_meta/tests/`) : la métrique existe, compte de violations `shellcheck` et tests bats. Mais le gate lint+format+test tourne à chaque édition, donc l'état « base cassée avec N erreurs à écraser » que présuppose `:fix` ne se produit jamais. Rien ne consommerait la boucle.
-
-**Quarto, Typst, docx** : hors de portée par construction. `rules/docx.md` établit qu'aucun outil de la machine ne rend un docx comme Word et que la divergence LibreOffice tombe précisément sur la justification et les coupures de ligne. `hyphens: auto` n'est pas mesurable localement non plus, faute de dictionnaire de césure dans Chromium. Sans métrique mécanique, pas de boucle possible. C'est là que sont les problèmes difficiles, et c'est exactement là que l'outil ne peut rien.
-
-**Code d'analyse biostatistique** : hors périmètre par la règle de préservation.
-
-**Conventions du dépôt** : les exemples et l'auto-détection sont npm et TypeScript (`npm test`, `tsc --noEmit`, taille de bundle). Rien ne connaît R, Quarto, `air`, `jarl` ou `rv`.
-
-## Ce qu'il reste à en prendre
-
-Le patron, pas l'outillage. Sur la couverture R, une session dédiée suffit : fixer la baseline `covr::package_coverage()`, appliquer une modification atomique par tour, faire tourner le gate existant comme Guard, journaliser dans un TSV, garder ou annuler soi-même via git. Cela reproduit le mécanisme de Karpathy sans céder la garde git ni installer 9 hooks. `/loop` cadence les tours si l'automatisation devient souhaitable.
-
-## Conditions de réouverture
-
-La décision change si l'une de ces conditions se réalise :
-
-1. La politique git s'assouplit sur un dépôt précis, par exemple une branche jetable `experiment/` où des commits automatiques sont acceptables. La boucle redevient alors exécutable et le créneau couverture R s'ouvre.
-2. Un projet du stack acquiert une métrique scalaire rapide qui n'existe pas aujourd'hui, typiquement un temps de rendu Quarto ou un score de conformité mesurable sur un gabarit.
-3. L'outil dissocie la boucle de git, par exemple avec un rollback par copie de fichiers. Rien dans le dépôt actuel ne va dans ce sens.
-
-Ne pas refaire l'analyse : les mesures et le relevé de redondance ci-dessus tiennent tant que le stack ne bouge pas.
-
-## Références
-
-- Dépôt : https://github.com/uditgoenka/autoresearch
-- Origine : https://github.com/karpathy/autoresearch
+- Repository: https://github.com/uditgoenka/autoresearch
+- Origin: https://github.com/karpathy/autoresearch
