@@ -161,8 +161,10 @@ export default Plugin.define({
           )
         }
       }
-      const r = await runHook("prose-lint-pretool.sh", claudePayload(args, directory), directory)
-      if (r.code === 2) throw new Error(r.err.trim() || "prose-lint-pretool.sh blocked this edit")
+      for (const script of ["prose-lint-pretool.sh", "unslop-comments-pretool.sh"]) {
+        const r = await runHook(script, claudePayload(args, directory), directory)
+        if (r.code === 2) throw new Error(r.err.trim() || `${script} blocked this edit`)
+      }
     })
 
     await ctx.tool.hook("execute.after", async (event) => {

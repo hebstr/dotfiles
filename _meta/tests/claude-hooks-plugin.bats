@@ -13,6 +13,7 @@ setup() {
   PROJECT="${BATS_TEST_TMPDIR}/project"
   mkdir -p "$HOOKS" "$PROJECT"
   _hook prose-lint-pretool.sh 'exit 0'
+  _hook unslop-comments-pretool.sh 'exit 0'
   _hook format-on-edit.sh 'exit 0'
   cat >"${BATS_TEST_TMPDIR}/driver.mjs" <<'EOF'
 // Stands in for the opencode V2 host: collects the hooks setup() registers, fires
@@ -181,6 +182,52 @@ _drive() {
 @test "before: a missing hook script does not block" {
   rm "${HOOKS}/prose-lint-pretool.sh"
   _drive before write '{"path": "/abs/doc.md", "content": "x"}'
+  [ "$output" = "ALLOWED" ]
+}
+
+@test "before: a write reaches unslop-comments-pretool.sh as the same Claude Code payload" {
+  _drive before write '{"path": "/abs/mod.py", "content": "x = 1"}'
+  [ "$output" = "ALLOWED" ]
+  run jq -c '.tool_input' "${BATS_TEST_TMPDIR}/unslop-comments-pretool.sh.stdin"
+  [ "$output" = '{"file_path":"/abs/mod.py","content":"x = 1"}' ]
+  [ "$(cat "${BATS_TEST_TMPDIR}/unslop-comments-pretool.sh.cwd")" = "$PROJECT" ]
+}
+
+@test "before: an edit reaches unslop-comments-pretool.sh with its mapped keys" {
+  _drive before edit '{"path": "/abs/mod.py", "oldString": "a", "newString": "b", "replaceAll": true}'
+  [ "$output" = "ALLOWED" ]
+  run jq -c '.tool_input' "${BATS_TEST_TMPDIR}/unslop-comments-pretool.sh.stdin"
+  [ "$output" = '{"file_path":"/abs/mod.py","old_string":"a","new_string":"b","replace_all":true}' ]
+}
+
+@test "before: exit 2 of unslop-comments-pretool.sh blocks the edit with its stderr" {
+  _hook unslop-comments-pretool.sh 'echo "comment on line 1" >&2; exit 2'
+  _drive before write '{"path": "/abs/mod.py", "content": "x"}'
+  [ "$output" = "THROWN: comment on line 1" ]
+}
+
+@test "before: exit 2 of unslop-comments-pretool.sh without stderr blocks with a default message" {
+  _hook unslop-comments-pretool.sh 'exit 2'
+  _drive before write '{"path": "/abs/mod.py", "content": "x"}'
+  [ "$output" = "THROWN: unslop-comments-pretool.sh blocked this edit" ]
+}
+
+@test "before: a prose block stops the chain before the comment hook runs" {
+  _hook prose-lint-pretool.sh 'echo "em dash" >&2; exit 2'
+  _drive before write '{"path": "/abs/doc.md", "content": "x"}'
+  [ "$output" = "THROWN: em dash" ]
+  [ ! -e "${BATS_TEST_TMPDIR}/unslop-comments-pretool.sh.stdin" ]
+}
+
+@test "before: any other failure of unslop-comments-pretool.sh stays advisory" {
+  _hook unslop-comments-pretool.sh 'echo boom >&2; exit 1'
+  _drive before write '{"path": "/abs/mod.py", "content": "x"}'
+  [ "$output" = "ALLOWED" ]
+}
+
+@test "before: a missing unslop-comments-pretool.sh does not block" {
+  rm "${HOOKS}/unslop-comments-pretool.sh"
+  _drive before write '{"path": "/abs/mod.py", "content": "x"}'
   [ "$output" = "ALLOWED" ]
 }
 

@@ -489,7 +489,7 @@ Two findings, neither Blocking nor Required.
 It changed the suite twice and the plugin not at all.
 None of the decisions of the port or of the 2026-11-11 round was reopened.
 
-**The fail-open on a hook timeout is contracted, not a gap.** `runHook`'s timer kills the process group, `close` settles `code ?? 1`, and only exit 2 throws, so a timed-out `prose-lint-pretool.sh` lets the edit through.
+**The fail-open on a hook timeout is contracted, not a gap.** `runHook`'s timer kills the process group, `close` settles `code ?? 1`, and only exit 2 throws, so a timed-out `prose-lint-pretool.sh` or `unslop-comments-pretool.sh`, which the same `before` loop runs through `runHook`, lets the edit through.
 Measured directly: a group `SIGKILL` gives node's `close` a null code and a `SIGKILL` signal, so `code ?? 1` is 1.
 That is the advisory-timeout rule of "The plugin's first review walkthrough, 2026-09-21" together with the exit-2 rule of "What the ported plugin no longer says in comments, 2026-11-11", and the test "before: a hook whose child keeps the pipes open is killed at the timeout" already asserts `ALLOWED` on exactly that path.
 Noted, the intra-family L1 agreeing that the claim holds.

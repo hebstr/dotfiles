@@ -1,7 +1,7 @@
 # DESIGN-UNSLOP-COMMENTS.md
 
 Design note on automating the "no comments in code" discipline of `claude/.claude/rules/code.md`, section "Comments and code text", decided 2026-12-05.
-Steps 1 and 2 are implemented, step 3 is not.
+The three steps are implemented, the third on 2026-12-06.
 The docstring of `bin/.local/bin/comment-lint.py` and `_meta/tests/comment-lint.bats` are the authority on what the detector reports, and the skill's `SKILL.md` on the procedure of a pass; this note holds what they cannot.
 
 ## A detector, then a skill, then a hook on new writes
@@ -14,8 +14,8 @@ Approved by the user on 2026-12-05.
    - A WHY is checked to be true before it moves: the `site-alisp` pass of 2026-12-05 met a comment justifying an `!important` by the wrong cause, repeated in a tracking note.
    - `identical` does not settle a cleanup on its own (accepted by the user on 2026-12-05, the review of `--verify` that day having found several false `identical`).
    - The copy `--verify` compares against is a `cp` of the working tree. `git show` would miss uncommitted changes and write through a redirect.
-3. A `PreToolUse` hook on added lines, on the model of `prose-lint-pretool.sh`.
-   It waits for two real triage passes in which the detector missed no comment and reported no non-comment.
+3. A `PreToolUse` hook on added lines, on the model of `prose-lint-pretool.sh`: `claude/.claude/hooks/unslop-comments-pretool.sh`, with its suite `_meta/tests/unslop-comments-pretool.bats`, registered beside the prose hook under the `Edit|Write` matcher of `settings.json` and run after it by the opencode plugin `claude-hooks.ts`.
+   It waited for two real triage passes in which the detector missed no comment and reported no non-comment: the passes of 2026-12-05 on `R-hebstr` and of 2026-12-06 on `services` met it, once the `usethis` marker defect was repaired.
 
 ## Allowed forms the user ruled on 2026-12-05
 
@@ -62,11 +62,27 @@ Observed on 2026-12-05 over `dotfiles` and the repositories under `~/Documents/{
 - the CSS grammar fails on the Obsidian `Minimal` theme and on the minified Bootstrap of `collab-comments`.
 
 For such a file the inventory exits 2 and `--verify` answers unproven.
-The hook of step 3 has to decide what exit 2 means.
+The hook of step 3 lets such a file through (section "The hook lets through what it cannot judge").
 
 `--verify` also answers `differs` on some files where only comments went, the safe direction: in a string-like node the whitespace around a removed comment is kept (Typst `content`, a bash heredoc line).
 Removing every candidate of each file of `dotfiles` and of the repositories under `~/Documents/{des,packages,services,m2}` (`.qmd` apart) on 2026-12-05 gave `differs` for 15 of 26 Typst files and 13 of 43 `.bats` suites, `identical` for every other file that parsed.
 The cause for the `.bats` suites was not isolated.
+
+## The hook lets through what it cannot judge
+
+Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
+
+- The hook blocks only when the detector exits 1 and names a candidate on a line the write adds.
+  Exit 2 (a grammar that fails on the file), any other code and an exit 1 with no candidate line all let the write through, without a word.
+  A block on a file the grammar cannot read has no remedy for the model, which cannot repair a grammar, while the skill catches the miss at its next pass.
+- An added line is a line `difflib` marks `insert` or `replace` between the file and the text the tool will write, as in `prose-lint-pretool.sh`.
+  A multi-line comment blocks when one of its lines is added; an existing comment an edit leaves alone never blocks.
+- The hook inventories a mirror of the file under a temp root, so the detector sees the text as it will be written, under the same extension.
+- Scope: whatever the detector reads, minus what its directory walk skips.
+  The hook mirrors that walk by path, because the detector scans any file it is named: `.md`, `.json`, `.bats`, the configuration extensions, `node_modules`, `rv`, `.venv`, `.luals`, `dotfiles/agents`, the `libs/` of a `*_files/` folder, and an installed `_extensions/<owner>/<name>/` copy.
+  `.qmd` is not skipped.
+  The mirror drifts from `vendored_tree` of `comment-lint.py` if one changes without the other, and the suite pins each class on the hook's side only.
+- Running the real detector costs one `uv` start per write: measured on 2026-12-06 over five runs of the hook on a two-line Python file, 0.17 to 0.19 s each, with the grammar libraries cached.
 
 ## The name is `unslop-comments`
 
@@ -131,8 +147,8 @@ The rule exists and the pass was still asked for by hand.
 
 ## Triage passes
 
-The record step 3 waits on, one entry per pass, written by the last step of the skill.
-That step of the skill goes once the hook is built or dropped.
+The record step 3 waited on, one entry per pass.
+It closed on 2026-12-06 with the hook built, and the skill no longer writes here.
 
 - 2026-12-05, `dotfiles`, `claude/.claude/hooks`: 6 files read, 3 of them flagged for candidates and 3 reported unreliable.
   No comment missed, in the unreliable files or elsewhere, and no non-comment reported.
@@ -140,12 +156,19 @@ That step of the skill goes once the hook is built or dropped.
 - 2026-12-05, `R-hebstr`, `R/`: 8 files read, all of them flagged for candidates and none reported unreliable.
   No comment missed and no non-comment reported.
   One detector defect, repaired on 2026-12-06 (ruling in "Choices the code cannot explain"): the two `usethis namespace` block markers of the package documentation file, R comments that `usethis` reads, were listed as candidates.
+- 2026-12-06, `services` (a directory of eight nested repositories, not a repository itself): 7,795 candidates, 7,640 of them in generated or git-ignored trees and 69 in a tracked backup copy of an extension, none edited.
+  15 files read: 12 flagged source files in R, Quarto, shell and Lua, and 3 reported unreliable (SCSS, read whole).
+  Five projects were skipped at the user's ruling as dormant, leaving 3 files edited and 26 comments removed, each file `identical without comments` under `--verify`; one note extended in each of two projects.
+  No comment missed and no non-comment reported.
+  Three detector observations, reported and not repaired: the nested repositories' `.gitignore` files are not consulted when the argument is not itself a repository, so ignored generated trees are analysed; a backup copy of a vendored extension (`.bak` suffix) is not skipped as vendored; the summary line counts 78 problems where the output lists 69 `unreliable` files and no other kind, the 9 left unexplained.
 
 ## Open points
 
 - Not tested: that every comment tree-sitter misses comes with a parse error.
-  The skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounds the "missed no comment" condition of step 3 too. The hook cannot recover at all, hence its condition.
-- Not tested: the hook's behaviour when the first use finds no network.
+  The skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounded the "missed no comment" condition of step 3 too. The hook cannot recover at all, hence the condition.
+- Not measured: the hook's behaviour when the first use of the detector finds no network.
+  Its suite pins the outcome with a stub, a detector failure naming no candidate letting the write through, and never ran `uv` offline with an empty grammar cache.
+- Whether the self-check of `rules/code.md` ("grep the lines just written for the language's comment marker") stays now that the hook blocks the same lines is not decided.
 - Perl POD is reported as a candidate, no ruling covering it.
 - Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.
 - Whether the "No comments in code" line of `CLAUDE.md` goes once the hook exists is not decided.

@@ -42,7 +42,7 @@ Compare each reading with the whole output for those files, the `allowed` lines 
 comment-lint.py <file>...
 ```
 
-Note as you go the two defects of the detector, which step 7 records: a comment it listed neither as allowed nor as candidate, and a candidate that is not a comment.
+Note as you go the two defects of the detector, which step 7 reports: a comment it listed neither as allowed nor as candidate, and a candidate that is not a comment.
 
 For each comment, settle two things before giving it a fate.
 
@@ -133,12 +133,10 @@ A file with neither a test suite nor compiled output is **not settled**, whateve
 
 Run the inventory of step 1 again: what remains is the `keep` and `fix` rows.
 
-## 7. Apply the fixes, report, record
+## 7. Apply the fixes and report
 
 Apply the `fix` rows as ordinary code changes, each removing its comment, with the gate of their `rules/<lang>.md` and their tests.
 
 Report the count per fate, then for each file the `--verify` verdict, what else checked it, or that it is not settled.
 
-Record the pass under "Triage passes" in `~/dotfiles/.claude/DESIGN-UNSLOP-COMMENTS.md`, which the hook planned there waits on: date, repository, files read, comments missed (apart for those in files reported unreliable) and non-comments reported.
-Describe a miss by its language and form, never by quoting the project's text, that repository being public.
 A detector defect, a `keep` for an unknown marker included, is reported and not repaired during the pass.
