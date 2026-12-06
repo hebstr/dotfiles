@@ -82,6 +82,10 @@ Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
   The hook mirrors that walk by path, because the detector scans any file it is named: the list is the path tests of `unslop-comments-pretool.sh`, its `case` block and the `_extensions` test after it.
   `.qmd` is not skipped.
   The mirror drifts from `vendored_tree` of `comment-lint.py` if one changes without the other, and the suite pins each class on the hook's side only.
+- The self-check of `rules/code.md` ("grep the lines just written for the language's comment marker") stays, ruled by the user on 2026-12-06 on the recommendation given that day.
+  The hook is silent on the files it cannot judge: measured that day with the detector over the 72 tracked files of `bin/.local/bin`, `claude/.claude/hooks`, the skills' scripts and `git/.config/git` (73 tracked, `git-write-guard.jq` left out, `jq` being no language of the detector), 10 exit 2, and 8 of those are code, among them four hook scripts (`commit-stale.sh`, `git-write-guard.sh`, `inject-project-context.sh`, `peer-notice.sh`) and the `handoff` skill's `tail.sh`.
+  It also skips the configuration extensions.
+  Narrowing the check to those files would need the model to know in advance that a grammar fails; a hook notice on exit 2 would do that and is not built, for a saving of one grep.
 - Running the real detector costs one `uv` start per write: measured on 2026-12-06 over five runs of the hook on a two-line Python file, 0.17 to 0.19 s each, with the grammar libraries cached.
 
 ## The name is `unslop-comments`
@@ -168,7 +172,6 @@ It closed on 2026-12-06 with the hook built, and the skill no longer writes here
   The skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounded the "missed no comment" condition of step 3 too. The hook cannot recover at all, hence the condition.
 - Not measured: the hook's behaviour when the first use of the detector finds no network.
   Its suite pins the outcome with a stub, a detector failure naming no candidate letting the write through, and never ran `uv` offline with an empty grammar cache.
-- Whether the self-check of `rules/code.md` ("grep the lines just written for the language's comment marker") stays now that the hook blocks the same lines is not decided.
 - Perl POD is reported as a candidate, no ruling covering it.
 - Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.
 - Whether the "No comments in code" line of `CLAUDE.md` goes once the hook exists is not decided.
