@@ -11,6 +11,8 @@ SHARE_DIR="${HOME}/.local/share"
 
 FORCE=0
 
+CURL_OPTS=(-fL --connect-timeout 10 --retry 2 --speed-limit 1024 --speed-time 60 --progress-bar)
+
 TMPDIRS=()
 cleanup() {
   local d
@@ -82,8 +84,14 @@ update_stylua() {
   TMPDIRS+=("$tmp")
 
   echo "→ ${current:-installing} → ${latest}: downloading stylua"
-  curl -fL --progress-bar -o "${tmp}/stylua.zip" "$url"
-  unzip -o -q "${tmp}/stylua.zip" -d "$tmp"
+  curl "${CURL_OPTS[@]}" -o "${tmp}/stylua.zip" "$url" || {
+    echo "lua-toolchain-update: stylua download failed" >&2
+    return 1
+  }
+  unzip -o -q "${tmp}/stylua.zip" -d "$tmp" || {
+    echo "lua-toolchain-update: stylua archive extraction failed" >&2
+    return 1
+  }
 
   if [[ ! -f "${tmp}/stylua" ]]; then
     echo "lua-toolchain-update: stylua binary missing from archive" >&2
@@ -96,7 +104,10 @@ update_stylua() {
   fi
 
   mkdir -p "$BIN_DIR"
-  install -m 0755 "${tmp}/stylua" "${BIN_DIR}/stylua"
+  install -m 0755 "${tmp}/stylua" "${BIN_DIR}/stylua" || {
+    echo "lua-toolchain-update: failed to install stylua to ${BIN_DIR}/stylua" >&2
+    return 1
+  }
   echo "✓ $("${BIN_DIR}/stylua" --version)"
 }
 
@@ -122,11 +133,19 @@ update_luals() {
   TMPDIRS+=("$tmp")
 
   echo "→ ${current:-installing} → ${latest}: downloading lua-language-server"
-  curl -fL --progress-bar -o "${tmp}/luals.tar.gz" "$url"
+  curl "${CURL_OPTS[@]}" -o "${tmp}/luals.tar.gz" "$url" || {
+    echo "lua-toolchain-update: lua-language-server download failed" >&2
+    return 1
+  }
 
-  local stage="${tmp}/luals"
-  mkdir -p "$stage"
-  tar -xzf "${tmp}/luals.tar.gz" -C "$stage"
+  mkdir -p "$SHARE_DIR" "$BIN_DIR"
+  local stage
+  stage=$(mktemp -d "${SHARE_DIR}/.lua-language-server.stage.XXXXXX") || return 1
+  TMPDIRS+=("$stage")
+  tar -xzf "${tmp}/luals.tar.gz" -C "$stage" || {
+    echo "lua-toolchain-update: lua-language-server extraction failed" >&2
+    return 1
+  }
 
   if [[ ! -x "${stage}/bin/lua-language-server" ]]; then
     echo "lua-toolchain-update: bin/lua-language-server missing from archive" >&2
@@ -137,18 +156,26 @@ update_luals() {
     return 1
   fi
 
-  mkdir -p "$SHARE_DIR" "$BIN_DIR"
   local backup=""
   if [[ -d "$dest" ]]; then
     backup="${dest}.bak-${current:-unknown}-$(date +%Y%m%d-%H%M%S)"
-    mv "$dest" "$backup"
+    mv "$dest" "$backup" || {
+      echo "lua-toolchain-update: failed to back up the current runtime to ${backup}" >&2
+      return 1
+    }
   fi
   if ! mv "$stage" "$dest"; then
     echo "lua-toolchain-update: failed to install runtime to ${dest}" >&2
-    [[ -n "$backup" && -d "$backup" ]] && mv "$backup" "$dest"
+    if [[ -n "$backup" && -d "$backup" ]]; then
+      rm -rf "$dest"
+      mv "$backup" "$dest"
+    fi
     return 1
   fi
-  ln -sfn "${dest}/bin/lua-language-server" "$link"
+  ln -sfn "${dest}/bin/lua-language-server" "$link" || {
+    echo "lua-toolchain-update: failed to link lua-language-server into ${BIN_DIR}" >&2
+    return 1
+  }
 
   if [[ -n "$backup" ]]; then
     find "$SHARE_DIR" -maxdepth 1 -type d -name 'lua-language-server.bak-*' \

@@ -16,6 +16,11 @@ SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/lua-toolchain-update"
 #   STYLUA_ARCHIVE_MODE    full | no_binary | failing  (what `unzip` drops)
 #   LUALS_ARCHIVE_MODE     full | no_binary | failing  (what `tar` drops)
 #   CURL_EXIT              exit code of the curl stub
+#   LUALS_TAR_EXIT         exit code of the tar stub after it extracted (a truncated archive)
+#   CURL_LOG               file the curl stub appends its arguments to
+#   MV_LOG                 file the mv stub appends its arguments to
+#   MV_FAIL                backup | stage: the mv stub fails the move to a .bak-* path, or the move
+#                          into the runtime dir after leaving a partial copy there (cross-device mv)
 #
 # The installed stylua / lua-language-server stubs are ALWAYS on PATH, so the
 # real tools on the developer's PATH never leak into "not installed" tests.
@@ -40,7 +45,23 @@ for a in "$@"; do
     [ "$a" = "-o" ] && next=1
 done
 [ -n "$out" ] && : >"$out"
+[ -n "${CURL_LOG:-}" ] && printf '%s\n' "$*" >>"$CURL_LOG"
 exit "${CURL_EXIT:-0}"
+EOF
+
+  cat >"${STUBS}/mv" <<'EOF'
+#!/usr/bin/env bash
+[ -n "${MV_LOG:-}" ] && printf '%s\n' "$*" >>"$MV_LOG"
+target="${!#}"
+if [ "${MV_FAIL:-}" = backup ] && [[ "$target" == *.bak-* ]]; then
+    exit 1
+fi
+if [ "${MV_FAIL:-}" = stage ] && [[ "$target" == */.local/share/lua-language-server ]] && [[ "${*: -2:1}" != *.bak-* ]]; then
+    mkdir -p "$target"
+    : >"$target/partial"
+    exit 1
+fi
+exec /usr/bin/mv "$@"
 EOF
 
   cat >"${STUBS}/unzip" <<'EOF'
@@ -81,7 +102,7 @@ case "${LUALS_ARCHIVE_MODE:-full}" in
         printf '#!/usr/bin/env bash\nexit 1\n' >"$dir/bin/lua-language-server"
         chmod +x "$dir/bin/lua-language-server" ;;
 esac
-exit 0
+exit "${LUALS_TAR_EXIT:-0}"
 EOF
 
   cat >"${STUBS}/uname" <<'EOF'
@@ -125,7 +146,13 @@ setup() {
 }
 
 teardown() {
+  chmod -R u+w "${STUBS}"
   rm -rf "${STUBS}"
+}
+
+_seed_runtime() {
+  mkdir -p "${HOME}/.local/share/lua-language-server/bin"
+  : >"${HOME}/.local/share/lua-language-server/marker"
 }
 
 # ─── argument parsing ───────────────────────────────────────────────────────
@@ -253,6 +280,150 @@ teardown() {
   run bash "${SCRIPT}"
   [ "$status" -eq 1 ]
   [[ "$output" == *"bin/lua-language-server missing from archive"* ]]
+}
+
+@test "stylua download failure is reported as such and exits 1" {
+  export STYLUA_CURRENT=''
+  export CURL_EXIT=18
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"stylua download failed"* ]]
+  [[ "$output" != *"binary missing from archive"* ]]
+  [[ "$output" == *"failed for: stylua"* ]]
+}
+
+@test "luals download failure exits 1 and leaves the installed runtime untouched" {
+  export LUALS_CURRENT=3.17.0
+  export CURL_EXIT=18
+  _seed_runtime
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"lua-language-server download failed"* ]]
+  [[ "$output" == *"failed for: lua-language-server"* ]]
+  [ -e "${HOME}/.local/share/lua-language-server/marker" ]
+  [ -z "$(find "${HOME}/.local/share" -maxdepth 1 -name 'lua-language-server.bak-*')" ]
+}
+
+@test "luals truncated archive exits 1 and leaves the installed runtime untouched" {
+  export LUALS_CURRENT=3.17.0
+  export LUALS_TAR_EXIT=2
+  _seed_runtime
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"lua-language-server extraction failed"* ]]
+  [ -e "${HOME}/.local/share/lua-language-server/marker" ]
+  [ -z "$(find "${HOME}/.local/share" -maxdepth 1 -name 'lua-language-server.bak-*')" ]
+}
+
+@test "stylua install into an unwritable bin dir is reported, never as success" {
+  export STYLUA_CURRENT=2.4.0
+  chmod 555 "${HOME}/.local/bin"
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"failed to install stylua"* ]]
+  [[ "$output" != *"✓ stylua"* ]]
+}
+
+@test "luals launcher link failure is reported, never as success" {
+  export LUALS_CURRENT=3.17.0
+  chmod 555 "${HOME}/.local/bin"
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"failed to link lua-language-server"* ]]
+  [[ "$output" != *"✓ lua-language-server"* ]]
+}
+
+@test "luals backup failure exits 1 and does not nest the staged runtime" {
+  export LUALS_CURRENT=3.17.0
+  export MV_FAIL=backup
+  _seed_runtime
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"failed to back up"* ]]
+  [ "$(find "${HOME}/.local/share/lua-language-server" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')" = "bin marker " ]
+}
+
+@test "luals install failure restores the runtime over a partial copy" {
+  export LUALS_CURRENT=3.17.0
+  export MV_FAIL=stage
+  _seed_runtime
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"failed to install runtime"* ]]
+  [ -e "${HOME}/.local/share/lua-language-server/marker" ]
+  [ ! -e "${HOME}/.local/share/lua-language-server/partial" ]
+  [ -z "$(find "${HOME}/.local/share" -maxdepth 1 -name 'lua-language-server.bak-*')" ]
+}
+
+@test "luals runtime is staged on the destination filesystem" {
+  export LUALS_CURRENT=3.17.0
+  export MV_LOG="${STUBS}/mv.log"
+  _seed_runtime
+  run bash "${SCRIPT}"
+  [ "$status" -eq 0 ]
+  line="$(grep -F -- " ${HOME}/.local/share/lua-language-server" "${MV_LOG}" | grep -v '\.bak-' | head -n1)"
+  [[ "$line" == "${HOME}/.local/share/"* ]]
+}
+
+@test "luals update keeps the previous runtime as a backup and prunes older ones" {
+  export LUALS_CURRENT=3.17.0
+  _seed_runtime
+  mkdir -p "${HOME}/.local/share/lua-language-server.bak-3.0.0-20260101-000000"
+  run bash "${SCRIPT}"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"previous runtime kept at"* ]]
+  [ ! -e "${HOME}/.local/share/lua-language-server.bak-3.0.0-20260101-000000" ]
+  backups=("${HOME}"/.local/share/lua-language-server.bak-3.17.0-*)
+  [ "${#backups[@]}" -eq 1 ]
+  [ -e "${backups[0]}/marker" ]
+}
+
+@test "exits 1 when the staged lua-language-server fails to execute" {
+  export LUALS_CURRENT=''
+  export LUALS_ARCHIVE_MODE=failing
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"staged lua-language-server fails to execute"* ]]
+}
+
+@test "luals version resolution failure is reported and exits 1" {
+  export GH_LUALS_VERSION=''
+  run bash "${SCRIPT}"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"failed to resolve latest lua-language-server version"* ]]
+  [[ "$output" == *"failed for: lua-language-server"* ]]
+}
+
+@test "download URLs follow the release tag forms on x86_64" {
+  export STYLUA_CURRENT=2.4.0
+  export LUALS_CURRENT=3.17.0
+  export CURL_LOG="${STUBS}/curl.log"
+  run bash "${SCRIPT}"
+  [ "$status" -eq 0 ]
+  grep -qF "releases/download/v2.5.2/stylua-linux-x86_64.zip" "${CURL_LOG}"
+  grep -qF "releases/download/3.18.2/lua-language-server-3.18.2-linux-x64.tar.gz" "${CURL_LOG}"
+}
+
+@test "download URLs map aarch64 to the aarch64 and arm64 assets" {
+  export UNAME_ARCH=aarch64
+  export STYLUA_CURRENT=2.4.0
+  export LUALS_CURRENT=3.17.0
+  export CURL_LOG="${STUBS}/curl.log"
+  run bash "${SCRIPT}"
+  [ "$status" -eq 0 ]
+  grep -qF "releases/download/v2.5.2/stylua-linux-aarch64.zip" "${CURL_LOG}"
+  grep -qF "releases/download/3.18.2/lua-language-server-3.18.2-linux-arm64.tar.gz" "${CURL_LOG}"
+}
+
+@test "both downloads bound a stalled connection and retry" {
+  export STYLUA_CURRENT=2.4.0
+  export LUALS_CURRENT=3.17.0
+  export CURL_LOG="${STUBS}/curl.log"
+  run bash "${SCRIPT}"
+  [ "$status" -eq 0 ]
+  [ "$(grep -c -- '--connect-timeout 10' "${CURL_LOG}")" -eq 2 ]
+  [ "$(grep -c -- '--retry 2' "${CURL_LOG}")" -eq 2 ]
+  [ "$(grep -c -- '--speed-time' "${CURL_LOG}")" -eq 2 ]
 }
 
 @test "both tools failing reports both in the summary" {
