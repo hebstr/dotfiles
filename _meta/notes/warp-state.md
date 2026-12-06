@@ -137,7 +137,7 @@ The two other hosts stayed in the tunnel and were not needed.
 
 The state lives in `/var/lib/cloudflare-warp/settings.json`, owned by root and rewritten by the `warp-svc` daemon, next to the private ranges WARP adds itself: it is state, not configuration, and outside `$HOME`, so it is not a stow target.
 What can be replayed is the commands, one per excluded host: `scholar.google.com` and `api.connect.posit.cloud`, both read in `excluded_hosts` of that file on 2026-11-13.
-The precedent for a root-side artefact is `_meta/warp-cake/`: versioned here, installed by hand with `sudo`, not stowed.
+The precedent for a root-side artefact is the warp-cake unit under `_meta/etc/`: versioned here, installed by hand with `sudo`, not stowed.
 No replay script is written, a reinstall being the only use.
 
 ## Diagnostic
@@ -155,7 +155,7 @@ Bascule : `warp-cli --accept-tos disconnect` et `connect`, `warp-cli set-mode <m
 ## Voir aussi
 
 - `dns-dnsforge-firefox.md` : le résolveur DoH posé dans Firefox par-dessus ce tunnel, et pourquoi c'était la seule option qui cohabite avec lui
-- `warp-cake-shaping.md` : l'unité systemd versionnée sous `_meta/warp-cake/` et installée à la main, précédent des artefacts côté root
+- `warp-cake-shaping.md` : l'unité systemd versionnée sous `_meta/etc/` et installée à la main, précédent des artefacts côté root
 
 ## Sources
 

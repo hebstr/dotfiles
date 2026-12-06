@@ -5,9 +5,9 @@ Everything here lives outside stow (`/etc`, group files, a user unit link) and n
 
 ## Layout
 
-The two drop-ins are versioned in `_meta/hardening/etc/`, mirroring their target path, and installed with `sudo install`, never linked.
+The two drop-ins are versioned in `_meta/etc/`, mirroring their target path, and installed with `sudo install`, never linked.
 A config read by root must not be a symlink to a file the user account can write: a compromised `julien` could otherwise rewrite `AllowUsers` or the sysctl values with root's authority.
-Same convention as `_meta/warp-cake/etc/` and `ssh-lan-server.md`.
+Same convention as the warp-cake unit under `_meta/etc/` and `ssh-lan-server.md`.
 
 ## 1. sshd drop-in
 
@@ -16,7 +16,7 @@ Same convention as `_meta/warp-cake/etc/` and `ssh-lan-server.md`.
 The main `sshd_config` sets `X11Forwarding yes`, and the first value read wins: the `Include` at the top of the file loads the drop-ins first, so the `no` applies.
 
 ~~~text
-sudo install -m 644 -o root -g root ~/dotfiles/_meta/hardening/etc/ssh/sshd_config.d/20-hardening.conf /etc/ssh/sshd_config.d/20-hardening.conf
+sudo install -m 644 -o root -g root ~/dotfiles/_meta/etc/ssh/sshd_config.d/20-hardening.conf /etc/ssh/sshd_config.d/20-hardening.conf
 sudo install -d -m 0755 /run/sshd
 sudo sshd -t
 sudo sshd -T | rg -i '^(x11forwarding|maxauthtries|logingracetime|passwordauthentication|permitrootlogin|allowusers) '
@@ -34,7 +34,7 @@ Nine keys: no ICMP redirects accepted or sent, `log_martians`, `kexec_load_disab
 `kernel.kexec_load_disabled=1` stays until the next reboot once set.
 
 ~~~text
-sudo install -m 644 -o root -g root ~/dotfiles/_meta/hardening/etc/sysctl.d/99-hardening.conf /etc/sysctl.d/99-hardening.conf
+sudo install -m 644 -o root -g root ~/dotfiles/_meta/etc/sysctl.d/99-hardening.conf /etc/sysctl.d/99-hardening.conf
 sudo sysctl --system
 ~~~
 

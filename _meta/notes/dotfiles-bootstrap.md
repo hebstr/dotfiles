@@ -12,12 +12,11 @@ prek.toml                  # pre-commit hooks
 _meta/
 ├── backup/              # backup script + systemd timer/service + excludes
 ├── cpd/                 # read-only recon probe and trial helpers for the cpd000001 GPU host, with their logs
-├── hardening/           # versioned sshd and sysctl drop-ins of ju-TP under `etc/`, installed by hand with sudo
+├── etc/                 # root-side files (sshd and sysctl drop-ins of ju-TP, CAKE shaper unit) mirroring their `/etc` path, installed by hand with `sudo install`, never stowed
 ├── hooks/               # `launch`, the entry the remote prek hook repo runs
 ├── notes/               # internal docs
 ├── profiles/            # exportable app profiles + reusable config templates
-├── tests/               # bats test suites for bin/ scripts, claude/ hooks and skill scripts, the opencode plugin, the git diff driver and the html-id clean filter
-└── warp-cake/           # versioned source of the root-side CAKE shaper unit, installed by hand with sudo
+└── tests/               # bats test suites for bin/ scripts, claude/ hooks and skill scripts, the opencode plugin, the git diff driver and the html-id clean filter
 ```
 
 Packages follow stow conventions: each top-level dir maps its tree relative to `~` (`bash/.bashrc` → `~/.bashrc`, `bin/.local/bin/` → `~/.local/bin/`).

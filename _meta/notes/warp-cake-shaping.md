@@ -97,12 +97,12 @@ Le root qdisc redevient alors `mq` + `fq_codel` sans shaping, et le symptôme re
 NetworkManager voit l'interface comme « connecté (en externe) », ce qui rend un dispatcher NM peu fiable ici.
 Le déclencheur retenu est l'unité device systemd `sys-subsystem-net-devices-CloudflareWARP.device`, présente et active sur la machine, qui démarre le service à chaque apparition de l'interface et l'arrête à sa disparition via `BindsTo`.
 
-La source de l'unité est versionnée dans `_meta/warp-cake/etc/systemd/system/warp-cake.service`, sur le modèle de `_meta/backup/.config/systemd/user/`.
+La source de l'unité est versionnée dans `_meta/etc/systemd/system/warp-cake.service`, sur le modèle de `_meta/backup/.config/systemd/user/`.
 
 Installation, étape `sudo`, non rejouable.
 
 ~~~text
-$ sudo install -m 644 ~/dotfiles/_meta/warp-cake/etc/systemd/system/warp-cake.service /etc/systemd/system/warp-cake.service
+$ sudo install -m 644 ~/dotfiles/_meta/etc/systemd/system/warp-cake.service /etc/systemd/system/warp-cake.service
 $ sudo systemctl daemon-reload
 $ sudo systemctl enable --now warp-cake.service
 ~~~
