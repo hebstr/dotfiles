@@ -104,6 +104,7 @@
 - reference_streamlit_config_cwd.md: `.streamlit/config.toml` is read from the launch dir only; a subdir copy is dead
 - reference_edstr_extract_chunk_budget.md: Chunk sizing: characters, not docs; columns the lever; soft bound; edstr owns it
 - reference_collab_comments_highlight_color.md: Upstream hand-patched, the fork's theme keys deferred; the two rgba values
+- reference_btop_manual_install.md: btop 1.4.8 hand-installed, outside sys-update; no GPU box, no CPU watts, both accepted
 
 ## Feedback
 - feedback_verify_gt_output_on_render.md: Check gt and gtsummary formatting on the rendered artifact, never `table_styling`
