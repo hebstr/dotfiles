@@ -15,4 +15,5 @@ What `basic` disables is read in `pyrefly check --help`, which states it preset 
 
 Of the three audits the batch had proposed, only one is still open, and it is the last live item of this note:
 
-- `/audit:blindspot claude/.claude/rules/environment.md`: obsolete, the file was deleted in `daa2729` and its content moved to `_meta/notes/environment-archive.md`; retarget or drop is the user's call.
+- `/audit:blindspot claude/.claude/rules/install.md`: retargeted by the user on 2026-10-14, `rules/environment.md` having been deleted in `daa2729` and its content moved to `_meta/notes/environment-archive.md`.
+  The pending item is tracked under "Remaining: the adversarial reviews" in `PLAN-TOOL-UPDATERS.md`.
