@@ -797,7 +797,7 @@ Still not reproduced: names over 200 characters, which Claude Code truncates and
 
 ## The `commit` skill moves to a separate plugin with its gate and its journal, once the mechanism is stable (framing approved on 2026-09-24)
 
-**Decision: nothing moves now; the migration to the `skills` repository is triggered when step 4 is closed, the review of the scripts of "The shell of the `commit` skill moves into tested scripts" having been done on 2026-09-24 on the current paths.
+**Decision: nothing moves now; the migration to the `skills` repository is triggered when step 4 is closed (closed on 2026-12-06, so the trigger has fired), the review of the scripts of "The shell of the `commit` skill moves into tested scripts" having been done on 2026-09-24 on the current paths.
 It takes the form of a separate `commit` plugin, with its own source directory.**
 
 **Why: the goal is a skill as portable and packaged as the `audit` and `workflow` plugins, and for a skill that carries hooks only a plugin reaches it.** Grouping the files in the dotfiles would leave the hooks registered in the user's `settings.json`; only a plugin's `hooks/hooks.json` makes the whole thing a unit installable and activatable in one block.

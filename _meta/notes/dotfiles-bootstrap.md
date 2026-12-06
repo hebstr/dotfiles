@@ -11,11 +11,12 @@ agents/ air/ bash/ bash-cpd/ bin/ claude/ css/ firefox/ gh/ git/ handy/ obsidian
 prek.toml                  # pre-commit hooks
 _meta/
 ├── backup/              # backup script + systemd timer/service + excludes
-├── instructions-ab/     # A/B harness for the instruction files (fixtures, prompts, grading)
+├── cpd/                 # read-only recon probe and trial helpers for the cpd000001 GPU host, with their logs
+├── hooks/               # `launch`, the entry the remote prek hook repo runs
 ├── notes/               # internal docs
 ├── profiles/            # exportable app profiles + reusable config templates
-├── session-discipline/  # transcript measurements behind the commit gate
-└── tests/               # bats test suites for bin/ scripts, claude/ hooks and skill scripts, the opencode plugin, the git diff driver and the html-id clean filter
+├── tests/               # bats test suites for bin/ scripts, claude/ hooks and skill scripts, the opencode plugin, the git diff driver and the html-id clean filter
+└── warp-cake/           # versioned source of the root-side CAKE shaper unit, installed by hand with sudo
 ```
 
 Packages follow stow conventions: each top-level dir maps its tree relative to `~` (`bash/.bashrc` → `~/.bashrc`, `bin/.local/bin/` → `~/.local/bin/`).
