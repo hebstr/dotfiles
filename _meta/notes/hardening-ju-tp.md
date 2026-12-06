@@ -89,6 +89,41 @@ systemctl --user enable --now syncthing
 
 Observed after the firewall rules: `ju-DG` connected as `tcp-client` to `10.45.248.137:22000`.
 
+## 6. Superfluous services
+
+No printer is configured (`lpstat` reads `No destinations added`), so `cups-browsed` discovers nothing.
+`ModemManager` drove an Intel MBIM WWAN card (`8086:7560`) in state `failed`, with no SIM in use: the connection goes through the phone's wifi hotspot.
+`disable` also removes the `dbus-org.freedesktop.ModemManager1.service` alias, which is what lets D-Bus start it on demand, so it does not come back by itself.
+
+~~~text
+sudo systemctl disable --now cups-browsed ModemManager
+~~~
+
+Observed: both `disabled` and `inactive`, `NetworkManager` and `cups` still active, github.com answered 200.
+Undo: `sudo systemctl enable --now cups-browsed` for a network printer with automatic discovery, `sudo systemctl enable --now ModemManager` for a SIM in the WWAN card.
+The `cups` snap runs its own copy of that daemon, and `openvpn.service` was a no-op: `ExecStart=/bin/true`, `/etc/openvpn/client` and `server` empty, no VPN connection in NetworkManager, which uses its own plugin.
+Disabling it only stops it from auto-starting a legacy `/etc/openvpn/*.conf` dropped there later: its generator reads that path alone, and `openvpn-client@` and `openvpn-server@` units are independent of it.
+
+~~~text
+sudo snap stop --disable cups.cups-browsed
+sudo systemctl disable --now openvpn
+~~~
+
+Observed: `snap services cups` reads `cups.cups-browsed disabled inactive` and `cups.cupsd enabled active`, `openvpn` is `disabled` and `inactive`, github.com answered 200.
+Undo: `sudo snap start --enable cups.cups-browsed`, `sudo systemctl enable --now openvpn`.
+`cloud-init` is left alone: `/etc/cloud/cloud-init.disabled` already exists (`cloud-init status --long` reads `boot_status_code: disabled-by-marker-file`), so its four enabled services and its hotplug socket do nothing (all `inactive`).
+
+PPTP is broken cryptographically and no PPTP connection existed in NetworkManager, so its packages are removed (not purged, the `apt-get -s` simulation first):
+
+~~~text
+sudo apt-get remove -y network-manager-pptp network-manager-pptp-gnome pptp-linux
+~~~
+
+Observed: `dpkg -l` leaves `rc pptp-linux` (configuration files only), NetworkManager active, github.com answered 200.
+OpenVPN stays usable without `openvpn.service`: `network-manager-openvpn` is installed, `nmcli connection import type openvpn file <file.ovpn>` then `nmcli connection up`, or `sudo systemctl enable --now openvpn-client@<name>` for a `/etc/openvpn/client/<name>.conf`.
+A second VPN competes with WARP for the default route (`Mode: Warp`, table `65743`): untested, exclude the VPN server with `warp-cli add-excluded-host` or `add-excluded-route`, or `warp-cli disconnect` while it is up.
+WireGuard is in the kernel (6.8) and NetworkManager 1.46 creates its connections; only `wireguard-tools` (the `wg` command) is not installed.
+
 ## Verified and not verified
 
 Verified: DNS, outbound HTTPS, WARP, the GSConnect connection, the Syncthing connection to `ju-DG`, no `UFW BLOCK` outside IPv6 link-local in the 5 minutes after enabling.
@@ -97,7 +132,7 @@ Not verified: a new inbound connection initiated by the phone (GSConnect or Sync
 ## Open
 
 - Disk is not encrypted (plain ext4 on `nvme0n1p2`), Secure Boot is off and GRUB has no password. To settle at the 26.04 reinstall.
-- Superfluous services: `cups-browsed` (deb and snap CUPS both run), `ModemManager`, four `cloud-init` units, `openvpn.service`, `apport`, `kerneloops`.
+- Still enabled and unneeded: `apport` and `kerneloops` (crash reports), and a deb plus a snap CUPS running side by side.
 - Third-party files: six world-writable files under `/usr/lib/proton-mail/resources/` (shipped that way by the package), orphan UIDs under `/usr/lib/node_modules/{ovsx,@vscode/vsce}/.../keytar` and `/usr/lib/jvm`.
 - No `/tmp` or `/home` mount options (`nodev,nosuid,noexec`), no `auditd` or integrity checker.
 - Passphrase on the four private SSH keys not checked.
