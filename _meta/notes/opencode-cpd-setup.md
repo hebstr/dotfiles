@@ -145,7 +145,7 @@ A reboot leaves no server behind, which is the same posture the disabled unit ga
 The legacy `llama-server.service` unit still exists for the old single-GPU Q4_K_M run; it stays disabled at boot and is never `enable`d on this machine.
 
 opencode reads its configuration only at startup, so restart it after a change to `opencode.json`.
-The trial helpers in `_meta/cpd/` remain available: `trial-serve.sh` starts the model on 8090 with a 60 s idle timer and no GPU restriction, and `trial-check.sh` records the health, tool call, reasoning and sleep checks.
+The trial helpers in `_meta/cpd000001/probes/` remain available: `trial-serve.sh` starts the model on 8090 with a 60 s idle timer and no GPU restriction, and `trial-check.sh` records the health, tool call, reasoning and sleep checks.
 
 ## Deferred
 

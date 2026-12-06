@@ -5,9 +5,9 @@ Decision asked: does `cpd000001` keep the llama.cpp build it has, update it, or 
 
 **This note is about `cpd000001` only, and says `cpd000001` wherever it means the machine.**
 A second CHU machine, `cpd000004`, carries a different configuration, so nothing measured or decided here transfers to it unchecked.
-The bare `cpd` of this note's filenames and identifiers is not the machine: `_meta/cpd/`, `cpd-llama.sh` and the opencode provider `cpd` keep their names, which this precision deliberately leaves alone.
+The bare `cpd` of this note's filenames and identifiers is not the machine: `cpd-llama.sh` and the opencode provider `cpd` keep their names, which this precision deliberately leaves alone.
 
-The verdict rests on the b9286 help dump already committed in `_meta/cpd/cpd-recon-20261104-151809.log`, on `docs/multi-gpu.md` fetched at both `b9286` and `master` and compared byte for byte, on the upstream issue and PR states read through `gh api`, and on two research passes whose every load-bearing claim was re-verified here before being written down.
+The verdict rests on the b9286 help dump already committed in `_meta/cpd000001/probes/cpd-recon-20261104-151809.log`, on `docs/multi-gpu.md` fetched at both `b9286` and `master` and compared byte for byte, on the upstream issue and PR states read through `gh api`, and on two research passes whose every load-bearing claim was re-verified here before being written down.
 It reopens "llama.cpp is updated to b11065 beside b9286, through `llama-update`" and the "Open points" entry of `.claude/DESIGN-CPD.md` on a throughput motive rather than an option-support one.
 
 ## Restating the question

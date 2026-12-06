@@ -58,11 +58,11 @@ Depuis Git Bash sur WS-CAR :
 ```bash
 mkdir -p ~/bin ~/.config/backup
 
-scp edjulien@cpd000001:~/dotfiles/_meta/backup/.local/bin/backup-cpd000001 \
+scp edjulien@cpd000001:~/dotfiles/_meta/cpd000001/backup/.local/bin/backup-cpd000001 \
     ~/bin/backup-cpd000001
 chmod +x ~/bin/backup-cpd000001
 
-scp edjulien@cpd000001:~/dotfiles/_meta/backup/.config/backup/excludes.txt \
+scp edjulien@cpd000001:~/dotfiles/_meta/cpd000001/backup/.config/backup/excludes.txt \
     ~/.config/backup/excludes.txt
 ```
 
@@ -101,7 +101,7 @@ Les fichiers `.service` et `.timer` du paquet sont des références Linux non ut
 ## Fichiers du paquet dotfiles
 
 ```
-_meta/backup/
+_meta/cpd000001/backup/
 ├── .local/bin/backup-cpd000001       script principal
 ├── .config/backup/excludes.txt       liste des exclusions rclone
 ├── .config/systemd/user/

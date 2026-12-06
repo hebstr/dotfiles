@@ -122,7 +122,7 @@ The author e-mail addresses did not sit in the deleted article conversions only:
 Five passages were ruled unpublishable and are redacted inside the commits that introduced them, never in a commit on top: the warehouse schema with the study table name, the three e-mail addresses, the three LAN values, the named reviewer's graded work, and the whole-table reproductions of the deleted corpus.
 Two findings are already public and no remedy reaches them.
 The warehouse schema pair shipped in a memory since deleted, reachable from `2520b65`, an ancestor of `origin/main`.
-The `cpd` machine identity, its account names, its hardware and its free-port census ship in the tracked `_meta/cpd/cpd-recon-*.log` and in four `_meta/notes/` files.
+The `cpd` machine identity, its account names, its hardware and its free-port census ship in the tracked `_meta/cpd000001/probes/cpd-recon-*.log` and in four `_meta/notes/` files.
 Removing either means rewriting published history on a public remote, weighed and refused: the exposure predates the push, and a force-push breaks the one replication channel `cpd` depends on.
 
 `.claude/.gitignore` became deny-by-default the same day, `*` followed by 21 exceptions, superseding the two named exclusions recorded above.
