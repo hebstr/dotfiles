@@ -95,7 +95,7 @@ The AppImage ships no menu entry, so one was written by hand and, once checked, 
   Terminal=false
 ~~~
 
-Observed: `desktop-file-validate` clean. The menu launch itself was not run.
+Observed: `desktop-file-validate` clean. Launch from the menu confirmed working by the user on 2026-12-06.
 `Exec` names the AppImage version: replacing the AppImage by another version means editing that line.
 
 ## Outside `sys-update`
