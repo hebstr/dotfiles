@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Streamlink Twitch GUI
+GenericName=Twitch.tv browser for Streamlink
+Comment=Browse Twitch.tv and watch streams in your videoplayer of choice
+Keywords=streamlink;twitch;
+Categories=Network;
+StartupWMClass=streamlink-twitch-gui
+Exec=/home/julien/.local/opt/streamlink-twitch-gui/streamlink-twitch-gui-v2.5.3-x86_64.AppImage
+Icon=streamlink-twitch-gui
+Terminal=false

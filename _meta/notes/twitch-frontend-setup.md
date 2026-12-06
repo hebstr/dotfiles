@@ -82,9 +82,25 @@ timeout 20 ~/.local/opt/streamlink-twitch-gui/streamlink-twitch-gui-v2.5.3-x86_6
 
 Observed: the process ran the full 20 s until `timeout` stopped it (exit 124). Three Chromium stderr lines (CBCM not enabled, an ELF `tag not found`, no AIA net fetcher) and no sandbox or namespace error. Whether `libfuse2t64` was needed was not tested, since it was installed beforehand. No process remained afterwards.
 
+## 5. Menu launcher for the GUI
+
+The AppImage ships no menu entry, so one was written by hand and, once checked, moved into the stow package `streamlink-twitch-gui` (`stow --no-folding -t ~ streamlink-twitch-gui`; `~/.local/share/applications` stays a real directory with one link per file). The package carries the `.desktop` and the two icons only: the GUI's settings sit in the Chromium profile `~/.config/streamlink-twitch-gui/` (`Default/Local Storage/leveldb`, next to the Twitch `access_token`), and Chatterino's `Settings/` holds default hotkeys and a window layout, so neither is versioned. The `.desktop` content is the AppImage's own `streamlink-twitch-gui.desktop`, extracted with `--appimage-extract`, with an absolute `Exec`, `Terminal=false`, and `Categories=Network;` alone: `desktop-file-validate` flagged `AudioVideo;Network;` as two main categories. The 48 and 256 px icons, extracted the same way, sit in `~/.local/share/icons/hicolor/`.
+
+~~~text
+~/.local/share/applications/streamlink-twitch-gui.desktop
+  Name=Streamlink Twitch GUI
+  Categories=Network;
+  Exec=/home/julien/.local/opt/streamlink-twitch-gui/streamlink-twitch-gui-v2.5.3-x86_64.AppImage
+  Icon=streamlink-twitch-gui
+  Terminal=false
+~~~
+
+Observed: `desktop-file-validate` clean. The menu launch itself was not run.
+`Exec` names the AppImage version: replacing the AppImage by another version means editing that line.
+
 ## Outside `sys-update`
 
-Covered: mpv (`apt`) and Streamlink (`uv-tools`). Outside every module: the Chatterino `.deb` (a local file, no apt source, so no updates) and the AppImage (2.5.3 is maintenance only upstream, a bump is a manual download).
+Covered: mpv (`apt`) and Streamlink (`uv-tools`). Outside every module: the Chatterino `.deb` (a local file, no apt source, so no updates), the AppImage (2.5.3 is maintenance only upstream, a bump is a manual download), and its launcher with the icons of step 5.
 
 ## Left to the user
 

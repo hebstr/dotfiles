@@ -7,7 +7,7 @@ The ordered fresh-install sequence, with the steps this note leaves out (moving 
 ## Structure
 
 ```
-agents/ air/ bash/ bash-cpd/ bin/ claude/ css/ firefox/ gh/ git/ handy/ obsidian/ opencode/ panache/ positron/ positron-cpd/ prek/ R/ Rstudio/ ruff/ ssh/ syncthing/ zotero/   # config stow packages
+agents/ air/ bash/ bash-cpd/ bin/ claude/ css/ firefox/ gh/ git/ handy/ obsidian/ opencode/ panache/ positron/ positron-cpd/ prek/ R/ Rstudio/ ruff/ ssh/ streamlink-twitch-gui/ syncthing/ zotero/   # config stow packages
 prek.toml                  # pre-commit hooks
 _meta/
 ├── backup/              # backup script + systemd timer/service + excludes
@@ -28,7 +28,7 @@ Packages follow stow conventions: each top-level dir maps its tree relative to `
 sudo apt install -y stow
 git clone https://github.com/hebstr/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-stow -R --no-folding --ignore='\.ruff_cache' -t ~ air bash bin bash-cpd firefox gh git handy obsidian opencode panache positron positron-cpd prek R Rstudio ruff ssh syncthing zotero
+stow -R --no-folding --ignore='\.ruff_cache' -t ~ air bash bin bash-cpd firefox gh git handy obsidian opencode panache positron positron-cpd prek R Rstudio ruff ssh streamlink-twitch-gui syncthing zotero
 mkdir -p ~/.claude/skills
 stow -R --ignore='\.ruff_cache' -t ~ claude
 stow -R -t ~ agents css
@@ -37,7 +37,7 @@ npm --prefix css/.local/share/css-gate ci
 ```
 
 That line is the main machine's package set.
-On a machine where Positron, Firefox, Obsidian, RStudio, Zotero or Handy is absent or lives on the Windows side, drop the matching package: the tutorial's section 5 table gives the per-package decision.
+On a machine where Positron, Firefox, Obsidian, RStudio, Zotero, Handy or the Twitch GUI (`streamlink-twitch-gui`) is absent or lives on the Windows side, drop the matching package: the tutorial's section 5 table gives the per-package decision.
 `bash-cpd` is stowed only on the CHU workstation `cpd000001`, after `bash`: it carries the shell files as they stand on that machine, and because two packages cannot claim one target, `bash` is unstowed there first.
 Never `--adopt`, which copies the local file into the package over the synced version.
 

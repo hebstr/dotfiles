@@ -263,7 +263,7 @@ Ne jamais utiliser `--adopt`, qui copie le fichier local dans le paquet par-dess
 | `css` | `stow` (replié), section 7 | les liens de `~/.local/bin` passent par `~/.local/share/css-gate/node_modules` : replié, ce dossier suit ce que `npm ci` et `sys-update css-toolchain` installent dans le dépôt ; en `--no-folding`, chaque fichier serait lié un par un et ceux qu'ajoute une mise à jour ne le seraient pas |
 | `bash-cpd` | aucun | propre au poste CHU `cpd000001` : stowé sur lui seul, après avoir déstowé `bash`, car les deux paquets revendiquent les mêmes cibles (`_meta/notes/dotfiles-bootstrap.md`) |
 | `positron-cpd` | `stow --no-folding`, sur le poste CHU `cpd000001` seul | Positron y tourne en serveur distant : ses réglages vivent dans `.positron-server/data/Machine/settings.json`, que le paquet lie ; ailleurs, le lien atterrit où rien ne lit (`_meta/notes/dotfiles-bootstrap.md`) |
-| `positron`, `firefox`, `obsidian`, `Rstudio`, `zotero`, `handy` | aucun | applications côté Windows, profils propres à la machine principale, ou non utilisés |
+| `positron`, `firefox`, `obsidian`, `Rstudio`, `zotero`, `handy`, `streamlink-twitch-gui` | aucun | applications côté Windows, profils propres à la machine principale, ou non utilisés |
 
 Test à blanc, puis application :
 
