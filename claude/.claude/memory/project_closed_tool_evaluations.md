@@ -17,7 +17,7 @@ Arity (jolars/arity), a Rust formatter + linter + LSP for R, was tested against 
 Revisit trigger: an upstream `persistent-line-breaks` equivalent, or a `comparison-negation` carve-out for rlang injection. Neither is on a published roadmap; arity has no milestones and no open issues, its planning living in an unpublished `TODO.md`.
 
 **Why:** the two blockers are structural rather than version-bound, so re-testing on the next release repeats a full session for the same answer.
-**How to apply:** keep `air format` then `jarl check` as the R gate ([[feedback_r_environment]]). Do not propose arity as a drop-in replacement. `arity lint --select` restricted to the `packaging` and `documentation` families stays a live option for `R-hebstr` and `R-edstr` roxygen and DESCRIPTION checks, ground jarl does not cover; it never invokes the formatter. Full trace, two undocumented findings included, replayable with `showboat verify`: `~/dotfiles/_meta/notes/arity-trial.md`.
+**How to apply:** keep `air format` then `jarl check` as the R gate ([[feedback_r_environment]]). Do not propose arity as a drop-in replacement. `arity lint --select` restricted to the `packaging` and `documentation` families stays a live option for `R-hebstr` and `R-edstr` roxygen and DESCRIPTION checks, ground jarl does not cover; it never invokes the formatter. Findings, two undocumented ones included (condensed 2026-12-06, no longer replayable): `~/dotfiles/_meta/notes/arity-trial.md`.
 
 ## uditgoenka/autoresearch, not installed, 2026-09-11
 

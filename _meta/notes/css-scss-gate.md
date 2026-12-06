@@ -1,396 +1,118 @@
-# CSS/SCSS gate: bootstrap de la toolchain
-
-*2026-07-26T08:44:10Z by Showboat 0.6.1*
-<!-- showboat-id: 6803fc75-56fa-4934-820c-40d555f5c0ca -->
-
-Mise en place de l'outillage du gate CSS/SCSS, à l'instar des gates shell/Python/R/Rust/Typst/Lua.
-
-Choix retenus, issus de la recherche `/workflow:reco` :
-
-- **Formateur** : Prettier.
-  Support SCSS officiel et courant, et il préserve les marqueurs de région Quarto octet pour octet (vérifié plus bas).
-- **Linter** : Stylelint + `stylelint-config-standard-scss`.
-  Stylelint est explicitement linter-only depuis la v15 et délègue le formatage à un pretty printer.
-- **Écartés** : Biome (SCSS en `⌛️` parsing/format et `🚫` lint, jalon v2.6), dprint+malva (aucun binaire standalone, exige dprint comme hôte), `stylelint-config-prettier-scss` (mort depuis 2023, désactive des règles supprimées en v15).
-- **LSP** : extension Positron `SomewhatStationery.some-sass`, qui embarque `some-sass-language-server` (navigation `@use` inter-fichiers).
-  Dans un fork VS Code, elle cohabite par défaut avec le serveur CSS intégré, montage supporté depuis some-sass#236.
-
-Déploiement : nouveau paquet stow `css`, portant la toolchain épinglée sous `.local/share/css-gate/`.
-Les versions sont figées dans `package.json` + lockfile suivis par git ; `node_modules/` est déjà couvert par le `.gitignore` du dépôt.
-
-```bash
-node --version; npm --version; quarto --version; quarto check 2>&1 | grep -i "dart sass"
-```
-
-```output
-v24.18.0
-11.16.0
-1.10.18
-      Dart Sass version 1.101.0: OK
-```
-
-Le compilateur Sass qui compte est celui embarqué par Quarto (1.101.0), pas un `sass` système : toute dépréciation Dart Sass est donc active et remontée au render.
-
-```bash
-GATE_DIR="$HOME/dotfiles/css/.local/share/css-gate"
-mkdir -p "$GATE_DIR"
-cat > "$GATE_DIR/package.json" <<'JSON'
-{
-  "name": "css-gate",
-  "private": true,
-  "description": "Pinned toolchain backing the CSS/SCSS lint/format gate (rules/css.md)",
-  "type": "module",
-  "devDependencies": {
-    "prettier": "3.9.6",
-    "stylelint": "17.14.1",
-    "stylelint-config-standard-scss": "17.0.0"
-  }
-}
-JSON
-cat "$GATE_DIR/package.json"
-```
-
-```output
-{
-  "name": "css-gate",
-  "private": true,
-  "description": "Pinned toolchain backing the CSS/SCSS lint/format gate (rules/css.md)",
-  "type": "module",
-  "devDependencies": {
-    "prettier": "3.9.6",
-    "stylelint": "17.14.1",
-    "stylelint-config-standard-scss": "17.0.0"
-  }
-}
-```
-
-```bash
-cd "$HOME/dotfiles/css/.local/share/css-gate"
-npm install --no-fund --no-audit 2>&1 | tail -3
-./node_modules/.bin/stylelint --version
-./node_modules/.bin/prettier --version
-test -f package-lock.json && echo "lockfile: $(jq -r .lockfileVersion package-lock.json), $(jq -r ".packages | length" package-lock.json) paquets"
-```
-
-```output
-
-added 127 packages in 6s
-17.14.1
-3.9.6
-lockfile: 3, 128 paquets
-```
-
-## Contrainte de déploiement : où vit la config
-
-Stylelint résout les `extends` depuis le répertoire du fichier de configuration, pas depuis l'installation du binaire.
-Une config posée ailleurs que dans le paquet stow ne trouve donc pas `stylelint-config-standard-scss` et échoue sur `ConfigurationError: Could not find "stylelint-config-standard-scss"`.
-La conséquence dicte le design retenu : la config partagée vit à côté de son propre `node_modules`, ce qui fait résoudre `extends` sans effort, et `--config <chemin fixe>` suffit à l'invocation.
-Les blocs de démonstration ci-dessous passent en plus `--config-basedir` parce qu'ils écrivent leur config dans un répertoire temporaire ; le gate installé n'en a pas besoin.
-Une config locale à un projet, elle, exigerait ce flag.
-
-## Le piège Quarto
-
-`stylelint-config-standard-scss` active `comment-whitespace-inside: "always"`, qui exige une espace après `/*` et avant `*/`.
-Les marqueurs de région Quarto (`/*-- scss:defaults --*/`) n'en ont pas : le preset les signale, et `--fix` les réécrit en `/* -- scss:defaults -- */`.
-Quarto ne reconnaît alors plus aucune frontière de couche et refuse le fichier.
-Le preset officiel, appliqué tel quel, casse donc tous les thèmes Quarto.
-
-```bash
-set -Eeuo pipefail
-GATE="$HOME/dotfiles/css/.local/share/css-gate"
-SL=("$GATE/node_modules/.bin/stylelint" --config-basedir "$GATE")
-D=$(mktemp -d)
-trap 'rm -rf "$D"' EXIT
-cd "$D"
-
-printf '%s\n' '/*-- scss:defaults --*/' '$primary: #ab12cd !default;' > theme.scss
-printf '%s\n' '---' 'title: t' 'format:' '  html:' '    theme: [cosmo, theme.scss]' '---' 'x' > doc.qmd
-printf '%s\n' 'export default { extends: ["stylelint-config-standard-scss"] };' > sl.config.mjs
-
-echo '== 1. render de reference, marqueur intact'
-quarto render doc.qmd --quiet
-grep -q 'ab12cd' doc_files/libs/bootstrap/*.min.css &&
-  echo 'la variable du theme est bien compilee dans le CSS Bootstrap'
-
-echo
-echo '== 2. le preset nu signale le marqueur'
-"${SL[@]}" --config sl.config.mjs theme.scss || true
-
-echo
-echo '== 3. --fix reecrit le marqueur'
-"${SL[@]}" --config sl.config.mjs --fix theme.scss || true
-printf 'avant: /*-- scss:defaults --*/\napres: %s\n' "$(head -1 theme.scss)"
-
-echo
-echo '== 4. Quarto refuse desormais le fichier'
-rm -rf doc_files doc.html
-render_log=$(quarto render doc.qmd 2>&1) && rc=0 || rc=$?
-printf 'quarto render exit: %s\n' "$rc"
-printf '%s\n' "$render_log" | sed -n 's/.*\(ERROR: .*\)/\1/p' | head -1
-```
-
-```output
-== 1. render de reference, marqueur intact
-la variable du theme est bien compilee dans le CSS Bootstrap
-
-== 2. le preset nu signale le marqueur
-
-theme.scss
-  1:3   ✖  Expected whitespace after "/*"   comment-whitespace-inside
-  1:21  ✖  Expected whitespace before "*/"  comment-whitespace-inside
-
-✖ 2 problems (2 errors, 0 warnings)
-  2 errors potentially fixable with the "--fix" option.
-
-
-== 3. --fix reecrit le marqueur
-avant: /*-- scss:defaults --*/
-apres: /* -- scss:defaults -- */
-
-== 4. Quarto refuse desormais le fichier
-quarto render exit: 1
-ERROR: The file /tmp/tmp.niMIr2tsC9/theme.scss doesn't contain at least one layer boundary (/*-- scss:defaults --*/, /*-- scss:rules --*/, /*-- scss:mixins --*/, /*-- scss:functions --*/, or /*-- scss:uses --*/)
-```
-
-## Config durcie
-
-Trois écarts au preset, aucun n'étant un goût stylistique :
-
-- `comment-whitespace-inside: null` : sans elle, `--fix` casse les thèmes Quarto (démonstration ci-dessus).
-- `selector-class-pattern` élargi au camelCase : Pandoc génère `.sourceCode` et `.numberSource`, non renommables.
-  Le motif reste strict sur le reste, plutôt que de désactiver la règle.
-- `at-rule-disallowed-list: ["import"]` : `@import` Sass est déprécié depuis Dart Sass 1.80.0 et supprimé en 3.0.0, et un render Quarto avale l'avertissement du compilateur, donc le gate est le seul signal.
-  Le corpus en compte zéro, la règle est purement anti-régression.
-
-Les fonctions couleur legacy n'ont pas besoin de règle dédiée : `scss/no-global-function-names`, actif dans le preset, remonte déjà `lighten`, `darken`, `transparentize`, `adjust-hue`, `map-get` et `nth` avec le remplacement exact.
-
-Vérification sur un thème réel du dépôt `quarto-hebstr-doc` (745 lignes), en passant la chaîne complète du gate.
-
-```bash
-set -Eeuo pipefail
-GATE="$HOME/dotfiles/css/.local/share/css-gate"
-
-cat > "$GATE/stylelint.config.mjs" <<'CONFIG'
-export default {
-  extends: ["stylelint-config-standard-scss"],
-  rules: {
-    // Quarto region markers (/*-- scss:defaults --*/) carry no inner whitespace;
-    // the rule's autofix rewrites them and Quarto then rejects the theme file
-    "comment-whitespace-inside": null,
-    // Pandoc emits camelCase classes (.sourceCode, .numberSource) that cannot be renamed
-    "selector-class-pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
-    // Sass @import is deprecated since Dart Sass 1.80.0 and removed in 3.0.0; the
-    // compiler warning is swallowed by a Quarto render, so the gate is the only signal
-    "at-rule-disallowed-list": ["import"],
-  },
-};
-CONFIG
-
-SL=("$GATE/node_modules/.bin/stylelint" --config "$GATE/stylelint.config.mjs" --config-basedir "$GATE")
-PR=("$GATE/node_modules/.bin/prettier")
-
-D=$(mktemp -d)
-trap 'rm -rf "$D"' EXIT
-SRC="$HOME/Documents/packages/quarto-hebstr-doc/_extensions/hebstr-doc/theme-base.scss"
-cp "$SRC" "$D/theme-base.scss"
-cd "$D"
-
-echo '== etat initial (745 lignes, theme Quarto reel)'
-"${SL[@]}" theme-base.scss 2>&1 | grep problems || true
-
-echo
-echo '== chaine du gate: stylelint --fix, puis prettier --write, puis stylelint validant'
-"${SL[@]}" --fix theme-base.scss >/dev/null 2>&1 || true
-"${PR[@]}" --write --log-level warn theme-base.scss
-"${SL[@]}" theme-base.scss 2>&1 | tail -8 || true
-
-echo
-echo '== les marqueurs de region ont survecu'
-grep -n 'scss:\(defaults\|rules\)' theme-base.scss
-
-echo
-echo '== prettier est idempotent apres la chaine'
-"${PR[@]}" --check theme-base.scss
-
-echo
-echo '== stylelint attrape toujours les vrais defauts (echantillon)'
-"${SL[@]}" theme-base.scss 2>&1 | grep -E 'no-global-function-names|generic-family' | head -6 || true
-```
-
-```output
-== etat initial (745 lignes, theme Quarto reel)
-✖ 58 problems (58 errors, 0 warnings)
-
-== chaine du gate: stylelint --fix, puis prettier --write, puis stylelint validant
-  632:18  ✖  Missing generic font family       font-family-no-missing-generic-family-keyword
-  673:10  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-  674:18  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-  675:17  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-  676:15  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-
-✖ 6 problems (6 errors, 0 warnings)
-
-
-== les marqueurs de region ont survecu
-1:/*-- scss:defaults --*/
-22:/*-- scss:rules --*/
-
-== prettier est idempotent apres la chaine
-Checking formatting...
-All matched files use Prettier code style!
-
-== stylelint attrape toujours les vrais defauts (echantillon)
-  199:18  ✖  Missing generic font family       font-family-no-missing-generic-family-keyword
-  632:18  ✖  Missing generic font family       font-family-no-missing-generic-family-keyword
-  673:10  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-  674:18  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-  675:17  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-  676:15  ✖  Expected list.nth instead of nth  scss/no-global-function-names
-```
-
-Reste 6 défauts réels après la chaîne : deux `font-family` sans famille générique de repli, et quatre appels `nth()` global au lieu de `list.nth()`, une dépréciation Dart Sass.
-Ce sont des corrections manuelles à faire dans le thème, pas du bruit à neutraliser.
-
-Pas de config Prettier dans le paquet : les valeurs par défaut conviennent, et une config qui ne ferait que les répéter n'aurait aucun consommateur.
-Un `.prettierrc` local à un projet reste prioritaire, ce qui est le comportement voulu.
-
-```bash
-cd "$HOME/dotfiles"
-stow css
-printf "cible du symlink: %s\n" "$(readlink -f "$HOME/.local/share/css-gate")"
-git check-ignore -q css/.local/share/css-gate/node_modules && echo "node_modules ignore par git: oui"
-printf "fichiers suivis a ajouter:\n"; git status --porcelain --untracked-files=all css/ | grep -v node_modules
-symlinks-check && echo "symlinks-check: aucun lien casse"
-```
-
-```output
-cible du symlink: /home/julien/dotfiles/css/.local/share/css-gate
-node_modules ignore par git: oui
-fichiers suivis a ajouter:
-?? css/.local/bin/prettier
-?? css/.local/bin/stylelint
-?? css/.local/share/css-gate/package-lock.json
-?? css/.local/share/css-gate/package.json
-?? css/.local/share/css-gate/stylelint.config.mjs
-symlinks-check: aucun lien casse
-```
-
-## LSP dans Positron
-
-L'extension `SomewhatStationery.some-sass` embarque `some-sass-language-server` : navigation `@use`/`@forward` inter-fichiers, rename de symboles à l'échelle du workspace, documentation SassDoc.
-Elle est publiée sur OpenVSX, donc installable directement par le CLI Positron.
-Aucune désinstallation du serveur CSS intégré n'est requise : depuis some-sass#236, l'extension se met en retrait des fonctionnalités déjà couvertes quand l'éditeur embarque `vscode-css-language-server`, ce qui est le cas d'un fork VS Code.
-
-```bash
-positron --install-extension SomewhatStationery.some-sass 2>&1 | tail -4
-positron --list-extensions --show-versions 2>/dev/null | grep -i some-sass
-```
-
-```output
-Installing extensions...
-Installing extension 'somewhatstationery.some-sass'...
-Extension 'somewhatstationery.some-sass' v4.3.9 was successfully installed.
-somewhatstationery.some-sass@4.3.9
-```
-
-## État à la fin de ce bootstrap
-
-En place :
-
-- toolchain épinglée (`prettier` 3.9.6, `stylelint` 17.14.1, `stylelint-config-standard-scss` 17.0.0) sous le paquet stow `css`, lockfile suivi par git ;
-- config Stylelint durcie pour Quarto, validée sur un thème réel : 58 signalements ramenés à 6 défauts authentiques ;
-- serveur de langage SCSS actif dans Positron.
-
-Reste à faire, hors périmètre showboat (édition de code et de documentation) :
-
-- `bin/.local/bin/css-lint`, wrapper enchaînant `stylelint --fix`, `prettier --write`, `stylelint` validant, avec `--config-basedir` et préférence donnée à une config locale au projet si elle existe ;
-- `claude/.claude/rules/css.md`, règle de gate par langage sur le modèle de `lua.md` et `typst.md` ;
-- module `css-toolchain` dans `sys-update` (le module `npm` existant ne couvre que les paquets globaux, pas ce répertoire épinglé) ;
-- ajout de `css` à la liste des paquets stow dans `~/.claude/CLAUDE.md` ;
-- câblage dans le hook `format-on-edit` et dans `prek.toml`.
-
-`showboat verify` rejoue l'ensemble sans échec.
-Quatre blocs divergent, aucun par échec.
-Trois pour des raisons d'idempotence, attendues à la relecture : `npm install` affiche `up to date` au lieu de `added 127 packages`, le chemin `mktemp` de la démonstration Quarto change à chaque exécution, et l'installation de l'extension Positron signale qu'elle est déjà présente.
-Le quatrième est le bloc de validation sur le thème réel : son entrée a depuis été corrigée (`list.nth`, familles génériques) et reformatée, donc il rapporte désormais zéro problème au lieu de 58 ramenés à 6, et le marqueur `scss:rules` a glissé de la ligne 22 à la 29 avec l'ajout de la région `scss:uses`.
-Ne pas le réenregistrer : la démonstration vaut par les 58 signalements sur l'état d'alors, qu'un rejeu sur un fichier propre ne montrerait plus.
-
-## Câblage final
-
-Le wrapper `css-lint` initialement prévu a été abandonné : une fois la config partagée voisine de `node_modules` et les deux binaires sur le PATH, il ne restait qu'un alias déguisé, là où les autres gates du dépôt sont des chaînes nues inlinées dans le hook.
-
-Livré :
-
-- `css/.local/bin/{stylelint,prettier}`, symlinks stow vers la toolchain épinglée, donc les deux outils sont sur le PATH ;
-- arm `*.css | *.scss` dans `claude/.claude/hooks/format-on-edit.sh`, sur le modèle des arms R, Python et shell, couvert par cinq tests dans `_meta/tests/format-on-edit.bats` (dont l'ordre des passes, la poursuite du formatage quand `stylelint --fix` sort en 2, et l'exclusion du CSS généré) ;
-- `claude/.claude/rules/css.md`, règle de gate auto-chargée sur `**/*.{css,scss}` ;
-- `bin/.local/bin/css-toolchain-update`, câblé comme module `css-toolchain` de `sys-update` ;
-- `css` ajouté à la liste des paquets stow de `CLAUDE.md`, `stylelint` et `prettier` à l'inventaire CLI de `rules/environment.md`.
-
-Le `prek.toml` de `~/dotfiles` ne reçoit aucun hook CSS : le seul CSS que le dépôt suit est un thème Obsidian vendu (`obsidian/notes/.obsidian/themes/Minimal/theme.css`), jamais écrit à la main, que le hook devrait de toute façon exclure.
-Le snippet à déposer dans les dépôts qui en portent (`quarto-hebstr-doc` et les autres extensions Quarto) est documenté dans `rules/css.md`.
-Aucun hook upstream n'est utilisable : stylelint ne publie pas de `.pre-commit-hooks.yaml`, `pre-commit/mirrors-prettier` est archivé depuis avril 2024, et `awebdeveloper/pre-commit-stylelint` n'a pas bougé depuis juillet 2023.
-
-## Déploiement du gate au commit
-
-`quarto-hebstr-doc` est le premier dépôt câblé : `package.json` + `package-lock.json` + `stylelint.config.mjs` à la racine, `node_modules/` ajouté à son `.gitignore`, et deux hooks prek dont l'`entry` pointe sur `node_modules/.bin/` (chemin relatif que prek résout depuis la racine du dépôt, donc la version épinglée du dépôt et non celle du PATH).
-
-Trois effets de bord qu'il a fallu corriger dans ce dépôt, et qui se reproduiront à chaque nouveau dépôt câblé :
-
-- `.github/workflows/render.yml` lançait `prek --all-files` sans Node ni `npm ci` : la CI aurait échoué au premier push, les binaires visés par l'`entry` n'étant pas commités.
-  Étape `actions/setup-node` + `npm ci` ajoutée avant le hook.
-- `filetree.yml` alimente le shortcode `filetree` qui parcourt le dépôt sur disque à `depth: 2` : `node_modules/` serait apparu dans `example.qmd`.
-  Ajouté aux `exclude`, et les deux nouveaux fichiers racine décrits.
-- `CONTRIBUTING.md` énumérait le jeu de hooks sans CSS/SCSS et ne mentionnait pas le `npm ci` préalable.
-
-Les cas couverts de `css-toolchain-update` sont énumérés par les titres `@test` de `_meta/tests/css-toolchain-update.bats`.
-
-La suite a été validée par mutation du script sur copies, via l'override `CSS_TOOLCHAIN_UPDATE` : perte de `--save-exact`, `--check` qui installe quand même, garde vide/null neutralisée, garde d'échec curl supprimée, repli `none` du manifeste corrompu retiré, condition du conseil `npm ci` rendue inconditionnelle.
-Chaque mutation ne fait tomber que les tests de son périmètre.
-Les tests de conflit de peer ajoutés le 2026-11-05 sont hors de cette validation : aucune des mutations ci-dessus ne vise la sonde, `--strict-peer-deps` ni la discrimination `ERESOLVE`.
-Hors validation aussi, les trois tests du 2026-11-06, « drift is still reported when every bump is held back », « a partial hold-back still suppresses the hint the install makes moot » et « every registry call is bounded by a timeout » : la mutation « condition du conseil `npm ci` rendue inconditionnelle » reste bien discriminante après le passage à `report_drift`, mais aucune ne vise ni le chemin de hold-back ni les drapeaux de timeout.
-
-## Conflit de peer : un bump retenu n'est pas un gate cassé
-
-Les trois paquets épinglés ne sont pas trois axes indépendants, ce que le script supposait en résolvant le `latest` de chacun séparément : `stylelint-config-standard-scss` déclare un peer sur `stylelint`, via `stylelint-config-recommended-scss` et `stylelint-config-standard`.
-La variante SCSS de ces configs retarde d'un majeur sur la variante CSS, mesuré le 2026-11-05 quand `stylelint` 18.0.0 a fait sortir le module en 1 sur un `ERESOLVE` : `stylelint-config-standard` 41.0.0 acceptait déjà `stylelint ^18.0.0`, là où `stylelint-config-recommended-scss` plafonnait encore à `^17.0.0`.
-Le dernier de chaque paquet n'est donc pas toujours un ensemble installable, et l'attente se compte en semaines, pas en heures.
-
-Le piège n'est pas que npm refuse, c'est qu'il accepte.
-Par défaut npm satisfait un conflit de peer en imbriquant le sous-arbre fautif plutôt qu'en le rejetant.
-Rejeu du 2026-11-05 sur le `package-lock.json` d'avant le commit `1cbda89` : `npm install stylelint@18.0.0` sort en 0 sur `added 43 packages` et déplace toute la famille SCSS sous `node_modules/stylelint-config-standard-scss/node_modules/`, dont un `stylelint-config-standard` 40.0.0 au peer `stylelint ^17.0.0` satisfait structurellement, à un niveau où aucun stylelint 17 n'existe.
-Le `stylelint` 18 de la racine charge alors cette config, qui déclare une règle qu'il a supprimée, et chaque invocation sort en 2 sur `Unknown rule`.
-C'est la panne du 2026-11-04, et une sonde qui se borne à demander son avis à npm l'aurait laissée passer : depuis l'état courant npm refuse ce même couple, mais sa réponse dépend de l'état du lockfile dont il part.
-
-`--strict-peer-deps` est ce qui interdit cette imbrication, sur la sonde comme sur l'install, les deux devant poser la même question.
-Mesuré sur le rejeu : rc=1 et `npm error code ERESOLVE` sur le bump fautif, rc=0 sur un candidat valide, donc pas de faux positif.
-
-Ce dont la réponse de npm dépend, c'est d'un lockfile *différent*, pas d'un arbre dérivé : la dérive que le script mesure se lit dans `node_modules/`, et elle n'entre pas dans la résolution.
-Mesure du 2026-11-06, npm 11.19.1, quatre copies du gate sondées avec la commande de `probe_set` : arbre intact, `node_modules/` retiré, `node_modules/` dérivé par un `stylelint` 15.0.0 planté, et `package-lock.json` retiré, les quatre rendent `rc=1` plus `ERESOLVE` sur `stylelint@18.0.0` et `rc=0` sur `prettier@3.9.10`.
-Seule la ligne de décompte `added/removed/changed` varie, que le script ne lit pas : il ne lit que le code de sortie et la présence de `ERESOLVE`.
-Le tableau `drifted` ne peut donc pas biaiser une retenue, et les deux axes que le préambule de la suite nomme sous `Two distinct version axes` restent bien séparés.
-
-Deux décisions prises le 2026-11-06, à la suite du walkthrough du script.
-Le conseil `npm ci` est désormais émis par `report_drift` sur tout chemin qui rend la main sans réifier l'arbre, le hold-back intégral inclus, là où sa garde ne couvrait que « rien de périmé » et `--check` : l'invariant visé a toujours été « les chemins qui retournent sans toucher à l'arbre », et le hold-back en est un.
-L'appel au registre de `latest_version` porte `--connect-timeout 10 --max-time 120 --retry 2`, la forme maison de `rv-update` et `devtools-update`, sans quoi un registre qui traîne suspend aussi le `sys-update` qui appelle le module.
-
-Le conseil que `report_drift` imprime a pourtant été mort deux jours, trouvé le 2026-11-06 en vérifiant si `--ignore-scripts` casserait le gate : `npm ci` refusait le couple commité sur `EUSAGE`, les trois paquets épinglés manquant du lockfile.
-Ses 127 clés `packages` étaient des chemins sortant du projet, `../../../dotfiles/css/.local/share/css-gate/node_modules/...`, et une seule origine, `a58299a`, le retour en arrière à la main du 2026-11-04 ; les huit lockfiles antérieurs sont sains, `1cbda89` du même jour inclus, donc aucun install passé par le script n'a produit cette forme et le lien stow de `GATE_DIR` est hors de cause, un `cd` logique sur un lien reproduit écrivant des clés correctes.
-Mesuré sur copies : n'importe quel install répare la désynchronisation et fait repasser `npm ci`, mais reporte les clés telles quelles, donc seule une régénération à vide les nettoie.
-Faite le 2026-11-06, lockfile supprimé puis `npm install` depuis le chemin physique : 0 clé fuyante sur 127, les trois pins résolus sur les versions commitées, `npm ci --dry-run` en 0, et `prettier` 3.9.10 comme `stylelint` 17.16.0 répondent depuis `node_modules/.bin`.
-
-Écarté le même jour, `--ignore-scripts` sur les deux appels npm : zéro `preinstall`, `install` ou `postinstall` dans les 134 manifestes de l'arbre, les 14 occurrences étant des `prepare` que npm n'exécute pas pour une dépendance du registre.
-Posé dans le script seul il est défait au prochain `npm ci`, et posé aussi sur celui-là il impose une contrainte permanente à trois paquets JS pur qui n'en ont jamais eu besoin, pour fermer une fenêtre sur une release compromise hypothétique.
-À réouvrir sur un `postinstall` mesuré atterrissant dans l'arbre du gate.
-
-D'où le parti retenu : un ensemble que npm refuse sous ce drapeau est un bump retenu, l'épinglage ne bouge pas et la sortie reste 0.
-Le module de `sys-update` reste vert pendant que l'upstream rattrape, et la ligne `↑` continue d'afficher le bump en attente à chaque run, donc rien ne se perd en silence.
-Un échec npm d'une autre nature reste une erreur dure, trace relayée.
-
-Deux points que le code ne porte pas :
-
-- la discrimination se fait sur la chaîne `ERESOLVE` dans la sortie de npm, jamais sur son code de sortie, qui vaut 1 pour un conflit de peer comme pour un registre injoignable ;
-- la sonde `--dry-run` est rejouée candidat par candidat après un refus de l'ensemble, parce qu'un `prettier` périmé resterait sinon bloqué par un conflit qui ne le concerne pas. Les candidats qui passent seuls sont re-sondés ensemble avant l'install, le conflit pouvant n'apparaître qu'à plusieurs.
-
-Écartés : `--force` et `--legacy-peer-deps`, qui vont dans le sens inverse du drapeau retenu, et un épinglage par plage dans `package.json`, qui rendrait la dérive silencieuse alors que tout le paquet repose sur l'épinglage exact.
-Écartée aussi la lecture directe des `peerDependencies` du registre, piste notée le 2026-11-04 : `--strict-peer-deps` fait évaluer les mêmes contraintes par le semver de npm, peers transitifs compris, sans ajouter au script ni dépendance ni moteur de plages.
+# CSS/SCSS gate: toolchain bootstrap
+
+Bootstrapped on 2026-07-26 like the shell, Python, R, Rust, Typst and Lua gates, condensed on 2026-12-06 from a 396-line replayed trace to the decisions, the traps and the measurements that still bind.
+The pinned toolchain, its config and the two PATH links are tracked under `css/.local/share/css-gate/` and `css/.local/bin/`; the rule that loads on CSS and SCSS files is `claude/.claude/rules/css.md`.
+
+## Choices (from the `/workflow:reco` research)
+
+- **Formatter**: Prettier. Official, current SCSS support, and it preserves Quarto's region markers byte for byte (measured below).
+- **Linter**: Stylelint with `stylelint-config-standard-scss`. Stylelint has been linter-only since v15 and delegates formatting to a pretty printer.
+- **Rejected**: Biome (SCSS parsing and formatting only partial, lint unsupported, milestone v2.6); dprint with malva (no standalone binary, needs dprint as host); `stylelint-config-prettier-scss` (dead since 2023, disables rules removed in v15).
+- **LSP**: the Positron extension `SomewhatStationery.some-sass`, which bundles `some-sass-language-server` (cross-file `@use` and `@forward` navigation, workspace-wide symbol rename, SassDoc). Published on OpenVSX, so the Positron CLI installs it. It needs no removal of the built-in CSS server: since some-sass#236 it steps back from the features the editor's `vscode-css-language-server` already covers, which is the case in a VS Code fork. Installed at v4.3.9 on 2026-07-26.
+- **Deployment**: a stow package `css` carrying the pinned toolchain under `.local/share/css-gate/`, versions frozen by a tracked `package.json` and lockfile, `node_modules/` already ignored by the repository's `.gitignore`. At bootstrap: `prettier` 3.9.6, `stylelint` 17.14.1, `stylelint-config-standard-scss` 17.0.0.
+- The Sass compiler that matters is the one Quarto embeds (Dart Sass 1.101.0 on 2026-07-26), not a system `sass`: every Dart Sass deprecation is live and surfaces at render.
+
+## Where the config lives
+
+Stylelint resolves `extends` from the directory of the config file, not from the binary's install.
+A config placed outside the stow package therefore fails with `ConfigurationError: Could not find "stylelint-config-standard-scss"`.
+The shared config thus sits beside its own `node_modules`, and `--config <fixed path>` is enough at invocation; a project-local config would need `--config-basedir`.
+
+## The Quarto trap
+
+`stylelint-config-standard-scss` turns on `comment-whitespace-inside: "always"`, which demands a space after `/*` and before `*/`.
+Quarto's region markers (`/*-- scss:defaults --*/`) have none, so the preset flags them and `--fix` rewrites them to `/* -- scss:defaults -- */`.
+Quarto then finds no layer boundary and refuses the file (`ERROR: The file … doesn't contain at least one layer boundary (/*-- scss:defaults --*/, /*-- scss:rules --*/, /*-- scss:mixins --*/, /*-- scss:functions --*/, or /*-- scss:uses --*/)`, exit 1).
+The official preset, applied as is, breaks every Quarto theme.
+Reproduced on 2026-07-26 on a two-line theme: render with the marker intact compiles the variable into the Bootstrap CSS, the bare preset reports two `comment-whitespace-inside` errors, `--fix` rewrites the marker, the next render fails.
+
+## Hardened config
+
+Three departures from the preset, none a matter of taste:
+
+- `comment-whitespace-inside: null`, for the reason above.
+- `selector-class-pattern` widened to camelCase: Pandoc generates `.sourceCode` and `.numberSource`, which cannot be renamed. The pattern stays strict otherwise, rather than the rule being disabled.
+- `at-rule-disallowed-list: ["import"]`: Sass `@import` is deprecated since Dart Sass 1.80.0 and removed in 3.0.0, and a Quarto render swallows the compiler warning, so the gate is the only signal. The corpus held none on 2026-07-26, so the rule is purely anti-regression.
+
+Legacy colour functions need no rule of their own: `scss/no-global-function-names`, active in the preset, already reports `lighten`, `darken`, `transparentize`, `adjust-hue`, `map-get` and `nth` with the exact replacement.
+
+There is no Prettier config in the package: the defaults suit, and a config that only repeated them would have no consumer. A project-local `.prettierrc` takes precedence, which is intended.
+
+Validated on 2026-07-26 on a real theme of `quarto-hebstr-doc` (745 lines) through the whole gate chain, `stylelint --fix`, `prettier --write`, validating `stylelint`: 58 findings brought down to 6 genuine defects (two `font-family` without a generic fallback, four global `nth()` calls instead of `list.nth()`, a Dart Sass deprecation).
+The region markers survived and Prettier was idempotent after the chain.
+Those 6 were manual fixes to make in the theme, not noise to neutralise, and have since been made.
+
+## State at the end of the bootstrap, and the final wiring
+
+The `css-lint` wrapper first planned was dropped: with the shared config beside `node_modules` and both binaries on the PATH, it would have been an alias in disguise, where the other gates of the repository are bare chains inlined in the hook.
+
+Delivered:
+
+- `css/.local/bin/{stylelint,prettier}`, stow symlinks to the pinned toolchain, so both tools are on the PATH;
+- a `*.css | *.scss` arm in `claude/.claude/hooks/format-on-edit.sh`, modelled on the R, Python and shell arms and covered by five tests of `_meta/tests/format-on-edit.bats` (including the order of the passes, formatting continuing when `stylelint --fix` exits 2, and the exclusion of generated CSS);
+- `claude/.claude/rules/css.md`, the auto-loaded gate rule on `**/*.{css,scss}`;
+- `bin/.local/bin/css-toolchain-update`, wired as the `css-toolchain` module of `sys-update` (the existing `npm` module covers global packages only, not this pinned directory);
+- `css` in the stow package list, `stylelint` and `prettier` in the CLI inventory.
+
+`~/dotfiles/prek.toml` gets no CSS hook: the only CSS the repository tracks is a vendored Obsidian theme (`obsidian/notes/.obsidian/themes/Minimal/theme.css`), never hand-written, which the hook would exclude anyway.
+The snippet for repositories that do carry hand-written CSS (`quarto-hebstr-doc` and the other Quarto extensions) is documented in `rules/css.md`.
+No upstream hook is usable: stylelint publishes no `.pre-commit-hooks.yaml`, `pre-commit/mirrors-prettier` has been archived since April 2024, and `awebdeveloper/pre-commit-stylelint` has not moved since July 2023.
+
+## Deployment of the gate at commit
+
+`quarto-hebstr-doc` was the first repository wired: `package.json`, `package-lock.json` and `stylelint.config.mjs` at the root, `node_modules/` added to its `.gitignore`, and two prek hooks whose `entry` points at `node_modules/.bin/` (a relative path prek resolves from the repository root, hence the repository's pinned version and not the PATH's).
+
+Three side effects had to be fixed in that repository, and will recur in every repository wired next:
+
+- `.github/workflows/render.yml` ran `prek --all-files` with no Node and no `npm ci`: CI would have failed on the first push, the binaries named by `entry` not being committed. An `actions/setup-node` step plus `npm ci` was added before the hook.
+- `filetree.yml` feeds the `filetree` shortcode, which walks the repository on disk at `depth: 2`: `node_modules/` would have appeared in `example.qmd`. It went into `exclude`, and the two new root files were described.
+- `CONTRIBUTING.md` listed the hook set without CSS/SCSS and did not mention the prior `npm ci`.
+
+The cases `css-toolchain-update` covers are enumerated by the `@test` titles of `_meta/tests/css-toolchain-update.bats`.
+The suite was validated by mutating the script on copies, through the `CSS_TOOLCHAIN_UPDATE` override: loss of `--save-exact`, `--check` installing anyway, the empty/null guard neutralised, the curl failure guard removed, the `none` fallback of a corrupted manifest removed, the `npm ci` advice made unconditional. Each mutation fails only the tests of its own perimeter.
+Outside that validation: the peer-conflict tests added on 2026-11-05 (no mutation targets the probe, `--strict-peer-deps` or the `ERESOLVE` discrimination), and the three tests of 2026-11-06, "drift is still reported when every bump is held back", "a partial hold-back still suppresses the hint the install makes moot" and "every registry call is bounded by a timeout" (the mutation "`npm ci` advice made unconditional" stays discriminating after the move to `report_drift`, but none targets the hold-back path or the timeout flags).
+
+## Peer conflict: a held-back bump is not a broken gate
+
+The three pinned packages are not three independent axes, which the script assumed by resolving each one's `latest` separately: `stylelint-config-standard-scss` declares a peer on `stylelint`, through `stylelint-config-recommended-scss` and `stylelint-config-standard`.
+The SCSS variant of those configs lags the CSS variant by a major, measured on 2026-11-05 when `stylelint` 18.0.0 sent the module out with exit 1 on an `ERESOLVE`: `stylelint-config-standard` 41.0.0 already accepted `stylelint ^18.0.0` where `stylelint-config-recommended-scss` still capped at `^17.0.0`.
+The latest of each package is therefore not always an installable set, and the wait is counted in weeks, not hours.
+
+The trap is not that npm refuses, it is that npm accepts.
+By default npm satisfies a peer conflict by nesting the offending subtree rather than rejecting it.
+Replay of 2026-11-05 on the `package-lock.json` from before commit `1cbda89`: `npm install stylelint@18.0.0` exits 0 on `added 43 packages` and moves the whole SCSS family under `node_modules/stylelint-config-standard-scss/node_modules/`, including a `stylelint-config-standard` 40.0.0 whose `stylelint ^17.0.0` peer is structurally satisfied, at a level where no stylelint 17 exists.
+The root `stylelint` 18 then loads that config, which declares a rule it removed, and every invocation exits 2 on `Unknown rule`.
+That is the outage of 2026-11-04, and a probe that merely asks npm its opinion would have let it through: from the current state npm refuses the same pair, but its answer depends on the state of the lockfile it starts from.
+
+`--strict-peer-deps` is what forbids the nesting, on the probe as on the install, both having to ask the same question.
+Measured on the replay: rc=1 and `npm error code ERESOLVE` on the offending bump, rc=0 on a valid candidate, so no false positive.
+
+What npm's answer depends on is a *different* lockfile, not a derived tree: the drift the script measures is read from `node_modules/`, and it does not enter the resolution.
+Measured on 2026-11-06 with npm 11.19.1, four copies of the gate probed with the command of `probe_set`: intact tree, `node_modules/` removed, `node_modules/` derived by a planted `stylelint` 15.0.0, and `package-lock.json` removed. All four return `rc=1` plus `ERESOLVE` on `stylelint@18.0.0` and `rc=0` on `prettier@3.9.10`.
+Only the `added/removed/changed` count line varies, which the script does not read: it reads the exit code and the presence of `ERESOLVE` only.
+The `drifted` array therefore cannot bias a hold-back, and the two axes the suite preamble names under `Two distinct version axes` stay separate.
+
+Two decisions of 2026-11-06, after the walkthrough of the script.
+The `npm ci` advice is now emitted by `report_drift` on every path that returns without reifying the tree, full hold-back included, where its guard used to cover only "nothing stale" and `--check`: the intended invariant was always "paths that return without touching the tree", and a hold-back is one.
+The registry call of `latest_version` carries `--connect-timeout 10 --max-time 120 --retry 2`, the house form of `rv-update` and `devtools-update`, without which a slow registry also suspends the `sys-update` that calls the module.
+
+The advice `report_drift` prints had nonetheless been dead for two days, found on 2026-11-06 while checking whether `--ignore-scripts` would break the gate: `npm ci` refused the committed pair on `EUSAGE`, the three pinned packages missing from the lockfile.
+Its 127 `packages` keys were paths leaving the project (`../../../dotfiles/css/.local/share/css-gate/node_modules/...`), with a single origin, `a58299a`, the hand revert of 2026-11-04; the eight earlier lockfiles are sound, `1cbda89` of the same day included, so no install that went through the script produced that shape and the stow link of `GATE_DIR` is not at fault (a logical `cd` through a link was reproduced writing correct keys).
+Measured on copies: any install repairs the desynchronisation and makes `npm ci` pass again, but carries the keys over as they are, so only a from-scratch regeneration cleans them.
+Done on 2026-11-06, lockfile deleted then `npm install` from the physical path: 0 leaking keys out of 127, the three pins resolved to the committed versions, `npm ci --dry-run` exit 0, and `prettier` 3.9.10 as well as `stylelint` 17.16.0 answer from `node_modules/.bin`.
+
+Rejected the same day, `--ignore-scripts` on both npm calls: no `preinstall`, `install` or `postinstall` in the 134 manifests of the tree, the 14 occurrences being `prepare`, which npm does not run for a registry dependency.
+Set in the script alone it is undone at the next `npm ci`, and set on that one too it imposes a permanent constraint on three pure-JS packages that never needed it, to close a window on a hypothetical compromised release.
+Reopen on a measured `postinstall` landing in the gate's tree.
+
+Hence the stance: a set npm refuses under that flag is a held-back bump, the pin does not move and the exit stays 0.
+The `sys-update` module stays green while upstream catches up, and the `↑` line keeps showing the pending bump at every run, so nothing is lost silently.
+An npm failure of another kind stays a hard error, trace relayed.
+
+Two points the code does not carry:
+
+- the discrimination is on the string `ERESOLVE` in npm's output, never on its exit code, which is 1 for a peer conflict as for an unreachable registry;
+- the `--dry-run` probe is replayed candidate by candidate after the set is refused, because an outdated `prettier` would otherwise stay blocked by a conflict that does not concern it. The candidates that pass alone are probed together again before the install, the conflict possibly appearing only in company.
+
+Rejected: `--force` and `--legacy-peer-deps`, which go the opposite way from the chosen flag, and a range pin in `package.json`, which would make drift silent where the whole package rests on exact pinning.
+Also rejected, reading the registry's `peerDependencies` directly (a lead noted on 2026-11-04): `--strict-peer-deps` has npm's semver evaluate the same constraints, transitive peers included, without adding a dependency or a range engine to the script.

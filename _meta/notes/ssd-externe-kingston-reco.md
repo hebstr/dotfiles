@@ -37,7 +37,6 @@ Table GPT, deux partitions :
 ```
 
 La partition `DATA` a été montée (`/media/julien/DATA`) et un fichier test s'y est écrit, puis le SSD a été démonté et mis hors tension (`udisksctl power-off`).
-Trace reproductible de ces étapes : `ssd-externe-kingston-format.md`.
 
 Reste à faire : étapes 8 et 9 (Timeshift, Déjà Dup).
 

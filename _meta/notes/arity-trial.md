@@ -1,227 +1,67 @@
-# Arity: essai comme remplaçant de air + jarl
+# Arity: trial as a replacement for air + jarl
 
-*2026-09-10T07:05:48Z by Showboat 0.6.1*
-<!-- showboat-id: 2003316f-cc69-4b47-9d18-56ac8327393e -->
+Trial of 2026-09-10, condensed on 2026-12-06 from a 227-line replayed trace to the findings that bind.
+The verdict and its reopening triggers are in `~/.claude/memory/project_closed_tool_evaluations.md`, section "arity".
 
-Arity (jolars) est un formatter + linter + LSP R en Rust, inspiré de air (formatage, tests, style) et de jarl (règles, architecture). Objectif de cet essai : mesurer l'écart de comportement avec la paire air 0.11.0 / jarl 0.6.0 en place, sans toucher à l'outillage existant. Installation user-local dans ~/.local/bin, réversible par un simple rm.
+Arity (jolars) is an R formatter, linter and language server written in Rust, modelled on air (formatting, tests, style) and jarl (rules, architecture).
+The trial measured its behavioural gap with the air 0.11.0 / jarl 0.6.0 pair in place, without touching the existing tooling.
+Installed user-local with `curl --proto "=https" --tlsv1.2 -sSf https://arity.cc/install | sh` (arity 0.23.0, checksum verified, `~/.local/bin/arity`).
 
-```sh
-curl --proto "=https" --tlsv1.2 -sSf https://arity.cc/install | sh
-```
+## Formatting gap
 
-```output
-Downloading arity-x86_64-unknown-linux-gnu.tar.gz...
-Checksum verified.
-Installed arity to /home/julien/.local/bin/arity
-```
+The R projects of this machine were clean under `air format --check`.
+On `R-hebstr`, arity would reformat 22 of 23 files at the same line width.
+Over the 14 projects carrying an `air.toml`, each measured at the line width it declares, air flagged one file (`R-edstr/R/edstr_import.R`) and arity would reformat about nine files in ten (`md-nesrine` 24 of 24, `m2-dm1` 11 of 11, `eds-prise` 39 of 41).
 
-```sh
-command -v arity && arity --version && arity lint --help | head -5
-```
+The cause is that arity has no equivalent of air's `persistent-line-breaks`: it recompacts any call that fits the line width, where air respects a hand-written line break.
+Its configuration table keeps only `line-width`, `indent-width`, `line-ending` and `description`: no `persistent-line-breaks`, no `indent-style` (tabs), no `skip`, no `table`.
 
-```output
-/home/julien/.local/bin/arity
-arity 0.23.0
-Lint .R files
+## The fix that breaks tidy evaluation
 
-Reads stdin when given `-`, or when paths are omitted and stdin is not a terminal. Exit codes: 0 = no findings, 1 = findings (or files blocked by parse errors), 2 = usage/IO error.
+The `comparison-negation` rule reads `!!var < inf` as the double negation R actually parses, not as the rlang injection operator, and its fix is classed *safe*.
+A plain `arity lint --fix`, without `--unsafe-fixes`, therefore rewrites `rlang::exprs(!!var < inf ~ "a")` to `rlang::exprs(var < inf ~ "a")` and changes the semantics (it also rewrites `if (!(x < y))` to `if (x >= y)`).
+On 2026-09-10 the corpus held 341 lines of `!!` across 110 files.
+Contrast: `jarl check --fix` refuses to apply any fix outside a version-controlled tree (`--allow-no-vcs` overrides).
 
-Usage: arity lint [OPTIONS] [PATH]...
-```
+## Linter noise
 
-## Écart de formatage
+On `R-hebstr` (DESCRIPTION and NAMESPACE present, index built by `arity index`), arity reported 51 findings where jarl reported none: 35 `undefined-symbol`, 11 `comparison-negation`, 4 `unused-binding`, 1 `unnecessary-nesting`.
+All 35 `undefined-symbol` were false: data masking passed to a verb the tool does not know (`modify_table_styling(columns = label)`), sequential reference inside `lst()`, quoted `importFrom` entries the NAMESPACE does declare (`"%>%"`, `"str_sub<-"`), and the `_` segment of the native pipe.
 
-Référence : les projets R du poste sont propres sous `air format --check`. La question est de savoir ce qu'arity réécrirait sur ce même corpus, à largeur de ligne identique.
+On an analysis project the disproportion changes order: `eds-prise` has no DESCRIPTION and no `library()` in its scripts (the session is built by `.Rprofile` and `setup.R`), so arity resolves nothing and reported 1229 `undefined-symbol` (`select`, `mutate`, `left_join`) plus 36 `unused-binding` on the `lib/` functions, read as local bindings never reused while they populate the global environment. jarl reported nothing.
 
-```sh
-cd /home/julien/Documents/packages/R-hebstr && air format --check R/ && echo "air: propre"; arity format --check -q --no-config R/ 2>&1 | tail -1
-```
+Two defects reproduced on v0.23.0, absent from the documentation and from the upstream issue tracker:
 
-```output
-air: propre
-22 of 23 file(s) would be reformatted
-```
+- `x <- 1:3 |> sum(x = _)` evaluates in R (`x` is 6) while arity reports `undefined-symbol` on `_`; jarl is silent.
+- Verb names are unresolved when the file has no `library()`: `df |> dplyr::mutate(z = speed * 2)` and `library(dplyr); df |> mutate(...)` give 0 findings, `df |> mutate(...)` alone gives 1. Arity's data-masking model is not at fault (it flags neither the column `speed` nor the derived `z`); what it cannot do is resolve verbs without an attach in the file read. No configuration key declares that a package is attached elsewhere, so on the hebstr convention (`.Rprofile` plus `setup.R`) the rule is either turned off or endured.
 
-Cause principale : arity n'a pas d'équivalent de `persistent-line-breaks` d'air. Il recompacte tout appel qui tient dans la largeur de ligne, alors qu'air respecte le saut de ligne écrit à la main. Sa table de configuration ne retient que `line-width`, `indent-width`, `line-ending` et `description` : ni `persistent-line-breaks`, ni `indent-style` (tabulations), ni `skip`, ni `table`.
+## What arity brings
 
-```sh
-cd /home/julien/Documents/packages/R-hebstr && arity format --check --no-config R/xlsx_helpers.R 2>&1 | sed -n "1,14p"
-```
+- A DESCRIPTION formatter, which air does not touch, in a style that is not usethis's (`person()` exploded to one argument per line, empty comma included). `[format] description` defaults to `true`, so `arity format .` rewrites the DESCRIPTION unasked.
+- Speed: 0.04 s against 0.10 s for air on 39 files, 0.13 s against 0.09 s for jarl at lint; at that scale the gap decides nothing.
+- One language server where air and jarl need two, and 66 rules in seven families, six of which cover packaging and roxygen documentation, ground jarl does not cover.
 
-```output
-Diff in R/xlsx_helpers.R:64:
-       return(wb)
-     }
- 
--    wb_add_font(
--      wb = wb,
--      dims = params$dims$data,
--      size = font_size
--    )
-+    wb_add_font(wb = wb, dims = params$dims$data, size = font_size)
-   }
- 
-   # posed before the border, so that the prototype row spread_style() broadcasts
----
-```
+## What upstream says
 
-Le constat vaut pour tout le corpus, quatorze projets portant un `air.toml`, chacun mesuré à la largeur de ligne qu'il déclare. air ne signale qu'un fichier, arity en réécrirait environ neuf sur dix.
+The recompaction is a decision locked by a test of the arity repository, not a gap awaiting a fix: the fixture `crates/arity-formatter/tests/fixtures/formatter/call_user_line_breaks/input.R` opens on `# Unlike air, Arity doesn't cater to user line breaks`, and its `expected.R` reduces `list(\n a = 1,\n b = 2\n)` to `list(a = 1, b = 2)`. It follows from the project's first tenet, "the formatter is the sole authority on layout". `persistent-line-breaks` appears neither in the configuration reference nor in its list of keys reserved for later.
 
-```sh
-for cfg in $(fdfind -H "^air\.toml$" /home/julien/Documents); do
-  proj=$(dirname "$cfg")
-  lw=$(awk -F"= *" "/^line-width/{print \$2}" "$cfg"); lw=${lw:-80}
-  a=$(air format --check "$proj" 2>&1 | tail -1)
-  b=$(arity format --check -q --no-config --line-width "$lw" --exclude "rv/scripts" "$proj" 2>&1 | tail -1)
-  printf "%-14s lw=%-4s air:[%s] arity:[%s]\n" "$(basename "$proj")" "$lw" "$a" "$b"
-done
-```
+Air documents the opposite and gives its reason: "The goal of this feature is to strike a balance between being opinionated and recognizing that users often know when taking up more vertical space results in more readable output" (https://posit-dev.github.io/air/formatter.html). The two escape points are the first argument of a call and the first expression of a pipeline.
 
-```output
-crpv-ciclo     lw=100  air:[] arity:[13 of 15 file(s) would be reformatted]
-eds-avc        lw=100  air:[] arity:[32 of 37 file(s) would be reformatted]
-eds-epimad     lw=100  air:[] arity:[4 of 7 file(s) would be reformatted]
-eds-prise      lw=100  air:[] arity:[39 of 41 file(s) would be reformatted]
-m2-dm1         lw=100  air:[] arity:[11 of 11 file(s) would be reformatted]
-m2-dm2         lw=100  air:[] arity:[10 of 11 file(s) would be reformatted]
-m2-dm3         lw=100  air:[] arity:[11 of 12 file(s) would be reformatted]
-R-edstr        lw=100  air:[Would reformat: /home/julien/Documents/packages/R-edstr/R/edstr_import.R] arity:[29 of 32 file(s) would be reformatted]
-R-hebstr       lw=80   air:[] arity:[42 of 49 file(s) would be reformatted]
-stats          lw=80   air:[] arity:[3 of 4 file(s) would be reformatted]
-ipl-sca        lw=80   air:[] arity:[5 of 6 file(s) would be reformatted]
-md-nesrine     lw=100  air:[] arity:[24 of 24 file(s) would be reformatted]
-umb-coco       lw=100  air:[] arity:[15 of 16 file(s) would be reformatted]
-umb-rmi        lw=80   air:[] arity:[8 of 11 file(s) would be reformatted]
-```
+The linter asymmetry has one cause: jarl does not look for unresolved symbols. Its seven rule families (comments, correctness, dplyr, performance, readability, suspicious, testthat) hold no equivalent of `undefined-symbol` (https://jarl.etiennebacher.com/rules), so it cannot be wrong where arity is wrong and finds nothing where arity is right. The two tools measure different things.
 
-## Le fix qui casse le tidy eval
+Position of the two tools in place. Jarl leaves formatting to air: "Jarl is not a code formatter, so automatic fixes may not match your expected code style. To automatically format code, use Air or styler" (https://jarl.etiennebacher.com/getting-started). Air has not closed the door on linting: asked on issue 304 of its repository for a `ruff check --fix` equivalent, Davis Vaughan answered on 2025-04-15, "It is something we have been thinking about, but also no timeline on that". The pair is therefore not a final pairing.
 
-Le défaut bloquant. La règle `comparison-negation` lit `!!var < inf` comme la double négation que R analyse effectivement, et non comme l'opérateur d'injection rlang. Le correctif est classé *safe* : un simple `arity lint --fix`, sans `--unsafe-fixes`, retire les `!!` et change la sémantique du code. Le corpus porte 341 lignes de `!!` réparties sur 110 fichiers.
+Maturity on 2026-09-10: first release v0.2.0 on 2026-06-12, v0.23.0 on 2026-09-07, three months. No milestone, no open issue, planning kept in an unpublished 80 KB `TODO.md`. `versionary.jsonc` carries `bump-minor-pre-major`, so breaking changes land in minor versions. 1073 commits by jolars, the rest dependabot, github-actions and one `claude` commit. Community signal near zero: no R Weekly mention since the repository was created (jarl appears in five issues), two issues filed by third parties, 33 stars against 157 for jarl and 442 for air.
 
-```sh
-cd $(mktemp -d) && cat > bb.R <<EOF
-h <- function(var, inf) {
-  rlang::exprs(!!var < inf ~ "a")
-}
-k <- function(x, y) {
-  if (!(x < y)) "z"
-}
-EOF
-cp bb.R before.R
-arity lint --no-config --fix --select comparison-negation bb.R >/dev/null 2>&1
-diff before.R bb.R
-echo "--- jarl sur le meme fichier ---"
-jarl check --fix bb.R 2>&1 | tail -3
-```
+If the decision flips, the install route is traced: `arity-installer.sh` honours `ARITY_INSTALL_DIR`, the form `devtools-update` already consumes for prek, so adding it takes one entry in the `INSTALLERS` table and one in `REPOS`, with `/usr/local/bin` as prefix like air and jarl. The Positron package bundles its own binary, which replays the "one tool, one binary" split already settled for air, panache and pyrefly.
 
-```output
-2c2
-<   rlang::exprs(!!var < inf ~ "a")
----
->   rlang::exprs(var < inf ~ "a")
-5c5
-<   if (!(x < y)) "z"
----
->   if (x >= y) "z"
---- jarl sur le meme fichier ---
-Error: `jarl check --fix` can potentially perform destructive changes but no Version Control System (e.g. Git) was found on this project, so no fixes were applied.
-Add `--allow-no-vcs` to the call to apply the fixes.
-```
+## Conclusion
 
-## Bruit du linter
+Arity does not replace air and jarl transparently on this machine.
+The formatter would rewrite nine files in ten of the corpus, and the recompaction behind it is an upstream decision locked by a test.
+The linter is unusable as is on this stack: `undefined-symbol` is turned off or endured, and `comparison-negation` carries a fix classed safe that strips the `!!`.
 
-Sur un paquet (`R-hebstr`, DESCRIPTION et NAMESPACE présents, index construit par `arity index`), arity remonte 51 constats là où jarl n'en remonte aucun. `undefined-symbol` en fournit 35, tous faux : masquage de données passé à un verbe que l'outil ne connaît pas (`modify_table_styling(columns = label)`), référencement séquentiel dans `lst()`, entrées `importFrom` entre guillemets que le NAMESPACE déclare pourtant (`"%>%"`, `"str_sub<-"`), et le segment `_` du pipe natif.
+What stays usable without touching the formatter: `arity lint --select` restricted to the `packaging` and `documentation` families, which cover the roxygen and the DESCRIPTION of `R-hebstr` and `R-edstr`, ground jarl leaves empty.
 
-```sh
-cd /home/julien/Documents/packages/R-hebstr && jarl check R/ 2>&1 | tail -2
-arity lint --output concise R/ 2>&1 | grep -oE "\[[a-z0-9-]+\]" | sort | uniq -c | sort -rn
-```
-
-```output
-── Summary ──────────────────────────────────────
-All checks passed!
-     35 [undefined-symbol]
-     11 [comparison-negation]
-      4 [unused-binding]
-      1 [unnecessary-nesting]
-```
-
-Sur un projet d'analyse, la disproportion change d'ordre. `eds-prise` n'a ni DESCRIPTION ni `library()` dans les scripts, la session étant montée par `.Rprofile` et `setup.R` : arity ne résout donc plus rien et déclare indéfinis `select`, `mutate`, `left_join`. Les 36 `unused-binding` qui subsistent une fois `undefined-symbol` écarté visent les fonctions de `lib/`, lues comme des liaisons locales jamais relues alors qu'elles peuplent l'environnement global.
-
-```sh
-cd /home/julien/Documents/des/eds/eds-prise && jarl check . 2>&1 | tail -2
-arity lint --no-config --output concise . 2>&1 | grep -oE "\[[a-z0-9-]+\]" | sort | uniq -c | sort -rn
-```
-
-```output
-── Summary ──────────────────────────────────────
-All checks passed!
-   1229 [undefined-symbol]
-     36 [unused-binding]
-```
-
-Deux défauts reproduits sur v0.23.0, absents de la documentation et du suivi d'issues amont. Le premier tient en une ligne que R évalue sans broncher.
-
-```sh
-cd $(mktemp -d) && printf "x <- 1:3 |> sum(x = _)\n" > pl.R
-Rscript -e "source(\"pl.R\"); cat(\"R evalue a\", x, \"\n\")"
-arity lint --no-config --output concise pl.R 2>&1 | grep undefined
-jarl check pl.R 2>&1 | tail -1
-```
-
-```output
-R evalue a 6 
-pl.R:1:21: warning [undefined-symbol] no in-scope binding or attached package exports `_`
-All checks passed!
-```
-
-Le modèle de masquage de données d'arity n'est pas en cause, et c'est vérifiable en trois fichiers : il ne signale ni la colonne `speed` ni la colonne dérivée `z`. Ce qu'il ne résout pas, ce sont les noms de verbes, faute d'un `library()` dans le fichier lu. Aucune clé de configuration ne permet de déclarer qu'un paquet est attaché ailleurs, donc sur la convention hebstr (`.Rprofile` plus `setup.R`) la règle se désactive ou se subit.
-
-```sh
-cd $(mktemp -d)
-printf "df |> dplyr::mutate(z = speed * 2)\n" > a1.R
-printf "library(dplyr)\ndf |> mutate(z = speed * 2)\n" > a2.R
-printf "df |> mutate(z = speed * 2)\n" > a3.R
-for f in a1 a2 a3; do printf "%s: " "$f.R"; arity lint --no-config --output concise $f.R 2>&1 | grep -c undefined-symbol; done
-```
-
-```output
-a1.R: 0
-a2.R: 0
-a3.R: 1
-```
-
-## Ce qu'arity apporte
-
-Le formatage de DESCRIPTION, qu'air ne touche pas, mais dans un style qui n'est pas celui d'usethis : `person()` éclaté à raison d'un argument par ligne, virgule vide comprise. La clé `[format] description` vaut `true` par défaut, donc un `arity format .` réécrit le DESCRIPTION sans qu'on le demande.
-
-La vitesse : 0,04 s contre 0,10 s pour air sur 39 fichiers, 0,13 s contre 0,09 s pour jarl au lint. À cette échelle l'écart ne décide rien.
-
-Un serveur de langage unique là où air et jarl en demandent deux, et 66 règles réparties en sept familles dont six couvrent le packaging et la documentation roxygen, terrain que jarl ne couvre pas.
-
-## Ce que dit l'amont
-
-Les mesures ci-dessus disent qu'arity recompacte. Elles ne disent pas si c'est un manque appelé à être comblé ou une décision. C'est une décision, et elle est verrouillée par un test du dépôt : le fixture `crates/arity-formatter/tests/fixtures/formatter/call_user_line_breaks/input.R` s'ouvre sur `# Unlike air, Arity doesn't cater to user line breaks`, et son `expected.R` réduit `list(\n a = 1,\n b = 2\n)` à `list(a = 1, b = 2)`. Elle découle de la première tenue du projet, « le formateur est seule autorité de mise en page ». `persistent-line-breaks` ne figure ni dans la référence de configuration, ni dans sa liste de clés réservées pour plus tard.
-
-Air documente exactement l'inverse, et donne sa raison : « The goal of this feature is to strike a balance between being opinionated and recognizing that users often know when taking up more vertical space results in more readable output » (https://posit-dev.github.io/air/formatter.html). Les deux points d'échappement sont le premier argument d'un appel et la première expression d'un pipeline.
-
-L'asymétrie du linter tient à un fait simple : jarl ne cherche pas les symboles non résolus. Ses sept familles de règles (comments, correctness, dplyr, performance, readability, suspicious, testthat) ne contiennent aucun équivalent d'`undefined-symbol` (https://jarl.etiennebacher.com/rules). Il ne peut donc pas se tromper là où arity se trompe, et il ne trouve rien là où arity trouve juste. Les deux outils ne mesurent pas la même chose.
-
-Position officielle des deux outils en place. Jarl écarte le formatage et renvoie à air : « Jarl is not a code formatter, so automatic fixes may not match your expected code style. To automatically format code, use Air or styler » (https://jarl.etiennebacher.com/getting-started). Air n'a pas fermé la porte au lint : Davis Vaughan, sur l'issue 304 du dépôt air le 2025-04-15, à qui demandait un équivalent de `ruff check --fix`, répond « It is something we have been thinking about, but also no timeline on that ». La paire n'est donc pas un attelage définitif.
-
-Maturité d'arity au 2026-09-10. Première release v0.2.0 le 2026-06-12, v0.23.0 le 2026-09-07, soit trois mois. Aucun jalon, aucune issue ouverte, la planification vivant dans un `TODO.md` non publié de 80 Ko. `versionary.jsonc` porte `bump-minor-pre-major`, donc les ruptures atterrissent dans les versions mineures. Contributeurs : jolars pour 1073 commits, le reste étant dependabot, github-actions et un commit `claude`.
-
-Signal communautaire proche de zéro, et c'est mesurable plutôt que ressenti. Aucune mention dans R Weekly depuis la création du dépôt, là où jarl apparaît dans cinq numéros dont deux en titre. Aucun billet de l'auteur, qui avait pourtant annoncé panache sur le forum Posit. Deux issues déposées par des tiers en tout. Étoiles : arity 33, jarl 157, air 442. Le seul retour tiers approfondi de la famille porte sur jarl, passé sur `parsnip` et `igraph` par Hannah Frick et Maëlle Salmon, avec son unique faux positif rapporté (https://blog.r-hub.io/2026/06/02/jarl/).
-
-Si la décision bascule un jour, la voie d'installation est tracée. `arity-installer.sh` honore `ARITY_INSTALL_DIR`, la forme que `devtools-update` consomme déjà pour prek, donc l'ajout tient en une entrée de la table `INSTALLERS` et une de `REPOS`, avec `/usr/local/bin` pour préfixe comme air et jarl. Le paquet Positron bundle son propre binaire, ce qui rejoue le partage « un outil, un binaire » déjà réglé pour air, panache et pyrefly.
-
-## Conclusion de l'essai
-
-Arity ne remplace pas air et jarl de façon transparente sur ce poste. Le formateur réécrirait neuf fichiers sur dix du corpus, et le recompactage qui en est la cause est une décision amont verrouillée par un test, pas un manque en attente de correctif. Le linter est inexploitable en l'état sur cette stack : `undefined-symbol` se désactive ou se subit, et `comparison-negation` porte un correctif classé sûr qui supprime les `!!`.
-
-Ce qui resterait exploitable sans toucher au formateur : `arity lint --select` restreint aux familles `packaging` et `documentation`, qui couvrent le roxygen et le `DESCRIPTION` de `R-hebstr` et `R-edstr`, terrain que jarl laisse vide.
-
-Binaire laissé dans `~/.local/bin/arity` pour suivre le projet ; `rm ~/.local/bin/arity && rm -rf ~/.cache/arity` revient en arrière. Le projet a trois mois de releases (v0.2.0 le 2026-06-12, v0.23.0 le 2026-09-07), un auteur unique qui est celui de panache déjà en service ici, et une cadence hebdomadaire. À revoir sur deux déclencheurs précis : un équivalent de `persistent-line-breaks`, ou une exception rlang dans `comparison-negation`. Ni l'un ni l'autre n'est annoncé.
-
-Décision consignée dans `~/.claude/memory/project_closed_tool_evaluations.md`, section « arity ».
-
+The binary stays in `~/.local/bin/arity` to follow the project; `rm ~/.local/bin/arity && rm -rf ~/.cache/arity` reverts the trial.
+Reopening triggers: an upstream equivalent of `persistent-line-breaks`, or an rlang exception in `comparison-negation`. Neither is announced.

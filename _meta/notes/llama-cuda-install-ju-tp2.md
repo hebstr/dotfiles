@@ -7,7 +7,7 @@ Step 1 of `.claude/DESIGN-GPU-REMOTE.md`, run 2026-09-21. The install happened o
 
 Goal: serve inference from the RTX A3000 12GB of `ju-TP2` to an agent running on `ju-TP`, which has no usable GPU. Only `llama-server` crosses; the agent and the working tree stay on `ju-TP`.
 
-Two departures from `_meta/notes/llama-server-install.md`, which fixed this layout for the CPU build. The release ships the binaries and the CUDA runtime as two archives, merged here into one directory so the `$ORIGIN` RPATH resolves `libcudart` without a CUDA toolkit installed. And the artifact is the `cuda-12.8` one rather than `cuda-13.3`, the driver announcing CUDA 13.2: minor-version compatibility inside CUDA 13 would probably carry the newer build, and the 12.8 one runs on that driver with no argument at all.
+The layout is the one of the CPU build installed on `ju-TP` from 2026-05-11 to 2026-09-20 (removed, its smoke test being one-off; the note that recorded it is in git history as `llama-server-install.md`): the archive extracted into `~/.local/opt/llama.cpp/` with binaries and libraries side by side under an `$ORIGIN` RPATH, and `~/.local/bin/llama-server` a symlink to the binary there. Its update procedure stopped working on 2026-09-21, `releases/latest` returning a `v*` release with no binary (`DESIGN-GPU-REMOTE.md`). Two departures from it here. The release ships the binaries and the CUDA runtime as two archives, merged here into one directory so the `$ORIGIN` RPATH resolves `libcudart` without a CUDA toolkit installed. And the artifact is the `cuda-12.8` one rather than `cuda-13.3`, the driver announcing CUDA 13.2: minor-version compatibility inside CUDA 13 would probably carry the newer build, and the 12.8 one runs on that driver with no argument at all.
 
 The script refuses to run when `~/.local/opt/llama.cpp` already exists, rather than overwriting, and stages the archives in `~/.cache/llama-install` with `curl -C -`. Both matter on this link: a first attempt was cut mid-download on 2026-09-21 when the WSL instance idled out, and a retry then resumes instead of pulling 728 MiB again. That staging directory is kept on purpose, the connection being metered.
 
@@ -16,7 +16,7 @@ The script as run, sent from `ju-TP` with `ssh ju-TP2 'bash -s' < install-llama-
 ~~~bash
 #!/usr/bin/env bash
 # Install the CUDA build of llama.cpp on ju-TP2, same layout as the CPU build
-# that _meta/notes/llama-server-install.md fixed for ju-TP.
+# that the removed ju-TP CPU build used.
 set -euo pipefail
 
 VER=b11065

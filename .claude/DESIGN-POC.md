@@ -77,4 +77,4 @@ If a candidate arrives whose verdict turns on something stack-neutral, "Map the 
   So the family stays mixed-language in fact, French for what exists and English for what `poc` writes.
   `_meta/notes/*.md` entered the language scope of `rules/claude-files.md` on 2026-10-10 (and its `paths:` globs, until the hook became the rule's only delivery on 2026-11-06), so each of the 30 notes of 52 whose French stopwords outnumber their English ones now carries the per-rewrite debt instead of none, and no campaign closes the gap at once.
 - Whether the adopt branch stays three lines is unresolved until an adoption actually runs through it.
-  `pdf-inspector` is a recorded adoption, `pdf-inspector-install.md` holding its trace, but it predates the skill by seven weeks and so never ran through the branch.
+  `pdf-inspector` is a recorded adoption, `pdf-inspector-reco.md` holding its evaluation and install facts, but it predates the skill by seven weeks and so never ran through the branch.
