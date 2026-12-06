@@ -31,6 +31,7 @@ AllowUsers julien
 `sudo sshd -t` fails with `Missing privilege separation directory: /run/sshd` until a first connection has started `ssh.service`, whose `RuntimeDirectory=sshd` creates it. Not a config error; `sudo install -d -m 0755 /run/sshd` lets the check run.
 
 No firewall rule. `systemctl is-active ufw` answers `active`, but that is the unit that loads rules at boot: `sudo ufw status verbose` reads `Status: inactive` (checked 2026-09-19), so no host firewall filters anything on `ju-TP`. The two `ufw limit` rules planned for port 22 were never applied, and none is needed while `ufw` stays off. Exposure is limited instead by the socket filter recorded at the end of this trace.
+Superseded 2026-12-06: `ufw` is now active with the SSH `limit` rules, see `hardening-ju-tp.md`.
 
 Client key: `ju-TP2`'s dedicated `~/.ssh/id_ed25519_lan.pub`, appended to `~/.ssh/authorized_keys` (mode `600`).
 

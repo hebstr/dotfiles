@@ -623,7 +623,7 @@ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
 - `libnss-mdns` et `avahi-daemon` sont présents sur une Ubuntu de bureau, absents d'une installation minimale : sans eux, la machine principale ne résout pas `ju-TP2.local`.
-- `10-lan-only.conf` : filtre posé par systemd sur le socket ; un paquet venu d'une adresse publique est jeté avant que `sshd` ne démarre. `ufw` est inactif sur cette machine, ce filtre est la seule restriction réseau. Il n'existe que tant que `sshd` démarre par `ssh.socket` : ne jamais activer `ssh.service` à sa place.
+- `10-lan-only.conf` : filtre posé par systemd sur le socket ; un paquet venu d'une adresse publique est jeté avant que `sshd` ne démarre. Sur `ju-TP`, `ufw` est actif depuis le 2026-12-06 (voir `hardening-ju-tp.md`) et ce filtre reste en dessous ; sans `ufw`, il est la seule restriction réseau. Il n'existe que tant que `sshd` démarre par `ssh.socket` : ne jamais activer `ssh.service` à sa place.
 - Attendu : cinq plages dans `IPAddressAllow` (dont `127.0.0.0/8` et `::1/128`), l'écoute sur `0.0.0.0:22` et `[::]:22`, puis l'empreinte de la clé d'hôte : **la noter**, elle sert à l'étape 2.
 - La clé `lan` de la machine principale est créée ici et ne sert qu'à partir de l'étape 4 (dépôt), puis de l'étape 6 (connexion). `ssh-keygen` demande avant d'écraser une clé existante : répondre `n` garde l'ancienne.
 
