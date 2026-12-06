@@ -593,6 +593,25 @@ d.R:8: candidate: # styler: off
 OUT
 }
 
+@test "r: usethis namespace markers count as directives only as written on their own line" {
+  _file d.R <<'FIXTURE'
+## usethis namespace: start
+#' @importFrom broom tidy
+## usethis namespace: end
+x <- 1 ## usethis namespace: end
+# usethis namespace: start
+FIXTURE
+  _lint d.R
+  [ "$status" -eq 1 ]
+  _expect <<'OUT'
+d.R:1: allowed (directive): ## usethis namespace: start
+d.R:2: allowed (api doc): #' @importFrom broom tidy
+d.R:3: allowed (directive): ## usethis namespace: end
+d.R:4: candidate: ## usethis namespace: end
+d.R:5: candidate: # usethis namespace: start
+OUT
+}
+
 @test "directives of the other languages" {
   _file d.ts <<'FIXTURE'
 /// <reference types="node" />

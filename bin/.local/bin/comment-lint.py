@@ -171,7 +171,9 @@ DIRECTIVES = {
     "yaml": r"#\s*yaml-language-server(-disable|\s*:)",
     "toml": r"#:schema\s",
 }
-OWN_LINE_DIRECTIVES = {"r": r"#\s*jarl-ignore(-start|-end|-file)?\b"}
+OWN_LINE_DIRECTIVES = {
+    "r": r"#\s*jarl-ignore(-start|-end|-file)?\b|## usethis namespace: (start|end)$"
+}
 CODING = re.compile(r"[ \t\f]*#.*?coding[:=][ \t]*[-_.a-zA-Z0-9]+")
 ANYWHERE_DOCS = {
     "rust": r"///(?!/)|//!|/\*\*(?![*/])|/\*!",

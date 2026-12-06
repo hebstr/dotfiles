@@ -29,6 +29,7 @@ Approved by the user on 2026-12-05.
 
 - In CSS `//` opens no comment, though the grammar returns it as `js_comment`.
 - `# jarl-ignore` counts only on its own line, Jarl reporting a trailing one as misplaced.
+- The `usethis` block markers, `## usethis namespace: start` and `## usethis namespace: end`, count only on their own line, with two hashes and no trailing text: `usethis` 3.2.2 finds them by whole-line equality (`block_find`), so any other spelling is not read and stays a candidate.
 - In a `.qmd` chunk, option lines (`#|`, `--|`, `//|`, `%%|`) count only as its leading run: on 2026-12-05, knitr 1.52 ran a chunk whose `#| eval: false` followed code or a blank line. An R or Python script keeps `#|` anywhere, cells starting mid-file.
 - On its own line, `# type:` counts only as `# type: ignore` or a signature `# type: (...)`, prose starting the same way; a trailing one counts as written.
 - The directive spellings were checked on 2026-12-05 against each tool's documentation, or against the installed Quarto, SQLFluff and TypeScript sources.
@@ -138,7 +139,7 @@ That step of the skill goes once the hook is built or dropped.
   `git-write-guard.jq` was not analysed, jq being no language the detector knows.
 - 2026-12-05, `R-hebstr`, `R/`: 8 files read, all of them flagged for candidates and none reported unreliable.
   No comment missed and no non-comment reported.
-  One detector defect, not repaired during the pass: the two `usethis namespace` block markers of the package documentation file, R comments that `usethis` reads, were listed as candidates.
+  One detector defect, repaired on 2026-12-06 (ruling in "Choices the code cannot explain"): the two `usethis namespace` block markers of the package documentation file, R comments that `usethis` reads, were listed as candidates.
 
 ## Open points
 
