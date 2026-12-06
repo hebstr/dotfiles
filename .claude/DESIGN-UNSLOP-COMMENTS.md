@@ -79,7 +79,7 @@ Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
   A multi-line comment blocks when one of its lines is added; an existing comment an edit leaves alone never blocks.
 - The hook inventories a mirror of the file under a temp root, so the detector sees the text as it will be written, under the same extension.
 - Scope: whatever the detector reads, minus what its directory walk skips.
-  The hook mirrors that walk by path, because the detector scans any file it is named: `.md`, `.json`, `.bats`, the configuration extensions, `node_modules`, `rv`, `.venv`, `.luals`, `dotfiles/agents`, the `libs/` of a `*_files/` folder, and an installed `_extensions/<owner>/<name>/` copy.
+  The hook mirrors that walk by path, because the detector scans any file it is named: the list is the path tests of `unslop-comments-pretool.sh`, its `case` block and the `_extensions` test after it.
   `.qmd` is not skipped.
   The mirror drifts from `vendored_tree` of `comment-lint.py` if one changes without the other, and the suite pins each class on the hook's side only.
 - Running the real detector costs one `uv` start per write: measured on 2026-12-06 over five runs of the hook on a two-line Python file, 0.17 to 0.19 s each, with the grammar libraries cached.
