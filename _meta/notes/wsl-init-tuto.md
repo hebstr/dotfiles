@@ -695,11 +695,11 @@ Le `if` rend le bloc rejouable : une règle déjà présente (Windows conservé,
 
 Un reset du pare-feu Hyper-V supprime cette règle et coupe l'accès sans message.
 
-Sans session ouverte, Windows arrête la VM, et `ju-TP2` devient injoignable. Tâche planifiée au démarrage, dans la même fenêtre ; remplacer `<distro>` par le nom que donne `wsl -l -q`, et `<user_windows>` par la partie après la barre oblique inverse de `whoami` lancé dans un PowerShell **ordinaire** : le compte qui ouvre la session et possède la distribution, pas celui qui a élevé la fenêtre administrateur (sur `ju-TP2`, `whoami` répond `ju-tp2\julien`) :
+Sans session ouverte, Windows arrête la VM, et `ju-TP2` devient injoignable. Tâche planifiée au démarrage et à l'ouverture de session, dans la même fenêtre ; remplacer `<distro>` par le nom que donne `wsl -l -q`, et `<user_windows>` par la partie après la barre oblique inverse de `whoami` lancé dans un PowerShell **ordinaire** : le compte qui ouvre la session et possède la distribution, pas celui qui a élevé la fenêtre administrateur (sur `ju-TP2`, `whoami` répond `ju-tp2\julien`) :
 
 ```powershell
 $a = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\wsl.exe" -Argument '-d <distro> --exec sleep infinity'
-$t = New-ScheduledTaskTrigger -AtStartup
+$t = @((New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -AtLogOn))
 $p = New-ScheduledTaskPrincipal -UserId <user_windows> -LogonType S4U -RunLevel Limited
 $s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
 Register-ScheduledTask -TaskName WSL-KeepAlive -Action $a -Trigger $t -Principal $p -Settings $s -Force
@@ -709,9 +709,9 @@ Get-ScheduledTaskInfo -TaskName WSL-KeepAlive
 
 - S4U : la tâche tourne sous l'utilisateur sans stocker de mot de passe. `LastTaskResult` `267009` (`0x41301`) signifie « en cours ».
 - Sur `ju-TP2` : `<distro>` vaut `Ubuntu-24.04`, `<user_windows>` vaut `julien`.
-- Tout `wsl --shutdown` (sections 0, 1 et 2) arrête aussi `sleep infinity`, et la tâche ne repart qu'au démarrage suivant : relancer `Start-ScheduledTask -TaskName WSL-KeepAlive` après chaque `wsl --shutdown`.
+- Tout `wsl --shutdown` (sections 0, 1 et 2) arrête aussi `sleep infinity`, et la tâche ne repart qu'au démarrage ou à l'ouverture de session suivants : relancer `Start-ScheduledTask -TaskName WSL-KeepAlive` après chaque `wsl --shutdown`.
 - `vmIdleTimeout=-1` dans `.wslconfig` est signalé peu fiable, d'où la tâche.
-- Ces commandes, et celle de la règle Hyper-V, sont reconstruites et non copiées de l'exécution ; leur résultat a été comparé paramètre par paramètre à la tâche et à la règle en place sur `ju-TP2` le 2026-09-19. Relire `Get-ScheduledTask -TaskName WSL-KeepAlive` après création.
+- Ces commandes, et celle de la règle Hyper-V, sont reconstruites et non copiées de l'exécution ; leur résultat a été comparé paramètre par paramètre à la tâche et à la règle en place sur `ju-TP2` le 2026-09-19. Le déclencheur à l'ouverture de session, ajouté sur `ju-TP2` le 2026-09-21, n'est pas couvert par cette comparaison. Relire `Get-ScheduledTask -TaskName WSL-KeepAlive` après création.
 - Depuis la machine principale, ces objets Windows se lisent par `ssh ju-TP2`, avec le chemin complet `/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe` : une session SSH non interactive n'a pas `powershell.exe` dans son `PATH`.
 - Test réel : redémarrer Windows sans ouvrir de terminal WSL, puis `ssh ju-TP2 hostname` depuis la machine principale. Avec l'ouverture de session automatique, ce test ne distingue pas le déclencheur « au démarrage » de l'ouverture de session.
 
@@ -861,7 +861,7 @@ Diagnostic commun : `ssh -v <alias> true` montre où la connexion s'arrête (ré
 | `ssh ju-TP` accepté depuis n'importe quel réseau | `ssh.service` activé à la place de `ssh.socket` : le filtre ne s'applique plus | `sudo systemctl disable --now ssh.service && sudo systemctl enable --now ssh.socket` |
 | WSL écoute sur 22 et non 2222 | générateur de `ssh.socket` pas relancé après la modification du port | `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket` |
 | `sshd -t` : `Missing privilege separation directory: /run/sshd` | dossier créé seulement à la première connexion | `sudo install -d -m 0755 /run/sshd`, sans conséquence sur la config |
-| WSL injoignable après un redémarrage, tâche présente | la tâche n'a pas démarré avant l'ouverture de session (cas non mesuré : `ju-TP2` ouvre sa session automatiquement), ou WSL lui-même ne démarre pas | ouvrir une session Windows. PowerShell : `Get-ScheduledTaskInfo -TaskName WSL-KeepAlive` (`LastRunTime` à l'heure du démarrage ?), puis `wsl -l -v` (la distribution doit être `Running`) et `wsl -d <distro> -u root systemctl is-system-running` (`running` ou `degraded`). Une erreur de `wsl` elle-même relève de `wsl --update` ou de la section 0. Si la tâche ne part qu'à l'ouverture de session, lui ajouter ce déclencheur (utile seulement si quelqu'un se connecte) : `Set-ScheduledTask -TaskName WSL-KeepAlive -Trigger @((New-ScheduledTaskTrigger -AtStartup),(New-ScheduledTaskTrigger -AtLogOn))` |
+| WSL injoignable après un redémarrage, tâche présente | la tâche n'a pas démarré avant l'ouverture de session (cas non mesuré : `ju-TP2` ouvre sa session automatiquement), ou WSL lui-même ne démarre pas | ouvrir une session Windows. PowerShell : `Get-ScheduledTaskInfo -TaskName WSL-KeepAlive` (`LastRunTime` à l'heure du démarrage ?), puis `wsl -l -v` (la distribution doit être `Running`) et `wsl -d <distro> -u root systemctl is-system-running` (`running` ou `degraded`). Une erreur de `wsl` elle-même relève de `wsl --update` ou de la section 0 |
 
 ### Stow et liens
 
