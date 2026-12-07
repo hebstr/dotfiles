@@ -17,7 +17,7 @@ A note `.claude/.gitignore` leaves out has no history from the move on, so what 
 The three earlier passes touched one file; of the twenty-seven others, twenty-one were passed and two have never had a pass of their own, the `Pass` column below being the one copy of where each stands and the `Next` column the verdict of the corpus-grain inventory of 2026-10-13, which read all of them.
 Those counts run over the table's 30 rows less `PLAN-SESSION-DISCIPLINE.md`, `DESIGN-COMMIT-GUARD.md` and the `pdf-tables-eval/` directory row, and a pass of this file itself never counts as one of them.
 Twenty-one plus two falls four short of twenty-seven because four rows are neither: this file, passed but never counted, and `CONTINUE-OPENCODE-CPD.md`, `PROMPT-PDF-TABLES-EVAL.md` and `PLAN-SQL.md`, all three deleted.
-`DESIGN-COMMIT-GUARD.md` is the thirtieth row and counts in neither set: it was created on 2026-10-15 out of the plan's commit-guard half and has had no pass of its own, but it is not a never-passed row either, the content having come out of three.
+`DESIGN-COMMIT-GUARD.md` is the thirtieth row and counts in neither set: it was created on 2026-10-15 out of the plan's commit-guard half and had no pass of its own until 2026-12-07, but it was not a never-passed row either, the content having come out of three.
 `DEFERRED.md`, `DESIGN-POSITRON-THEME-FILTER.md`, `ANTI-SYCOPHANCY-PLAN.md`, `RECO-SESSION-DISCIPLINE.md` and `PLAN-PYREFLY.md` left the never-passed set on 2026-10-14, each on its first pass of its own.
 **Recount the `—` rows rather than carrying this figure: a deletion moves it, and so does a note created since the last reading.** Four writings of this count have been wrong, every time because a figure was carried instead of recounted.
 Line counts in the table are the reading taken when each row was last read for this, and they move with every session, so the figure is a starting order rather than a target.
@@ -66,7 +66,7 @@ The three verdicts the inventory could not settle alone, and which the user owns
 | File                            | Lines | Pass | Next, by the inventory of 2026-10-13 |
 |---------------------------------|-------|------|--------------------------------------|
 | PLAN-SESSION-DISCIPLINE.md      |   495 | three passes, 2026-09-29 and 2026-09-30; 2026-10-15, the split, 242,057 B to 61,880 and 1,398 lines to 495, 835 moved out and 68 cut | migrate its 197 French lines; little left to prune: the baseline count, "Framing of step 3", the rejected lists, the ending-gate verdict, the `reco-relance.bats` walkthrough and the open points are the reserve |
-| DESIGN-COMMIT-GUARD.md          |   867 | created 2026-10-15 by that split, 164,538 B, its moved bullets trimmed by 8 lines; written to the same day, 845 lines to 867 and 128 French lines to 132, two records added | migrate its 132 French lines; nothing else to prune yet: the fourteen walkthrough blocks, the rejected lists, the irreproducible measurements and the five open points are the reserve |
+| DESIGN-COMMIT-GUARD.md          |   626 | created 2026-10-15 by that split, translated 2026-10-16; 2026-12-07, 168,872 B to 111,613 and 875 lines to 626 | little left: the fourteen walkthrough blocks, the rejected lists, the irreproducible measurements and the open residuals are the reserve |
 | TRIAGE-MEMORY.md                |   281 | 2026-10-13, 81,861 B to 35,956 and 552 lines to 281 | migrate its 57 French lines |
 | DESIGN-INSTRUCTION-ROUTING.md   |   430 | 2026-09-30, from 455, 75 lines cut against 29 added, 35 moved to memory; 2026-10-13, 74,035 B to 61,133 and 544 lines to 454; 2026-10-14, 61,133 B to 58,693 and 454 lines to 430 | little left: the same 158 lines are protected by the arbitration and the reserve, and the routing test now lives only in `rules/claude-files.md` |
 | DESIGN-TRANSCRIPTION.md         |   284 | 2026-10-13, 71,915 B to 41,008 and 512 lines to 284 | done, 228 net against the ~210 read |
@@ -144,6 +144,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 - **The artefact that empties a design note need not be the script**: a committed blob showing a one-time migration cost paid, a versioned inventory against a gitignored note, a guard's refusal message quoted as a precedent, a count over a moving tree once a memory holds the command.
 - **The file's own table is the artefact**, so a record's headline figures and its share ranking go, and a record that proves the motif by listing the artefact's contents commits the very duplication the motif names.
 - **A motif applied section by section misses the copy that was written last**, so on a file whose steps end on the same sentences it applies as a sweep rather than as a judgement per step.
+- **A decision that loosens a mechanism leaves earlier passages describing it as stricter than it is**, in sections its own supersession line never names, so each behavioural claim is read against the code rather than from the inventory's list of them.
 
 ### Holders, and what a passage is kept for want of
 
