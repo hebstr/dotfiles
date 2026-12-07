@@ -23,6 +23,7 @@ A WSL instance differs: its GUI listens on `8385` and it accepts folders as Rece
 ## Existing folders
 
 Types and versioning as configured on `ju-TP`.
+Set each folder's rescan interval to 10 s (Syncthing's default is 3600), the user's choice.
 
 | Folder ID | Path | Type | `.stignore` | Versioning |
 |---|---|---|---|---|
