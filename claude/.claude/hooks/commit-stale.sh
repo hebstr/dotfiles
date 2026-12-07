@@ -174,6 +174,24 @@ read_owners() {
   done
 }
 
+declare -A staged_gone=()
+staged_read=0
+
+read_staged_deletions() {
+  local entry entries=()
+  ((staged_read)) && return 0
+  staged_read=1
+  [[ -n $top ]] || return 0
+  mapfile -d '' -t entries < <(git -C "$top" diff --cached --no-renames --diff-filter=D --name-only -z 2>/dev/null)
+  wait "$!" || {
+    failed=1
+    return 0
+  }
+  for entry in "${entries[@]}"; do
+    staged_gone["$top/$entry"]=1
+  done
+}
+
 changed() {
   local now ctime
   class=changed
@@ -194,7 +212,14 @@ changed() {
       fi
       read_owners
       case ${owner[$1]-} in
-      peer | peer_old) class=unsealed ;;
+      peer) class=unsealed ;;
+      peer_old)
+        class=unsealed
+        if [[ $now == - ]]; then
+          read_staged_deletions
+          [[ -z ${staged_gone[$1]+set} ]] || return 1
+        fi
+        ;;
       self) class=changed ;;
       *) return 1 ;;
       esac

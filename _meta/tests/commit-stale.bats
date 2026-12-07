@@ -489,6 +489,47 @@ commit_file() {
   [ "$output" = "unsealed"$'\t'"$PROJECT/a.sh" ]
 }
 
+@test "passes a staged git mv source that only a pre-seal peer entry names" {
+  commit_file proj/a.sh
+  peer_write "$PROJECT/a.sh"
+  git -C "$WORK" mv proj/a.sh proj/b.sh
+  seal "$(date +%s%N)" "$PROJECT/b.sh"
+  run_only "$PROJECT/a.sh" "$PROJECT/b.sh"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "passes a staged git rm that only a pre-seal peer entry names" {
+  commit_file proj/a.sh
+  peer_write "$PROJECT/a.sh"
+  seal "$(date +%s%N)"
+  git -C "$WORK" rm -q proj/a.sh
+  run_stale
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "keeps a staged deletion unsealed when the peer entry postdates the seal" {
+  commit_file proj/a.sh
+  value=$(date +%s%N)
+  seal "$value"
+  git -C "$WORK" rm -q proj/a.sh
+  peer_write_at "$((value + 1000))" "$PROJECT/a.sh"
+  run_only "$PROJECT/a.sh"
+  [ "$status" -eq 0 ]
+  [ "$output" = "unsealed"$'\t'"$PROJECT/a.sh" ]
+}
+
+@test "keeps a path dropped from the index but still on disk unsealed" {
+  commit_file proj/a.sh
+  peer_write "$PROJECT/a.sh"
+  seal "$(date +%s%N)"
+  git -C "$WORK" rm -q --cached proj/a.sh
+  run_only "$PROJECT/a.sh"
+  [ "$status" -eq 0 ]
+  [ "$output" = "unsealed"$'\t'"$PROJECT/a.sh" ]
+}
+
 @test "counts a symlink whose target changed since the seal" {
   ln -s one "$PROJECT/link"
   seal "$(date +%s%N)" "$PROJECT/link"
