@@ -56,7 +56,7 @@ Office automation in a non-interactive session is unsupported by Microsoft and t
 
 **Word reaches session 2 through a scheduled task, decided by the user 2026-10-04.**
 A task registered as `julien` with an interactive logon carries the PowerShell payload, and the driver triggers it from session 0 by `schtasks /run`, then waits on the PDF rather than on the task's exit.
-It needs no elevation, it leaves the SSH and keep-alive arrangement of `_meta/notes/ssh-lan-wsl.md` untouched, and its cost is one Windows object plus the requirement that the Windows session be open, which it is permanently on this machine (`quser` showing the console session open since 2026-10-03 17:26).
+It needs no elevation, it leaves the SSH and keep-alive arrangement of `_meta/notes/network/ssh-lan-wsl.md` untouched, and its cost is one Windows object plus the requirement that the Windows session be open, which it is permanently on this machine (`quser` showing the console session open since 2026-10-03 17:26).
 Rejected against it: restarting the distro from the interactive session so every interop child lands in session 2, which is simpler in the payload and costs the unattended-boot property that note measured on 2026-09-19, `ssh ju-TP2` becoming dependent on a logged-on session.
 
 **Aptos is available to Word on `ju-TP2` after all, as a cloud font, which corrects the measurement of 2026-10-04 that decided not to install one.**

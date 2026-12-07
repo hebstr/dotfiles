@@ -7,7 +7,7 @@ metadata:
 
 `lucifer1004/claude-skill-typst` (MIT, 132 stars, a `skills/typst/` subtree of 14 reference files, 4 stdlib-only Python scripts and 9.4 MB of JSON API indexes) was evaluated on 2026-10-17 and adopted under the convention of `.claude/DESIGN-AGENT-SKILLS.md` § "Third-party skills go through the `agents` package and its lock".
 The verdict rests on the upstream tree read through `gh api`, a bare clone measured and deleted in the session scratchpad, and probes run against the `typst` 0.15.1 already installed.
-Full pass, protocol and numbers in `~/dotfiles/_meta/notes/typst-skill-reco.md`.
+Full pass, protocol and numbers in `~/dotfiles/_meta/notes/agents/typst-skill-reco.md`.
 
 The pass first concluded against adoption on three grounds, and each is recorded because re-deriving them costs a session:
 

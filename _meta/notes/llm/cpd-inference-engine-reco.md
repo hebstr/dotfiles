@@ -49,7 +49,7 @@ The local half needed no network: the committed recon log holds b9286's full 640
 
 ### The reported baseline is not a prefill measurement, and the whole motive rested on it
 
-`_meta/notes/opencode-cpd-setup.md` records the figure as verified "with the script" on 2026-11-06, alongside "a chat completion answers in French" on a freshly started server on the test port.
+`_meta/notes/agents/opencode-cpd-setup.md` records the figure as verified "with the script" on 2026-11-06, alongside "a chat completion answers in French" on a freshly started server on the test port.
 No script in the repository measures prompt throughput: `recon.sh`, `trial-check.sh` and `trial-serve.sh` contain no `llama-bench`, no `prompt_per_second` and no timings read.
 A short prompt on a cold server measures per-request overhead and any PTX JIT, not prefill throughput.
 

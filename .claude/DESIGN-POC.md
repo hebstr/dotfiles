@@ -51,7 +51,7 @@ Only its third line decides anything, and it decides it elsewhere: the updater q
 ## The scope excludes acquisitions, hardware and OS upgrades
 
 `sas-install-reco.md` turns on licensing and price, `ubuntu-26-04-migration-reco.md` on a release calendar, `ssd-externe-kingston-reco.md` on hardware.
-The machine-state, verification and collision steps have nothing to bite on in any of the three, so folding them in would add a branch that reduces to the note template, which is why they keep the `_meta/notes/<subject>-reco.md` convention without the procedure.
+The machine-state, verification and collision steps have nothing to bite on in any of the three, so folding them in would add a branch that reduces to the note template, which is why they keep the `_meta/notes/<theme>/<subject>-reco.md` convention without the procedure.
 
 ## Approaches rejected, with what disqualified each
 

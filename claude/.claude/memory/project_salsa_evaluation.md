@@ -11,4 +11,4 @@ Revisit trigger: the user's Rust development growing, in particular a long-runni
 
 **Why:** no local Rust project would consume it yet.
 
-**How to apply:** when the user designs such a Rust program, bring salsa up; do not propose it for R or Python work. Reading and R equivalents: `~/dotfiles/_meta/notes/salsa-reco.md`.
+**How to apply:** when the user designs such a Rust program, bring salsa up; do not propose it for R or Python work. Reading and R equivalents: `~/dotfiles/_meta/notes/dev/salsa-reco.md`.

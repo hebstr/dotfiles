@@ -7,7 +7,7 @@ metadata:
 
 ## The trees are receive-only, ju-TP is the single writer
 
-`~/dotfiles` and `~/.claude` are Syncthing `sendonly` on `ju-TP` and `receiveonly` on `ju-TP2` (see `_meta/notes/wsl-init-tuto.md`, "Git se pratique sur la machine principale").
+`~/dotfiles` and `~/.claude` are Syncthing `sendonly` on `ju-TP` and `receiveonly` on `ju-TP2` (see `_meta/notes/system/wsl-init-tuto.md`, "Git se pratique sur la machine principale").
 Any write on `ju-TP2` stays a local change that never reaches `ju-TP` or git, and is silently replaced whenever `ju-TP` touches the same file.
 
 **Why:** on 2026-09-19 a `ju-TP2` session edited README, CLAUDE.md, tracking files and a new stow package locally while a `ju-TP` session did the same step; three `ju-TP2` edits were lost to overwrites and the rest duplicated work already done on `ju-TP`.

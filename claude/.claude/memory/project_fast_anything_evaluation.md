@@ -11,4 +11,4 @@ Revisit trigger: a profile of an R or Python script of the user's, outside a pac
 
 **Why:** the tool cannot deliver into a package, and it hands recorded real arguments to the coding agent, which rules it out as is on clinical data.
 
-**How to apply:** for slow R, profile first, then vectorise or use a compiled package, then port by hand with `Rcpp` or `cpp11` and a differential test. Full reading, usage warnings and revert path: `~/dotfiles/_meta/notes/fast-anything-reco.md`. See [[feedback_benchmark_power_state]].
+**How to apply:** for slow R, profile first, then vectorise or use a compiled package, then port by hand with `Rcpp` or `cpp11` and a differential test. Full reading, usage warnings and revert path: `~/dotfiles/_meta/notes/dev/fast-anything-reco.md`. See [[feedback_benchmark_power_state]].

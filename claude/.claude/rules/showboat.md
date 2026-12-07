@@ -23,7 +23,7 @@ Before any `verify`, count the exec blocks with `showboat extract <file> | rg -c
 ## Output path
 
 - `<project>/_meta/notes/<task-name>.md` for project-scoped tasks
-- `~/dotfiles/_meta/notes/` for system-level tasks
+- `~/dotfiles/_meta/notes/<theme>/<task-name>.md` for system-level tasks, never at the root of `notes/`; `<theme>` is `agents` (harnesses, skills, opencode), `llm` (local inference), `dev` (gates, languages, git), `docs` (documents and publishing), `network` (DNS, SSH, WARP, sync), `system` (OS, machines, dotfiles) or `apps` (applications and terminal)
 
 ## Key commands
 

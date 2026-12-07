@@ -4,7 +4,7 @@ description: >
   User-invocable ONLY via `/poc <candidate>`.
   Does not auto-trigger on mentions of "should I install X", "is this tool worth it", "evaluate this tool", "worth adopting", "proof of concept", "PoC", or French equivalents ("est-ce que j'installe X", "cet outil vaut le coup", "évaluer cet outil", "tester cet outil", "preuve de concept").
   The pass deciding whether a candidate tool enters this machine's toolchain or its Claude Code harness.
-  Not for: acquisitions, licences and pricing, hardware, OS upgrades, which keep the `_meta/notes/<subject>-reco.md` convention without this procedure; an externally grounded recommendation on a question that is not local (use `/workflow:reco`); choosing between ways of implementing something here (use `/design`).
+  Not for: acquisitions, licences and pricing, hardware, OS upgrades, which keep the `_meta/notes/<theme>/<subject>-reco.md` convention without this procedure; an externally grounded recommendation on a question that is not local (use `/workflow:reco`); choosing between ways of implementing something here (use `/design`).
 disable-model-invocation: true
 ---
 
@@ -166,7 +166,7 @@ The `pdf-inspector` pass adopted `detect-pdf`, adopted `pdf2md` under a routing 
 
 ### The note
 
-`~/dotfiles/_meta/notes/<tool>-reco.md`, in English.
+`~/dotfiles/_meta/notes/<theme>/<tool>-reco.md`, in English, `<theme>` taken from the "Output path" list of `rules/showboat.md`.
 This template is the authority for the shape; `pdf-inspector-reco.md` is the fullest worked instance of the pass and is read as an example, for neither its headings nor its French, both of which predate this template.
 
 ```
@@ -242,5 +242,5 @@ Three lines:
 - The harness collision is priced, or the candidate is stated not to touch the harness.
 - The trial was proposed with its containment conditions and run by the user, or the reading settled the question and no trial was proposed.
 - The verdict names a revisit trigger that could be recognised when it lands, and a revert path.
-- The note exists at `_meta/notes/<tool>-reco.md`, and the concepts worth transplanting are named.
+- The note exists at `_meta/notes/<theme>/<tool>-reco.md`, and the concepts worth transplanting are named.
 - Nothing was installed, and every file written is one this pass prescribes: the note, the memory entry, a stopped gate's backlog row, or what a transplanted concept changed.

@@ -7,7 +7,7 @@ metadata:
 
 `graphlab-fr/cosma` 2.6.1 was rejected on 2026-12-07, with the `eds-prise` bibliography as use case.
 It graphs `.md` records (or CSV tables) only: no `.qmd`, and a CSL-JSON library alone gives no node.
-Detail in `~/dotfiles/_meta/notes/cosma-reco.md`.
+Detail in `~/dotfiles/_meta/notes/docs/cosma-reco.md`.
 
 Revisit trigger: a directory of `.md` reading notes with `id: <citekey>`, linked by `[[...]]`, that the user wants published as one standalone HTML file.
 

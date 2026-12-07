@@ -6,7 +6,7 @@ Authored in `~/dotfiles` because the deliverable is `rules/lua.md` plus the shar
 
 **Status (2026-07-20): complete, all 8 steps done.** The gate exists, auto-loads on `**/*.lua`, and is wired into CI, the prek scaffold and Positron. The one follow-up left is in Blockers and open questions.
 
-Two ordinal surfaces are frozen by an external citer, so a later pass reduces an item without renumbering either list: the steps, `_meta/notes/lua-toolchain.md` citing "PLAN-LUA step 2", and the two load-bearing constraints under Verified facts, the « Fichiers de suivi mis à jour dans la foulée » paragraph of `_meta/notes/pandoc-upgrade.md` citing « la justification du point load-bearing n°1 ».
+Two ordinal surfaces are frozen by an external citer, so a later pass reduces an item without renumbering either list: the steps, `_meta/notes/dev/lua-toolchain.md` citing "PLAN-LUA step 2", and the two load-bearing constraints under Verified facts, the « Fichiers de suivi mis à jour dans la foulée » paragraph of `_meta/notes/docs/pandoc-upgrade.md` citing « la justification du point load-bearing n°1 ».
 
 **prek deployed to `quarto-hebstr-doc` (2026-07-20).** The consumer repo took an adapted subset of the `_meta/profiles/prek.toml` scaffold and dropped the Python hooks, absent from that repo; its own `prek.toml` is the authority for the current set, which has moved since (typstyle out, stylelint and prettier in).
 The one adaptation no config file explains: **`.styluaignore` is honored in traversal but not for explicit file paths**, which is exactly what prek passes, so the `stylua-github` hook carries `args = ["--respect-ignores"]`. Without it the ignore file governs CI (`stylua --check .`) and not the commit hook, and the two disagree on vendored Lua and on `tests/fixtures/**`; `.styluaignore` carries the reason per path, and the `air-format` and `jarl-check` excludes are the same fixtures case.
@@ -78,7 +78,7 @@ Rejected: an absolute machine-specific path; resolving the Quarto share director
 
 ## Steps
 
-1. **Install and record the toolchain.** ✅ Done 2026-07-20. Trace at `_meta/notes/lua-toolchain.md`; the two rows now live in `_meta/notes/environment-archive.md`, `rules/environment.md` having been deleted in `daa2729`.
+1. **Install and record the toolchain.** ✅ Done 2026-07-20. Trace at `_meta/notes/dev/lua-toolchain.md`; the two rows now live in `_meta/notes/system/environment-archive.md`, `rules/environment.md` having been deleted in `daa2729`.
 
 2. **Resolve the `.luarc.json` distribution question.** ✅ Done 2026-07-20 in `quarto-hebstr-doc`, as Locked decisions prescribes; `rules/lua.md` carries the resulting setup, down to the two placement constraints (the vendored `.luals/` at the repo root outside `_extensions/`, and `ignoreDir` covering it and any third-party extension vendored inside this one).
 

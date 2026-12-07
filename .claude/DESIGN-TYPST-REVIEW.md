@@ -1,7 +1,7 @@
 # DESIGN-TYPST-REVIEW.md
 
 Design note for `typst-review`, the adversarial reviewer for Typst source and the artifact it renders to, decided 2026-10-17.
-It is the pass `_meta/notes/typst-skill-reco.md` deferred when it adopted `lucifer1004/claude-skill-typst`, and it is the second application of the placement criterion of `DESIGN-AGENT-SKILLS.md`.
+It is the pass `_meta/notes/agents/typst-skill-reco.md` deferred when it adopted `lucifer1004/claude-skill-typst`, and it is the second application of the placement criterion of `DESIGN-AGENT-SKILLS.md`.
 
 ## The reviewer is a personal skill, because every load-bearing step reads this machine
 
@@ -68,7 +68,7 @@ A calibration memory can suppress a false finding; it cannot create a probe, whi
 
 `typst-verify`, in the vendored tree at `agents/typst-verify.md`, is not a competitor and cannot be selected as one: it is an agent definition rather than a `SKILL.md`, so `scan-reviewers.py` never sees it and `--reviewer typst-verify` does not resolve.
 It also answers a different question, taking claims supplied to it and returning PASS/FAIL per claim where a reviewer is handed a path and must generate the claims itself, and its verification table puts HTML export first, which the pro-cv measurement refutes for the Quarto case.
-Its three probes are the overlap, and `typst-review` cites `debug.md` for them rather than copying them: `_meta/notes/typst-skill-reco.md` records that `skills update -g` replaces the vendored directory wholesale.
+Its three probes are the overlap, and `typst-review` cites `debug.md` for them rather than copying them: `_meta/notes/agents/typst-skill-reco.md` records that `skills update -g` replaces the vendored directory wholesale.
 
 ## Rejected, with what disqualified each
 

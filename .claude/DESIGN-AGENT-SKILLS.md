@@ -5,12 +5,12 @@ Design note for where agent skills live, both the third-party ones installed fro
 ## Third-party skills go through the `agents` package and its lock
 
 Decision, implemented 2026-09-18 with the `skills` CLI 1.7.0: a third-party skill is installed at user scope with the same CLI that wrote `agents/.agents/.skill-lock.json`, so it lands in `agents/.agents/skills/<name>/` and gets a lock entry whose `skillFolderHash` tracks upstream's tree sha.
-The lock holds its own fields, `agent-skills-update` holds the install form in its repair line, and `_meta/notes/dotfiles-bootstrap.md` § "Agent skills" holds the two-package split, the plain-`stow claude` rule a skill's symlinked directory requires and the `agents` folding carve-out.
+The lock holds its own fields, `agent-skills-update` holds the install form in its repair line, and `_meta/notes/system/dotfiles-bootstrap.md` § "Agent skills" holds the two-package split, the plain-`stow claude` rule a skill's symlinked directory requires and the `agents` folding carve-out.
 What none of them holds: `~/.claude/skills/<name>` is a per-machine relative symlink to `../../.agents/skills/<name>`, created by the installer and never tracked in git, and it reaches the WSL machine through Syncthing, whose `syncthing/.claude/.stignore` does not exclude `skills/`, resolving there because `stow agents` provides `~/.agents` (checked on WSL for prek by the user, 2026-09-18).
 
 The convention took its second instance on 2026-10-17, `lucifer1004/claude-skill-typst`, and that one priced a cost prek was too small to expose: a vendored skill can ship data.
 Its 9.4 MB of JSON API indexes put nine files over the 500 KB of `check-added-large-files`, the one hook of `prek.toml` that had no `^agents/` exclusion, so the exclusion was added and the guard now sees nothing any installer vendors.
-Verdict, measurements and revert path in `~/dotfiles/_meta/notes/typst-skill-reco.md`.
+Verdict, measurements and revert path in `~/dotfiles/_meta/notes/agents/typst-skill-reco.md`.
 
 ## A single target agent makes the CLI copy instead of symlink
 
@@ -93,8 +93,8 @@ So the installer's canonical store is the only destination it uses, and the docu
 
 Why that disqualifies the route here, and it is not the overwrite argument above: `~/.agents` is a stow link into `~/dotfiles/agents/.agents`, whose files, `.skill-lock.json` included, are tracked by git.
 The only destination therefore sits inside the dotfiles working tree, which `DESIGN-CPD.md` § "Open points" declares read-only on `cpd` ("The clone is a consumer, never a place the repository is edited").
-An install there leaves seven untracked directories and one modified tracked file in a clone whose update path is `git pull --ff-only`, which refuses rather than reconciles, and `_meta/notes/backup-cpd000001-setup.md` would copy the duplicates out.
-Committing them instead would duplicate 30 prose files in a second repository, against the one-`SKILL.md` rule of `_meta/notes/skills-repo-portability-reco.md`, and would hand the user's own skills to `agent-skills-update`, which exists to treat that store as wholly replaceable.
+An install there leaves seven untracked directories and one modified tracked file in a clone whose update path is `git pull --ff-only`, which refuses rather than reconciles, and `_meta/notes/system/backup-cpd000001-setup.md` would copy the duplicates out.
+Committing them instead would duplicate 30 prose files in a second repository, against the one-`SKILL.md` rule of `_meta/notes/agents/skills-repo-portability-reco.md`, and would hand the user's own skills to `agent-skills-update`, which exists to treat that store as wholly replaceable.
 The route also needs node and npx on `cpd`, which nothing establishes: what is measured there is that the npm registry answers for the dependency opencode fetches with its own runtime.
 
 What the measurement does not condemn: the fetch itself, which is faithful (see the reco note's "What public sources cannot settle"), and the route for a third party or for any harness outside this machine's git transport, where it stays the recommended one.
@@ -129,12 +129,12 @@ Settled 2026-09-20:
 - `ref` was vendored into `claude/.claude/skills/ref/` and its nested `.git` removed.
   Its remote `github.com/hebstr/ref-skill` was deleted 2026-09-20, so the dotfiles hold the only copy and its one-commit history is gone.
 - `bookmarks-manager` was vendored the same day, then deprecated and deleted.
-  Its concept, its tracking to rebuild and the dead ends of the search for its code are in `_meta/notes/bookmarks-manager-archive.md`, where they moved on 2026-10-13 out of a `DEFERRED.md` row that had no trigger.
+  Its concept, its tracking to rebuild and the dead ends of the search for its code are in `_meta/notes/apps/bookmarks-manager-archive.md`, where they moved on 2026-10-13 out of a `DEFERRED.md` row that had no trigger.
 - `history-analyze` and `model-extract` were deleted.
   This reverses the 2026-06-01 reading that they "belong in the hebstr plugin": no migration was performed and none is planned.
 
 `developing-with-streamlit` keeps two byte-identical copies, one tracked under `agents/.agents/skills/` and one untracked in `~/.claude/skills/`, and that is deliberate.
-`uv run streamlit skills --global --yes` writes both locations in a single pass, which `_meta/notes/streamlit-agent-skills.md` records, so replacing the second with a symlink would diverge from the installer and be undone on its next run.
+`uv run streamlit skills --global --yes` writes both locations in a single pass, which `_meta/notes/agents/streamlit-agent-skills.md` records, so replacing the second with a symlink would diverge from the installer and be undone on its next run.
 Deduplicating it was proposed and dropped on 2026-09-20; the copy costs 24 KB and Claude Code loads only the `~/.claude/skills/` one.
 
 Vendoring these was consistent with the rejection of vendoring recorded for prek above, not a contradiction of it: that rejection turns on a third party's upstream moving underneath a copy, and here the upstream was the user.

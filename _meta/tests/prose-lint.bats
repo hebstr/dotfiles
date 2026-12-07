@@ -446,7 +446,7 @@ _fixture() {
 
 # ─── smoke ──────────────────────────────────────────────────────────────────
 
-@test "smoke: real _meta/notes/dotfiles-bootstrap.md is clean" {
-  run "$SCRIPT" "${BATS_TEST_DIRNAME}/../notes/dotfiles-bootstrap.md"
+@test "smoke: real _meta/notes/system/dotfiles-bootstrap.md is clean" {
+  run "$SCRIPT" "${BATS_TEST_DIRNAME}/../notes/system/dotfiles-bootstrap.md"
   [ "$status" -eq 0 ]
 }

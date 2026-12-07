@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Initialisation d'une **machine secondaire** (`ju-TP2`) sous Windows, en suivant `~/dotfiles/_meta/notes/wsl-init-tuto.md`, pour y lancer un projet R existant (`~/Documents/services/md-nesrine`). Relevé le 2026-09-13 :
+Initialisation d'une **machine secondaire** (`ju-TP2`) sous Windows, en suivant `~/dotfiles/_meta/notes/system/wsl-init-tuto.md`, pour y lancer un projet R existant (`~/Documents/services/md-nesrine`). Relevé le 2026-09-13 :
 
 - Windows 10.0.26100.9445 (build 26100, Windows 11 24H2), WSL 2.7.14.0, noyau 6.18.33.2-microsoft-standard-WSL2
 - Ubuntu 24.04.5 LTS, `systemd` actif

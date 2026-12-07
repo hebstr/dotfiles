@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-On the git content filters of `~/dotfiles/git/.config/git/`, do not file a finding whose load-bearing claim is what Word, PowerPoint or Excel does when a human saves the file. Nothing installed here settles it: `rules/docx.md` closes that question outright under "What nothing on this machine settles", and the three substitute routes are measured and rejected in `~/dotfiles/_meta/notes/docx-verification.md`. Such an observation belongs in the decision note that owns the filter, as a question a licensed Word must answer, never as a finding with a remedy attached. The pass through the real Word ran on 2026-10-25 and settles the render half alone: that Word is unlicensed, so it lays out and paginates but writes no file, and no save can be measured on ju-TP2 at all.
+On the git content filters of `~/dotfiles/git/.config/git/`, do not file a finding whose load-bearing claim is what Word, PowerPoint or Excel does when a human saves the file. Nothing installed here settles it: `rules/docx.md` closes that question outright under "What nothing on this machine settles", and the three substitute routes are measured and rejected in `~/dotfiles/_meta/notes/docs/docx-verification.md`. Such an observation belongs in the decision note that owns the filter, as a question a licensed Word must answer, never as a finding with a remedy attached. The pass through the real Word ran on 2026-10-25 and settles the render half alone: that Word is unlicensed, so it lays out and paginates but writes no file, and no save can be measured on ju-TP2 at all.
 
 Check two things before filing anything about a package member a filter leaves alone:
 

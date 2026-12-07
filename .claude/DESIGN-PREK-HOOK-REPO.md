@@ -44,7 +44,7 @@ A `language = "system"` hook assumes the tool is installed, while a managed lang
 
 The script resolves its own real path and passes `git/.config/git/out-textconv.py` of that same clone to `git -c diff.out-textconv.textconv=...`, so no git config is read and a third party has nothing to set up.
 The path is quoted with `%q` because git hands the textconv value to a shell.
-Its refusal names `metadata-only --restore` when the `metadata-only` of the PATH is the script that ran, which keeps the short command of `_meta/notes/git-out-textconv.md`, and the absolute path of that script otherwise.
+Its refusal names `metadata-only --restore` when the `metadata-only` of the PATH is the script that ran, which keeps the short command of `_meta/notes/dev/git-out-textconv.md`, and the absolute path of that script otherwise.
 The consuming project keeps its `.gitattributes`, and a third party needs `uv`.
 
 ## Tool configs the upstream hooks read
@@ -119,5 +119,5 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
   The remedy, if one occurs, is to pass the path through an environment variable named in the textconv value instead of quoting it.
 - Noted without fixing at the 2026-12-05 review of `_meta/tests/metadata-only.bats`: `metadata-only` reads the `diff` attribute from the index while `git diff` honours the worktree `.gitattributes`, so with the mapping staged but removed from the worktree file, a direct call passes a metadata-only rewrite with exit 0 and no output (fails open, reproduced; no known occurrence).
   prek sets unstaged changes aside, so the hook path should not reach this case; that was not measured.
-- Decisions 3 and 4 take tool versions from a `rev` or from the hook config, where `_meta/notes/prek-hook-versions-reco.md` requires the installed binary when the machine has it.
+- Decisions 3 and 4 take tool versions from a `rev` or from the hook config, where `_meta/notes/dev/prek-hook-versions-reco.md` requires the installed binary when the machine has it.
   That note stays deferred.

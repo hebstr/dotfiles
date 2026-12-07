@@ -2,7 +2,7 @@
 
 Personal stow-managed configuration.
 This note holds the repository layout, the stow package conventions and the rationale each package carries, so a fresh machine can be rebuilt from the clone alone.
-The ordered fresh-install sequence, with the steps this note leaves out (moving the stock `~/.bashrc`, `~/.profile` and `~/.bash_logout` aside, installing Node before any `npm`, apt packages, Syncthing, the toolchain), is `_meta/notes/wsl-init-tuto.md`, written for WSL but machine-agnostic in everything but its package selection.
+The ordered fresh-install sequence, with the steps this note leaves out (moving the stock `~/.bashrc`, `~/.profile` and `~/.bash_logout` aside, installing Node before any `npm`, apt packages, Syncthing, the toolchain), is `_meta/notes/system/wsl-init-tuto.md`, written for WSL but machine-agnostic in everything but its package selection.
 
 ## Structure
 
@@ -59,7 +59,7 @@ With `--no-folding`, a restow unlinks every skill directory and relinks its file
 
 `firefox` carries a single `user.js` under a randomly generated profile directory (`z24d9fn6.default-release`).
 That profile name is specific to one machine: elsewhere, rename the directory inside the package to match the local profile, otherwise the link lands where Firefox never reads and the setting vanishes with no error.
-The link is safe because Firefox reads `user.js` and never writes it; `_meta/notes/dns-dnsforge-firefox.md` holds the measurement and the `user.js` traps.
+The link is safe because Firefox reads `user.js` and never writes it; `_meta/notes/network/dns-dnsforge-firefox.md` holds the measurement and the `user.js` traps.
 `bash-cpd` is machine-specific by name: stowing it anywhere but `cpd000001` links files where nothing reads them, and on `cpd000001` it must be stowed after unstowing `bash`, since both packages claim the same targets.
 `positron-cpd` is machine-specific by name: on `cpd000001` Positron runs as a remote server, so its settings live in `.positron-server/data/Machine/settings.json`, which the package links; stowing it anywhere else lands where nothing reads.
 The shared `positron` package still carries `ju-TP`'s profile settings under `.config/Positron/User/profiles/-eb36ac2/`; on `cpd000001` that directory holds a Syncthing mirror of the same file, which Positron never reads there.
@@ -75,7 +75,7 @@ Its siblings under `com.pais.handy/` (`models/`, `recordings/`, `logs/`, `histor
 The dictation settings it holds, and why each one, are in the memory `project_transcription_local_cpu`, with the reasoning behind the model, the language and the two shortcuts in `.claude/DESIGN-TRANSCRIPTION.md`.
 
 `ssh` holds `.ssh/config` only, never a key, and that file stays `644`: `ssh` rejects a config others can write, and tolerates a group-writable one only because Ubuntu's build accepts a private user group.
-Setting up the servers and keys behind its LAN aliases, on both machines, is section 12 of `_meta/notes/wsl-init-tuto.md`, with the recovery table under its "Pièges".
+Setting up the servers and keys behind its LAN aliases, on both machines, is section 12 of `_meta/notes/system/wsl-init-tuto.md`, with the recovery table under its "Pièges".
 Its two GitHub aliases are not covered there: `alisp59` and `hebstr` read `~/.ssh/alisp59` and `~/.ssh/hebstr`, which live outside the dotfiles by design, so a reinstall or a lost key recreates one with `ssh-keygen -t ed25519 -f ~/.ssh/<alias>`, registers it with `gh ssh-key add ~/.ssh/<alias>.pub` under the matching account, and checks it with `ssh -T <alias>`.
 Each alias is registered on the GitHub account of the same name, which is what `ssh -T` answers (`Hi alisp59!`, `Hi hebstr!`, checked 2026-10-12); without the key, both fail with `Permission denied (publickey)`.
 
@@ -127,15 +127,15 @@ It replaced `npm install -g opencode-ai` on 2026-11-11, when V2 made the npm pac
 The second command links the skills of the enabled Claude Code plugins into `~/.local/share/opencode-claude-skills`, which `skills.paths` has not named since 2026-11-08: opencode sees those skills only once the entry is back.
 `sys-update claude-plugins` reruns it after the updates it makes; a plugin changed any other way (Claude Code's own auto-update, `/plugin enable`, `disable` or `update`) needs a manual `opencode-skills-sync`, or the links keep the old set until the next `sys-update`.
 To exercise the bench, run `llama-session` in one terminal and `opencode` in another.
-`_meta/notes/opencode-harness-setup.md` holds the full procedure and the checks that `showboat verify` replays.
-The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes/opencode-cpd-setup.md`: a shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user, and the harness without the Claude Code plugins; `llama-update` is not run there, `cpd000001` keeping its own llama.cpp build (`.claude/DESIGN-CPD.md`).
+`_meta/notes/agents/opencode-harness-setup.md` holds the full procedure and the checks that `showboat verify` replays.
+The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes/agents/opencode-cpd-setup.md`: a shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user, and the harness without the Claude Code plugins; `llama-update` is not run there, `cpd000001` keeping its own llama.cpp build (`.claude/DESIGN-CPD.md`).
 
 ## Git content filter and diff driver
 
 The `git` package ships a `clean` filter named `html-id` and a `textconv` diff driver named `out-textconv`, so `stow git` is the whole setup and a fresh machine needs no extra step.
 Each program is a script in `git/.config/git/` (`clean-html-id`, `clean-positron-theme`, `out-textconv.py`) that `git/.gitconfig` calls by path, so a script added to the package reaches a machine only once `stow --no-folding git` is rerun there.
-The filter renumbers the random ids `gt` puts on its tables and `reactable` on its widgets, `gt1` and `htmlwidget-wdg1` upward in order of appearance, and numbers the `reactable` `dataKey` `dk1` upward, so a re-rendered HTML output diffs on content alone (`_meta/notes/git-html-id-filter.md`).
-The driver renders a `.docx`, `.xlsx`, `.pptx` or `.png` as stable text for `git diff`, hiding the metadata every render regenerates; it reads only and never rewrites a stored byte (`_meta/notes/git-out-textconv.md`).
+The filter renumbers the random ids `gt` puts on its tables and `reactable` on its widgets, `gt1` and `htmlwidget-wdg1` upward in order of appearance, and numbers the `reactable` `dataKey` `dk1` upward, so a re-rendered HTML output diffs on content alone (`_meta/notes/dev/git-html-id-filter.md`).
+The driver renders a `.docx`, `.xlsx`, `.pptx` or `.png` as stable text for `git diff`, hiding the metadata every render regenerates; it reads only and never rewrites a stored byte (`_meta/notes/dev/git-out-textconv.md`).
 A second `clean` filter, `positron-theme`, serves this repository alone: it stores `workbench.colorTheme` in the Positron profile settings as `Tomorrow Night` whatever theme is active, so switching themes never reaches a commit or `git diff`.
 `git status` still lists the file after a switch to a theme name of another length, since git reads a size change as a modification without running the filter; staging the file clears it.
 

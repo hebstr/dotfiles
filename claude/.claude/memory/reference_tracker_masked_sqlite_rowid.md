@@ -15,4 +15,4 @@ Three guard rails were installed in the same pass and are independent of Tracker
 
 A rsyslog-side `SysSock.RateLimit.*` was measured useless here: systemd socket activation hands rsyslogd its socket, and imuxsock ignores `SysSock.*` in that case. Covering any of this in `sys-cleanup` was weighed and rejected: the journal is already a module there, `/var/log` outside the journal came to about 78 MB, and a user-invoked reclaim cannot bound 907 KiB/s.
 
-Full trace, including what was rejected: `~/dotfiles/_meta/notes/tracker-rowid-loop-remediation.md`.
+Full trace, including what was rejected: `~/dotfiles/_meta/notes/system/tracker-rowid-loop-remediation.md`.

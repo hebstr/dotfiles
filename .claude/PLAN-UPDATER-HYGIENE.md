@@ -36,7 +36,7 @@ Out of scope:
   That is the "already covered, close it" outcome, recorded so the question is not reopened.
   The hypothesis that explained its green status on `ju-TP` held: the user prefix was already set there with nothing installed under it, where `ju-TP2` still had the `/usr` prefix and was fixed on 2026-09-19.
   No guard was added to the module for a machine missing that step, an `EACCES` there being already loud.
-  The prefix itself, and why `~/.npmrc` is never stowed, are in `rules/install.md` and in the bootstrap of `_meta/notes/dotfiles-bootstrap.md`.
+  The prefix itself, and why `~/.npmrc` is never stowed, are in `rules/install.md` and in the bootstrap of `_meta/notes/system/dotfiles-bootstrap.md`.
 - caches (`~/.cache/uv`, `~/.cache/prek`, `~/.cache/rv`).
   `sys-cleanup` already owns them through `uv cache prune`, `prek cache gc` and its rv link-count sweep.
   Nothing to build.

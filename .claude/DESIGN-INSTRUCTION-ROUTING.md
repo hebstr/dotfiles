@@ -30,7 +30,7 @@ The triggers live in the hook's own table, not in the files' frontmatter: an unk
 | Memory location override, memory level, general rule to CLAUDE.md (2,062) | inject-rules.sh: Write/Edit under ~/.claude/projects/*/memory/ denied with a redirecting reason; a write under ~/.claude/memory/ injects a new rules/memory.md | 1 + 3 |
 | Secret files handling (2,117), secrets.md | inject-rules.sh: Read, Edit or Bash touching a matching path gets permission decision ask with secrets.md injected; *.example, *.template, *.sample excluded; root keeps the pasted-credential rule, the credential-surfaced rule and the persist-a-flagged-path rule | 1 + 3 + root |
 | PDF reading (231), pdf.md | first native Read of a PDF in a session denied with pdf.md injected; a Bash command naming a .pdf or a poppler/pdf-inspector tool injects it | 1 + 3 |
-| DOCX verification (303), docx.md | injected on .docx, libreoffice, soffice; the file first drops under 9,000 characters, its dated measurement narratives moving to _meta/notes/docx-verification.md | 3 |
+| DOCX verification (303), docx.md | injected on .docx, libreoffice, soffice; the file first drops under 9,000 characters, its dated measurement narratives moving to _meta/notes/docs/docx-verification.md | 3 |
 | showboat (414), showboat.md | injected on apt, uv tool install, pip install, stow, claude plugin install, systemctl | 3 |
 | environment.md (29,281) | split then deleted: versions and CLI inventory cut (command -v, --version); runtime pitfalls to shell.md, python.md, quarto.md, typst.md, r.md, rust.md; sys-update and one tool one binary to a new rules/install.md injected with showboat.md; chromium and firefox to a new rules/chromium.md injected on those commands; history to _meta/notes/ | 2 + 3 |
 | Dotfiles & symlinks (2,393) | package list, firefox and zotero profile warning to rules/install.md (trigger stow); root keeps one line, a $HOME file resolving into ~/dotfiles is edited at its resolved path | 3 + root |
@@ -319,7 +319,7 @@ What each injected rules file is made of, its `paths:` being in its own frontmat
 | File | Source |
 |---|---|
 | pdf.md | the frontmatter and a capture pointer added |
-| docx.md | trimmed from 12,020 characters; dated measurements to _meta/notes/docx-verification.md |
+| docx.md | trimmed from 12,020 characters; dated measurements to _meta/notes/docs/docx-verification.md |
 | secrets.md | the frontmatter, and the scope section formerly in CLAUDE.md |
 | showboat.md | the frontmatter, and an opening that names its trigger |
 | install.md | new: sys-update, covered is not current, one tool one binary, sys-orphans, dotfiles and stow (from CLAUDE.md, "Dotfiles & symlinks") |
@@ -329,7 +329,7 @@ What each injected rules file is made of, its `paths:` being in its own frontmat
 | claude-files.md | step 2, below |
 ```
 
-`showboat.md` and `install.md` travel together, their injected blocks totalling 8,013 characters with headers on `sudo apt install`. `environment.md` is deleted: its full text is archived in `_meta/notes/environment-archive.md`, its runtime pitfalls went to `shell.md` (dash, apt-frozen shellcheck and shfmt), `python.md` ("Interpreters on this machine"), `quarto.md` (bundled pandoc) and `r.md` (the PPM binary mirror, the `--mathml` warnings), the rest to `install.md` and `chromium.md`, and the versions and CLI inventory are cut. Live references were repointed: `sql.md`, eight memory files, `DEFERRED.md`, the Ubuntu migration checklist, the terminal highlighting note (that one line left uncommitted with the other session's terminal-color work in the same file), and opencode's `AGENTS.md` (tools read with `command -v` and `--version`, installs and stow in `install.md`); dated sections of plans and notes keep the old name as record.
+`showboat.md` and `install.md` travel together, their injected blocks totalling 8,013 characters with headers on `sudo apt install`. `environment.md` is deleted: its full text is archived in `_meta/notes/system/environment-archive.md`, its runtime pitfalls went to `shell.md` (dash, apt-frozen shellcheck and shfmt), `python.md` ("Interpreters on this machine"), `quarto.md` (bundled pandoc) and `r.md` (the PPM binary mirror, the `--mathml` warnings), the rest to `install.md` and `chromium.md`, and the versions and CLI inventory are cut. Live references were repointed: `sql.md`, eight memory files, `DEFERRED.md`, the Ubuntu migration checklist, the terminal highlighting note (that one line left uncommitted with the other session's terminal-color work in the same file), and opencode's `AGENTS.md` (tools read with `command -v` and `--version`, installs and stow in `install.md`); dated sections of plans and notes keep the old name as record.
 
 `inject-project-context.sh` clears the session's marker on `compact`, tested by `_meta/tests/inject-project-context.bats`, "clears the session's injection marker on compact".
 
@@ -440,7 +440,7 @@ The same omission recurred on 2026-10-29 on the `uv-python` prune tests of `_met
 
 ## The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form (design approved by the user on 2026-11-06)
 
-Input: `~/dotfiles/_meta/notes/agent-notes-discipline-reco.md`.
+Input: `~/dotfiles/_meta/notes/agents/agent-notes-discipline-reco.md`.
 Two of its three recommendations were overturned on re-derivation, which is why this section exists rather than an implementation record alone.
 The criterion it confirms is not reopened: a figure enters a note only if a named command re-derives it in seconds, in which case the command is written and never its output.
 
@@ -512,7 +512,7 @@ At write time the hook drops a `[live-count]` finding on a line the write does n
 **Why that home.** `prose-lint-pretool.sh` already reconstructs the post-edit file so fence and display-math context survive and already turns a violation into a refused write, `prose-lint` itself already strips inline code and owns the ignore marker; and the opencode plugin `claude-hooks.ts` forwards it and translates its exit 2 into a blocked edit, so the one capability the reco keeps vendor-locked arrives on a portable instrument.
 `refs-lint.py` has the right scope and is invoked by hand, which is the prune-time firing the defect is defined against.
 
-**Why the shape ban narrows.** Re-derive with the two patterns over `.claude/*.md` and `_meta/notes/*.md`, under `prose-lint`'s own skips plus an ISO-date exemption.
+**Why the shape ban narrows.** Re-derive with the two patterns over `.claude/*.md` and `_meta/notes/**/*.md`, under `prose-lint`'s own skips plus an ISO-date exemption.
 The broad form, a cardinal number followed by a plural artefact noun, flags a large part of the corpus and is dominated by published ceilings, prune deltas and sourced external facts: at error level it would refuse every edit to most files of the corpus, which is how a gate gets turned off.
 The copula-anchored form flags a handful, most of them the target shape.
 So the reco's premise that "a regex decides trivially whether a sentence asserts a repository count at all" does not survive re-derivation at useful recall: what is decidable is the copula form, and the appositive form (`30 files, 786 tests`) escapes entirely.
@@ -579,9 +579,9 @@ The refusal also rests on `additionalContext` surviving a `deny`, measured on 20
 A backslash-newline is removed before matching, so that a continued line opens no segment.
 It stays after a `#` that opens the line or follows a blank, `;`, `&`, `|` or `(`, and after a second backslash: bash joins neither a comment nor an escaped backslash, and removing it there would hide the command on the next line.
 The askpass guard also skips the single-dash options of `bash` and `sh`, except one holding `n`, a syntax check running nothing.
-Its path excludes `=`, so that `SUDO_ASKPASS=<path> sudo -A -v`, the test `_meta/notes/sudo-askpass-setup.md` prescribes, passes.
+Its path excludes `=`, so that `SUDO_ASKPASS=<path> sudo -A -v`, the test `_meta/notes/system/sudo-askpass-setup.md` prescribes, passes.
 The assignment and keyword prefixes include `VAR=`, `time` and `then`, which "Walkthrough of `inject-rules.sh` (2026-09-26)" kept out for matching nothing: a missed prefix now lets an install run before `install.md` is read.
-`rules/install.md` requires `GGSQL_SKIP_GENERATE=1` for `cargo install ggsql-cli`, and `do` has a documented use in `_meta/notes/wsl-init-tuto.md`; `then` and `time` have none and come with the keyword list.
+`rules/install.md` requires `GGSQL_SKIP_GENERATE=1` for `cargo install ggsql-cli`, and `do` has a documented use in `_meta/notes/system/wsl-init-tuto.md`; `then` and `time` have none and come with the keyword list.
 
 **Residuals of the hook as built.**
 
@@ -593,7 +593,7 @@ The assignment and keyword prefixes include `VAR=`, `time` and `then`, which "Wa
 - A trigger behind an assignment whose unquoted value holds a parenthesis (`T=$(mktemp -d) stow x`) is not seen: the value excludes `(` so that `x=$(dirname stow)` stays silent. Nor is one behind a value that is only partly quoted (`PATH="$HOME/bin":$PATH stow x`).
 - A `#` inside quotes that follows a blank, `;`, `&`, `|` or `(` keeps the backslash-newline of its line: the continued line counts as command position (at worst a refusal), but a trigger split across that break is not seen.
 - A comment opened right after `)` and ending in a backslash (`(true)# note \`) swallows the command on the next line, which bash still runs.
-- An install behind `env`, or run through `systemd-run` as `_meta/notes/wsl-init-tuto.md` does for `ggsql-cli`, is not seen.
+- An install behind `env`, or run through `systemd-run` as `_meta/notes/system/wsl-init-tuto.md` does for `ggsql-cli`, is not seen.
 - Of two matching calls in one assistant message, only the first is refused, the marker being written by that first run. That the second then runs before `install.md` is read is inferred from how a batch is emitted, not observed.
 - `npm install <pkg> -g`, `npm -g install`, `npm update -g`, `python -m pip install`, a path-qualified `pip`, `ln -t <dir> -s`, `cargo +<toolchain> install`, `claude plugins install`, `sudo -n` before an install verb and `sudo -A sh -c` are not seen. None occurred in command position in the transcripts read on 2026-12-07, and one gets a trigger only on a real miss.
 - A session marker that cannot be written refuses every install command, as it already does the native `Read` of a PDF.

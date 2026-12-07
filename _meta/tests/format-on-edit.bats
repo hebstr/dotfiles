@@ -200,7 +200,7 @@ assert_not_ran() {
 }
 
 @test "skips panache on a showboat trace under _meta/notes" {
-  f=$(fixture "_meta/notes/gsconnect-install.md")
+  f=$(fixture "_meta/notes/apps/gsconnect-install.md")
 
   run_hook "$f"
 

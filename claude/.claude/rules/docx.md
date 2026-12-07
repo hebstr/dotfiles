@@ -7,7 +7,7 @@ paths:
 
 On-demand reference for inspecting a `.docx`, whether it came out of Pandoc, Quarto or a Word user.
 Nothing here governs authoring a docx; the Quarto render gate in `rules/quarto.md` still owns the `.qmd` that produced it.
-The measurements behind each rule are in `~/dotfiles/_meta/notes/docx-verification.md`.
+The measurements behind each rule are in `~/dotfiles/_meta/notes/docs/docx-verification.md`.
 
 ## Toolchain
 

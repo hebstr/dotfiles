@@ -50,7 +50,7 @@ wsl --list --verbose
 - `wsl --list --verbose` doit afficher `VERSION 2`.
 - Le nom d'utilisateur créé au premier lancement est `<user>`.
 
-Pour que les autres appareils joignent Syncthing WSL en direct plutôt que par relais, et obligatoire pour l'accès SSH par le réseau local (`.claude/DESIGN-SSH.md`, traces `_meta/notes/ssh-lan-mdns.md` et `ssh-lan-wsl.md`) : `C:\Users\<user_windows>\.wslconfig`.
+Pour que les autres appareils joignent Syncthing WSL en direct plutôt que par relais, et obligatoire pour l'accès SSH par le réseau local (`.claude/DESIGN-SSH.md`, traces `_meta/notes/network/ssh-lan-mdns.md` et `ssh-lan-wsl.md`) : `C:\Users\<user_windows>\.wslconfig`.
 
 ```ini
 [wsl2]
@@ -261,8 +261,8 @@ Ne jamais utiliser `--adopt`, qui copie le fichier local dans le paquet par-dess
 | `agents` | `stow` (replié) | `~/.agents` doit rester un lien unique pour que l'installateur de skills écrive dans le dépôt |
 | `syncthing` | `stow --no-folding`, en excluant les dossiers non synchronisés | sinon stow crée des dossiers vides juste pour y poser un `.stignore` |
 | `css` | `stow` (replié), section 7 | les liens de `~/.local/bin` passent par `~/.local/share/css-gate/node_modules` : replié, ce dossier suit ce que `npm ci` et `sys-update css-toolchain` installent dans le dépôt ; en `--no-folding`, chaque fichier serait lié un par un et ceux qu'ajoute une mise à jour ne le seraient pas |
-| `bash-cpd` | aucun | propre au poste CHU `cpd000001` : stowé sur lui seul, après avoir déstowé `bash`, car les deux paquets revendiquent les mêmes cibles (`_meta/notes/dotfiles-bootstrap.md`) |
-| `positron-cpd` | `stow --no-folding`, sur le poste CHU `cpd000001` seul | Positron y tourne en serveur distant : ses réglages vivent dans `.positron-server/data/Machine/settings.json`, que le paquet lie ; ailleurs, le lien atterrit où rien ne lit (`_meta/notes/dotfiles-bootstrap.md`) |
+| `bash-cpd` | aucun | propre au poste CHU `cpd000001` : stowé sur lui seul, après avoir déstowé `bash`, car les deux paquets revendiquent les mêmes cibles (`_meta/notes/system/dotfiles-bootstrap.md`) |
+| `positron-cpd` | `stow --no-folding`, sur le poste CHU `cpd000001` seul | Positron y tourne en serveur distant : ses réglages vivent dans `.positron-server/data/Machine/settings.json`, que le paquet lie ; ailleurs, le lien atterrit où rien ne lit (`_meta/notes/system/dotfiles-bootstrap.md`) |
 | `positron`, `firefox`, `obsidian`, `Rstudio`, `zotero`, `handy`, `streamlink-twitch-gui` | aucun | applications côté Windows, profils propres à la machine principale, ou non utilisés |
 
 Test à blanc, puis application :
@@ -435,7 +435,7 @@ env -i HOME="$HOME" TERM=dumb bash -lic 'command -v quarto; quarto --version'
 Attendu : `/usr/local/bin/quarto`.
 `quarto-update` installe dans `/opt/quarto` et crée deux liens s'ils manquent, `/usr/local/bin/quarto` et `/usr/local/bin/pandoc` ; il lit la version installée dans `/opt/quarto`, pas sur le PATH.
 Le `quarto` de `~/.positron-server/.../quarto/bin`, visible dans le terminal intégré de Positron, est la copie embarquée par Positron, pas une installation.
-Pandoc arrive avec quarto depuis le 2026-09-29 et n'a plus d'installeur propre : le paquet apt est purgé et `pandoc-update` supprimé, motif en `_meta/notes/pandoc-upgrade.md`.
+Pandoc arrive avec quarto depuis le 2026-09-29 et n'a plus d'installeur propre : le paquet apt est purgé et `pandoc-update` supprimé, motif en `_meta/notes/docs/pandoc-upgrade.md`.
 
 ### DuckDB, Lua
 
@@ -451,7 +451,7 @@ uv python install 3.13 3.14
 for t in showboat pyrefly "sqlfluff[rs]" huggingface-hub yt-dlp; do uv tool install "$t"; done
 ```
 
-Liste reprise de `_meta/notes/dotfiles-bootstrap.md` ; l'absence de manifeste versionné est suivie dans `.claude/DEFERRED.md`.
+Liste reprise de `_meta/notes/system/dotfiles-bootstrap.md` ; l'absence de manifeste versionné est suivie dans `.claude/DEFERRED.md`.
 
 ## 8. Positron (côté Windows)
 
@@ -582,7 +582,7 @@ Le shell `env -i` écarte le PATH hérité, notamment la copie de Quarto embarqu
 Pour garder une preuve de l'état obtenu, enregistrer ces contrôles en trace showboat **sur la machine WSL** (les commandes sont en lecture seule, donc rejouables par `showboat verify`) :
 
 ```bash
-N=~/dotfiles/_meta/notes/wsl-<machine>-verify.md
+N=~/dotfiles/_meta/notes/system/wsl-<machine>-verify.md
 showboat init "$N" "WSL <machine> : vérification finale"
 showboat exec "$N" bash 'for t in git gh uv R quarto syncthing claude; do command -v "$t" >/dev/null || echo "ABSENT $t"; done; echo fin'
 showboat exec "$N" bash 'loginctl show-user "$USER" -p Linger; systemctl --user is-active syncthing'
@@ -601,7 +601,7 @@ La première clé ne peut passer que par mot de passe : l'étape 1 laisse donc l
 
 ### Prérequis
 
-- `networkingMode=mirrored` (section 0) et `stow ssh`, qui pose `~/.ssh/config` avec les alias `ju-TP` et `ju-TP2` : section 5 dans WSL, bootstrap de `_meta/notes/dotfiles-bootstrap.md` sur la machine principale.
+- `networkingMode=mirrored` (section 0) et `stow ssh`, qui pose `~/.ssh/config` avec les alias `ju-TP` et `ju-TP2` : section 5 dans WSL, bootstrap de `_meta/notes/system/dotfiles-bootstrap.md` sur la machine principale.
 - Les alias distinguent la casse : taper `ju-TP2`, jamais `ju-tp2` que les messages d'erreur affichent. `ssh ju-tp2` ignore tout le bloc `Host ju-TP2` (port 22, aucune clé dédiée).
 - **Les noms d'hôte** : tout repose sur `ju-TP.local` et `ju-TP2.local`. Sur la machine principale, `hostnamectl hostname` doit répondre `ju-TP` (sinon `sudo hostnamectl set-hostname ju-TP`). WSL prend le nom de l'ordinateur Windows, qu'un Windows réinstallé nomme `DESKTOP-XXXX` : PowerShell administrateur, `Rename-Computer -NewName ju-TP2`, redémarrage, puis `hostname` dans WSL doit répondre `ju-TP2`. Autres noms : adapter `HostName` et `HostKeyAlias` dans `ssh/.ssh/config`.
 - **L'utilisateur** : `ssh/.ssh/config` écrit `User julien` pour les deux alias ; un autre nom d'utilisateur Linux impose d'y changer cette ligne.
@@ -857,7 +857,7 @@ Diagnostic commun : `ssh -v <alias> true` montre où la connexion s'arrête (ré
 | clé `lan` perdue sur une machine, l'autre sens fonctionne | la clé privée n'existe plus ; l'ancienne ligne publique reste autorisée sur l'autre machine | dans cet ordre. 1) Sur l'autre machine, retirer l'ancienne ligne **avant** tout dépôt : `ssh-keygen -lf ~/.ssh/authorized_keys` pour la voir, puis `sed -i '/ julien@ju-TP2 lan/d' ~/.ssh/authorized_keys` (clé de WSL perdue) ou `sed -i '/ julien@ju-TP lan/d' ~/.ssh/authorized_keys` (clé de la machine principale perdue). 2) Sur la machine touchée, régénérer avec la commande `ssh-keygen` de l'étape 1 ou 2. 3) Déposer la nouvelle par le sens qui marche : clé de WSL perdue, sur la machine principale `ssh ju-TP2 cat .ssh/id_ed25519_lan.pub >> ~/.ssh/authorized_keys` ; clé de la machine principale perdue, sur WSL `ssh ju-TP cat .ssh/id_ed25519_lan.pub >> ~/.ssh/authorized_keys`. Si aucun sens ne marche, suivre la ligne « machine réinstallée » |
 | `Could not resolve hostname ju-tp2.local` ou `ju-tp.local` | `libnss-mdns` ou `avahi-daemon` absent, nom d'hôte différent (Windows renommé ou réinstallé), WSL revenu en NAT, ou réseau qui ne relaie pas le multicast | `getent hosts <nom>.local` ; `hostname` sur la machine visée (Prérequis) ; `wslinfo --networking-mode` doit répondre `mirrored` ; sur un réseau qui isole ses clients, mDNS et SSH direct sont impossibles, aucun repli n'est en place (Tailscale est la piste écartée dans `DESIGN-SSH.md`) |
 | `ssh ju-TP2` expire, nom résolu | Windows en veille ou en veille prolongée ; WSL arrêté : tâche `WSL-KeepAlive` arrêtée après un `wsl --shutdown`, absente ou désactivée ; ou règle Hyper-V supprimée par une réinitialisation du pare-feu (Hyper-V ou Windows) | PowerShell : `Get-ScheduledTaskInfo -TaskName WSL-KeepAlive` ; tâche présente mais pas en cours (`LastTaskResult` autre que `267009`) : `Start-ScheduledTask -TaskName WSL-KeepAlive` ; `Get-NetFirewallHyperVRule -Name WSL-SSH-2222` ; recréer ce qui manque (étape 5) |
-| `ssh ju-TP` ou `ssh ju-TP2` expire après un changement de hotspot | adresses IPv4 hors des trois plages privées, le plus souvent `100.64.0.0/10` (partage de connexion d'opérateur) : le filtre de la machine principale et la règle Hyper-V les rejettent tous deux | `ip -4 -br addr` sur les deux machines : la plage est l'adresse suivie de son `/<longueur>`, par exemple `100.72.3.14/24` donne `100.72.3.0/24` ; ajouter `100.64.0.0/10` en entier évite de recommencer au changement suivant. Machine principale : ajouter la plage à la ligne `IPAddressAllow` de `/etc/systemd/system/ssh.socket.d/10-lan-only.conf` (`sudoedit`), puis `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`. Windows, PowerShell administrateur : `Set-NetFirewallHyperVRule -Name WSL-SSH-2222 -RemoteAddresses 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,<plage>`. WARP, sur la machine principale, n'exclut du tunnel que les plages privées (`_meta/notes/warp-state.md`) : la nouvelle plage doit y être ajoutée aussi, par l'interface WARP (réglages, exclusions), aucune commande n'étant consignée. L'IPv6 n'entre pas en jeu : les noms se résolvent en IPv4 seulement (`mdns4_minimal`) |
+| `ssh ju-TP` ou `ssh ju-TP2` expire après un changement de hotspot | adresses IPv4 hors des trois plages privées, le plus souvent `100.64.0.0/10` (partage de connexion d'opérateur) : le filtre de la machine principale et la règle Hyper-V les rejettent tous deux | `ip -4 -br addr` sur les deux machines : la plage est l'adresse suivie de son `/<longueur>`, par exemple `100.72.3.14/24` donne `100.72.3.0/24` ; ajouter `100.64.0.0/10` en entier évite de recommencer au changement suivant. Machine principale : ajouter la plage à la ligne `IPAddressAllow` de `/etc/systemd/system/ssh.socket.d/10-lan-only.conf` (`sudoedit`), puis `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`. Windows, PowerShell administrateur : `Set-NetFirewallHyperVRule -Name WSL-SSH-2222 -RemoteAddresses 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,<plage>`. WARP, sur la machine principale, n'exclut du tunnel que les plages privées (`_meta/notes/network/warp-state.md`) : la nouvelle plage doit y être ajoutée aussi, par l'interface WARP (réglages, exclusions), aucune commande n'étant consignée. L'IPv6 n'entre pas en jeu : les noms se résolvent en IPv4 seulement (`mdns4_minimal`) |
 | `ssh ju-TP` accepté depuis n'importe quel réseau | `ssh.service` activé à la place de `ssh.socket` : le filtre ne s'applique plus | `sudo systemctl disable --now ssh.service && sudo systemctl enable --now ssh.socket` |
 | WSL écoute sur 22 et non 2222 | générateur de `ssh.socket` pas relancé après la modification du port | `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket` |
 | `sshd -t` : `Missing privilege separation directory: /run/sshd` | dossier créé seulement à la première connexion | `sudo install -d -m 0755 /run/sshd`, sans conséquence sur la config |

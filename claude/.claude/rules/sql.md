@@ -24,7 +24,7 @@ It does not govern generated SQL either: dumps, migration files emitted by an OR
 ```
 
 Updated by the `uv-tools` module of `sys-update` (`uv tool upgrade --all`), like ruff and pyrefly.
-The bootstrap and the dialect smoke test are traced in `_meta/notes/sql-gate.md`.
+The bootstrap and the dialect smoke test are traced in `_meta/notes/dev/sql-gate.md`.
 
 Do not install from apt: Ubuntu 24.04 ships 2.3.5, two majors behind.
 
@@ -73,7 +73,7 @@ A project mixing dialects needs one config per directory: the dialect is a confi
 `duckdb` inherits from `postgres`, which inherits from `ansi`.
 The grammar is hand-maintained and trails DuckDB releases by roughly a quarter, so friendly-SQL syntax lands in DuckDB before SQLFluff can parse it.
 
-The smoke test in `_meta/notes/sql-gate.md` covers 19 DuckDB-specific constructs against 4.3.0. All parse except one:
+The smoke test in `_meta/notes/dev/sql-gate.md` covers 19 DuckDB-specific constructs against 4.3.0. All parse except one:
 
 - **`ATTACH` is unparsable**, in every form (with or without `DATABASE`, with or without an alias, with or without `IF NOT EXISTS`). The parser falls back to the inherited PostgreSQL statements and marks the whole section unparsable, which surfaces as a `PRS` violation and exit 1. A file that attaches a database cannot pass the gate as written; isolate the `ATTACH` outside the linted file, or add a `-- noqa: PRS` on the statement.
 

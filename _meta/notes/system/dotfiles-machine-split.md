@@ -12,7 +12,7 @@ The machine never gets a registry package: there is no `cpd/` package holding ev
 ## Why
 
 The repository precedent for a diverging configuration file is one package per divergence, not per host: `cpd/`, removed on 2026-11-08, carried a single server script, not a registry of diverging files.
-`firefox` and `zotero` are tied to one machine each yet carry the application name, and `_meta/notes/dotfiles-bootstrap.md` lists them as ordinary packages in its structure block and bootstrap line.
+`firefox` and `zotero` are tied to one machine each yet carry the application name, and `_meta/notes/system/dotfiles-bootstrap.md` lists them as ordinary packages in its structure block and bootstrap line.
 The grouped layout (`positron/{hebstr,edjulien}/`) was measured and rejected: grouping under a shared directory forces moving the stow directory, breaks the repository's single `stow -t ~ <list>` invocation, and pollutes `$HOME` at the first reflex, since `stow -t ~ positron` would plan `MKDIR` for each subdirectory with exit 0.
 A machine registry is the same trap one level up: `stow -t ~ cpd` from the root works once, but the moment a shared package and the registry both claim a path, or the habitual line names the wrong one, the failure is silent directories, not an error.
 
@@ -48,4 +48,4 @@ The root `.gitattributes` carries one `positron-theme` glob per package (`positr
 
 ## When it is built
 
-Done on 2026-11-07: `_meta/notes/dotfiles-bootstrap.md` gained `bash-cpd` in its structure block and its bootstrap line, a one-line stow order for the workstation, and a per-package caveat mirroring the `firefox` one: the package is machine-specific by name, so stowing it elsewhere links where nothing reads it.
+Done on 2026-11-07: `_meta/notes/system/dotfiles-bootstrap.md` gained `bash-cpd` in its structure block and its bootstrap line, a one-line stow order for the workstation, and a per-package caveat mirroring the `firefox` one: the package is machine-specific by name, so stowing it elsewhere links where nothing reads it.

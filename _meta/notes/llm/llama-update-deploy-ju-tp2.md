@@ -3,7 +3,7 @@
 *2026-09-21T09:13:14Z by Showboat 0.6.1*
 <!-- showboat-id: f1b2bb96-085e-46e7-950c-afadb77bfaeb -->
 
-Step 6 of `.claude/DESIGN-GPU-REMOTE.md`, run 2026-09-21 from `ju-TP` over `ssh ju-TP2`. The first run of `llama-update` migrates the plain `~/.local/opt/llama.cpp` directory installed by `_meta/notes/llama-cuda-install-ju-tp2.md` into `~/.local/opt/llama.cpp-b11065` behind a symlink, with no download since `b11065` is already the installed build.
+Step 6 of `.claude/DESIGN-GPU-REMOTE.md`, run 2026-09-21 from `ju-TP` over `ssh ju-TP2`. The first run of `llama-update` migrates the plain `~/.local/opt/llama.cpp` directory installed by `_meta/notes/llm/llama-cuda-install-ju-tp2.md` into `~/.local/opt/llama.cpp-b11065` behind a symlink, with no download since `b11065` is already the installed build.
 
 Syncthing was stopped on `ju-TP` at the time (`syncthing.service` disabled, last failure 2026-09-19 on a held lock), so the script had not reached the `ju-TP2` copy of the dotfiles and `stow` there had nothing to link. The script is self-contained, so it was sent over `bash -s` for this first run, and linking it with `stow` came after the sync.
 

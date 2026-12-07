@@ -76,13 +76,13 @@ No practitioner guide covers the GNOME and Positron pairing; copying the GNOME p
 
 ## Design: how the decision lands in this repository
 
-Decided by `/design` on 2026-09-25, approved by the user the same day, implemented the same day; the installs are traced in `_meta/notes/terminal-highlighting-setup.md`.
-The `bash` stow package is also stowed on `ju-TP2` (WSL), per the `stow` command of `_meta/notes/wsl-init-tuto.md`, so every addition to `bash/.bashrc` must be inert where neither ble.sh nor bat is installed.
+Decided by `/design` on 2026-09-25, approved by the user the same day, implemented the same day; the installs are traced in `_meta/notes/apps/terminal-highlighting-setup.md`.
+The `bash` stow package is also stowed on `ju-TP2` (WSL), per the `stow` command of `_meta/notes/system/wsl-init-tuto.md`, so every addition to `bash/.bashrc` must be inert where neither ble.sh nor bat is installed.
 
 ### ble.sh updates through an inline `blesh` module of `sys-update`
 
 The wrapper `update_blesh` records `skipped (blesh not installed)`, the wording of the app-gated modules such as `update_zotero`, unless `~/.local/share/blesh/ble.sh` exists, then runs `run_or_dry bash ~/.local/share/blesh/ble.sh --update`; the module needs no sudo.
-This follows `update_claude` (`claude update`) and the decision recorded in `rules/environment.md` (archived in `_meta/notes/environment-archive.md` since 2026-09-26) that the `npm` module stays an inline one-liner, a tool that updates itself having no bespoke distribution shape to wrap.
+This follows `update_claude` (`claude update`) and the decision recorded in `rules/environment.md` (archived in `_meta/notes/system/environment-archive.md` since 2026-09-26) that the `npm` module stays an inline one-liner, a tool that updates itself having no bespoke distribution shape to wrap.
 `_meta/tests/sys-update.bats` hardcodes the module lists, so it takes the new module in the same change.
 
 The mechanism was checked on 2026-09-25 by installing the nightly into a scratch directory: the installed copy carries `_ble_base_repository=release:nightly-20260908+d81fd54`, so `--update` takes the `ble-update/.download-nightly-build` path of `ble.pp` (download the tarball, compare its hash with the previous download, `cp -Rf` over the install) and exited 0.
@@ -132,7 +132,7 @@ Left undecided, as a separate idea outside this decision: coloring man pages thr
 ### Tests and trace
 
 No bats test covers `bash/.bashrc`, for want of any precedent: the file gets the shell gate of `rules/shell.md`.
-The installs are traced in `_meta/notes/terminal-highlighting-setup.md` per `rules/showboat.md`: `apt install bat` goes in a note under a tilde fence, since it needs sudo, and the ble.sh install is an `exec` block.
+The installs are traced in `_meta/notes/apps/terminal-highlighting-setup.md` per `rules/showboat.md`: `apt install bat` goes in a note under a tilde fence, since it needs sudo, and the ble.sh install is an `exec` block.
 
 ### Open points
 

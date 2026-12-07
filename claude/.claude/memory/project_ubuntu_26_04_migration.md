@@ -7,7 +7,7 @@ metadata:
 
 On 2026-09-09 a full `/workflow:reco` research covered moving this machine (Ubuntu 24.04.5, noble) to 26.04 LTS "Resolute Raccoon".
 Decision: no migration before December 2026, target window December 2026 to February 2027.
-Research, repository checks and the day-of checklist: `~/dotfiles/_meta/notes/ubuntu-26-04-migration-reco.md`.
+Research, repository checks and the day-of checklist: `~/dotfiles/_meta/notes/system/ubuntu-26-04-migration-reco.md`.
 
 **Why:** the data science stack has served `resolute` since May 2026; the risk sits in the OS core (rust-coreutils by default with documented silent breakage on `sort` and `dd`, `sudo-rs`, Wayland only, cgroup v1 removed). 24.04 is supported until May 2029, so waiting costs nothing.
 

@@ -3,7 +3,7 @@
 *2026-09-25T12:31:02Z by Showboat 0.6.1*
 <!-- showboat-id: 6717ce2e-2b11-4484-ba12-3643ac2b1bb2 -->
 
-Installs the two tools chosen in `_meta/notes/terminal-highlighting-reco.md`, whose section "Design: how the decision lands in this repository" holds the why: ble.sh highlights the command line, bat highlights file contents. The `bash` stow package already carries what uses them (`### LINE EDITOR`, the final `ble-attach`, `alias bat=batcat`, `BAT_THEME=ansi` in `bash/.bashrc`), all behind presence tests, so the steps below are only the installs. `sys-update blesh` keeps ble.sh current and `sys-update apt` keeps bat current.
+Installs the two tools chosen in `_meta/notes/apps/terminal-highlighting-reco.md`, whose section "Design: how the decision lands in this repository" holds the why: ble.sh highlights the command line, bat highlights file contents. The `bash` stow package already carries what uses them (`### LINE EDITOR`, the final `ble-attach`, `alias bat=batcat`, `BAT_THEME=ansi` in `bash/.bashrc`), all behind presence tests, so the steps below are only the installs. `sys-update blesh` keeps ble.sh current and `sys-update apt` keeps bat current.
 
 Install the ble.sh nightly under `~/.local/share/blesh`, the path both the `.bashrc` guard and the `blesh` module test. No Debian package exists and the last tag dates from 2023, so the nightly is the channel. The download goes to a throwaway directory and only the installed tree stays.
 

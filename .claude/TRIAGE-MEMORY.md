@@ -75,7 +75,7 @@ A memory that pins a tool version dates its measurement instead (the arity verdi
 **Applied on 2026-10-09**, 27 of the 29 files, each row having named the passage and the holder that establishes it better, per `rules/claude-files.md` § "Content"; the cut text and its holder are in that day's commit.
 
 Three memories were kept against their own citers: `skills/commit/SKILL.md` cites `feedback_commit_sequence_add_all`, `rules/claude-files.md` § Form cites `feedback_line_number_cross_refs` and `rules/code.md` cites `feedback_verify_before_claiming`, each for a detail the memory alone holds, so a pointer in a citer constrains the cited memory exactly as a quoted title does.
-Four passages stayed for having no holder at all: the prek stash trap of `reference_git_html_id_filter`, still absent from `_meta/notes/git-html-id-filter.md` on 2026-10-13; the Lit, SglQuoted, heredoc and brace facts of `reference_shfmt_ast_divergences`, the WHY `git-write-guard.jq` cannot carry; the 30-run measurement and the self-matching-glob fact of `reference_claude_code_best_practices`; the `pyvenv.cfg` against `readlink -f` tip of `reference_tool_update_routines`.
+Four passages stayed for having no holder at all: the prek stash trap of `reference_git_html_id_filter`, still absent from `_meta/notes/dev/git-html-id-filter.md` on 2026-10-13; the Lit, SglQuoted, heredoc and brace facts of `reference_shfmt_ast_divergences`, the WHY `git-write-guard.jq` cannot carry; the 30-run measurement and the self-matching-glob fact of `reference_claude_code_best_practices`; the `pyvenv.cfg` against `readlink -f` tip of `reference_tool_update_routines`.
 One cut was a contradiction rather than a duplicate: `feedback_browser_layout_probe` had Firefox hanging until timeout where `rules/chromium.md` gives `unshare(CLONE_NEWPID): EPERM` misreported as "already running", and the memory now defers to the rule.
 
 Two cuts refused.
@@ -140,11 +140,11 @@ The weakest assumption of "Third pass" bites on two files.
 
 ## Out of memory, found by this pass
 
-- **Withdrawn on 2026-10-09, and not to be re-flagged:** the `Supported: 0` of `_meta/notes/ubuntu-26-04-migration-reco.md`, filed as stale by the sorting agent and again by the commit verifier.
+- **Withdrawn on 2026-10-09, and not to be re-flagged:** the `Supported: 0` of `_meta/notes/system/ubuntu-26-04-migration-reco.md`, filed as stale by the sorting agent and again by the commit verifier.
   It sits inside `## État au 2026-09-09`, a dated snapshot that "Form" of `rules/claude-files.md` protects as record, and the note's one live mention, criterion 1 of `## Décision`, states the condition to meet (`Supported: 1`) rather than the current state, so it is not false either; the live fact that the flag has fired is carried by `project_ubuntu_26_04_migration`.
 - `rules/quarto.md` § "What panache damages" says "verified against panache 3.0.2"; the installed version is 3.14.0 and two of its defects re-reproduced today, so the facts hold and the version label is stale.
-- `_meta/notes/pandoc-upgrade.md` documents a system pandoc installed by `.deb`; that package is purged and `rules/r.md` records the single-pandoc decision.
-- `_meta/notes/git-html-id-filter.md` lacks the prek stash trap that only the memory holds.
+- `_meta/notes/docs/pandoc-upgrade.md` documents a system pandoc installed by `.deb`; that package is purged and `rules/r.md` records the single-pandoc decision.
+- `_meta/notes/dev/git-html-id-filter.md` lacks the prek stash trap that only the memory holds.
 - `audit/walkthrough/agents/ouroboros-bridge.md` is absent from the three current cache snapshots and present in three stale ones, which is the stacking `reference_claude_code_marketplace_mechanics` warns about.
 - `claude/.claude/settings.json` keeps `litrev@litrev` at `false` while `~/.claude/plugins/cache/litrev/` still holds a snapshot.
 - The merge's six dangling pointers in `eds-prise/.claude/` were the pass's one open debt and are **closed**: measured 2026-10-13, no file there names `reference_hebstr_gt_table_width` any more and `reference_table_column_width_layout` is cited once in `DESIGN-TABLES-HTML.md`, four times in `DESIGN-DOCX.md` and once in `DESIGN-CALENDRIER.md`, repaired by that project's own session as the handover asked.
@@ -368,7 +368,7 @@ The absorbed body was rewritten before the commit, not carried over as written: 
 
 Two costs taken. The index line is at 128 bytes against the 130 cap, so a clause of more than two characters added to it has to displace one. And the carrier's filename undersells it again, as in the seventh pass: a note named `marketplace_mechanics` now also holds how opencode reads that cache, with the `description` and the section heading carrying that.
 
-The absorbed fact differs from the three previous merges in having another holder, `~/dotfiles/_meta/notes/skills-repo-portability-reco.md`, which is the condition the sixth pass's trimming rule keys on. That argued for dropping rather than merging, and the user chose the merge regardless, on the ground that the fact is a durable tool fact wider than the chantier that produced it.
+The absorbed fact differs from the three previous merges in having another holder, `~/dotfiles/_meta/notes/agents/skills-repo-portability-reco.md`, which is the condition the sixth pass's trimming rule keys on. That argued for dropping rather than merging, and the user chose the merge regardless, on the ground that the fact is a durable tool fact wider than the chantier that produced it.
 
 The sweep of the entries no triage pass has read is still owed, now through four consecutive single merges.
 

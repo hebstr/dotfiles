@@ -9,7 +9,7 @@ Two sources, both read-only.
 Zotero's local API (`http://localhost:23119/api/users/0/`) serves items, collections, tags and citation keys, and answers only while Zotero runs.
 `~/Zotero/storage/<attachment key>/.zotero-ft-cache` holds the full text Zotero extracted, which `rg` reads whether Zotero is open or closed.
 
-Decision, measurements and rejected routes: `~/dotfiles/_meta/notes/zotero-agent-access-reco.md`.
+Decision, measurements and rejected routes: `~/dotfiles/_meta/notes/agents/zotero-agent-access-reco.md`.
 
 ## Check that the API answers
 

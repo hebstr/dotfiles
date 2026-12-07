@@ -4,7 +4,7 @@
 <!-- showboat-id: 0d0d568d-ec9e-4b4b-bb0d-964238ec741c -->
 
 How to rebuild, from this repository, the local coding agent set up on 2026-09-21: opencode runs on `ju-TP`, inference runs on `ju-TP2`'s GPU through an SSH forward, and opencode reads the Claude Code profile (`~/.claude`) through a harness.
-The title and that topology are the 2026-09-21 state: since 2026-11-04 the harness serves the `cpd000001` setup instead (`_meta/notes/opencode-cpd-setup.md`), and the user suspended the `ju-TP2` route on 2026-11-05 until further notice, so everything below holds except which endpoint the configuration names. The why, the measurements and the rejected ways live in two design notes, `.claude/DESIGN-GPU-REMOTE.md` and `.claude/DESIGN-OPENCODE-HARNESS.md`. `.claude/` is gitignored, so those notes exist only on the machines Syncthing reaches: this trace is the part a fresh clone carries.
+The title and that topology are the 2026-09-21 state: since 2026-11-04 the harness serves the `cpd000001` setup instead (`_meta/notes/agents/opencode-cpd-setup.md`), and the user suspended the `ju-TP2` route on 2026-11-05 until further notice, so everything below holds except which endpoint the configuration names. The why, the measurements and the rejected ways live in two design notes, `.claude/DESIGN-GPU-REMOTE.md` and `.claude/DESIGN-OPENCODE-HARNESS.md`. `.claude/` is gitignored, so those notes exist only on the machines Syncthing reaches: this trace is the part a fresh clone carries.
 
 What the setup is made of, all tracked:
 
@@ -20,7 +20,7 @@ Decisions and measurements in `.claude/DESIGN-OPENCODE-HARNESS.md` § "The harne
 
 ## GPU host, `ju-TP2`
 
-Two traces cover it and are not repeated here: `_meta/notes/llama-cuda-install-ju-tp2.md` (the CUDA build, and the proof that the GPU is used) and `_meta/notes/llama-update-deploy-ju-tp2.md` (`llama-update`, then `stow --no-folding bin` there). The `hf` CLI comes from `uv tool install huggingface-hub`, a manual step on a fresh machine (`dotfiles-bootstrap.md`, "Per-package caveats"). No model needs fetching by hand: `llama-session` downloads its default on first start, about 6.3 GiB.
+Two traces cover it and are not repeated here: `_meta/notes/llm/llama-cuda-install-ju-tp2.md` (the CUDA build, and the proof that the GPU is used) and `_meta/notes/llm/llama-update-deploy-ju-tp2.md` (`llama-update`, then `stow --no-folding bin` there). The `hf` CLI comes from `uv tool install huggingface-hub`, a manual step on a fresh machine (`dotfiles-bootstrap.md`, "Per-package caveats"). No model needs fetching by hand: `llama-session` downloads its default on first start, about 6.3 GiB.
 
 ## Agent host, `ju-TP`
 

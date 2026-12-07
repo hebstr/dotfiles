@@ -1,7 +1,7 @@
 # PLAN-TOOL-UPDATERS.md
 
 Design note and implementation plan for `lua-toolchain-update` (StyLua + lua-language-server), wired into `sys-update` as a module, follow-on to `PLAN-LUA.md` (the Lua gate itself, complete).
-A second script, `pandoc-update`, was written here and deleted on 2026-09-29 with the apt pandoc it kept current: **everything this plan says about it is record, not current state**, and the motive and the measurements are in the closing section of `_meta/notes/pandoc-upgrade.md`.
+A second script, `pandoc-update`, was written here and deleted on 2026-09-29 with the apt pandoc it kept current: **everything this plan says about it is record, not current state**, and the motive and the measurements are in the closing section of `_meta/notes/docs/pandoc-upgrade.md`.
 A third, `zotero-update`, was added 2026-09-23 under its own section "Design: `zotero-update`": implemented, and the snap-to-deb migration done the same day.
 
 **Remaining: step 9, unscheduled.**
@@ -49,9 +49,9 @@ Every non-cargo-dist updater in `bin/.local/bin/` follows the same shape, and th
 ## Design: `lua-toolchain-update`
 
 One script, two tools (approved granularity: they back a single gate in `rules/lua.md` and version as one capability), as two internal update functions sharing the skeleton, run in sequence, each independently version-checked and skippable.
-`lua-toolchain-update` always tracks latest, like duckdb/quarto: the versions pinned in `_meta/notes/lua-toolchain.md` were for reproducing that one trace, not a policy.
+`lua-toolchain-update` always tracks latest, like duckdb/quarto: the versions pinned in `_meta/notes/dev/lua-toolchain.md` were for reproducing that one trace, not a policy.
 Tag forms, the per-arch asset names and the install targets are in `update_stylua`, `update_luals` and `detect_arch`, with a case per behaviour in `_meta/tests/lua-toolchain-update.bats`; the LuaLS tree swap mirrors `quarto-update`'s, scoped to `~/.local` with no sudo.
-The one upstream oddity is in `_meta/notes/lua-toolchain.md`: LuaLS self-reports `3.18.2-dev` for the `3.18.2` release tag, which `installed_semver` has to tolerate.
+The one upstream oddity is in `_meta/notes/dev/lua-toolchain.md`: LuaLS self-reports `3.18.2-dev` for the `3.18.2` release tag, which `installed_semver` has to tolerate.
 
 ## Steps
 
@@ -61,13 +61,13 @@ Steps 1 to 6 and 8 were done on 2026-07-20; what they did is in git, and only th
 2. ✅ `pandoc-update` written and stowed, then deleted 2026-09-29 (see the head of this note).
 3. ✅ Both wired into `sys-update` as modules.
 4. ✅ Post-change greps run; the one they got wrong is recorded at the head of this note.
-5. ✅ The updater section of `environment.md`, since deleted with that file: it pointed at `sys-update --list` as the authority rather than enumerating modules that would drift, which `_meta/notes/environment-archive.md` carries unchanged.
+5. ✅ The updater section of `environment.md`, since deleted with that file: it pointed at `sys-update --list` as the authority rather than enumerating modules that would drift, which `_meta/notes/system/environment-archive.md` carries unchanged.
 6. ✅ Neighbor em-dash cleanup on 13 `bin/` scripts, its `shellharden --replace` half deliberately withheld then reversed by the user on 2026-09-12; `project_shellharden_dotfiles_normalized` holds the standing consequence.
 7. ✅ Done 2026-12-07 (user runs, fresh conversations, per build discipline; tests exist first per step 8, so the walkthrough reviews tested code):
    - ✅ shell adversarial review of `lua-toolchain-update`, run 2026-12-07 with `posit-dev:critical-code-reviewer`: 6 findings, 4 accepted, 1 noted, 1 rejected.
      Accepted: errexit is off in both update functions (each is called as `update_x || ...`), so a failed download, extraction, `install` or `ln` went on to a `✓` line and exit 0, fixed with explicit gates; the LuaLS stage now lives under `~/.local/share`, so the final `mv` is a rename and a failed backup `mv` stops the run, with the rollback clearing a partial `$dest` first; both downloads carry `--connect-timeout 10 --retry 2 --speed-limit 1024 --speed-time 60`; 14 tests added (16 to 30).
      Noted: `installed_semver` reads the PATH while the install target is `~/.local/bin`, no second copy on the PATH today.
-     Rejected: `_meta/notes/lua-toolchain.md` naming only the x86_64 assets, the note recording one install.
+     Rejected: `_meta/notes/dev/lua-toolchain.md` naming only the x86_64 assets, the note recording one install.
    - ✅ rules-file adversarial pass on the heir of the `environment.md` change, `/audit:blindspot claude/.claude/rules/install.md` then `/audit:walkthrough`, run 2026-12-07: 25 points, 11 accepted, 12 rejected, 1 noted, 1 deferred.
      The delivery defects of the file that the pass deferred are closed: `DESIGN-INSTRUCTION-ROUTING.md`, "`install.md` travels alone and precedes the command it governs".
 8. ✅ `_meta/tests/lua-toolchain-update.bats` written and `sys-update.bats` extended for the new modules. Install wrappers are exempt from the propose-tests trigger, so this coverage was the user's election.
