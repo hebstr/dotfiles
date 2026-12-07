@@ -1,11 +1,14 @@
 # Syncthing folder setup
 
-Run on a fresh machine after:
+On a fresh machine:
 
 1. `syncthing-update` (apt.syncthing.net, channel `stable-v2`; Ubuntu 24.04's own package is 1.27)
-2. `systemctl --user enable --now syncthing`
+2. `systemctl --user start syncthing`, plus `systemctl --user enable syncthing` only on a machine meant to sync at every login (`ju-TP` is not one)
 3. Connect devices via <http://127.0.0.1:8384> (exchange Device IDs)
-4. `st-add-folder` is in PATH (`~/.local/bin/st-add-folder`); on a WSL instance whose GUI listens elsewhere, export `ST_URL=http://127.0.0.1:8385` first
+4. Link the ignore files before sharing anything: `cd ~/dotfiles && stow --no-folding syncthing`
+5. Add the folders below in the same GUI
+
+A WSL instance differs: its GUI listens on `8385` and it accepts folders as Receive Only (`wsl-init-tuto.md`).
 
 ## Devices
 
@@ -19,15 +22,22 @@ Run on a fresh machine after:
 
 ## Existing folders
 
-```sh
-st-add-folder ~/.claude --ignore ~/dotfiles/syncthing/.claude/.stignore --versioning 1
-st-add-folder ~/Documents --id Documents --ignore ~/dotfiles/syncthing/Documents/.stignore
-st-add-folder ~/Musique --id Musique --ignore ~/dotfiles/syncthing/Musique/.stignore
-st-add-folder ~/Images --id images/photos
-st-add-folder ~/Images --id images/screenshots
-st-add-folder ~/Téléchargements --id téléchargements --ignore ~/dotfiles/syncthing/Téléchargements/.stignore
-st-add-folder ~/notes --id notes --ignore ~/dotfiles/syncthing/notes/.stignore
-st-add-folder ~/dotfiles --id dotfiles --ignore ~/dotfiles/.stignore
-st-add-folder ~/admin --ignore ~/dotfiles/syncthing/admin/.stignore
-st-add-folder ~/archive --ignore ~/dotfiles/syncthing/archive/.stignore
-```
+Types and versioning as configured on `ju-TP`.
+
+| Folder ID | Path | Type | `.stignore` | Versioning |
+|---|---|---|---|---|
+| `claude` | `~/.claude` | send only | `syncthing/.claude/.stignore` | simple, keep 1 |
+| `Documents` | `~/Documents` | send only | `syncthing/Documents/.stignore` | none |
+| `Musique` | `~/Musique` | send and receive | `syncthing/Musique/.stignore` | none |
+| `images/photos` | `~/Images` | send and receive | none | none |
+| `images/screenshots` | `~/Images` | send and receive | none | none |
+| `téléchargements` | `~/Téléchargements` | send and receive | `syncthing/Téléchargements/.stignore` | none |
+| `notes` | `~/notes` | send and receive | `syncthing/notes/.stignore` | none |
+| `dotfiles` | `~/dotfiles` | send only | `.stignore` at the repository root | none |
+| `admin` | `~/admin` | send only | `syncthing/admin/.stignore` | none |
+| `archive` | `~/archive` | send only | `syncthing/archive/.stignore` | none |
+
+The `.stignore` paths are relative to `~/dotfiles`.
+
+Every folder is shared with `ju-DG` and `ju-GO`.
+`Musique`, `téléchargements`, `images/photos` and `images/screenshots` are also shared with `ju-TP2-windows`, the six others with `ju-TP2-ubuntu`.

@@ -89,6 +89,16 @@ systemctl --user enable --now syncthing
 
 Observed after the firewall rules: `ju-DG` connected as `tcp-client` to `10.45.248.137:22000`.
 
+Reverted on 2026-12-07: the user does not want Syncthing started at login on `ju-TP`, and starts it by hand with `systemctl --user start syncthing`.
+Every folder carried `rescanIntervalS=10` (default 3600), and the daemon averaged 87 % of one core since boot with the fans at full speed on mains power.
+All ten folders of `ju-TP` were set back to 3600 the same day.
+
+~~~text
+systemctl --user disable syncthing
+~~~
+
+Observed: `is-enabled` reads `disabled`.
+
 ## 6. Superfluous services
 
 No printer is configured (`lpstat` reads `No destinations added`), so `cups-browsed` discovers nothing.

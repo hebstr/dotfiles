@@ -299,7 +299,6 @@ Attendu : chemins sous `~/dotfiles/`, aucune ligne `BROKEN:`, chaque `.stignore`
 ### Autres dossiers
 
 Dans l'interface WSL, accepter chaque dossier partagé en **Receive Only**, chemin `/home/<user>/<dossier>` (`~/.claude` pour `claude`).
-Pour créer un dossier depuis WSL plutôt que l'accepter, `st-add-folder` vise par défaut l'interface Windows : toujours le préfixer, `ST_URL=http://127.0.0.1:8385 st-add-folder <chemin>`.
 
 Contrôle des motifs chargés :
 
@@ -830,7 +829,6 @@ Ces deux procédures, comme l'enchaînement mot de passe puis `ssh-copy-id` puis
 |---|---|---|
 | `syncthing.service` en échec, `Failed to acquire lock` | instance lancée à la main hors systemd | `kill <pid>`, `systemctl --user reset-failed syncthing && systemctl --user start syncthing` |
 | l'interface `8384` affiche l'instance Windows | ports par défaut partagés avec Windows | ports `8385` et `22001` (section 4) |
-| `st-add-folder` agit sur Syncthing Windows | `ST_URL` vaut `http://127.0.0.1:8384` par défaut | `ST_URL=http://127.0.0.1:8385 st-add-folder ...` |
 | indicateur « Reduced by ignore patterns » absent | dossier en pause, statut vide | reprendre le dossier |
 | dossier sans exclusion malgré un `.stignore` | fichier vide, copie au lieu du lien stow, ou pas de rescan depuis le changement de cible | lien stow, `readlink -e`, puis `POST /rest/db/scan` |
 | dossiers vides `.git`, `.venv`, `.quarto` reçus | motifs terminés par `/` | écrire `.git` sans barre finale |
