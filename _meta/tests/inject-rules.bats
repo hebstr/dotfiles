@@ -377,11 +377,16 @@ field() {
 }
 
 @test "refuses the first install command with install.md injected, for each trigger" {
+  # shellcheck disable=SC2016,SC2088
   for c in 'sudo apt install jq' 'sudo -A apt-get install -y jq' "sudo -A bash -c 'apt-get update'" \
     'uv tool install ruff' 'uv tool upgrade --all' 'uv python install 3.14' 'uv python upgrade' \
-    'pip install x' 'uv pip install x' 'cargo install x' 'npm install -g x' 'npm i --global x' \
+    'pip install x' 'pip3 install x' 'uv pip install x' 'cargo install x' 'npm install -g x' 'npm i --global x' \
     'snap install x' 'sudo snap refresh' 'cd ~/dotfiles && stow -n claude' 'ln -s a b' 'ln -f -s a b' \
-    'ln -sfn a b' 'ln --symbolic a b' 'claude plugin install foo' 'systemctl --user restart x' 'sys-update cargo'; do
+    'ln -sfn a b' 'ln --symbolic a b' 'claude plugin install foo' 'systemctl --user restart x' 'sys-update cargo' \
+    'for t in a b; do uv tool install "$t"; done' 'if true; then sys-update; fi' 'if false; then :; else stow x; fi' \
+    'GGSQL_SKIP_GENERATE=1 cargo install x' 'DEBIAN_FRONTEND=noninteractive apt-get install -y jq' \
+    'A="b c" stow x' 'bin/.local/bin/sys-update cargo' '~/.local/bin/sys-update' $'uv tool \\\n  install x' \
+    $'# note \\\nstow x' $'ls # note \\\nstow x' $'echo a\\\\\nstow x'; do
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(bash_call "$c")"
     [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* && $(field additionalContext) != *BODY-showboat* ]] || {
@@ -420,7 +425,10 @@ field() {
 }
 
 @test "leaves commands that only look like an install alone" {
-  for c in 'ln a b' 'cargo build' 'npm install' 'uv sync' 'sudo -A ufw status' 'echo cargo install' 'command -v stow'; do
+  # shellcheck disable=SC2016
+  for c in 'ln a b' 'cargo build' 'npm install' 'uv sync' 'sudo -A ufw status' 'echo cargo install' 'command -v stow' \
+    'shellcheck bin/.local/bin/sys-update' 'x=$(dirname stow)' 'x="$(ls stow)"' 'for f in stow; do cat "$f"; done' \
+    'command -v showboat' 'showboat-x --help'; do
     run_hook "$(bash_call "$c")"
     [ -z "$output" ] || {
       echo "matched: $c"
@@ -449,7 +457,8 @@ field() {
 @test "reads the code of a showboat exec as a command" {
   # shellcheck disable=SC2016
   for c in 'showboat exec n.md bash "uv tool install x"' "showboat exec n.md sh 'stow claude'" \
-    'showboat --workdir /tmp exec n.md bash "sudo -A apt-get update"' 'cd x && showboat exec "$f" bash "ln -s a b"'; do
+    'showboat --workdir /tmp exec n.md bash "sudo -A apt-get update"' 'cd x && showboat exec "$f" bash "ln -s a b"' \
+    'showboat exec n.md bash "GGSQL_SKIP_GENERATE=1 cargo install x"'; do
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(bash_call "$c")"
     [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* ]] || {
@@ -487,7 +496,10 @@ field() {
   # shellcheck disable=SC2016,SC2088
   for c in 'sudo-askpass' '~/.local/bin/sudo-askpass' '"$HOME/.local/bin/sudo-askpass"' \
     'bash bin/.local/bin/sudo-askpass' '"$SUDO_ASKPASS"' '${SUDO_ASKPASS} prompt' 'x=$(sudo-askpass)' \
-    'timeout 5 sudo-askpass' 'true && sudo-askpass>out'; do
+    'timeout 5 sudo-askpass' 'true && sudo-askpass>out' 'DISPLAY=:0 sudo-askpass' 'DISPLAY=:0 "$SUDO_ASKPASS" test' \
+    'bash -x bin/.local/bin/sudo-askpass' 'sh -x ~/.local/bin/sudo-askpass test' 'bash -c "sudo-askpass"' \
+    'if sudo-askpass; then echo ok; fi' 'for i in 1; do sudo-askpass; done' '{ sudo-askpass; }' \
+    'time sudo-askpass' '! sudo-askpass' $'# note \\\nsudo-askpass'; do
     for attempt in 1 2; do
       run_hook "$(bash_call "$c")"
       [[ $(field permissionDecision) == deny && $(field permissionDecisionReason) == *'sudo -A -v'* ]] || {
@@ -502,7 +514,9 @@ field() {
   # shellcheck disable=SC2016
   for c in 'sudo -A -v' 'cat bin/.local/bin/sudo-askpass' 'shellcheck bin/.local/bin/sudo-askpass' \
     'bats _meta/tests/sudo-askpass.bats' 'echo "$SUDO_ASKPASS"' 'command -v sudo-askpass' \
-    'SUDO_ASKPASS=/x sudo -A -v' '[ -x "$SUDO_ASKPASS" ]'; do
+    'SUDO_ASKPASS=/x sudo -A -v' '[ -x "$SUDO_ASKPASS" ]' 'SUDO_ASKPASS=~/.local/bin/sudo-askpass sudo -A -v' \
+    'SUDO_ASKPASS="$HOME/.local/bin/sudo-askpass" sudo -A -v' 'bash -n bin/.local/bin/sudo-askpass' \
+    $'git add a \\\n  bin/.local/bin/sudo-askpass' $'shellcheck a \\\n  bin/.local/bin/sys-update'; do
     run_hook "$(bash_call "$c")"
     [ -z "$output" ] || {
       echo "matched: $c"

@@ -203,7 +203,23 @@ Agent | Task)
   want agents
   ;;
 Bash)
-  seg_start='(^|[;&|('$'\n'']|&&|\|\||\$\()[[:space:]]*(sudo[[:space:]]+(-A[[:space:]]+(bash[[:space:]]+-c[[:space:]]+["'\''][[:space:]]*)?)?|timeout[[:space:]]+[^[:space:]]+[[:space:]]+|showboat[[:space:]]+(--workdir[[:space:]]+[^[:space:]]+[[:space:]]+)?exec[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+["'\''][[:space:]]*)*'
+  joined=""
+  comment_start='(^|[[:space:];&|(])#'
+  while [[ $cmd == *$'\\\n'* ]]; do
+    before=${cmd%%$'\\\n'*}
+    cmd=${cmd#*$'\\\n'}
+    joined+=$before
+    if [[ ${before##*$'\n'} =~ $comment_start || $before == *\\ ]]; then
+      joined+=$'\\\n'
+    fi
+  done
+  cmd=$joined$cmd
+  cmd_prefix='(if|then|elif|else|while|until|do|time|!|\{)[[:space:]]+'
+  cmd_prefix+='|[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'\''[^'\'']*'\''|[^[:space:];&|()"'\'']*)[[:space:]]+'
+  cmd_prefix+='|sudo[[:space:]]+(-A[[:space:]]+(bash[[:space:]]+-c[[:space:]]+["'\''][[:space:]]*)?)?'
+  cmd_prefix+='|timeout[[:space:]]+[^[:space:]]+[[:space:]]+'
+  cmd_prefix+='|showboat[[:space:]]+(--workdir[[:space:]]+[^[:space:]]+[[:space:]]+)?exec[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+["'\''][[:space:]]*'
+  seg_start='(^|[;&|('$'\n'']|&&|\|\||\$\()[[:space:]]*('$cmd_prefix')*'
   word_end='([[:space:];&|<>)"'\'']|$)'
   install_cmd='(apt|apt-get|systemctl)[[:space:]]'
   install_cmd+="|stow$word_end"
@@ -214,8 +230,8 @@ Bash)
   install_cmd+='|npm[[:space:]]+(install|i)[[:space:]]+(-g|--global)'
   install_cmd+='|snap[[:space:]]+(install|refresh)'
   install_cmd+='|ln([[:space:]]+-[^[:space:]]+)*[[:space:]]+(-[a-zA-Z]*s[a-zA-Z]*|--symbolic)'"$word_end"
-  install_cmd+="|sys-update$word_end"
-  askpass_run='((bash|sh)[[:space:]]+)?["'\'']?([^[:space:];&|]*/)?(sudo-askpass|\$\{?SUDO_ASKPASS\}?)["'\'']?([[:space:];&|<>)]|$)'
+  install_cmd+="|([^[:space:];&|=()\"']*/)?sys-update$word_end"
+  askpass_run='((bash|sh)([[:space:]]+-[a-mo-zA-Z]+)*[[:space:]]+)?["'\'']?([^[:space:];&|=]*/)?(sudo-askpass|\$\{?SUDO_ASKPASS\}?)["'\'']?([[:space:];&|<>)]|$)'
   [[ $cmd =~ ${seg_start}${askpass_run} ]] &&
     decide deny "Running sudo-askpass prints the password into the conversation and the transcript: test the dialog with sudo -A -v instead."
   [[ $cmd =~ (^|[^[:alnum:]_-])(detect-pdf|pdf2md|pdftotext|pdfinfo|pdftoppm)([^[:alnum:]_-]|$) || ${cmd,,} =~ \.pdf([^[:alnum:]]|$) ]] && want pdf
