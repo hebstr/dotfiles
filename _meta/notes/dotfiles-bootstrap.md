@@ -124,8 +124,8 @@ opencode-skills-sync
 
 The installer takes `--no-modify-path` because the shell rc files are stow symlinks into this repository: `bash/.profile` carries the `~/.opencode/bin` entry itself, stowed with the rest, so nothing else puts opencode on the `PATH`.
 It replaced `npm install -g opencode-ai` on 2026-11-11, when V2 made the npm package obsolete.
-The second command links the skills of the enabled Claude Code plugins where opencode looks for them.
-`sys-update claude-plugins` reruns it after the updates it makes; a plugin changed any other way (Claude Code's own auto-update, `/plugin enable`, `disable` or `update`) needs a manual `opencode-skills-sync`, or opencode serves the old set until the next `sys-update`.
+The second command links the skills of the enabled Claude Code plugins into `~/.local/share/opencode-claude-skills`, which `skills.paths` has not named since 2026-11-08: opencode sees those skills only once the entry is back.
+`sys-update claude-plugins` reruns it after the updates it makes; a plugin changed any other way (Claude Code's own auto-update, `/plugin enable`, `disable` or `update`) needs a manual `opencode-skills-sync`, or the links keep the old set until the next `sys-update`.
 To exercise the bench, run `llama-session` in one terminal and `opencode` in another.
 `_meta/notes/opencode-harness-setup.md` holds the full procedure and the checks that `showboat verify` replays.
 The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes/opencode-cpd-setup.md`: a shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user, and the harness without the Claude Code plugins; `llama-update` is not run there, `cpd000001` keeping its own llama.cpp build (`.claude/DESIGN-CPD.md`).

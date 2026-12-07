@@ -445,6 +445,26 @@
     },
     {
       "action": "shell",
+      "resource": "*git -* add*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git -* commit*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git -* rm*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git -* mv*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "git*push*",
       "effect": "deny"
     },

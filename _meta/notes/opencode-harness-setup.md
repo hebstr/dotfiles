@@ -54,7 +54,7 @@ plugins/claude-hooks.ts -> ../../../dotfiles/opencode/.config/opencode/plugins/c
 ~/.local/bin/opencode-skills-sync -> ../../dotfiles/bin/.local/bin/opencode-skills-sync
 ~~~
 
-Build the plugin-skill link farm once. `claude-plugins-update` reruns it after the updates it makes, but on a fresh machine the farm does not exist until this first run, and opencode then sees no plugin skill. A plugin changed outside `claude-plugins-update` (Claude Code's auto-update, `/plugin enable`, `disable` or `update`) leaves the farm stale until the next `sys-update` or a manual run, a gap tracked in `.claude/DEFERRED.md`:
+Build the plugin-skill link farm once. `claude-plugins-update` reruns it after the updates it makes, but on a fresh machine the farm does not exist until this first run, and opencode sees none of its skills while `skills.paths` does not name it, as since 2026-11-08. A plugin changed outside `claude-plugins-update` (Claude Code's auto-update, `/plugin enable`, `disable` or `update`) leaves the farm stale until the next `sys-update` or a manual run, a gap tracked in `.claude/DEFERRED.md`:
 
 ~~~bash
 opencode-skills-sync
@@ -110,7 +110,7 @@ design
 ```
 
 `opencode debug skill` is gone from V2 2.2.7, whose `debug` subcommands are `agents`, `config`, `heap-dump` and `paths`, so this check no longer runs and the output above is the V1 reading this note recorded.
-Replacing it takes a session or a probe plugin calling `ctx.tool.list()`, which `.claude/DESIGN-OPENCODE-HARNESS.md` § "Probing a V2 configuration takes `--standalone`, 2026-11-11" sets out.
+The V2 route, used on 2026-12-07 and not replayed here, is `opencode service start`, then `opencode api get /api/skill` polled until discovery completes (its first answers are empty), then `opencode service stop`.
 
 ```bash
 (cd /tmp && opencode debug agents --standalone 2>/dev/null) | jq -c '[.. | objects | select(.action == "shell")] as $s | [$s[0].resource, $s[0].effect, $s[-1].resource, $s[-1].effect]'
@@ -140,5 +140,4 @@ bats _meta/tests/opencode-skills-sync.bats _meta/tests/claude-hooks-plugin.bats 
 suites pass
 ```
 
-What each check proves, in order: the configuration and scripts resolve into this repository; the link farm builds and holds a known plugin skill, `opencode-skills-sync` still maintaining it although `skills.paths` stopped naming it on 2026-11-08; opencode discovers `design` from `~/.claude/skills` (named `cadrer` until 2026-09-24) and nothing else of the three probed, `cli` and `ooo` having gone with the farm entry, which is what the selection records rather than a defect; the `shell` rules open and close on `ask`; the configuration names the active model and keeps the other provider declared, loads each project's `.claude/` files, carries `edit` entries that deny the two profile roots (live under V2, inert under V1, see `.claude/DESIGN-OPENCODE-HARNESS.md` § "V2 enforces an `edit` deny on an absolute path, so the profile guard moves into the configuration, 2026-11-11") and points `skills.paths` at `~/.claude/skills` and at the two group directories of the skills clone, the farm having left the list; the four bats suites behind the setup pass, the plugin's covering the profile guard, the hooks and the removal of the global profile outside git. `opencode debug skill` is read from a file, not a pipe: piped, its output comes out truncated.
-
+What each check proves, in order: the configuration and scripts resolve into this repository; the link farm builds and holds a known plugin skill, `opencode-skills-sync` still maintaining it although `skills.paths` stopped naming it on 2026-11-08; opencode discovers `design` from `~/.claude/skills` (named `cadrer` until 2026-09-24) and nothing else of the three probed, `cli` and `ooo` having gone with the farm entry, which is what the selection records rather than a defect; the `shell` rules open and close on `ask`; the configuration names the active model and keeps the other provider declared, loads each project's `.claude/` files, carries `edit` entries that deny the two profile roots (live under V2, inert under V1, see `.claude/DESIGN-OPENCODE-HARNESS.md` § "V2 enforces an `edit` deny on an absolute path, so the profile guard moves into the configuration, 2026-11-11") and points `skills.paths` at `~/.claude/skills` and at the two group directories of the skills clone, the farm having left the list; the four bats suites behind the setup pass, the plugin's covering the profile guard, the hooks and the removal of the global profile outside git.

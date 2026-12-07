@@ -1,6 +1,6 @@
 # opencode with a local llama-server on cpd000001
 
-As-built record and reproduction procedure, built 2026-11-04 and updated 2026-11-08.
+As-built record and reproduction procedure, built 2026-11-04.
 The scope is the single user `edjulien`; the shared, multi-user variant is deferred.
 
 ## Current state
@@ -17,7 +17,7 @@ The scope is the single user `edjulien`; the shared, multi-user variant is defer
 - `~/.claude/skills` is a real directory whose entries are links.
 - The farm directory `~/.local/share/opencode-claude-skills` does not exist on this machine: its entry left the stowed `opencode.json` on 2026-11-08 because nothing here ever fills it, and `opencode-skills-sync` would recreate it only if it ran.
 - The skills clone lives at `~/.local/share/opencode/skills`, cloned 2026-11-08 from `git@github.com:hebstr/skills.git`. It is a consumer clone, never edited here, kept current with `git pull --ff-only`, and it is what serves the seven skills of `hebstr/skills` to opencode.
-- The stowed `opencode.json` names that path under `skills.paths`; on `ju-TP` the same entries point at `~/Documents/packages/skills/{audit,workflow}`, so the two machines differ there (see "The skills paths override").
+- The stowed `opencode.json` names that path under `skills.paths` (see "The skills paths").
 - `/etc/opencode` is empty, `/usr/local/bin/opencode` is absent, and neither the `llama` user nor `/opt/llama` exists.
 
 Verified on 2026-11-04: `/health` returns `ok`, a tool call completes with `finish_reason` set to `tool_calls`, a plain reply carries no reasoning, sleep and wake work with a 60 s idle trial, and `opencode run "Reply exactly: ok"` returns `ok` through the service.
@@ -27,17 +27,16 @@ Nothing in this repository measures prefill, so the baseline has still to be tak
 
 Verified on 2026-11-08 for the skills clone: `opencode debug skill` resolves all seven from `~/.local/share/opencode/skills`, four under `audit` and three under `workflow`, each exactly once, with flat ids.
 A live `opencode run` in a throwaway repository loaded the `reco` skill through the `skill` tool and completed, which is the first end-to-end pass of a clone-served skill on this machine.
-The same run auto-rejects a skill whose `skill` rule is `ask`, because `opencode run` has no channel to prompt: a named `allow` entry is what lets it load, as the override above shows for `reco`.
+The same run auto-rejects a skill whose `skill` rule is `ask`, because `opencode run` has no channel to prompt: a named `allow` entry is what lets it load.
 
 The same session measured a permission bypass: a compound `cd /home/edjulien/dotfiles && git push` was rewritten by the shell scanner into `git -C /home/edjulien/dotfiles push`, which matched an allow rule and executed without a prompt despite `"git push*": "deny"`.
 The deny patterns were moved to substring form (`git*push*`, `git*reset*`, etc.) so that every flag-prefixed spelling of a write verb is caught by one pattern per verb; see `DESIGN-OPENCODE-HARNESS.md` § "The deny patterns moved from prefix to substring form, 2026-11-08".
-The four `ask` rules did not follow, so the same rewrite still carries `git add` and `git commit` past the gate unprompted, measured 2026-11-11 and open in that note's "Open points".
+The `ask` half followed on 2026-12-07 with four `*git -* <verb>*` rules placed before the denies, as that note's "Open points" records; not run on this machine.
 
-## The skills paths override
+## The skills paths
 
-The stowed `opencode.json` names this machine's clone path, `~/.local/share/opencode/skills/{audit,workflow}`, and `ju-TP` carries the same two entries pointing at `~/Documents/packages/skills/{audit,workflow}`.
-The user decided on 2026-11-08 to edit the stowed file directly rather than keep one path for both machines with a per-machine override: the clone is not synced between the machines, so nothing breaks when the two paths differ, and a local layer was rejected as an invisible second source of truth.
-The `ju-TP` entries were replaced in place; that machine re-resolves its seven skills from its own clone on next start, which owes the same check this machine had on 2026-11-08.
+The stowed `opencode.json` names this machine's clone path, `~/.local/share/opencode/skills/{audit,workflow}`, and no other: `ju-TP`, where that directory is absent, is not a machine opencode is used on.
+The user decided on 2026-11-08 to edit the stowed file directly rather than keep one path for both machines with a per-machine override, a local layer being an invisible second source of truth.
 
 ## Where the machine-specific keys live
 
@@ -109,10 +108,13 @@ git clone https://github.com/hebstr/skills.git ~/.local/share/opencode/skills
 ```
 
 The stowed `opencode.json` already names this path under `skills.paths`, so no per-machine configuration step is needed here.
-Check what opencode resolves from the clone, reading the output from a file because this command truncates when piped:
+Check what opencode resolves from the clone.
+This route was used on `ju-TP` on 2026-12-07 and has not been run on this machine; discovery is asynchronous, so repeat the second line until the list fills:
 
 ```bash
-opencode debug skill > /tmp/skills.txt && rg -o '"location": "[^"]*opencode/skills[^"]*"' /tmp/skills.txt
+opencode service start
+opencode api get /api/skill > /tmp/skills.json && jq -r '.data[].path' /tmp/skills.json | rg 'opencode/skills/.*SKILL\.md'
+opencode service stop
 ```
 
 Seven lines are expected, four under `audit` and three under `workflow`.
