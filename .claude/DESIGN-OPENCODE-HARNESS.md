@@ -556,6 +556,7 @@ A host that left the instructions entry alone in its part, or that trimmed the p
   Rejected: `git -C* <verb>*` appended after the four older `ask` rules, which misses `-c` and `--no-pager` and turns `git -C x push origin add` from a deny into a prompt; one pattern per verb (`git*rm*`), which matches `git log --format=%s`.
   Accepted: a read carrying a global option and the verb as a later word prompts (`git -C x log --grep add`), and a doubled space (`git  add .`) still passes.
   Measured with the shell's `case` glob, no permission dry-run existing to run the rules through opencode's own matcher.
+  Owed by the user on `cpd000001`, after a pull: opencode asks before `git -C <dir> add`.
 - **A brief written by `handoff` under opencode is never certified**, accepted by the user on 2026-12-07: `claude-hooks.ts` does not run `write-journal.sh`, so `tail.sh` has no journal to read.
   Not tried in a session on V2: whether opencode sets `CLAUDE_CODE_SESSION_ID`, which a reading of 2026-11-08 had it not set. Were it set, `tail.sh` would report an empty scope for want of a journal, which the skill reads as nothing left to reread.
 - **Reordered spellings of the hardening patterns run unprompted, open.** `git config --global core.hooksPath <dir>`, `git apply --index -R` and `git read-tree -m -u` end on `git*` and `allow`.
