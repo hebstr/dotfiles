@@ -12,7 +12,7 @@
 - project_zotero_agent_access.md: How agents read the Zotero library (skill, local API, no MCP); decided 2026-09-23, don't redo
 - project_quarto_custom_crossref_float.md: hebstr-doc's `anx` crossref type: annex labels, caption keys, the redeclaration trap
 - project_quarto_extensions_need_project_root.md: `_extensions` resolves beside the input or the project root; a symlink works
-- project_qmd_format_hook.md: panache on .qmd/.md: prek gate, excludes, the `smart` and lint-rule toggles, splitter defects
+- project_qmd_format_hook.md: panache on .qmd/.md: prek gate, excludes, the `smart` and lint toggles, splitter defects, tab loss
 - project_shellharden_dotfiles_normalized.md: shellharden: breaks `for x in $list` anywhere; dotfiles `$VAR` style stays
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
 - project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
