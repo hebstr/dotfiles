@@ -578,7 +578,8 @@ The refusal also rests on `additionalContext` surviving a `deny`, measured on 20
 
 - The askpass guard reads command position as the other triggers do, so a quoted alternation such as `'a|sudo-askpass'` is refused every time, and a run behind `env`, `xargs`, `command`, `exec` or `source` is not seen.
 - A session marker that cannot be written refuses every install command, as it already does the native `Read` of a PDF.
-- The first command of the quoted code of a `showboat exec` is not in command position, so `showboat exec n.md bash "uv tool install x"` is neither refused nor given `install.md`, on the traced route `install.md` itself asks for (replayed on 2026-12-07). A later command of that code, after `&&` or `;`, is seen.
+- The quoted code of a `showboat exec` counts as command position, for every trigger and for the askpass guard, that being the traced route `install.md` asks for. Unquoted code, and a document path holding a space, are not seen.
+- `stow`, `ln -s`, `sys-update` and `showboat` also end on a quote or a shell operator, so a quoted search pattern ending on `|stow` is refused once. The office and browser names still end on whitespace or end of line alone, because a quoted pattern such as `"libreoffice|firefox"` must stay silent, which the case "does not take a file or a search pattern naming a tool for the command" holds.
 
 **Open.**
 

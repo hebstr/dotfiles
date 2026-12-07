@@ -446,6 +446,43 @@ field() {
   [[ $(field additionalContext) != *BODY-install* ]]
 }
 
+@test "reads the code of a showboat exec as a command" {
+  # shellcheck disable=SC2016
+  for c in 'showboat exec n.md bash "uv tool install x"' "showboat exec n.md sh 'stow claude'" \
+    'showboat --workdir /tmp exec n.md bash "sudo -A apt-get update"' 'cd x && showboat exec "$f" bash "ln -s a b"'; do
+    rm -f "$RUNTIME"/claude-code-rules-*
+    run_hook "$(bash_call "$c")"
+    [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* ]] || {
+      echo "missed: $c"
+      return 1
+    }
+  done
+  run_hook "$(bash_call 'showboat exec n.md bash "sudo-askpass"')"
+  [[ $(field permissionDecisionReason) == *'sudo -A -v'* ]]
+}
+
+@test "takes a trigger word closed by a quote or a shell operator" {
+  # shellcheck disable=SC2016
+  for c in 'showboat exec n.md bash "sys-update"' "showboat exec n.md bash 'stow'" "sudo -A bash -c 'sys-update'" \
+    'x=$(sys-update)' 'sys-update; echo done' 'sys-update&& echo done' 'sys-update|tail' 'sys-update>log'; do
+    rm -f "$RUNTIME"/claude-code-rules-*
+    run_hook "$(bash_call "$c")"
+    [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* ]] || {
+      echo "missed: $c"
+      return 1
+    }
+  done
+  rm -f "$RUNTIME"/claude-code-rules-*
+  run_hook "$(bash_call 'showboat; ls')"
+  [[ $(field additionalContext) == *BODY-showboat* ]]
+}
+
+@test "does not take a showboat note naming an install for one" {
+  run_hook "$(bash_call 'showboat note n.md "stow the package, then uv tool install x"')"
+  [ -z "$(field permissionDecision)" ]
+  [[ $(field additionalContext) == *BODY-showboat* ]]
+}
+
 @test "denies a direct run of sudo-askpass, every time" {
   # shellcheck disable=SC2016,SC2088
   for c in 'sudo-askpass' '~/.local/bin/sudo-askpass' '"$HOME/.local/bin/sudo-askpass"' \

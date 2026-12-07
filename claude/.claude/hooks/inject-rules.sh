@@ -203,17 +203,18 @@ Agent | Task)
   want agents
   ;;
 Bash)
-  seg_start='(^|[;&|('$'\n'']|&&|\|\||\$\()[[:space:]]*(sudo[[:space:]]+(-A[[:space:]]+(bash[[:space:]]+-c[[:space:]]+["'\''][[:space:]]*)?)?|timeout[[:space:]]+[^[:space:]]+[[:space:]]+)*'
+  seg_start='(^|[;&|('$'\n'']|&&|\|\||\$\()[[:space:]]*(sudo[[:space:]]+(-A[[:space:]]+(bash[[:space:]]+-c[[:space:]]+["'\''][[:space:]]*)?)?|timeout[[:space:]]+[^[:space:]]+[[:space:]]+|showboat[[:space:]]+(--workdir[[:space:]]+[^[:space:]]+[[:space:]]+)?exec[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+["'\''][[:space:]]*)*'
+  word_end='([[:space:];&|<>)"'\'']|$)'
   install_cmd='(apt|apt-get|systemctl)[[:space:]]'
-  install_cmd+='|stow([[:space:]]|$)'
+  install_cmd+="|stow$word_end"
   install_cmd+='|claude[[:space:]]+plugin[[:space:]]+install'
   install_cmd+='|(uv[[:space:]]+)?pip3?[[:space:]]+install'
   install_cmd+='|uv[[:space:]]+(tool|python)[[:space:]]+(install|upgrade)'
   install_cmd+='|cargo[[:space:]]+install'
   install_cmd+='|npm[[:space:]]+(install|i)[[:space:]]+(-g|--global)'
   install_cmd+='|snap[[:space:]]+(install|refresh)'
-  install_cmd+='|ln([[:space:]]+-[^[:space:]]+)*[[:space:]]+(-[a-zA-Z]*s[a-zA-Z]*|--symbolic)([[:space:]]|$)'
-  install_cmd+='|sys-update([[:space:]]|$)'
+  install_cmd+='|ln([[:space:]]+-[^[:space:]]+)*[[:space:]]+(-[a-zA-Z]*s[a-zA-Z]*|--symbolic)'"$word_end"
+  install_cmd+="|sys-update$word_end"
   askpass_run='((bash|sh)[[:space:]]+)?["'\'']?([^[:space:];&|]*/)?(sudo-askpass|\$\{?SUDO_ASKPASS\}?)["'\'']?([[:space:];&|<>)]|$)'
   [[ $cmd =~ ${seg_start}${askpass_run} ]] &&
     decide deny "Running sudo-askpass prints the password into the conversation and the transcript: test the dialog with sudo -A -v instead."
@@ -226,7 +227,7 @@ Bash)
     fi
   fi
   [[ $cmd =~ ${seg_start}(/snap/bin/)?(chromium|chromium-browser|firefox)([[:space:]]|$) ]] && want chromium
-  [[ $cmd =~ ${seg_start}showboat([[:space:]]|$) ]] && want showboat
+  [[ $cmd =~ ${seg_start}showboat${word_end} ]] && want showboat
   ;;
 esac
 
