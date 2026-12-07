@@ -27,7 +27,7 @@ Packages follow stow conventions: each top-level dir maps its tree relative to `
 sudo apt install -y stow
 git clone https://github.com/hebstr/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-stow -R --no-folding --ignore='\.ruff_cache' -t ~ air bash bin bash-cpd firefox gh git handy obsidian opencode panache positron positron-cpd prek R Rstudio ruff ssh streamlink-twitch-gui syncthing zotero
+stow -R --no-folding --ignore='\.ruff_cache' -t ~ air bash bin firefox gh git handy obsidian opencode panache positron prek R Rstudio ruff ssh streamlink-twitch-gui syncthing zotero
 mkdir -p ~/.claude/skills
 stow -R --ignore='\.ruff_cache' -t ~ claude
 stow -R -t ~ agents css
@@ -128,7 +128,7 @@ The second command links the skills of the enabled Claude Code plugins where ope
 `sys-update claude-plugins` reruns it after the updates it makes; a plugin changed any other way (Claude Code's own auto-update, `/plugin enable`, `disable` or `update`) needs a manual `opencode-skills-sync`, or opencode serves the old set until the next `sys-update`.
 To exercise the bench, run `llama-session` in one terminal and `opencode` in another.
 `_meta/notes/opencode-harness-setup.md` holds the full procedure and the checks that `showboat verify` replays.
-The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes/opencode-cpd-setup.md`: a shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user, and the harness without the Claude Code plugins; of the `bin` scripts above, only `llama-update` runs there, as root with its paths redirected to `/opt/llama`.
+The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes/opencode-cpd-setup.md`: a shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user, and the harness without the Claude Code plugins; `llama-update` is not run there, `cpd000001` keeping its own llama.cpp build (`.claude/DESIGN-CPD.md`).
 
 ## Git content filter and diff driver
 
