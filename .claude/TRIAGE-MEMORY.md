@@ -390,6 +390,7 @@ All four sites moved together: `index_line_cap` in `inject-rules.sh`, the `--ind
 A fifth site was looked for and there is none (`rg -n '\b160\b'` over `rules/memory.md`, `CLAUDE.md`, the hooks, `prek.toml`, `instructions-budget` and `_meta/tests/` returns nothing).
 The 47 cases of `inject-rules.bats` pass and `instructions-budget --budget 12288 --index-lines 170` exits 0 at 161 lines.
 A re-set stays the user's to authorise, never a session's own call, as the 2026-10-23 entry records.
+Kept at 170 by the user on 2026-12-07, on a corrected ground: the margin is against the cut of the loaded index at 200 lines, the compaction nudge being out of reach since memory is written at the resolved path (`reference_claude_code_best_practices`, "The auto-memory directory").
 
 The sweep of the entries no triage pass has read is still owed, and this pass adds a reason to run it: the fold is the standing answer to this trigger and the family refusal now blocks it for every new `feedback_review_severity_*` note, which is the shape the store keeps receiving.
 
