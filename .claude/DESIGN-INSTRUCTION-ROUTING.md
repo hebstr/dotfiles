@@ -580,7 +580,7 @@ It stays after a `#` that opens the line or follows a blank, `;`, `&`, `|` or `(
 The askpass guard also skips the single-dash options of `bash` and `sh`, except one holding `n`, a syntax check running nothing.
 Its path excludes `=`, so that `SUDO_ASKPASS=<path> sudo -A -v`, the test `_meta/notes/sudo-askpass-setup.md` prescribes, passes.
 The assignment and keyword prefixes include `VAR=`, `time` and `then`, which "Walkthrough of `inject-rules.sh` (2026-09-26)" kept out for matching nothing: a missed prefix now lets an install run before `install.md` is read.
-`rules/install.md` requires `GGSQL_SKIP_GENERATE=1` for `cargo install ggsql-cli`, one transcript command carries it as a prefix, and `do` has a documented use in `_meta/notes/wsl-init-tuto.md`; `then` and `time` have none and come with the keyword list.
+`rules/install.md` requires `GGSQL_SKIP_GENERATE=1` for `cargo install ggsql-cli`, and `do` has a documented use in `_meta/notes/wsl-init-tuto.md`; `then` and `time` have none and come with the keyword list.
 
 **Residuals of the hook as built.**
 
@@ -588,6 +588,7 @@ The assignment and keyword prefixes include `VAR=`, `time` and `then`, which "Wa
 - A run of the helper behind `env`, `xargs`, `command`, `exec` or `source`, inside backticks, behind a `timeout` carrying an option, or through `bash -o <name>`, is not seen.
   Backticks stay out because the closing one would have to end the name, which refuses every quoted text that opens a segment on it.
 - A run of the helper through `bash --posix`, `bash --` or `/bin/bash` is not seen either.
+- `sys-update` run by a quoted path (`"$HOME/.local/bin/sys-update"`) or through `bash` is not seen.
 - A trigger behind an assignment whose unquoted value holds a parenthesis (`T=$(mktemp -d) stow x`) is not seen: the value excludes `(` so that `x=$(dirname stow)` stays silent. Nor is one behind a value that is only partly quoted (`PATH="$HOME/bin":$PATH stow x`).
 - A `#` inside quotes that follows a blank, `;`, `&`, `|` or `(` keeps the backslash-newline of its line: the continued line counts as command position (at worst a refusal), but a trigger split across that break is not seen.
 - A comment opened right after `)` and ending in a backslash (`(true)# note \`) swallows the command on the next line, which bash still runs.
