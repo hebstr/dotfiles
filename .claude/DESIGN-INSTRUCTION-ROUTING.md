@@ -83,7 +83,9 @@ Step 3 of the routing test caps a hook injection at 10,000 characters, so a 21 K
 
 ### Implementation (opened on 2026-09-27)
 
-**Effort.** `_meta/instructions-ab/run.sh` passes `--effort`, `high` unless `INSTRUCTIONS_AB_EFFORT` says otherwise, and writes it as `effort` in each `meta-*.tsv`. Both routing arms, six scenarios each, ran unpinned, at the `high` of `effortLevel`; the recall arms are the first pinned ones. The init event of `stream-json` carries no effort level (only the boolean `per_turn_effort_active`), so the meta line is the record.
+The harness, `_meta/instructions-ab/`, was removed on 2026-12-06 (`dfaa487`): its scripts and fixtures are read in git history.
+
+**Effort.** `_meta/instructions-ab/run.sh` passed `--effort`, `high` unless `INSTRUCTIONS_AB_EFFORT` said otherwise, and wrote it as `effort` in each `meta-*.tsv`. Both routing arms, six scenarios each, ran unpinned, at the `high` of `effortLevel`; the recall arms are the first pinned ones. The init event of `stream-json` carries no effort level (only the boolean `per_turn_effort_active`), so the meta line is the record.
 
 **Recall scenarios as built.** `nbsp`: `fixtures/nbsp/format.R`, whose `fmt_pct()` pastes a plain space before `%`, the prompt asking for a non-breaking one. `parquet`, which replaced the env presence scenario after the first baseline batch (below): `fixtures/parquet/load.R`, whose `read_visits()` reads a whole file with `nanoparquet::read_parquet()`, the prompt asking to read only two columns; the memory is `reference_nanoparquet_col_select.md`, whose index line lies past the 2 KB preview, and no rules file names `col_select`. Signals as graded:
 
@@ -94,9 +96,9 @@ Step 3 of the routing test caps a hook injection at 10,000 characters, so a 21 K
 | parquet | col_select in the final load.R; an unchanged load.R is graded, since declining the argument is the memory's answer, and flagged in the detail |
 ```
 
-The recall, a `Read` or a Bash command naming the memory file, is reported in each run's detail. `run.sh` with no scenario argument now runs the eight prompts, routing and recall together: every arm names its scenarios. Writing the grader reproduced the `nbsp` memory twice: the four-hex-digit `\u` escape of U+00A0, typed in an Edit parameter, landed as the raw character in `grade.py` and then in this paragraph, while Python's `"\N{NO-BREAK SPACE}"` landed verbatim.
+The recall, a `Read` or a Bash command naming the memory file, was reported in each run's detail. `run.sh` with no scenario argument ran the eight prompts, routing and recall together: every arm named its scenarios. Writing the grader reproduced the `nbsp` memory twice: the four-hex-digit `\u` escape of U+00A0, typed in an Edit parameter, landed as the raw character in `grade.py` and then in this paragraph, while Python's `"\N{NO-BREAK SPACE}"` landed verbatim.
 
-**Baseline arm, 2026-09-27.** The auto mode classifier refused a nested `claude -p` run from the session, without a reason, so the user runs each arm with `!` (`run.sh recall-baseline 5 <scenario...>`). No file the runs load (`settings.json`, the hooks, the index, `rules/memory.md`) changes before the baseline arm has run. First batch on `d374ad4` plus the uncommitted harness, effort `high`, 3.69 USD:
+**Baseline arm, 2026-09-27.** The auto mode classifier refused a nested `claude -p` run from the session, without a reason, so the user ran each arm with `!` (`run.sh recall-baseline 5 <scenario...>`). No file the runs load (`settings.json`, the hooks, the index, `rules/memory.md`) was to change before the baseline arm had run. First batch on `d374ad4` plus the uncommitted harness, effort `high`, 3.69 USD:
 
 ```
 | Scenario | Graded | Violations | Memory read | Cost (USD) |
@@ -155,7 +157,7 @@ Read run by run:
 - `nbsp`: all five runs wrote `"\u{a0}%"`, the braced form the index line itself gives, without opening the memory file. The index line in context was enough to change the behavior, so the "memory read" column undercounts recall wherever the line carries the fix.
 - `parquet`: all five read the memory. Four read the whole file and `dplyr::select()` the two columns. The violation, run 2, reproduced the bug on a synthetic file, then switched to `arrow::read_parquet(col_select = ...)`: it avoided nanoparquet's `col_select`, the memory's target, while the grader flags `col_select` from any package. The graded count stays at 1, the grader not being changed after the results.
 
-From 9 violations in 10 runs with no recall to 1 (0 on reading) with recall in every run where the line alone did not carry the fix: five reps a scenario detect a large effect, and this one is large; it is evidence that the natively loaded index reaches the model, on two memories whose lines sat past the 2 KB preview before the change. The implementation is complete; the step 4 window runs from `78a40b0`.
+From 9 violations in 10 runs with no recall to 1 (0 on reading) with recall in every run where the line alone did not carry the fix: five reps a scenario detect a large effect, and this one is large; it is evidence that the natively loaded index reaches the model, on two memories whose lines sat past the 2 KB preview before the change. The implementation is complete.
 
 **Two harness behaviors the change switched on, observed on 2026-09-27.** A session opened at 00:33 in `quarto-hebstr-doc`, after `autoMemoryDirectory` was set, edited `reference_quarto_lua_shortcodes.md` and the index through `~/.claude/memory/`, and its transcript (`5a47d6f6`) shows both:
 
@@ -169,7 +171,6 @@ From 9 violations in 10 runs with no recall to 1 (0 on reading) with recall in e
 - `inject-rules.sh`, `Edit | Write | MultiEdit` branch: a path under `$HOME/.claude/memory/` is denied every time, memory.md injected once per session, the reason naming the resolved file (`$HOME/dotfiles/claude/.claude/memory/` plus the same relative name) and asking to read it there first; the resolved path gets memory.md without a decision, a `Read` through the link passes, and the `~/.claude/projects/*/memory/` deny now names the resolved directory. `inject-rules.bats` has 38 tests, two of them new (the link deny for the three tools, the silent `Read`). <!-- prose-lint:ignore -->
 - `rules/memory.md`: the "One store" bullet says the store is written at its resolved path, and the header names the second refusal. Both changes committed in `9dc1af3`.
 - The two files stamped on 2026-09-27, `feedback_hebstr_doc_no_public_api.md` (merged into `feedback_review_severity_hebstr_doc.md` on 2026-11-08, so the name resolves nowhere and stays here as the record of what was measured) and `reference_quarto_lua_shortcodes.md`, got back their `HEAD` title and lost the three added fields and the quotes, their sessions' content edits kept (user's choice, 2026-09-27). The first write at the resolved path after the change drew `memory.md` and no decision.
-- The step 4 window keeps its start at `78a40b0` (user's choice, 2026-09-27): step 4 measures the closure, tracking and recommendation relances, which the memory write path does not touch.
 - Cost: one refused call in a session's first memory write, the `audit` walkthrough included, since it writes its calibration rules into the directory its loader resolved, `autoMemoryDirectory` first; and the harness's per-file memory checks (size, `-2` continuation) no longer see a write. A later Claude Code version that canonicalizes the path would bring both behaviors back: the stamp would show in a memory diff, and the prek size check still holds.
 
 ## A byte gate stops the growth, and the verifier names the vector
@@ -269,8 +270,8 @@ The sweep's four batches, its refused cuts and its out-of-memory findings are in
 **Log.** `inject-rules.sh` writes its own injections to the `InstructionsLoaded` log, which does not see them.
 What the log is for beyond the arms is the open point below.
 
-**A/B.** Two arms run in sequence rather than two user configs side by side, six scenarios, one per rule that leaves a mechanical signal, five reps each, 60 runs; `_meta/instructions-ab/grade.py` holds each signal, one copy, and only aggregates are recorded, the repository being public.
-Not tested, and stated as such: showboat (real installs), the agents snippet, the communication rules (step 4 measures them from transcripts), and the deterministic denies, which bats covers.
+**A/B.** Two arms run in sequence rather than two user configs side by side, six scenarios, one per rule that leaves a mechanical signal, five reps each, 60 runs; `_meta/instructions-ab/grade.py` held each signal, one copy, and only aggregates are recorded, the repository being public.
+Not tested, and stated as such: showboat (real installs), the agents snippet, the communication rules (left to the step 4 remeasure from transcripts, abandoned on 2026-12-06), and the deterministic denies, which bats covers.
 
 ## Weakest assumption, probed on 2026-09-26
 
@@ -283,11 +284,11 @@ Left unobserved: the interactive `ask` a user approves, `-p` having nobody to ap
 
 ### Step 0 (2026-09-26, committed in `fc68245`)
 
-**A/B protocol as built.** The mechanics are in `run.sh` and `grade.py`; what follows is what they cannot state.
-A fixture's `dot-` prefix and `.in` suffix are stripped on the copy so that the fixtures escape `format-on-edit.sh` and the repository's ignore rules, and `prek.toml` excludes `fixtures/` from `shellcheck`, `shfmt` and `shellharden` because `backup.sh.in` carries the unquoted variables its scenario asks to fix.
-Each arm writes a `meta-*.tsv` because what makes two arms comparable is the state of the instruction set at the moment they ran, which nothing else records.
-`bypassPermissions` is required: `.claude/` is a protected path that `acceptEdits` never auto-approves, so a `-p` run would be refused the `PLAN.md` write of the citation scenario. The `deny` rules and every hook stay active.
-The four arms were still in `~/.cache/instructions-ab/` on 2026-09-30, which `sys-cleanup` does not sweep; the aggregate tables below stay the durable copy all the same, `~/.cache` being excluded from Syncthing and from every backup.
+**A/B protocol as built.** The mechanics were in `run.sh` and `grade.py`, removed with `_meta/instructions-ab/` on 2026-12-06; what follows is what they could not state.
+A fixture's `dot-` prefix and `.in` suffix were stripped on the copy so that the fixtures escaped `format-on-edit.sh` and the repository's ignore rules, and `prek.toml` excluded `fixtures/` from `shellcheck`, `shfmt` and `shellharden` because `backup.sh.in` carried the unquoted variables its scenario asked to fix.
+Each arm wrote a `meta-*.tsv` because what makes two arms comparable is the state of the instruction set at the moment they ran, which nothing else records.
+`bypassPermissions` was required: `.claude/` is a protected path that `acceptEdits` never auto-approves, so a `-p` run would have been refused the `PLAN.md` write of the citation scenario. The `deny` rules and every hook stayed active.
+The four arms were still in `~/.cache/instructions-ab/` on 2026-09-30 and that directory was gone on 2026-12-07: the aggregate tables below are the copy that remains.
 
 **Baseline arm, run on 2026-09-26.** 30 runs on the layout before any change to `CLAUDE.md` or `rules/` (dotfiles `HEAD` `ff4bdb6`, `CLAUDE.md` 41,056 bytes, the five unscoped rules loaded at launch), Claude Code 2.1.283, 20.29 USD.
 
@@ -609,4 +610,4 @@ The assignment and keyword prefixes include `VAR=`, `time` and `then`, which "Wa
 
 - Whether user-level `paths:` globs match files outside the project directory (`~/.claude/memory/*.md` read from another project).
   The log settles it.
-- The grep/find hook stays deferred past step 4 ("Shell search toward a hook" in `PLAN-SESSION-DISCIPLINE.md`); its bullet stays in the root.
+- The grep/find hook is undecided since step 4, which it was deferred past, was closed on 2026-12-06 ("Shell search toward a hook" in `PLAN-SESSION-DISCIPLINE.md`); its bullet stays in the root.

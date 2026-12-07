@@ -194,7 +194,7 @@ They are **not comparable to the measured baseline** of 2026-09-22 in `PLAN-SESS
 | with more than one / more than two                             | 28 % / 20 %  |
 ```
 
-The locution figure is the prevalence of the pattern under a reduced copy of the hook's own regex, replayed on the transcripts that regex was fitted on, so it does not answer step 4 of the plan: the recall of `closure-check.sh` needs a ground truth built independently of it.
+The locution figure is the prevalence of the pattern under a reduced copy of the hook's own regex, replayed on the transcripts that regex was fitted on, so it does not measure the recall of `closure-check.sh`, which needs a ground truth built independently of it.
 "Followed by" is not "caused by" in the 60 %; the two defects of 2026-11-08 are what give that figure its mechanism.
 
 ## Open
@@ -203,10 +203,9 @@ The locution figure is the prevalence of the pattern under a reduced copy of the
   The cause, found at 21:04 the same day: `~/.claude/skills/` is a real directory carrying one symlink per skill, as `rules/install.md` prescribes for the `claude` package, and `stow claude` had not been rerun after the skill directory was created, so the path the harness scans held no `handoff` at all and the next session's skill list missed it too.
   `stow -n -v claude` named that single link and nothing else; it was created at 21:06, and the `Skill` listing gained the skill inside that same session, with no restart, so a skill is invocable as soon as its link exists.
   The procedure of 2026-11-08 was then run by hand, in its own order, and reported an empty scope, so the first end-to-end test of the routing still belongs to a session that did not build the chain.
-  What step 4 inherits is narrower than "a session cannot measure a mechanism it has just created": a new skill directory needs its `stow` pass before any session sees it.
-- **The recall of `closure-check.sh`** stays owed to step 4 of `PLAN-SESSION-DISCIPLINE.md`, and the deliberate freeze it now demands.
-  Reducing the hook to a router changes its injected text, not its trigger, so the measurement is unaffected.
-- **Whether section 0.2 concludes at the right moment** is the weakest assumption and is untested: it can only be judged at the step 4 remeasure, which must account for this change as it accounts for the two corrections of `DESIGN-CADRER.md`.
+  What it teaches is narrower than "a session cannot measure a mechanism it has just created": a new skill directory needs its `stow` pass before any session sees it.
+- **The recall of `closure-check.sh`** stays unmeasured: step 4 of `PLAN-SESSION-DISCIPLINE.md`, which owed it, was closed on 2026-12-06.
+- **Whether section 0.2 concludes at the right moment** is the weakest assumption and is untested: the step 4 remeasure that was to judge it was abandoned.
 - **A brief written outside the skill** reached the content contract through nothing, the contract living in the skill, and the condition this was acceptable under was already false: the `CLAUDE.md` bullet on prompts made the session a second writer, unasked at a context limit.
   Closed 2026-11-08 by the audit, with the user's ruling on the scope: that bullet now names the skill as the only writer and sends the model to invoke it at a session boundary as at closure.
   The always-loaded budget bounded the wording, the file sitting at 12250 bytes of 12288 before the change and at 12284 after, so the next addition to `CLAUDE.md` names what it displaces.
@@ -241,7 +240,7 @@ A parent-directory discriminator was considered, to tell "this session wrote not
 What remains is a residual the skill now states rather than a guard: `write-journal.sh` exits 0 when `jq` is absent, swallows a failed append under `|| true`, and reaches only its registered tools, so an absent journal never proves nothing was written.
 The strict form would be a positive marker, the hook touching the journal at session start, which changes `write-journal.sh` and is left to the user.
 
-Not folded into `writes.sh` as a flag: the rule is not the gate's (section 1 declines `commit-stale.sh` and its `excluded()`), it has one caller, and `writes.sh` sits in the frozen path list of the step 4 preflight.
+Not folded into `writes.sh` as a flag: the rule is not the gate's (section 1 declines `commit-stale.sh` and its `excluded()`), it has one caller, and `writes.sh` then sat in the frozen path list of the step 4 preflight.
 
 **What the suite found, and the script now holds.** Tab is an IFS whitespace character, so a journal line opening on a tab collapses to a single field: `IFS=$'\t' read -r ts path` yields the path in `ts` and an empty `path`, and the block's `[ -n "$p" ]` guard dropped it in silence.
 The loop therefore counts an empty path as malformed rather than skipping it, and a malformed line prints the valid paths with a count on stderr instead of hiding them.

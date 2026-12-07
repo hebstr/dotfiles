@@ -21,7 +21,7 @@ opencode has no equivalent of the `paths:` frontmatter of Claude Code rules, and
 
 ## Plugin skills are exposed through a link farm that a script regenerates
 
-A new `bin/.local/bin/opencode-skills-sync` maintains one symlink per enabled plugin skill in a dedicated directory outside the dotfiles, which `opencode.json` declares under `skills.paths`, and `_meta/tests/opencode-skills-sync.bats` pins its behaviour.
+A new `bin/.local/bin/opencode-skills-sync` maintains one symlink per enabled plugin skill in a dedicated directory outside the dotfiles, which `opencode.json` declared under `skills.paths` until 2026-11-08, nothing reading it since (see "Open points"), and `_meta/tests/opencode-skills-sync.bats` pins its behaviour.
 
 Referent: `agent-skills-update` and its suite, which already maintain skill links from an installer's state.
 
@@ -38,7 +38,7 @@ Rejected:
 ## The seven skills of `hebstr/skills` leave the farm for the clone, 2026-11-08
 
 Decided 2026-11-08 through `/design`, approved by the user the same day, to serve them on `cpd` where Claude Code "will never be installed" and the farm directory is created empty.
-The farm stays for everything the Claude Code cache sources; only the user's own seven move.
+The decision kept the farm for everything the Claude Code cache sources, only the user's own seven moving; the farm's own entry left the file the same day.
 
 `opencode.json` gains two `skills.paths` entries, initially `~/Documents/packages/skills/audit` and `~/Documents/packages/skills/workflow`, placed after the farm entry, and `cpd` gains a clone of `hebstr/skills` at that same path, pulled by hand with `git pull --ff-only`.
 `opencode-skills-sync` is not touched: no clone source mode, no sibling script.
@@ -58,7 +58,7 @@ Measured 2026-11-08 on `ju-TP`, opencode 1.19.5, `OPENCODE_CONFIG` on a scratch 
 - the farm and the two clone paths declared together, clone last, give 66 skills, the same count as the farm alone, each of the seven resolving exactly once and from the clone. The later path wins the collision, silently;
 - the ids stay flat (`walkthrough`, `sweep`, `write`), as they already are through the farm, so no `audit:` namespacing is lost or gained.
 
-Weakest assumption, tested: the later `skills.paths` entry wins, so the clone shadows the farm. If a future version reversed that precedence, `ju-TP` would fall back to the farm copy, which was the behaviour of 2026-11-08, and `cpd` would be unaffected, its farm being empty.
+Weakest assumption, tested: the later `skills.paths` entry wins, so the clone shadows the farm. If a future version reversed that precedence, `ju-TP` would fall back to the farm copy, which was the behaviour of 2026-11-08, and `cpd` would be unaffected, its farm being empty. Moot while the farm is undeclared: it binds again the day the farm entry returns to `skills.paths`.
 
 What it trades away: the farm's coupling to `enabledPlugins`, so disabling the `audit` plugin in Claude Code no longer hides those skills from opencode, and on `ju-TP`, as decided on 2026-11-08 and before its path left the file, opencode served the working clone, which can hold prose the plugin cache does not have yet. Both are accepted on a solo setup where the same person owns both harnesses, and the second lands on the bench alone: the user stated on 2026-11-08 that the real use of opencode is on `cpd`, `ju-TP` keeping the install to write and measure the harness.
 
@@ -80,6 +80,7 @@ A standing coupling the change leaves behind: the `showboat verify` check of `_m
 ## What the model sees is filtered by `permission.skill`
 
 Every visible skill's description sits in the `skill` tool's own description, so the listing is paid on every request; opencode removes a skill set to `deny` from it.
+Since the V2 conversion of 2026-11-11 these rules are the `permissions` entries whose `action` is `skill` (see "The configuration converts to the native V2 shape, 2026-11-11").
 
 - `deny`: the claude.ai skills under `~/.claude/skills/synced/` that call `mcp__` tools opencode has no equivalent for, or that make no sense here.
   Decided 2026-09-21: the MCP servers stay out, their tool definitions would cost more than they return on a 9B.
@@ -137,7 +138,7 @@ Why the guard protects two roots rather than one: every file under `~/.claude` t
 `opencode/.config/opencode/plugins/claude-hooks.ts`, stowed the same day, pinned by `_meta/tests/claude-hooks-plugin.bats`, which drives the plugin through `node` against stub hook scripts under a fake `HOME`.
 Since the port of 2026-11-11 the suite's driver stands in for the V2 host: it collects what `setup()` registers through a recording context, then fires one hook against an event shaped like the host's.
 
-- It covers the `edit` and `write` tools, the only ones opencode gives a non-GPT model: `apply_patch` replaces them for `gpt-*` ids alone (`registry.ts`, v1.18.31).
+- It covers the `edit` and `write` tools. Under V1 they were the only ones a non-GPT model got, `apply_patch` replacing them for `gpt-*` ids alone (`registry.ts`, v1.18.31); V2 registers `patch` for every agent, and it runs no hook (see "What V2 changes in the plugin's three contracts, measured 2026-11-11").
 - Unlike Claude Code, where a PostToolUse hook's output never reaches the model on exit 0, `format-on-edit.sh`'s report (a `jarl` or `shellcheck` finding) is appended to the tool output, so the model sees what the gate found on the file it just wrote.
 - opencode's built-in formatters are off unless `formatter` is set (`if (!cfg.formatter)` in `format/index.ts`, the log reads "all formatters are disabled"), so nothing formats a file twice.
 - No gate exists for TypeScript on this machine: no rule file, and `node` strips types without checking them.
@@ -441,7 +442,7 @@ This corrects "What V2 changes in the plugin's three contracts, measured 2026-11
 Kept by the user's ruling on the walkthrough, against the reviewer and against the intra-family L1, which both argued for deleting the branch with its two tests; the cross-provider L2 argued for keeping it and correcting this note instead.
 What the argument for keeping has to concede: the branch guesses that a future host would key an entry on an absolute filesystem path, where the host's own convention namespaces every key it has (`core/`, `api/`), so a per-file key would most likely be namespaced too and miss anyway.
 The two tests of the metadata route pin a contract of `stripGlobalProfile` rather than one of the host, and `_system_by_metadata` builds an entry shape 2.2.7 does not produce.
-Reopen on a host version whose keys are paths, or drop the branch at step 5 when the configuration is converted and the tool surface is re-measured.
+Reopen on a host version whose keys are paths, or drop the branch at step 5 when the configuration is converted and the tool surface is re-measured; the conversion of 2026-11-11 left the branch in place.
 
 One hazard travels with the branch: its removal is `text.replace(entry.text, "")`, so loosening the key test to `core/instructions` would delete the whole aggregate, taking `AGENTS.md` and the project's own `.claude/CLAUDE.md` with the profile.
 That is a reason not to loosen it rather than a defect today.

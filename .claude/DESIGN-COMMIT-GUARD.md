@@ -2,7 +2,7 @@
 
 The commit guard: the write journal, the stamp and its content snapshot, the `Stop` gate, the `PreToolUse` guard on `Bash`, and the `commit` skill with its verifier and its scripts.
 Split out of `PLAN-SESSION-DISCIPLINE.md` on 2026-10-15, where it was « Implémentation du noyau (étape 3, sous-étapes 1 à 4) ».
-That plan keeps what opened the chantier and is not this mechanism: the baseline count, "Framing of step 3", the steps, and the step 4 remeasure whose window start the decisions below kept moving.
+That plan keeps what opened the chantier and is not this mechanism: the baseline count, "Framing of step 3", the steps, and the step 4 remeasure, abandoned on 2026-12-06, whose window start the decisions below kept moving.
 
 The artefacts: `claude/.claude/hooks/write-journal.sh`, `commit-gate.sh`, `commit-stale.sh`, `git-write-guard.sh` and `git-write-guard.jq`; `claude/.claude/skills/commit/` with `agents/verifier.md`, `scripts/writes.sh` and `scripts/transcripts.sh`; their suites in `_meta/tests/`; and the mirrors in `claude/.claude/settings.json`, `opencode.json` and `opencode/.config/opencode/AGENTS.md`.
 Current behaviour is in those files and their suites.
@@ -24,7 +24,7 @@ The content, the parameters and the mechanics of the stamp are in `verifier.md`,
   Rereading the whole tracking is ruled out (434 KB for the dotfiles' `.claude/` alone, measured on 2026-09-23), hence the extraction of the live passages.
   Trade: closing follows the cadence of the `/commit` passes, not that of the readings.
   Superseded on 2026-09-30 by the section "Section 5 of the verifier runs once a day per repository, not once per pass": closing now follows the daily cadence, one pass per repository per day, and a pass abandoned after step 0.1.1 has spent the day's sweep.
-  Framing assumptions, unchanged ("Framing assumptions" of `PLAN-SESSION-DISCIPLINE.md`): the absence of evidence closes nothing and is never flagged; an announcement is dated by the date written in its passage, the files of `.claude/` having no git history; each repository closes its own `.claude/` at its own `/commit`.
+  Framing assumptions, unchanged ("Framing assumptions" of `PLAN-SESSION-DISCIPLINE.md`): the absence of evidence closes nothing and is never flagged; an announcement is dated by the date written in its passage, a choice framed while the files of `.claude/` had no git history; each repository closes its own `.claude/` at its own `/commit`.
 - **Limits of section 5, which still bind.** The retention (`cleanupPeriodDays` at 7) bounds the evidence to a week, so the absence of an invocation is worth nothing.
   An announcement in prose with no `/audit:` command escapes the `rg`: the `sys-cleanup` case of `PLAN-ORPHANS.md` carried both limits at once and would not have been flagged.
   The memory stays outside the section's scope.
@@ -121,7 +121,7 @@ Committed in `f459966`, which was the step 4 window start at the time.
 Against the pass the bullet "The seal keyed on the raw path string" of "Open points" records for the previous regime, also `SWEEP=no`: 533 s, 166 808 tokens and 46 calls. About an eightfold drop in wall clock and a 2.5-fold one in tokens.
 What that comparison does not establish: it is one pass against one pass, on different `WRITES` (six paths here against four tracking files there), and a pass that finds nothing makes fewer calls than one that finds six, so part of the gap is the finding count rather than the model. The flatness of cost against change size is the one thing already established (the cadence section's table), so the size difference is not what moved it.
 
-**Open.** Whether the daily cadence saves anything in a repository that sees one pass a day stays unmeasured, as the cadence section left it. The pin's own effect on verifier quality is unmeasured by construction, no ground truth existing; what step 4 will see is a window whose every pass ran on `sonnet`, against a baseline that predates the verifier.
+**Open.** Whether the daily cadence saves anything in a repository that sees one pass a day stays unmeasured, as the cadence section left it. The pin's own effect on verifier quality is unmeasured by construction, no ground truth existing.
 
 ## Gate
 
@@ -338,7 +338,7 @@ Measured on 500 paths in the scratchpad: 6.1 s before, 2.6 s after, the level of
 `--only` therefore counts every path it is given, an ignored one included: a caller passes `git status` paths.
 - Finding 3, noted: the digest `o` of a directory ignores what is inside, so a nested repository (`?? nested/`) or a submodule (` M sub`) changed after the seal passes; the `ctime` fallback had the same blind spot.
 No `.gitmodules` under `~/dotfiles` or `~/Documents` (depth 5) and no nested repository in the dotfiles, measured the same day; reopen on a real case.
-A real case exists since 2026-09-30: `~/dotfiles/.claude` is a repository of its own, no remote, versioned locally (`project_claude_dir_local_only_repo`, `DESIGN-CLAUDE-REPO.md`). It does not realize the blind spot from the parent root, where the nested repository never appears in the `git status` listing the digest reads, the parent's `.gitignore` keeping `/.claude/`. It can realize it from inside: a commit whose root is `.claude` reads that repository's own `git status`, where a new untracked directory of notes appears as `dir/` and digests as `o`.
+A real case appeared on 2026-09-30, a `.claude/` that is a repository of its own, no remote, versioned locally: `~/dotfiles` left that form on 2026-11-07, other projects keep it (`project_claude_dir_local_only_repo`, `DESIGN-CLAUDE-REPO.md`). It does not realize the blind spot from the parent root, where the nested repository never appears in the `git status` listing the digest reads, the parent's `.gitignore` keeping `/.claude/`. It can realize it from inside: a commit whose root is `.claude` reads that repository's own `git status`, where a new untracked directory of notes appears as `dir/` and digests as `o`.
 - Finding 4, noted, a candidate case for the weakest assumption of the decision "the stale check compares content, on the paths the commit takes": in a repository with a content-changing clean filter (`html-id` in `eds-prise` and `md-nesrine`, on `output/**/*.html`), prek may restore the cleaned bytes of an unstaged file rather than the originals, which would refuse the next commit of a sequence, the conservative side.
 Not measured: the toy repository needs a `git add` and a commit, which the guard refuses; a `prek run` there with a staged file and an unstaged filtered one, run by the user, would settle it.
 - Findings 5 to 7, accepted: the test gaps.
@@ -648,9 +648,9 @@ The command is now `root=$(git rev-parse --show-toplevel) && bash ~/.claude/hook
 The session's primary working directory was rejected as the root because it follows `cd` too.
 - `commit-stale.bats` gains "treats an unreadable stamp as absent and exits non-zero" (10 cases).
 The unreadable and malformed stamps share one `failed=1` line today, so the case adds no code coverage; it pins the exit that 0.1.4 keeps the stamp on, and fails on its own against a copy whose stamp guard tests `-r` instead of `-e`, which the malformed-stamp case lets through.
-- Noted, for the step 4 remeasure to look for: a journaled project file written after the stamp and then restored to its committed content still counts, since the journal loop keeps a path on `ts > stamp` alone, so the gate blocks on a file with no diff.
+- Noted: a journaled project file written after the stamp and then restored to its committed content still counts, since the journal loop keeps a path on `ts > stamp` alone, so the gate blocks on a file with no diff.
 No case measured.
-Filtering journal paths under the git toplevel through `git status` would fix it but give the journal two regimes, other repositories staying covered by the journal alone; decide on it only if the window shows such a block.
+Filtering journal paths under the git toplevel through `git status` would fix it but give the journal two regimes, other repositories staying covered by the journal alone; decide on it only if such a block is observed.
 - Not acted on: the exit status of the filtering branches (ignored, out-of-tree, deleted, renamed paths) is asserted only through `commit-gate.bats`, which discards it.
 None of those branches sets `failed`, and a regression that did would only keep the stamp, reported by 0.1.4's non-zero branch.
 
@@ -660,7 +660,7 @@ None of those branches sets `failed`, and a regression that did would only keep 
 The list side keys the snapshot on `$top/${entry:3}`, whose last component git never resolves, and `digest()` has a symlink branch of its own, so `-m` sealed a tracked symlink under its target's path and left the symlink reported `changed`, which the test "counts a symlink whose target changed since the seal" caught.
 `-ms` keeps that branch reachable. Residual: a path named through a symlinked directory (`~/.claude/hooks/x`) does not align with the journal's `-m` form, and the mismatch over-reports, so it degrades the safe way.
 The gap it closed was that `--restamp` passes its named paths through untouched, so a relative one sealed nothing and the gate reblocked the file the reseal claimed to clear, at exit 0.
-- Noted, for a later remeasure to look for: `--seal <n> --carry` with `n` equal to the value already in the stamp file drops every carried seal in silence, the group's redirection truncating the file the carry then reads.
+- Noted: `--seal <n> --carry` with `n` equal to the value already in the stamp file drops every carried seal in silence, the group's redirection truncating the file the carry then reads.
 Unreachable through the only caller, `writes.sh` minting `date +%s%N` in the same pass. What would wake it: a caller passing a value it did not mint itself, or a stamp at second resolution.
 - Noted: no `printf` of the seal group is tested and the group's status comes from its trailing `if ((carry))`, so a partial write leaves a truncated snapshot at exit 0 and the stamp still moves.
 All four truncation shapes were traced on the read side (missing header, missing row, cut digest, cut path) and each falls back to `changed` or `unsealed`, never to silence, so the direction is the guard.
@@ -789,7 +789,7 @@ The workstation's `en_US.UTF-8` already sorts `a.sh` before `.claude/PLAN.md`, s
 Calibration rule added to `feedback_review_severity_bats_tests.md`.
 
 **Open points, none settled by default.**
-- The `` !` `` injection on top of the scripts, to settle only if the remeasure still shows paraphrases.
+- The `` !` `` injection on top of the scripts, left with no trigger: it was to be settled only if the step 4 remeasure still showed paraphrases, and that remeasure was abandoned on 2026-12-06.
 - Closed on 2026-09-24 (section "Walkthrough of `transcripts.sh`"): the project path encoding of section 5, formerly `${repo//[\/.]/-}` in `transcripts.sh` (ex-`sed 's#[/.]#-#g'`), is now `${repo//[^a-zA-Z0-9]/-}`, the rule read in Claude Code's own code.
 Still not reproduced: names over 200 characters, which Claude Code truncates and suffixes with a hash; no project path comes near that length.
 

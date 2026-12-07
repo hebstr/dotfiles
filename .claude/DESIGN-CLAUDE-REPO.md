@@ -150,6 +150,6 @@ Also open, and now past tense: the archive bundle's filename sits in five tracke
 The weakest assumption, untested before a real closure: that a commit message written at closure carries what the criterion deleted.
 A message reading "update tracking" loses the deletion exactly as today, which is why section 5 of the skill prescribes naming what was cut.
 
-The history exists in exactly one place: `.stignore` excludes `.git` at any depth, so Syncthing replicates the notes and not their history, and no backup covers it either.
+The history of a nested repository exists in exactly one place: `.stignore` excludes `.git` at any depth, so Syncthing replicates the notes and not their history, and no backup covers it either.
 A reinstall or a lost disk therefore keeps the notes and loses their history, and `git clean -xdff` in the parent destroys it outright, which is why `git-write-guard.sh` leaves `git clean` to the user.
 That is the price of the replication the user refused, not an oversight.
