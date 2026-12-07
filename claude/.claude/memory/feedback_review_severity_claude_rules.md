@@ -1,6 +1,6 @@
 ---
 name: Review calibration for .claude/rules/ files
-description: "Auditing path-scoped rule files in .claude/rules/: the recurring false-positive shapes (idioms moved back to CLAUDE.md, local boilerplate deduplicated, rules called ambiguous that the file operationalizes, house conventions as per-file defects, paths: widened to a mechanically gated format, unused binaries or unprescribed flags to document, micro-optimizing corpus-validated snippets), and re-running any transcript a finding cites"
+description: "Auditing path-scoped rule files in .claude/rules/: the recurring false-positive shapes (idioms moved back to CLAUDE.md, local boilerplate deduplicated, rules called ambiguous that the file operationalizes, house conventions as per-file defects, paths: widened to a mechanically gated format, unused binaries or unprescribed flags to document, micro-optimizing corpus-validated snippets, self-referential paths: globs, dated measurements and literal directory names, ju-TP text reaching cpd), and re-running any transcript a finding cites"
 metadata:
   type: feedback
 ---
@@ -38,6 +38,12 @@ When reviewing or auditing `.claude/rules/*.md` files (path-scoped rule files lo
 15. **Asking a rule to document a tool's flag surface beyond the invocation it prescribes.** A rule that says `pdf2md <file> --raw` runs as written whether or not `--raw` is explained, and a flag the rule never prescribes (`--compact`) changes nothing unless measured to. Measure before filing: on one article `--raw` altered only a trailing blank line, and on the 16 articles `--compact` moved volume from 1.02x to 1.01x. Rejected 2026-09-23, confirmed by L2.
 
 16. **Micro-optimizing a snippet validated on a corpus.** Merging two `pdfinfo` calls of about 19 ms each in `pdf.md`'s rule 4 probe saves milliseconds before a model call and forces a re-validation of a snippet whose every line was tuned on 154 files. Efficiency findings on such snippets need a cost that shows up in use. Rejected 2026-09-23.
+
+17. **Calling a self-referential `paths:` glob a rule that never loads.** `agents.md`, `chromium.md`, `claude-files.md`, `install.md`, `memory.md` and `showboat.md` name only themselves on purpose: `inject-rules.sh` strips the frontmatter and injects the body on its own triggers, and a file with no `paths:` would load at every launch (`.claude/DESIGN-INSTRUCTION-ROUTING.md`, "The five files stay in `rules/`, scoped, and one hook injects them"). A trigger list too narrow for the file's content is a different finding and stays in scope. Rejected 2026-12-07, L1 and L2 agreeing.
+
+18. **Calling a dated measurement or a package's literal directory name a breach of the read-it-from-the-machine rule.** That rule governs how current state is established. The `delta` version record in `install.md` carries the reason for a standing decision, and the profile names are the paths the stow packages hold. Check the values still hold before rejecting. Rejected 2026-12-07.
+
+19. **Calling `ju-TP`-specific text in `install.md`, `chromium.md` or `python.md` wrong on `cpd000001`.** It reaches `cpd` through the clone and `.claude/DESIGN-CPD.md` records it as left as is. Rejected 2026-12-07.
 
 **Why:** successive walkthroughs of `rules/` rejected up to half their findings on these shapes, which sound disciplined but produce bloat, duplication or rotten lines. Pattern 8 targets widening `paths:` to a different *format* whose gate is mechanical; a rules file loading on its own toolchain's config (`pyproject.toml`, `pyrefly.toml`, `ruff.toml`, as `quarto.md` does for `_quarto.yml`) is the established shape and was accepted.
 

@@ -447,7 +447,7 @@ Two rules went to `feedback_review_severity_bats_tests`: a surviving mutant that
 
 - **Verifier cost on a small commit, opened on 2026-09-26, designed and implemented on 2026-09-30, and what stays open of it moved to `DESIGN-COMMIT-GUARD.md`** with the two seal residuals of 2026-09-30 and 2026-10-01 and the `shfmt` check owed on ju-TP2.
 
-- **Leftovers of the `/commit` of 2026-09-26, three still open.** Retarget or drop is the user's call on the two live passages that still name the deleted `rules/environment.md`, `PLAN-PYREFLY.md` "Adversarial review" and `PLAN-ORPHANS.md` "Blockers"; `PLAN-TOOL-UPDATERS.md` step 7, the third, was retargeted to `claude/.claude/rules/install.md` on 2026-10-14, and `PLAN-LUA.md`, a fourth carrier the first list missed, now points at `_meta/notes/environment-archive.md`.
+- **Leftovers of the `/commit` of 2026-09-26, one still open.**
   `PLAN-UPDATER-HYGIENE.md` still owes the adversarial-review status of `quarto-update` and the current code of `rig-update` and `gh-update`; its `bash/.profile`, `sys-cleanup` and `duckdb-update` halves are closed.
 
 - **Restructuring the global `CLAUDE.md`, opened and done on 2026-09-26.** Still open from its design note (`.claude/DESIGN-INSTRUCTION-ROUTING.md`, "Open"): whether user-level `paths:` globs match a file outside the project directory.

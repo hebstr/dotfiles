@@ -10,10 +10,3 @@ What is left of it no longer lives here but in the files that carry the gate: `r
 The setting is written on both sides (`python.pyrefly.typeCheckingMode` in the Positron settings, `-p default` in the gate's config-less branch), and `rules/python.md` carries the parity without carrying the reason for it.
 The two other levels stay rejected: `basic` is the weakened fallback the conditional branch exists to avoid, and `strict` is a per-project choice, never a machine default, the project config taking over when it declares one.
 What `basic` disables is read in `pyrefly check --help`, which states it preset by preset.
-
-## Adversarial review
-
-Of the three audits the batch had proposed, only one is still open, and it is the last live item of this note:
-
-- `/audit:blindspot claude/.claude/rules/install.md`: retargeted by the user on 2026-10-14, `rules/environment.md` having been deleted in `daa2729` and its content moved to `_meta/notes/environment-archive.md`.
-  The pending item is tracked under "Remaining: the `rules/install.md` blindspot pass" in `PLAN-TOOL-UPDATERS.md`.
