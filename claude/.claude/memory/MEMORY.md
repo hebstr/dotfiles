@@ -21,6 +21,7 @@
 - project_processx_deferred.md: R driving external programs: processx kept for later 2026-12-04
 - project_salsa_evaluation.md: Long-running Rust program (LSP, watch mode): salsa kept in mind 2026-12-03
 - project_diplodocus_evaluation.md: diplodocus rejected 2026-12-04; eds-avc successor docs live in README
+- project_cosma_evaluation.md: Bibliography or note graph viewer: cosma rejected 2026-12-07, no linked reading notes
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
 - project_md_nesrine_render_pitfalls.md: md-nesrine render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
 - project_edscrib_annotation_package.md: edscrib dormant 2026-10-19; eds-avc rebuilt annot/ on a local core/
