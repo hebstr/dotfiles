@@ -90,9 +90,7 @@ Cost, from the table above: one to eight files, median one.
 A reread placed before the branch cannot see them, which inverts the order the suggestion proposed.
 
 **Failure handling is cited, not copied, corrected 2026-11-08 by the audit.** Section 4 said only to copy `STAMP_FILE`, `STAMP_VALUE` and `SWEEP` as printed, which has no referent at exit 3, where no `STAMP_` line is printed at all, and it dropped the stamp read-back of step 0.1.4.
-It now cites steps 0.1.1 and 0.1.4 for the handling and states only the two facts that differ for this caller, a third copy being what the rule against restating a caller's own rules exists to prevent.
-Two measurements decided the wording, both against `writes.sh`: it never exits 4, mapping seal status 4 to `exit 1` in restamp mode and ignoring it otherwise, and in restamp mode `((restamp)) && exit "$failed"` runs after the stamp has been rewritten, so a non-zero exit does not mean the stamp was not written.
-Step 0.1.4 of `commit/SKILL.md` asserts both of those the other way round and is owed a correction of its own, outside this skill.
+It now cites steps 0.1.1 and 0.1.4 for the handling and states only what differs for this caller, a third copy being what the rule against restating a caller's own rules exists to prevent.
 Section 4 also now refuses `--restamp` with no path, that form resealing the whole journal and so certifying the content section 1 handed to no pass.
 
 **Stop rule.** The reread is clean when the pass reports no `Findings`, every entry of its `Out of scope` has an answer, which section 0.2 already requires, and no path of the tail was left unread.

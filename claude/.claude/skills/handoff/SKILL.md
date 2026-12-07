@@ -101,9 +101,8 @@ bash ~/.claude/skills/commit/scripts/writes.sh
 ```
 
 Copy `STAMP_FILE`, `STAMP_VALUE` and `SWEEP` as printed, and ignore the path list it prints: the scope is the list of section 1, not this one.
-Steps 0.1.1 and 0.1.4 of `commit` carry the failure handling for this call and it is not restated here, with two differences for this caller.
+Steps 0.1.1 and 0.1.4 of `commit` carry the failure handling for both `writes.sh` calls of this section and it is not restated here, with one difference for this caller.
 Exit 3 prints no `STAMP_` line at all, so there is nothing to copy and the pass cannot be certified, which section 5 then says instead of claiming it was.
-And the stamp is read back from the `STAMP_FILE` printed rather than inferred from the exit status, `writes.sh` being able to exit non-zero in restamp mode after having rewritten it.
 Then read `agents/verifier.md` of the `commit` skill and launch a `general-purpose` agent in the foreground, pinned on `sonnet`, whose prompt is that file followed by `REPO`, `WRITES` holding the paths of section 1 alone, `SWEEP`, `STAMP_FILE` and `STAMP_VALUE`.
 A fresh context is the whole point: give it no summary of the session and no opinion on what is up to date.
 `SWEEP` comes back `no` when a pass already swept this repository today, so section 5 of the verifier does not run again.
