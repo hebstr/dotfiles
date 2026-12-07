@@ -69,7 +69,7 @@ Steps 1 to 6 and 8 were done on 2026-07-20; what they did is in git, and only th
      Noted: `installed_semver` reads the PATH while the install target is `~/.local/bin`, no second copy on the PATH today.
      Rejected: `_meta/notes/lua-toolchain.md` naming only the x86_64 assets, the note recording one install.
    - ✅ rules-file adversarial pass on the heir of the `environment.md` change, `/audit:blindspot claude/.claude/rules/install.md` then `/audit:walkthrough`, run 2026-12-07: 25 points, 11 accepted, 12 rejected, 1 noted, 1 deferred.
-     The deferred delivery defects of the file are in `DEFERRED.md`, rows of 2026-12-07.
+     The delivery defects of the file that the pass deferred are closed: `DESIGN-INSTRUCTION-ROUTING.md`, "`install.md` travels alone and precedes the command it governs".
 8. ✅ `_meta/tests/lua-toolchain-update.bats` written and `sys-update.bats` extended for the new modules. Install wrappers are exempt from the propose-tests trigger, so this coverage was the user's election.
 9. Open, unscheduled: verify the `assets[].digest` in `rig-update` and `lua-toolchain-update`, on `duckdb-update`'s shape, which step 4 of the skeleton above measures as available rather than absent. Done when `rg -F 'sha256sum -c'` matches in both scripts. Step 7's review of `lua-toolchain-update` ran 2026-12-07 and its fixes reshaped both download functions, so the script is read fresh anyway.
 
