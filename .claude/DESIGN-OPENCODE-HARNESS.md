@@ -21,7 +21,7 @@ opencode has no equivalent of the `paths:` frontmatter of Claude Code rules, and
 
 ## Plugin skills are exposed through a link farm that a script regenerates
 
-A new `bin/.local/bin/opencode-skills-sync` maintains one symlink per enabled plugin skill in a dedicated directory outside the dotfiles, which `opencode.json` declared under `skills.paths` until 2026-11-08, nothing reading it since (see "Open points"), and `_meta/tests/opencode-skills-sync.bats` pins its behaviour.
+A new `bin-tools/.local/bin/opencode-skills-sync` maintains one symlink per enabled plugin skill in a dedicated directory outside the dotfiles, which `opencode.json` declared under `skills.paths` until 2026-11-08, nothing reading it since (see "Open points"), and `_meta/tests/opencode-skills-sync.bats` pins its behaviour.
 
 Referent: `agent-skills-update` and its suite, which already maintain skill links from an installer's state.
 

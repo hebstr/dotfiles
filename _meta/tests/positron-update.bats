@@ -3,7 +3,7 @@
 # Tests for positron-update
 # Mocks: gh, curl, dpkg, dpkg-query, positron, sha256sum, sudo — no real network calls, no real installs
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/positron-update"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-update/.local/bin/positron-update"
 
 FAKE_LATEST="2024.09.1-607"
 FAKE_OLD_VER="Positron 2024.08.0 build 500"

@@ -33,7 +33,7 @@ The precedent is one script per distribution shape, not one script per source ho
 
 ## The shared skeleton (from `duckdb-update` / `quarto-update`)
 
-Every non-cargo-dist updater in `bin/.local/bin/` follows the same shape, and the scripts of this plan inherited it:
+Every non-cargo-dist updater in `bin-update/.local/bin/` follows the same shape, and the scripts of this plan inherited it:
 
 1. Preflight: `command -v` on the required tools, fail early if missing; `jq` belongs to that list only where the binary is actually invoked, `gh api --jq` using gh's embedded engine.
 2. Resolve latest version via `gh api repos/<owner>/<repo>/releases/latest --jq '.tag_name'`, normalize (strip leading `v` where the tag carries one).

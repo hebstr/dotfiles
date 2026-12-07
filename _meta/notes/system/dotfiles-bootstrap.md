@@ -7,7 +7,7 @@ The ordered fresh-install sequence, with the steps this note leaves out (moving 
 ## Structure
 
 ```
-agents/ air/ bash/ bash-cpd/ bin/ claude/ css/ firefox/ gh/ git/ handy/ obsidian/ opencode/ panache/ positron/ positron-cpd/ prek/ R/ Rstudio/ ruff/ ssh/ streamlink-twitch-gui/ syncthing/ zotero/   # config stow packages
+agents/ air/ bash/ bash-cpd/ bin-gate/ bin-system/ bin-tools/ bin-update/ claude/ css/ firefox/ gh/ git/ handy/ obsidian/ opencode/ panache/ positron/ positron-cpd/ prek/ R/ Rstudio/ ruff/ ssh/ streamlink-twitch-gui/ syncthing/ zotero/   # config stow packages
 prek.toml                  # pre-commit hooks
 _meta/
 ├── backup/              # backup script + systemd timer/service + excludes
@@ -16,10 +16,11 @@ _meta/
 ├── hooks/               # `launch`, the entry the remote prek hook repo runs
 ├── notes/               # internal docs
 ├── profiles/            # exportable app profiles + reusable config templates
-└── tests/               # bats test suites for bin/ scripts, claude/ hooks and skill scripts, the opencode plugin, the git diff driver and the html-id clean filter
+└── tests/               # bats test suites for bin-*/ scripts, claude/ hooks and skill scripts, the opencode plugin, the git diff driver and the html-id clean filter
 ```
 
-Packages follow stow conventions: each top-level dir maps its tree relative to `~` (`bash/.bashrc` → `~/.bashrc`, `bin/.local/bin/` → `~/.local/bin/`).
+Packages follow stow conventions: each top-level dir maps its tree relative to `~` (`bash/.bashrc` → `~/.bashrc`, `bin-tools/.local/bin/` → `~/.local/bin/`).
+The four `bin-*` packages share that target, split by theme (`bin-packages-setup.md`).
 
 ## Bootstrap
 
@@ -27,7 +28,7 @@ Packages follow stow conventions: each top-level dir maps its tree relative to `
 sudo apt install -y stow
 git clone https://github.com/hebstr/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-stow -R --no-folding --ignore='\.ruff_cache' -t ~ air bash bin firefox gh git handy obsidian opencode panache positron prek R Rstudio ruff ssh streamlink-twitch-gui syncthing zotero
+stow -R --no-folding --ignore='\.ruff_cache' -t ~ air bash bin-gate bin-system bin-tools bin-update firefox gh git handy obsidian opencode panache positron prek R Rstudio ruff ssh streamlink-twitch-gui syncthing zotero
 mkdir -p ~/.claude/skills
 stow -R --ignore='\.ruff_cache' -t ~ claude
 stow -R -t ~ agents css
@@ -95,7 +96,7 @@ The gap is tracked in `.claude/DEFERRED.md`.
 
 ## The deployment is checked at every commit
 
-`bin/.local/bin/symlinks-check`, a prek hook on every commit, holds both halves of one invariant: a link under `$HOME` that points into `~/dotfiles` and resolves nowhere, and a file of a deployed package that no link reaches.
+`bin-gate/.local/bin/symlinks-check`, a prek hook on every commit, holds both halves of one invariant: a link under `$HOME` that points into `~/dotfiles` and resolves nowhere, and a file of a deployed package that no link reaches.
 `_meta/tests/symlinks-check.bats` pins the fourteen cases.
 
 The second half was added on 2026-11-08, after three files reached the repository without ever reaching a target: `opencode/.config/opencode/tui.json` committed on 2026-11-05 as "minimal stowed tui.json", `opencode/.opencode/bin/opencode-serve` and `claude/.claude/skills/handoff/` both on 2026-11-08, the last leaving a skill the `Skill` tool answered `Unknown skill` for in every session.

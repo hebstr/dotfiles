@@ -3,7 +3,7 @@
 # Tests for devtools-update
 # Mocks: gh, curl, sudo — no real network calls, no real installs
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/devtools-update"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-update/.local/bin/devtools-update"
 
 # ---------------------------------------------------------------------------
 # Helpers

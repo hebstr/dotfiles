@@ -67,15 +67,15 @@ ssh ju-TP2 '.local/opt/llama.cpp/llama-cli --list-devices 2>&1 | grep -o "CUDA0:
 CUDA0: NVIDIA RTX A3000 12GB Laptop GPU
 ```
 
-Both scripts are linked from the package, and `llama-update` answers by its own path, which is how it is called from `ju-TP` since that SSH PATH carries no `~/.local/bin`:
+Both scripts are linked from their packages, and `llama-update` answers by its own path, which is how it is called from `ju-TP` since that SSH PATH carries no `~/.local/bin`. The targets expected below hold once `ju-TP2` is restowed after the split of `bin` (`_meta/notes/system/bin-packages-setup.md`):
 
 ```bash
 ssh ju-TP2 'readlink .local/bin/llama-update .local/bin/llama-session; .local/bin/llama-update --list' </dev/null 2>&1 | tr -d "\r"
 ```
 
 ```output
-../../dotfiles/bin/.local/bin/llama-update
-../../dotfiles/bin/.local/bin/llama-session
+../../dotfiles/bin-update/.local/bin/llama-update
+../../dotfiles/bin-tools/.local/bin/llama-session
   b10969
 * b11065
 ```

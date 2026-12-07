@@ -1,11 +1,11 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031,SC2016
-# Tests for bin/.local/bin/word-render and the ordering contract of its payload
+# Tests for bin-tools/.local/bin/word-render and the ordering contract of its payload
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/word-render"
-PAYLOAD="${BATS_TEST_DIRNAME}/../../bin/.local/bin/word-render-payload.ps1"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-tools/.local/bin/word-render"
+PAYLOAD="${BATS_TEST_DIRNAME}/../../bin-tools/.local/bin/word-render-payload.ps1"
 
 _stub_command() {
   local name="$1" body="${2:-exit 0}"

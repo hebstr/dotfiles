@@ -6,11 +6,11 @@ Orchestrateur de configuration GNOME via `dconf`, versionnée avec les dotfiles.
 Il sauvegarde, restaure et compare l'état dconf de plusieurs domaines du bureau (interface, périphériques, raccourcis, extensions, terminal, indexation Tracker, etc.) entre machines.
 
 Chaque domaine est un dump `dconf` stocké dans `~/dotfiles/_meta/profiles/gnome/<domaine>.dconf`.
-La table `domaine -> chemin dconf` vit en tête du script (`bin/.local/bin/gnome-config`), source de vérité unique.
+La table `domaine -> chemin dconf` vit en tête du script (`bin-system/.local/bin/gnome-config`), source de vérité unique.
 
 Cas d'usage :
 
-- bootstrap d'une machine (cloner dotfiles, stow bin, `gnome-config restore`)
+- bootstrap d'une machine (cloner dotfiles, stow bin-system, `gnome-config restore`)
 - snapshot avant une modification risquée (thème, refonte des raccourcis)
 - vérifier qu'aucune dérive n'a eu lieu entre l'état local et la version commitée
 
@@ -46,7 +46,7 @@ Trois domaines ne se laissent pas dumper naïvement ; le script applique un filt
 
 ```bash
 git clone <dotfiles-repo> ~/dotfiles
-cd ~/dotfiles && stow --no-folding bin
+cd ~/dotfiles && stow --no-folding bin-system
 gnome-config restore
 ```
 

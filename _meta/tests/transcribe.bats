@@ -1,11 +1,11 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031,SC2016
-# Tests for bin/.local/bin/transcribe and the pure path of transcribe-payload.py
+# Tests for bin-tools/.local/bin/transcribe and the pure path of transcribe-payload.py
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/transcribe"
-PAYLOAD="${BATS_TEST_DIRNAME}/../../bin/.local/bin/transcribe-payload.py"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-tools/.local/bin/transcribe"
+PAYLOAD="${BATS_TEST_DIRNAME}/../../bin-tools/.local/bin/transcribe-payload.py"
 
 _stub_command() {
   local name="$1" body="${2:-exit 0}"
@@ -388,7 +388,7 @@ _labels() {
   _run "$AUDIO"
   [ "$status" -eq 0 ]
   grep -q -F -- " ju-TP2 " "$SSH_LOG"
-  grep -q "dotfiles/bin/.local/bin/transcribe-payload.py" "$SSH_LOG"
+  grep -q "dotfiles/bin-tools/.local/bin/transcribe-payload.py" "$SSH_LOG"
   grep -q -- "uv run --locked --script" "$SSH_LOG"
   [ "$(grep -c -F -- "-o BatchMode=yes" "$SSH_LOG")" -eq "$(wc -l <"$SSH_LOG")" ]
   [ "$(grep -c -F -- "-o BatchMode=yes" "$SCP_LOG")" -eq "$(wc -l <"$SCP_LOG")" ]

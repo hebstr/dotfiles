@@ -1,13 +1,13 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/fira-code-install
+# Tests for bin-update/.local/bin/fira-code-install
 #
 # Every command with a system side effect is stubbed, Windows executables
 # included, so no test touches apt, the Windows registry or the real user font
 # directory; coreutils such as mktemp, cp and rm run for real. The
 # Windows side resolves %LOCALAPPDATA% to ${WIN_ROOT} through the wslpath stub.
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/fira-code-install"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/fira-code-install"
 FONTS=(FiraCode-Bold FiraCode-Light FiraCode-Medium FiraCode-Regular FiraCode-Retina FiraCode-SemiBold)
 
 # ─── stub factory ───────────────────────────────────────────────────────────

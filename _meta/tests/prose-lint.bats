@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031,SC2016
-# Tests for bin/.local/bin/prose-lint
+# Tests for bin-gate/.local/bin/prose-lint
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/prose-lint"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-gate/.local/bin/prose-lint"
 
 _fixture() {
   local name=$1 content=$2

@@ -304,7 +304,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 ## The check after each cut
 
 Both regrets are the same defect, and attention does not fix it.
-A mechanical sweep does, and since 2026-09-30 it is `bin/.local/bin/refs-lint.py`: it reports the named references of a target that resolve nowhere, then lists every reference to an internal enumeration, which a cut breaks without breaking any name.
+A mechanical sweep does, and since 2026-09-30 it is `bin-gate/.local/bin/refs-lint.py`: it reports the named references of a target that resolve nowhere, then lists every reference to an internal enumeration, which a cut breaks without breaking any name.
 Run it after every cut, not at the end: without it, two references out of three cuts went through unnoticed, and once it was in place it caught two more within the second, both renames rather than deletions.
 
 Its false positives are stable, few, and of five kinds, so a run is read in one glance: a name that resolves in a test title or in the `opencode` `AGENTS.md` mirror, a Claude Code doc section cited with its URL, a fragment of prose in quotes, a name quoted precisely because it is dead, which is most of this file's own hits but not its alone, and a quoted title under twelve characters, which falls outside the span window so the text from its closing quote to the next opening one is tested instead, fixed by ordering two titles so the long one comes first.
@@ -351,7 +351,7 @@ The root bullet is what fires the behaviour and is read every turn, so leaving i
   What this entry does not close is the procedure, approved on 2026-10-16 in the last section of this file: the motifs stay here and the criterion stays in the two always-loaded files, and the skill carries the order of the pass alone.
   The prune-pass handovers had turned this entry into a blanket prohibition no pass had read against it, traced on 2026-10-14 to `24b1391` of 2026-10-01, a handover's compression of this bullet copied forward by every buffer after it.
 
-**Open.** The mechanical form exists since 2026-09-30, the deep pass having given it the consumer it lacked: `bin/.local/bin/refs-lint.py`, which `rules/claude-files.md` now names in place of the `rg -F` by hand, pinned by `_meta/tests/refs-lint.bats`.
+**Open.** The mechanical form exists since 2026-09-30, the deep pass having given it the consumer it lacked: `bin-gate/.local/bin/refs-lint.py`, which `rules/claude-files.md` now names in place of the `rg -F` by hand, pinned by `_meta/tests/refs-lint.bats`.
 The gate half of that plan is dead and is not to be re-proposed: the tool reports a false positive on every deletion this very file records.
 The weakest assumption of the approved form, untested: that a criterion in prose produces deletions at all, every pass this file records having run under explicit instruction with the user arbitrating.
 Over-firing has a backstop (the verifier flags a false claim); under-firing has none, since the additive half is the habit.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/snap-orphans
+# Tests for bin-system/.local/bin/snap-orphans
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/snap-orphans"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-system/.local/bin/snap-orphans"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # Stubs go in ${STUBS} and the test runs the script under PATH=${STUBS}, so

@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/quarto-update
+# Tests for bin-update/.local/bin/quarto-update
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/quarto-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/quarto-update"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # All stubs are created once in setup(). Behaviour is driven by exported env

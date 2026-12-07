@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031,SC2016
-# Tests for bin/.local/bin/llama-update
+# Tests for bin-update/.local/bin/llama-update
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/llama-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/llama-update"
 
 _stub_command() {
   local name="$1" body="${2:-exit 0}"

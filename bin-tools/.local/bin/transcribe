@@ -5,7 +5,7 @@ REMOTE=${TRANSCRIBE_REMOTE:-ju-TP2}
 
 SELF=$(readlink -f -- "$0")
 PAYLOAD=${SELF%/*}/transcribe-payload.py
-REMOTE_PAYLOAD=dotfiles/bin/.local/bin/transcribe-payload.py
+REMOTE_PAYLOAD=dotfiles/bin-tools/.local/bin/transcribe-payload.py
 REMOTE_CUDA_DIR=.local/opt/llama.cpp
 CUDA_SONAME=libcublas.so.12
 TOKEN_PATH=.cache/huggingface/token

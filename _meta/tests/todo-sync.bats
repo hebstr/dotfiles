@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/todo-sync
+# Tests for bin-tools/.local/bin/todo-sync
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/todo-sync"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-tools/.local/bin/todo-sync"
 
 setup() {
   export HOME="${BATS_TEST_TMPDIR}/home"

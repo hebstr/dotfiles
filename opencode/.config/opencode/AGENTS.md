@@ -106,7 +106,7 @@ Read a file from it when a rule below points to it, and not before.
 |---|---|
 | .R, .Rmd, DESCRIPTION | ~/.claude/rules/r.md |
 | .py, pyproject.toml | ~/.claude/rules/python.md |
-| .sh, .bash, .bats, scripts in bin/ | ~/.claude/rules/shell.md |
+| .sh, .bash, .bats, scripts in bin/ or bin-*/ | ~/.claude/rules/shell.md |
 | .qmd, _quarto.yml, _brand.yml | ~/.claude/rules/quarto.md |
 | .typ | ~/.claude/rules/typst.md |
 | .rs, Cargo.toml | ~/.claude/rules/rust.md |

@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/lua-toolchain-update
+# Tests for bin-update/.local/bin/lua-toolchain-update
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/lua-toolchain-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/lua-toolchain-update"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # Stubs live in ${STUBS} (prepended to PATH). Behaviour is driven by exported

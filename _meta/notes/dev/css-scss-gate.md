@@ -51,7 +51,7 @@ Delivered:
 - `css/.local/bin/{stylelint,prettier}`, stow symlinks to the pinned toolchain, so both tools are on the PATH;
 - a `*.css | *.scss` arm in `claude/.claude/hooks/format-on-edit.sh`, modelled on the R, Python and shell arms and covered by five tests of `_meta/tests/format-on-edit.bats` (including the order of the passes, formatting continuing when `stylelint --fix` exits 2, and the exclusion of generated CSS);
 - `claude/.claude/rules/css.md`, the auto-loaded gate rule on `**/*.{css,scss}`;
-- `bin/.local/bin/css-toolchain-update`, wired as the `css-toolchain` module of `sys-update` (the existing `npm` module covers global packages only, not this pinned directory);
+- `bin-update/.local/bin/css-toolchain-update`, wired as the `css-toolchain` module of `sys-update` (the existing `npm` module covers global packages only, not this pinned directory);
 - `css` in the stow package list, `stylelint` and `prettier` in the CLI inventory.
 
 `~/dotfiles/prek.toml` gets no CSS hook: the only CSS the repository tracks is a vendored Obsidian theme (`obsidian/notes/.obsidian/themes/Minimal/theme.css`), never hand-written, which the hook would exclude anyway.

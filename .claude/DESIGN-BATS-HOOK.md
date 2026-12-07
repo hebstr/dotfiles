@@ -18,9 +18,9 @@ It is kept because scripts depend on one another in ways the file names do not s
 ```
 | Changed file | Suite that also exercises it |
 |---|---|
-| bin/.local/bin/prose-lint | format-on-edit.bats (format-on-edit.sh calls prose-lint), prose-lint-pretool.bats (its mirror tests run the real tool) |
+| bin-gate/.local/bin/prose-lint | format-on-edit.bats (format-on-edit.sh calls prose-lint), prose-lint-pretool.bats (its mirror tests run the real tool) |
 | git/.config/git/out-textconv.py | metadata-only.bats |
-| bin/.local/bin/claude-plugins-update, libreoffice-update | sys-update.bats |
+| bin-update/.local/bin/claude-plugins-update, libreoffice-update | sys-update.bats |
 ```
 
 ## Parallelism removes most of the wait without losing coverage

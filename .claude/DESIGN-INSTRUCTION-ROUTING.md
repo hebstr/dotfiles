@@ -118,7 +118,7 @@ Second batch the same day, same `HEAD` and effort, 1.77 USD: `parquet` 5 graded,
 | parquet | 5 | 5 | 0 | 1.77 |
 ```
 
-**Size check.** Inside `bin/.local/bin/instructions-budget` rather than a new script, the index staying out of the budget sum; its flags, defaults and `prek.toml` entry are the script's own, pinned by `instructions-budget.bats`. The check is stricter than the harness by one byte, which counts the index trimmed of trailing whitespace.
+**Size check.** Inside `bin-gate/.local/bin/instructions-budget` rather than a new script, the index staying out of the budget sum; its flags, defaults and `prek.toml` entry are the script's own, pinned by `instructions-budget.bats`. The check is stricter than the harness by one byte, which counts the index trimmed of trailing whitespace.
 
 **Write carve-out.** Its mechanics are in `reference_claude_code_best_practices.md`; what it decides here is which of the two spellings the setting names.
 
@@ -175,7 +175,7 @@ From 9 violations in 10 runs with no recall to 1 (0 on reading) with recall in e
 
 ## A byte gate stops the growth, and the verifier names the vector
 
-**Gate.** A local prek hook, script `bin/.local/bin/instructions-budget` on the `symlinks-check` precedent.
+**Gate.** A local prek hook, script `bin-gate/.local/bin/instructions-budget` on the `symlinks-check` precedent.
 
 - Its threshold is the size measured at the implementation commit, rounded up to the next 512 bytes, which leaves no real headroom: an addition names what it displaces. It lives in the hook's `args` in `prek.toml`, so a change to it shows in a diff.
 - The index is printed and not counted, which revises "the index counts in the budget" of the reco on a new fact, the 2 KB preview, and on its growth, about 150 bytes a day from `040568c` to `253341e`: counting it would fail commits during unrelated memory writes. The index ceilings it does check came on 2026-09-27 and 2026-10-06, the second by "The store admits a note only when no mechanism already produces the behaviour, and the guard counts index lines", which also moves the primary ceiling into `inject-rules.sh`.
@@ -343,7 +343,7 @@ Why the root keeps what the table routed nowhere: "No comments in code" and "run
 Since 2026-10-11 it drops the whole prompt when a relay or pasted-content tag survives the stripping, a literal closing tag inside a block truncating the lazy match and exposing the block's tail, and its injected message no longer claims that a `disable-model-invocation` skill loads from the Skill tool: it directs that the user retype the `/name` as the first token of a message and that the skill's `SKILL.md` not be read instead.
 `inject-project-context.sh` prints its pointers before the memory index so that they land inside the 2 KB preview.
 
-**Step 4.** `bin/.local/bin/instructions-budget`, two properties of which the code does not explain: the injected-file cap check reads the names from the hook's `want` calls, so a change to the hook reruns it, and a frontmatter never closed counts as unscoped, as the loader treats it.
+**Step 4.** `bin-gate/.local/bin/instructions-budget`, two properties of which the code does not explain: the injected-file cap check reads the names from the hook's `want` calls, so a change to the hook reruns it, and a frontmatter never closed counts as unscoped, as the loader treats it.
 
 ### Step 5, the after arm (2026-09-26)
 
@@ -504,7 +504,7 @@ This is the current-intent rule of the reco's section "The plan-versus-design sp
 
 ### The stale-figure gate is a `prose-lint` rule on the copula form, not a ban on the shape
 
-**Decision.** A `[live-count]` rule in `bin/.local/bin/prose-lint`, at error level, matching a copula or possession verb immediately followed by a cardinal number and a plural artefact noun, exempting a line that carries an ISO date and a line carrying the `<!-- prose-lint:ignore -->` marker.
+**Decision.** A `[live-count]` rule in `bin-gate/.local/bin/prose-lint`, at error level, matching a copula or possession verb immediately followed by a cardinal number and a plural artefact noun, exempting a line that carries an ISO date and a line carrying the `<!-- prose-lint:ignore -->` marker.
 Its scope is the agent-facing corpus the header of `prose-lint` names, which overlaps the dash scope only in part, so `prose-lint` carries two rule families with two scopes.
 Delivery is the existing `prose-lint-pretool.sh` at write time and the existing `prose-lint` entry of `prek.toml` at commit time.
 At write time the hook drops a `[live-count]` finding on a line the write does not add, since a whole-file report would refuse every edit to a file already carrying one.
@@ -531,7 +531,7 @@ That is the gate's consumer, and the premise test passes on it.
 
 **Weakest assumption, tested on the live corpus on 2026-11-06.** That a line-scoped pattern equals a sentence-scoped one, which holds only because the no-soft-wrap convention puts one sentence on one line. A soft-wrapped file degrades the rule to noise on that file.
 
-**Qualification.** Portable instrument in `bin/`, run by `prek` at commit, with the Claude-specific `PreToolUse` wrapper for write-time firing, already mirrored for opencode.
+**Qualification.** Portable instrument in `bin-gate/`, run by `prek` at commit, with the Claude-specific `PreToolUse` wrapper for write-time firing, already mirrored for opencode.
 
 ### Open
 

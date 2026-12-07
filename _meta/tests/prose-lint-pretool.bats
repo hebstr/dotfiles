@@ -21,7 +21,7 @@ bats_require_minimum_version 1.5.0
 # What prose-lint does to the text belongs to prose-lint.bats, not here.
 
 SCRIPT="${PROSE_LINT_PRETOOL_HOOK:-$BATS_TEST_DIRNAME/../../claude/.claude/hooks/prose-lint-pretool.sh}"
-REAL_PROSE_LINT="$BATS_TEST_DIRNAME/../../bin/.local/bin/prose-lint"
+REAL_PROSE_LINT="$BATS_TEST_DIRNAME/../../bin-gate/.local/bin/prose-lint"
 
 setup() {
   WORK=$(realpath "$(mktemp -d)")

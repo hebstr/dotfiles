@@ -4,7 +4,7 @@ setup() {
   TEST_DIR=$(mktemp -d)
   export TEST_DIR
   export HOME="$TEST_DIR"
-  export SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/symlinks-check"
+  export SCRIPT="${BATS_TEST_DIRNAME}/../../bin-gate/.local/bin/symlinks-check"
 }
 
 teardown() {

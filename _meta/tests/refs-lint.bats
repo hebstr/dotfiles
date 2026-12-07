@@ -1,9 +1,9 @@
 #!/usr/bin/env bats
-# Tests for bin/.local/bin/refs-lint.py
+# Tests for bin-gate/.local/bin/refs-lint.py
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${REFS_LINT:-$BATS_TEST_DIRNAME/../../bin/.local/bin/refs-lint.py}"
+SCRIPT="${REFS_LINT:-$BATS_TEST_DIRNAME/../../bin-gate/.local/bin/refs-lint.py}"
 
 # ─── fixture factories ──────────────────────────────────────────────────────
 

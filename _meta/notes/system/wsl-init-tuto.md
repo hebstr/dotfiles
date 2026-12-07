@@ -130,7 +130,7 @@ sudo apt install -y \
   libharfbuzz-dev libfribidi-dev libfreetype-dev libpng-dev libtiff-dev libjpeg-dev
 ```
 
-- Ligne 2 : outils supposés présents par les dotfiles et `bin`. `fd-find` installe le binaire `fdfind`.
+- Ligne 2 : outils supposés présents par les dotfiles et les paquets `bin-*`. `fd-find` installe le binaire `fdfind`.
 - `git-delta` : requis avant `stow git`, car `.gitconfig` déclare `core.pager = delta` et `interactive.diffFilter = delta --color-only`. Sans lui, `git diff`, `git log -p` et `git add -p` échouent.
 - Lignes 3 et 4 : en-têtes des paquets R qui compilent encore malgré les binaires PPM. Les bibliothèques d'exécution des binaires sont traitées à la section 9.
 - Ubuntu 24.04 fige `shellcheck` en 0.9.0 et `shfmt` en 3.8.0, derrière les versions épinglées par les hooks prek.
@@ -139,7 +139,7 @@ sudo apt install -y \
 
 ### Installation
 
-`syncthing-update` configure exactement ce dépôt, mais n'arrive qu'avec `stow bin` : première installation à la main.
+`syncthing-update` configure exactement ce dépôt, mais n'arrive qu'avec `stow bin-update` : première installation à la main.
 
 ```bash
 sudo mkdir -p /etc/apt/keyrings
@@ -235,7 +235,7 @@ Contenu copié du `~/dotfiles/.stignore` de la machine principale le 2026-09-13 
 1. Sur la machine principale : ajouter le Device ID de WSL, puis partager `dotfiles`.
 2. Dans l'interface WSL : accepter `dotfiles` en **Receive Only**, chemin `/home/<user>/dotfiles`.
 3. Inscrire l'appareil dans la table de `syncthing-state.md`.
-4. Attendre la fin de la synchro, puis contrôler le bit d'exécution : `ls -l ~/dotfiles/bin/.local/bin`.
+4. Attendre la fin de la synchro, puis contrôler le bit d'exécution : `ls -l ~/dotfiles/bin-*/.local/bin`.
 
 Les autres dossiers Linux s'acceptent à la section 5, une fois leurs `.stignore` liés par stow.
 
@@ -256,7 +256,7 @@ Ne jamais utiliser `--adopt`, qui copie le fichier local dans le paquet par-dess
 
 | Paquet | Commande | Raison |
 |---|---|---|
-| `bash`, `git`, `R`, `air`, `ruff`, `panache`, `prek`, `gh`, `bin`, `ssh` | `stow --no-folding` | un dossier absent deviendrait un lien vers le dépôt, et tout ce que les programmes y écrivent (jeton `gh`, clés `~/.ssh/id_*`) atterrirait dans `~/dotfiles` |
+| `bash`, `git`, `R`, `air`, `ruff`, `panache`, `prek`, `gh`, `bin-gate`, `bin-system`, `bin-tools`, `bin-update`, `ssh` | `stow --no-folding` | un dossier absent deviendrait un lien vers le dépôt, et tout ce que les programmes y écrivent (jeton `gh`, clés `~/.ssh/id_*`) atterrirait dans `~/dotfiles` |
 | `claude` | `stow` (replié), après `mkdir -p ~/.claude/skills` | chaque skill doit être un lien de répertoire, ce que `--no-folding` défait ; `~/.claude` et `~/.claude/skills` créés d'abord restent de vrais dossiers, si bien que les sessions Claude Code, `.credentials.json` et les skills installés ailleurs n'atterrissent pas dans `~/dotfiles` |
 | `agents` | `stow` (replié) | `~/.agents` doit rester un lien unique pour que l'installateur de skills écrive dans le dépôt |
 | `syncthing` | `stow --no-folding`, en excluant les dossiers non synchronisés | sinon stow crée des dossiers vides juste pour y poser un `.stignore` |
@@ -270,19 +270,19 @@ Test à blanc, puis application :
 ```bash
 cd ~/dotfiles
 mkdir -p ~/.claude/skills
-stow -n -v --no-folding --ignore='\.ruff_cache' bash git R air ruff panache prek gh bin ssh
+stow -n -v --no-folding --ignore='\.ruff_cache' bash git R air ruff panache prek gh bin-gate bin-system bin-tools bin-update ssh
 stow -n -v --ignore='\.ruff_cache' claude
 stow -n -v agents
 stow -n -v --no-folding --ignore='Musique' --ignore='Téléchargements' syncthing
 
-stow -v --no-folding --ignore='\.ruff_cache' bash git R air ruff panache prek gh bin ssh
+stow -v --no-folding --ignore='\.ruff_cache' bash git R air ruff panache prek gh bin-gate bin-system bin-tools bin-update ssh
 stow -v --ignore='\.ruff_cache' claude
 stow -v agents
 stow -v --no-folding --ignore='Musique' --ignore='Téléchargements' syncthing
 exec bash -l
 ```
 
-- `--ignore='\.ruff_cache'` : un cache ruff arrivé dans `bin/.local/bin` serait lié dans `~/.local/bin`.
+- `--ignore='\.ruff_cache'` : un cache ruff arrivé dans un `bin-*/.local/bin` serait lié dans `~/.local/bin`.
 - `--ignore` sur `syncthing` : adapter la liste aux dossiers que WSL ne synchronise pas (le paquet porte `.claude`, `Documents`, `admin`, `archive`, `notes`, `Musique`, `Téléchargements`).
 - `~/.secrets`, sourcé par `.bashrc`, n'est ni versionné ni synchronisé : à recréer à la main.
 
@@ -538,7 +538,7 @@ sys-orphans
 ```
 
 Sans argument, `sys-update` lance tous les modules.
-Les modules `positron`, `anki`, `libreoffice` et `zotero` exigent que l'application soit déjà installée : dans WSL, ils sont ignorés (`skipped (<app> not installed)`), bien que `stow bin` y pose leurs scripts.
+Les modules `positron`, `anki`, `libreoffice` et `zotero` exigent que l'application soit déjà installée : dans WSL, ils sont ignorés (`skipped (<app> not installed)`), bien que `stow bin-update` y pose leurs scripts.
 Le module `agent-skills` n'agit que là où git suit `~/dotfiles` : dans WSL, sans `.git`, il affiche `Skipped:` et le tableau le note `OK`, les skills arrivant par Syncthing depuis la machine principale.
 
 `sys-orphans` ne supprime rien : il liste les reliquats et la commande de nettoyage de chacun.
@@ -568,7 +568,7 @@ locale -a | rg -i 'en_US|fr_FR'
 loginctl show-user "$USER" -p Linger
 systemctl --user is-active syncthing
 cd ~/dotfiles
-stow -n -v --no-folding --ignore='\.ruff_cache' bash git R air ruff panache prek gh bin ssh
+stow -n -v --no-folding --ignore='\.ruff_cache' bash git R air ruff panache prek gh bin-gate bin-system bin-tools bin-update ssh
 stow -n -v --ignore='\.ruff_cache' claude
 stow -n -v agents css
 stow -n -v --no-folding --ignore='Musique' --ignore='Téléchargements' syncthing
@@ -870,7 +870,7 @@ Diagnostic commun : `ssh -v <alias> true` montre où la connexion s'arrête (ré
 | `existing target is neither a link nor a directory` | fichier réel à la cible | le déplacer vers `~/dotfiles-backup`, jamais `--adopt` |
 | jeton ou données écrits dans `~/dotfiles` | dossier replié en un lien unique | `stow -D <paquet> && stow --no-folding <paquet>`, et pour `claude` : `stow -D claude && mkdir -p ~/.claude/skills && stow claude` |
 | restow replié qui recrée des liens fichier par fichier | `stow -D` laisse les dossiers vides, et stow ne replie pas un dossier existant | vérifier qu'il ne reste aucun fichier (`fdfind -H -t f -t l . ~/<dossier>`), puis `find ~/<dossier> -depth -type d -empty -delete` avant `stow <paquet>` |
-| `~/.local/bin/.ruff_cache` | cache présent dans le paquet `bin` | `--ignore='\.ruff_cache'` |
+| `~/.local/bin/.ruff_cache` | cache présent dans un paquet `bin-*` | `--ignore='\.ruff_cache'` |
 | dossier vide créé dans `~` | `stow syncthing` sur un dossier non synchronisé | `--ignore='<dossier>'` |
 | `git diff` échoue | `delta` absent | `sudo apt install git-delta` |
 | réglages Positron ignorés | liens WSL non lus par Positron Windows | importer le profil dans Positron |

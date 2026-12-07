@@ -1,7 +1,7 @@
 # Lua toolchain install: StyLua + lua-language-server
 
 Installed on 2026-07-20, condensed on 2026-12-06 from a replayed trace to the layout and the one upstream oddity.
-Since then `bin/.local/bin/lua-toolchain-update` (the `lua-toolchain` module of `sys-update`) installs and updates both tools and always tracks the latest release: the versions pinned in the original trace (StyLua v2.5.2, lua-language-server 3.18.2) were for reproducing that one install, not a policy.
+Since then `bin-update/.local/bin/lua-toolchain-update` (the `lua-toolchain` module of `sys-update`) installs and updates both tools and always tracks the latest release: the versions pinned in the original trace (StyLua v2.5.2, lua-language-server 3.18.2) were for reproducing that one install, not a policy.
 
 Installs the two binaries backing the Lua lint/format gate (`rules/lua.md`).
 StyLua is a single prebuilt binary; lua-language-server ships as a runtime tree with a launcher script.

@@ -4,7 +4,7 @@
 # Tests for rig-update
 # Mocks: gh, uname, rig, apt-get, sudo — no real network calls, no real installs
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/rig-update"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-update/.local/bin/rig-update"
 FAKE_LATEST="0.9.0"
 FAKE_OUTDATED="0.7.0"
 

@@ -13,7 +13,7 @@
 # failing, which costs a CI job its whole time budget and names no test. On EOF
 # the read fails, `set -e` exits, and the assertion reports the culprit.
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/libreoffice-update"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-update/.local/bin/libreoffice-update"
 
 FAKE_LATEST="26.2.3"
 FAKE_OLD_SAME_BRANCH="26.2.0.3"

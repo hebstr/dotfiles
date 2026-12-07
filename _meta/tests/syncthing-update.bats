@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/syncthing-update
+# Tests for bin-update/.local/bin/syncthing-update
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/syncthing-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/syncthing-update"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # The script writes to /etc/apt paths via `sudo install`. Tests redirect

@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/opencode-skills-sync
+# Tests for bin-tools/.local/bin/opencode-skills-sync
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/opencode-skills-sync"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-tools/.local/bin/opencode-skills-sync"
 
 setup() {
   export HOME="${BATS_TEST_TMPDIR}/home"

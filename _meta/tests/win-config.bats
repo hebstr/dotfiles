@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031,SC2016
-# Tests for bin/.local/bin/win-config
+# Tests for bin-system/.local/bin/win-config
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/win-config"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-system/.local/bin/win-config"
 
 _stub_command() {
   local name="$1" body="${2:-exit 0}"

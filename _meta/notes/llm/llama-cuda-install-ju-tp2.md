@@ -67,7 +67,7 @@ du -sh "${DEST}"
 
 It reported `binaries in main/llama-b11065`, then the install, the symlink, and a tree of 1.1 GiB.
 
-Later builds are installed with `llama-update` (`bin` stow package), decided 2026-09-21 in `.claude/DESIGN-GPU-REMOTE.md`, rather than by replaying the script above. It keeps one tree per build in `~/.local/opt/llama.cpp-<tag>/` with `~/.local/opt/llama.cpp` as a symlink to the active one, so the path the verification below reads stays valid.
+Later builds are installed with `llama-update` (`bin-update` stow package), decided 2026-09-21 in `.claude/DESIGN-GPU-REMOTE.md`, rather than by replaying the script above. It keeps one tree per build in `~/.local/opt/llama.cpp-<tag>/` with `~/.local/opt/llama.cpp` as a symlink to the active one, so the path the verification below reads stays valid.
 
 Verification, replayable from `ju-TP` while the WSL instance on `ju-TP2` is up. Read-only: it starts nothing and writes nothing.
 
@@ -94,4 +94,4 @@ Do not look for the per-layer offload lines in the server log to confirm this: `
 
 The command line above is the one that measured the criterion, not the one that serves an agent. Two settings were added later the same day and belong to any real use, their reasons in `.claude/DESIGN-GPU-REMOTE.md` and their current values in `llama-session`: `--reasoning-budget 0`, Qwen3.5 otherwise spending over a thousand tokens of reasoning on a one-line edit, and `--ctx-size 40960 --parallel 1`, the request measured that day weighing about 23800 tokens, the `~/.claude/CLAUDE.md` that opencode's fallback then loaded included, so that the llama.cpp default of 8192 rejects every one of them. Add `--alias <name>` too, or `/v1/models` exposes the model under the blob hash that `hf` stores it by. VRAM then reads 4343 MiB instead of 3437.
 
-None of that is assembled by hand any more: `bin/.local/bin/llama-session` carries those flags as its defaults, the context since raised to 98304 for the 9B, and owns both ends of a session, the forward included. Read the flags there rather than from this trace, which records what an install measured and not what serves an agent.
+None of that is assembled by hand any more: `bin-tools/.local/bin/llama-session` carries those flags as its defaults, the context since raised to 98304 for the 9B, and owns both ends of a session, the forward included. Read the flags there rather than from this trace, which records what an install measured and not what serves an agent.

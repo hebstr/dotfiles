@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/css-toolchain-update
+# Tests for bin-update/.local/bin/css-toolchain-update
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${CSS_TOOLCHAIN_UPDATE:-$BATS_TEST_DIRNAME/../../bin/.local/bin/css-toolchain-update}"
+SCRIPT="${CSS_TOOLCHAIN_UPDATE:-$BATS_TEST_DIRNAME/../../bin-update/.local/bin/css-toolchain-update}"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # Stubs live in ${STUBS} (prepended to PATH). Behaviour is driven by exported

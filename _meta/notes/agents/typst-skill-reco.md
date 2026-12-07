@@ -51,7 +51,7 @@ Corpus, chosen independently of the tool: every `.typ` and every `.qmd` reachabl
 | Content accuracy                | 12 checkable claims of `migration.md` and `debug.md` run through `typst eval` and `typst compile` on the installed 0.15.1 |
 | Storage cost                    | `git archive` of two upstream snapshots 4 weeks apart, `git add` into a throwaway repository, `du` on `.git/objects` |
 | Commit-gate collision           | the hooks of `~/dotfiles/prek.toml` against the file sizes of `skills/typst/data` |
-| Update behaviour                | the currency check of `bin/.local/bin/agent-skills-update` against `agents/.agents/.skill-lock.json` |
+| Update behaviour                | the currency check of `bin-update/.local/bin/agent-skills-update` against `agents/.agents/.skill-lock.json` |
 ```
 
 Installed here, resolved rather than recalled: `typst` 0.15.1 at `/snap/bin/typst`, `typstyle` 0.15.2 at `~/.cargo/bin/typstyle`, `quarto` 1.10.19, `pdftotext`, `jq`, `python3` 3.12.3.

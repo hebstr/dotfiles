@@ -9,7 +9,7 @@
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/gnome-config"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-system/.local/bin/gnome-config"
 PROFILES="dotfiles/_meta/profiles/gnome"
 
 setup() {

@@ -13,7 +13,7 @@ The scope is the single user `edjulien`; the shared, multi-user variant is defer
 - The default run loads `Qwen3.8-27B-UD-Q6_K_M.gguf` from the cache in `/data2/llama.cpp` on CUDA devices 1 and 2 with `--split-mode tensor`, a 196608 token context, one slot, and flash attention enabled by the split mode.
 - The legacy `llama-server.service` unit is untouched; it stays disabled at boot, and its old single-GPU Q4_K_M run on port 8090 coexists with the script while both are up, each holding its own card set.
 - The binary is the pre-existing b9286 at `/data2/llama_cpp_bin/llama.cpp/build/bin/llama-server`.
-- The stow packages `bin`, `opencode`, `agents` and `claude` are linked.
+- The stow packages `bin`, `opencode`, `agents` and `claude` are linked. `bin` was split into four `bin-*` packages on 2026-12-07 and this machine has not been restowed: see `_meta/notes/system/bin-packages-setup.md`.
 - `~/.claude/skills` is a real directory whose entries are links.
 - The farm directory `~/.local/share/opencode-claude-skills` does not exist on this machine: its entry left the stowed `opencode.json` on 2026-11-08 because nothing here ever fills it, and `opencode-skills-sync` would recreate it only if it ran.
 - The skills clone lives at `~/.local/share/opencode/skills`, cloned 2026-11-08 from `git@github.com:hebstr/skills.git`. It is a consumer clone, never edited here, kept current with `git pull --ff-only`, and it is what serves the seven skills of `hebstr/skills` to opencode.
@@ -93,7 +93,7 @@ Link the packages:
 
 ```bash
 cd ~/dotfiles
-stow -v -t ~ bin opencode agents
+stow -v -t ~ bin-gate bin-system bin-tools bin-update opencode agents
 mkdir -p ~/.claude/skills
 stow -v -R --ignore='\.ruff_cache' -t ~ claude
 ```

@@ -7,9 +7,9 @@ metadata:
 
 The user maintains TODO lists per project as `TODO.md` at any depth under `$HOME`, plus two special-cased files: `~/admin/TODO.md` (admin group, sorted first) and `~/notes/TODO.md` (notes group, sorted last). All other projects form the middle group.
 
-`todo-sync` (shell command, installed via stow from `~/dotfiles/bin/.local/bin/todo-sync`) prints all `TODO.md` items to stdout sorted by group (admin=0, project=1, notes=2), then by priority tier (P0 → P1 → P2), then by project, then by source order within each (tier, project). No persistent file output. Manual trigger only, never automatic. Excludes vendoring paths (`*library*`, `node_modules`, `.venv`, `venv`, `site-packages`, `vendor`).
+`todo-sync` (shell command, installed via stow from `~/dotfiles/bin-tools/.local/bin/todo-sync`) prints all `TODO.md` items to stdout sorted by group (admin=0, project=1, notes=2), then by priority tier (P0 → P1 → P2), then by project, then by source order within each (tier, project). No persistent file output. Manual trigger only, never automatic. Excludes vendoring paths (`*library*`, `node_modules`, `.venv`, `venv`, `site-packages`, `vendor`).
 
-Output mode is auto-detected, a TTY getting padded coloured columns and a pipe a markdown table; the exact columns, colours and separators are in `bin/.local/bin/todo-sync` and pinned by `_meta/tests/todo-sync.bats`.
+Output mode is auto-detected, a TTY getting padded coloured columns and a pipe a markdown table; the exact columns, colours and separators are in `bin-tools/.local/bin/todo-sync` and pinned by `_meta/tests/todo-sync.bats`.
 
 A TODO.md yielding no rows is reported in a diagnostic section rather than passed over: byte-empty placeholders apart from non-empty files that carry no `## P0/P1/P2` heading. A file whose items are all checked is not flagged.
 

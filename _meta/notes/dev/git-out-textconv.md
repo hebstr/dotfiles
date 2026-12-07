@@ -118,7 +118,7 @@ The tell is a diff limited to one element under `### docProps/`; the fix is one 
 
 It does not reduce the weight of the repository: a commit still stores the full new blob.
 It makes the decision possible, restoring the noise instead of committing it, and that decision was manual until 2026-10-24.
-The `metadata-only` prek hook (`bin/.local/bin/metadata-only`, declared in `.pre-commit-hooks.yaml`) enforces it at commit: a staged, modified binary with an empty patch body fails the commit and the hook points to `metadata-only --restore`, while restoring stayed the user's act until 2026-10-24, when the `out-meta` clean filter took the common case: see "A clean filter keeps the noise out of the index" below.
+The `metadata-only` prek hook (`bin-gate/.local/bin/metadata-only`, declared in `.pre-commit-hooks.yaml`) enforces it at commit: a staged, modified binary with an empty patch body fails the commit and the hook points to `metadata-only --restore`, while restoring stayed the user's act until 2026-10-24, when the `out-meta` clean filter took the common case: see "A clean filter keeps the noise out of the index" below.
 
 ## The hook's failure message prints once and ends on a short command
 

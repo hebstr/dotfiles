@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031,SC2016
-# Tests for bin/.local/bin/claude-plugins-update
+# Tests for bin-update/.local/bin/claude-plugins-update
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/claude-plugins-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/claude-plugins-update"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # Stubs are written into ${STUBS} and the test runs with PATH=${STUBS}, so a

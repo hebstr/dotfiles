@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/sys-cleanup
+# Tests for bin-system/.local/bin/sys-cleanup
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/sys-cleanup"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-system/.local/bin/sys-cleanup"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # Stubs are written into ${STUBS} and the test sets PATH=${STUBS}, so only

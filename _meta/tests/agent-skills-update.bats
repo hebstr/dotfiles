@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031,SC2016
-# Tests for bin/.local/bin/agent-skills-update
+# Tests for bin-update/.local/bin/agent-skills-update
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/agent-skills-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/agent-skills-update"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # The script runs with PATH=${STUBS}: npx is a stub that logs its argv, while

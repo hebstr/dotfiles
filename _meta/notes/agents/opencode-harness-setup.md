@@ -8,23 +8,23 @@ The title and that topology are the 2026-09-21 state: since 2026-11-04 the harne
 
 What the setup is made of, all tracked:
 
-- `bin/.local/bin/llama-session`: brings up one inference session, starting `llama-server` on `ju-TP2` if none runs, forwarding its port to `127.0.0.1:8080`, tearing both down on exit. Defaults to `unsloth/Qwen3.5-9B-GGUF`, file `Qwen3.5-9B-UD-Q5_K_XL.gguf`, context 98304, and downloads the model with `hf` when absent.
-- `bin/.local/bin/llama-update`: installs the llama.cpp CUDA build on `ju-TP2`.
+- `bin-tools/.local/bin/llama-session`: brings up one inference session, starting `llama-server` on `ju-TP2` if none runs, forwarding its port to `127.0.0.1:8080`, tearing both down on exit. Defaults to `unsloth/Qwen3.5-9B-GGUF`, file `Qwen3.5-9B-UD-Q5_K_XL.gguf`, context 98304, and downloads the model with `hf` when absent.
+- `bin-update/.local/bin/llama-update`: installs the llama.cpp CUDA build on `ju-TP2`.
 - `opencode/.config/opencode/opencode.json`: the `ju-tp2` provider and the 9B with its `limit`, joined on 2026-11-04 by the `cpd` provider and its 27B, which `model` has named since, `instructions` loading each project's `.claude/CLAUDE.md` and `.claude/memory/MEMORY.md` (found by walking up to the git root), `skills.paths` pointing at `~/.claude/skills` and, since 2026-11-08, at the `audit` and `workflow` directories of the `hebstr/skills` clone, which is what serves those seven skills on `cpd`; the link farm `~/.local/share/opencode-claude-skills` left the list that same day, so the third-party plugin skills of the Claude Code cache are no longer exposed here, `watcher.ignore` keeping the file watcher off render and virtualenv trees (added 2026-11-05), and `permissions`, an ordered array of `{action, resource, effect}` since the native conversion of 2026-11-11 (`shell` on ask outside a read-and-gate allowlist, the git write verbs denied except `add`, `commit`, `rm` and `mv`, which ask, `edit` denying the two Claude Code profile roots since 2026-11-11, `external_directory` open on `~/.claude`, on `/tmp` and on the skills clone path, `skill` denying the MCP-bound and claude.ai skills and gating the user-invoked ones).
 - `opencode/.config/opencode/AGENTS.md`: the behavioral rules of `CLAUDE.md` that any agent can apply, including reading a project's `.claude/PLAN.md` at session start, and pointers into `~/.claude/rules/`. Its presence stops opencode from loading `~/.claude/CLAUDE.md` whole.
 - `opencode/.config/opencode/plugins/claude-hooks.ts`: refuses any `edit` or `write` resolving under `~/.claude` or `~/dotfiles/claude/.claude`, runs the Claude Code hooks `prose-lint-pretool.sh`, `unslop-comments-pretool.sh` and `format-on-edit.sh` around the others (refusing an `edit` of an existing `.md`, `.qmd` or `.Rmd` whose `oldString` is not verbatim, which the pre-hook could not replay), and strips the global profile from the system prompt when opencode runs inside `~/dotfiles/claude`, where the `instructions` walk finds the profile's stow source.
 Ported to the V2 plugin API on 2026-11-11 (`ctx.tool.hook`, `ctx.session.hook`, a default export, the `path` argument), which also narrowed that strip: V2 no longer climbs to `~` from a directory outside a git repository, which V1 did.
 The refusal is no longer the plugin's alone either, the `edit` deny entries of `opencode.json` taking the two profile roots since the same day, which is the layer that also covers the `patch` tool.
 Decisions and measurements in `.claude/DESIGN-OPENCODE-HARNESS.md` § "The harness migrates to opencode V2, decided 2026-11-11" and the sections that follow it.
-- `bin/.local/bin/opencode-skills-sync`: links every skill of the enabled Claude Code plugins into `~/.local/share/opencode-claude-skills/`; `claude-plugins-update` reruns it, so `sys-update claude-plugins` keeps it current for the updates it makes itself.
+- `bin-tools/.local/bin/opencode-skills-sync`: links every skill of the enabled Claude Code plugins into `~/.local/share/opencode-claude-skills/`; `claude-plugins-update` reruns it, so `sys-update claude-plugins` keeps it current for the updates it makes itself.
 
 ## GPU host, `ju-TP2`
 
-Two traces cover it and are not repeated here: `_meta/notes/llm/llama-cuda-install-ju-tp2.md` (the CUDA build, and the proof that the GPU is used) and `_meta/notes/llm/llama-update-deploy-ju-tp2.md` (`llama-update`, then `stow --no-folding bin` there). The `hf` CLI comes from `uv tool install huggingface-hub`, a manual step on a fresh machine (`dotfiles-bootstrap.md`, "Per-package caveats"). No model needs fetching by hand: `llama-session` downloads its default on first start, about 6.3 GiB.
+Two traces cover it and are not repeated here: `_meta/notes/llm/llama-cuda-install-ju-tp2.md` (the CUDA build, and the proof that the GPU is used) and `_meta/notes/llm/llama-update-deploy-ju-tp2.md` (`llama-update`, then `stow --no-folding bin-tools bin-update` there). The `hf` CLI comes from `uv tool install huggingface-hub`, a manual step on a fresh machine (`dotfiles-bootstrap.md`, "Per-package caveats"). No model needs fetching by hand: `llama-session` downloads its default on first start, about 6.3 GiB.
 
 ## Agent host, `ju-TP`
 
-Recorded after the fact on 2026-09-21: opencode was installed earlier that day, the two packages stowed and the link farm first built later the same day, none of it traced when run. These steps change state, so they sit in tilde fences with the state they left, and `verify` never replays them.
+Recorded after the fact on 2026-09-21: opencode was installed earlier that day, `bin` (since split) and `opencode` stowed and the link farm first built later the same day, none of it traced when run. These steps change state, so they sit in tilde fences with the state they left, and `verify` never replays them.
 
 Install opencode. Until 2026-11-11 this was `npm install -g opencode-ai` under the user npm prefix (`dotfiles-bootstrap.md`, "Bootstrap", sets it), which `sys-update npm` then kept current, and the step recorded `opencode-ai@1.18.31`.
 V2 ships as a binary from its own installer instead, so the package was removed with `npm uninstall -g opencode-ai` that day and `~/.npm-global/lib` is now empty:
@@ -41,17 +41,17 @@ The installer puts the binary in `$HOME/.opencode/bin` and, without `--no-modify
 The flag is deliberate here: the rc files are stow symlinks into this repository, so the `PATH` entry is a reviewed change to `bash/.profile` instead, placed before the `$HOME/.local/bin` block so that `~/.opencode/bin` lands ahead of `~/.npm-global/bin`.
 No update module covers opencode since the package left npm; `opencode upgrade` is the binary's own route and wiring it into `sys-update` is still open.
 
-Link the scripts and the configuration. Both packages are part of the `stow` line of `dotfiles-bootstrap.md`; on a machine already stowed, only the files added since need linking:
+Link the scripts and the configuration. All three packages are part of the `stow` line of `dotfiles-bootstrap.md`; on a machine already stowed, only the files added since need linking:
 
 ~~~bash
-cd ~/dotfiles && stow --no-folding bin opencode
+cd ~/dotfiles && stow --no-folding bin-tools bin-update opencode
 ~~~
 
 ~~~text
 opencode.json -> ../../dotfiles/opencode/.config/opencode/opencode.json
 AGENTS.md -> ../../dotfiles/opencode/.config/opencode/AGENTS.md
 plugins/claude-hooks.ts -> ../../../dotfiles/opencode/.config/opencode/plugins/claude-hooks.ts
-~/.local/bin/opencode-skills-sync -> ../../dotfiles/bin/.local/bin/opencode-skills-sync
+~/.local/bin/opencode-skills-sync -> ../../dotfiles/bin-tools/.local/bin/opencode-skills-sync
 ~~~
 
 Build the plugin-skill link farm once. `claude-plugins-update` reruns it after the updates it makes, but on a fresh machine the farm does not exist until this first run, and opencode sees none of its skills while `skills.paths` does not name it, as since 2026-11-08. A plugin changed outside `claude-plugins-update` (Claude Code's auto-update, `/plugin enable`, `disable` or `update`) leaves the farm stale until the next `sys-update` or a manual run, a gap tracked in `.claude/DEFERRED.md`:
@@ -89,8 +89,8 @@ for f in opencode.json AGENTS.md plugins/claude-hooks.ts; do readlink -e ~/.conf
 /home/julien/dotfiles/opencode/.config/opencode/opencode.json
 /home/julien/dotfiles/opencode/.config/opencode/AGENTS.md
 /home/julien/dotfiles/opencode/.config/opencode/plugins/claude-hooks.ts
-/home/julien/dotfiles/bin/.local/bin/opencode-skills-sync
-/home/julien/dotfiles/bin/.local/bin/llama-session
+/home/julien/dotfiles/bin-tools/.local/bin/opencode-skills-sync
+/home/julien/dotfiles/bin-tools/.local/bin/llama-session
 ```
 
 ```bash

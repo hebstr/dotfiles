@@ -151,7 +151,7 @@ The planned additions do not change this.
 
 Three independent arguments retire `agent-skills`, two of them new.
 
-The collision the user flagged stands: `agent-skills` already designates the third-party vendoring route that `bin/.local/bin/agent-skills-update` and the `agent-skills` module of `sys-update` maintain, which `DESIGN-AGENT-SKILLS.md` deliberately keeps separate from the user's own skills.
+The collision the user flagged stands: `agent-skills` already designates the third-party vendoring route that `bin-update/.local/bin/agent-skills-update` and the `agent-skills` module of `sys-update` maintain, which `DESIGN-AGENT-SKILLS.md` deliberately keeps separate from the user's own skills.
 
 `agent-skills` is a reserved marketplace name in Claude Code.
 The marketplace reference lists it among the official names, `agent-skills` and `anthropic-agent-skills` included, "Reserved unless the marketplace comes from a `github` or `git` marketplace source under `github.com/anthropics/`", and a near-miss counts: a name differing from a reserved one "by a symbol other than an underscore in place of a hyphen" is treated as the same name.

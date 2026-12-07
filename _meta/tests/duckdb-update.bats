@@ -1,13 +1,13 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/duckdb-update
+# Tests for bin-update/.local/bin/duckdb-update
 #
 # The script is flat, so every test runs it as a subprocess. Two isolations
 # matter: PATH is *replaced* (the real duckdb sits in ~/.local/bin and would
 # answer the version probe) and HOME is redirected, since the install target is
 # "${HOME}/.local/bin/duckdb" and must never be the live binary.
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/duckdb-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/duckdb-update"
 FAKE_CURRENT="v1.4.1"
 FAKE_LATEST="v1.4.2"
 FAKE_STAMP="20260912-101500"

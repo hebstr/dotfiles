@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/metadata-only
+# Tests for bin-gate/.local/bin/metadata-only
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/metadata-only"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-gate/.local/bin/metadata-only"
 DRIVER="${BATS_TEST_DIRNAME}/../../git/.config/git/out-textconv.py"
 LAUNCHER="${BATS_TEST_DIRNAME}/../hooks/launch"
 
@@ -120,9 +120,9 @@ _commit() {
 _clone() {
   local root=$1 driver=${2-real}
 
-  mkdir -p "${root}/_meta/hooks" "${root}/bin/.local/bin" "${root}/git/.config/git"
+  mkdir -p "${root}/_meta/hooks" "${root}/bin-gate/.local/bin" "${root}/git/.config/git"
   cp "$LAUNCHER" "${root}/_meta/hooks/launch"
-  cp "$SCRIPT" "${root}/bin/.local/bin/metadata-only"
+  cp "$SCRIPT" "${root}/bin-gate/.local/bin/metadata-only"
 
   case $driver in
   real) cp "$DRIVER" "${root}/git/.config/git/out-textconv.py" ;;
@@ -319,7 +319,7 @@ To drop these rewrites (a file re-rendered since staging is only unstaged):
   printf '%s\n' '#!/bin/sh' 'echo other copy' >"${BATS_TEST_TMPDIR}/other/metadata-only"
   chmod +x "${BATS_TEST_TMPDIR}/other/metadata-only"
 
-  PATH="${BATS_TEST_TMPDIR}/other:${PATH}" run -1 "${BATS_TEST_TMPDIR}/hook clone/bin/.local/bin/metadata-only" out/a.docx
+  PATH="${BATS_TEST_TMPDIR}/other:${PATH}" run -1 "${BATS_TEST_TMPDIR}/hook clone/bin-gate/.local/bin/metadata-only" out/a.docx
   PATH="${BATS_TEST_TMPDIR}/other:${PATH}" run -0 bash -c "${lines[-1]}"
   [ "$output" = "restored  out/a.docx" ]
 }
@@ -530,7 +530,7 @@ _install_hook() {
   PATH="${BATS_TEST_TMPDIR}/tools:/usr/bin:/bin" \
     run -1 "${BATS_TEST_TMPDIR}/hook clone/_meta/hooks/launch" metadata-only out/a.docx
   [[ "$output" == *$'\n  out/a.docx\n'* ]]
-  [[ "$output" == *"hook\\ clone/bin/.local/bin/metadata-only --restore" ]]
+  [[ "$output" == *"hook\\ clone/bin-gate/.local/bin/metadata-only --restore" ]]
 }
 
 # ─── fails closed on a missing driver ───────────────────────────────────────
@@ -542,7 +542,7 @@ _install_hook() {
   _docx out/a.docx --body "Age median 65"
   git add out/a.docx
 
-  run -1 "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" out/a.docx
+  run -1 "${BATS_TEST_TMPDIR}/clone/bin-gate/.local/bin/metadata-only" out/a.docx
   [[ "$output" == *"textconv driver"* ]]
 }
 
@@ -550,7 +550,7 @@ _install_hook() {
   _clone "${BATS_TEST_TMPDIR}/clone" none
   _staged_noise
 
-  run -1 "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" --restore
+  run -1 "${BATS_TEST_TMPDIR}/clone/bin-gate/.local/bin/metadata-only" --restore
   [[ "$output" == *"textconv driver"* ]]
   run -0 git diff --cached --name-only
   [ "$output" = "out/a.docx" ]
@@ -571,7 +571,7 @@ _install_hook() {
   _clone "${BATS_TEST_TMPDIR}/clone" broken
   _staged_noise
 
-  run "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" out/a.docx
+  run "${BATS_TEST_TMPDIR}/clone/bin-gate/.local/bin/metadata-only" out/a.docx
   [ "$status" -ne 0 ]
   [[ "$output" != *"write metadata"* ]]
 }
@@ -580,7 +580,7 @@ _install_hook() {
   _clone "${BATS_TEST_TMPDIR}/clone" broken
   _staged_noise
 
-  run "${BATS_TEST_TMPDIR}/clone/bin/.local/bin/metadata-only" --restore
+  run "${BATS_TEST_TMPDIR}/clone/bin-gate/.local/bin/metadata-only" --restore
   [ "$status" -ne 0 ]
   [[ "$output" != *"restored"* ]]
   run -0 git diff --cached --name-only

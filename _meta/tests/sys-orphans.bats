@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/sys-orphans
+# Tests for bin-system/.local/bin/sys-orphans
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/sys-orphans"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-system/.local/bin/sys-orphans"
 
 # ─── setup / teardown ───────────────────────────────────────────────────────
 # HOME points at an empty temp dir and every system location the script reads

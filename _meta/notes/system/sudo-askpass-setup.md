@@ -17,15 +17,15 @@ exit=1 (1 = no active line)
 
 ## Three pieces, all stowable
 
-The helper goes into the `bin` package, the export into the `bash` package, and `sys-update` switches between the two forms of `sudo` depending on whether a controlling terminal exists.
+The helper goes into the `bin-system` package, the export into the `bash` package, and `sys-update` switches between the two forms of `sudo` depending on whether a controlling terminal exists.
 The helper refuses without a display, which keeps a machine with no graphical server (WSL, ju-TP2) from waiting on a window that will never come.
 That refusal surfaces as a failed `sudo -A -v`, and `sys-update` aborts on it under `set -Eeuo pipefail`: no fallback to `sudo -v` runs there.
-`.profile` gates the export on `[ -x ]` and the helper is tracked at mode 100755, so `SUDO_ASKPASS` is non-empty on every machine the `bin` package is stowed on, display or none, and the switch takes `-A`.
+`.profile` gates the export on `[ -x ]` and the helper is tracked at mode 100755, so `SUDO_ASKPASS` is non-empty on every machine the `bin-system` package is stowed on, display or none, and the switch takes `-A`.
 What the abort costs is the message rather than the outcome, a bare `sudo -v` failing in a terminal-less context as well.
 Gating the export on a display, rather than patching `sudo_prime`, is the lever the day a real fallback is wanted.
 
 ```bash
-cat bin/.local/bin/sudo-askpass
+cat bin-system/.local/bin/sudo-askpass
 ```
 
 ```output
@@ -52,7 +52,7 @@ zenity --password --modal --timeout=120 --title="${1:-Authentication required}"
 ```
 
 ```bash
-sed -n "/### ENVIRONMENT/,/^fi$/p" bash/.profile; echo "---"; sed -n "/^sudo_prime()/,/^}/p" bin/.local/bin/sys-update
+sed -n "/### ENVIRONMENT/,/^fi$/p" bash/.profile; echo "---"; sed -n "/^sudo_prime()/,/^}/p" bin-update/.local/bin/sys-update
 ```
 
 ```output
@@ -85,11 +85,11 @@ The bats case asserting the flag pins the call's shape, never a modality the dia
 ## Linking
 
 ```bash
-cd ~/dotfiles && stow --no-folding bin && readlink -f ~/.local/bin/sudo-askpass
+cd ~/dotfiles && stow --no-folding bin-system && readlink -f ~/.local/bin/sudo-askpass
 ```
 
 ```output
-/home/julien/dotfiles/bin/.local/bin/sudo-askpass
+/home/julien/dotfiles/bin-system/.local/bin/sudo-askpass
 ```
 
 ## Verification
@@ -97,7 +97,7 @@ cd ~/dotfiles && stow --no-folding bin && readlink -f ~/.local/bin/sudo-askpass
 Two bats suites cover the branches. `sudo-askpass.bats` covers the helper: the password on stdout alone, the prompt sudo hands over used as the dialog title, refusal without a display, refusal without zenity, cancellation and timeout propagated as failures. `sys-update.bats` covers the switch, under `setsid --wait`, which puts the script in a session with no controlling terminal and propagates its exit status, where a bare `setsid` would not.
 
 ```bash
-cd ~/dotfiles && shellcheck bin/.local/bin/sudo-askpass bin/.local/bin/sys-update bash/.profile && echo "shellcheck: clean" && bats _meta/tests/sudo-askpass.bats _meta/tests/sys-update.bats 2>&1 | rg -c "^ok " | xargs -I{} echo "bats: {} tests passed"
+cd ~/dotfiles && shellcheck bin-system/.local/bin/sudo-askpass bin-update/.local/bin/sys-update bash/.profile && echo "shellcheck: clean" && bats _meta/tests/sudo-askpass.bats _meta/tests/sys-update.bats 2>&1 | rg -c "^ok " | xargs -I{} echo "bats: {} tests passed"
 ```
 
 ```output

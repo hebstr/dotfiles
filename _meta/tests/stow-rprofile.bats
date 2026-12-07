@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/stow-rprofile"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-system/.local/bin/stow-rprofile"
 
 setup() {
   TMPDIR_TEST=$(mktemp -d)

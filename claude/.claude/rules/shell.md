@@ -78,7 +78,7 @@ All three tools of the pipeline are enforced at commit: a local `shellharden` ho
 
 The `_meta/profiles/prek.toml` scaffold carries the same three for other projects: `shellcheck` and `shfmt` from their pinned upstream repos, and a local `shellharden` hook in the same `--check` form, which prek builds itself (`language = "rust"`, the version pinned in `additional_dependencies` and bumped by hand), so it assumes no installed binary. `metadata-only`, served by this repository's `.pre-commit-hooks.yaml`, brings its own textconv driver but needs `uv`, and fails closed without a `diff=out-textconv` attribute on every type it matches (`_meta/profiles/gitattributes`).
 
-Hook matching is by content, not by extension: `prek` types a file `shell` from its shebang, so the extensionless scripts under `bin/.local/bin/` are covered by all three. The `format-on-edit` hook is the asymmetric one, dispatching on `*.sh | *.bash`, so those same scripts reach no gate at edit time and are caught at commit instead. Do not widen either the hook's globs or this file's `paths:` to close that gap; the commit hooks already enforce it mechanically.
+Hook matching is by content, not by extension: `prek` types a file `shell` from its shebang, so the extensionless scripts under `bin-*/.local/bin/` are covered by all three. The `format-on-edit` hook is the asymmetric one, dispatching on `*.sh | *.bash`, so those same scripts reach no gate at edit time and are caught at commit instead. Do not widen either the hook's globs or this file's `paths:` to close that gap; the commit hooks already enforce it mechanically.
 
 ## Check a script without executing it
 

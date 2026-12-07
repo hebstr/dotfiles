@@ -1,9 +1,9 @@
 #!/usr/bin/env bats
-# Tests for bin/.local/bin/sudo-askpass
+# Tests for bin-system/.local/bin/sudo-askpass
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/sudo-askpass"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-system/.local/bin/sudo-askpass"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # The script is run with PATH=${STUBS}, so zenity resolves to the stub here

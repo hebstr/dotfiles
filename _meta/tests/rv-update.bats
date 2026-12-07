@@ -1,12 +1,12 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/rv-update
+# Tests for bin-update/.local/bin/rv-update
 #
 # The script is flat (no functions to source), so every test runs it as a
 # subprocess against a stub PATH. PATH is *replaced*, not prepended: the real
 # rv lives in ~/.local/bin and would otherwise answer the absence tests.
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/rv-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/rv-update"
 FAKE_CURRENT="0.22.2"
 FAKE_LATEST="0.23.0"
 

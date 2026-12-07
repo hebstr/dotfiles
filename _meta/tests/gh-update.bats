@@ -4,7 +4,7 @@
 # Tests for gh-update
 # Mocks: curl, uname, gh, apt-get, sudo — no real network calls, no real installs
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/gh-update"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-update/.local/bin/gh-update"
 FAKE_LATEST="2.102.0"
 FAKE_OUTDATED="2.100.0"
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2154,SC2016
-# Tests for bin/.local/bin/comment-lint.py
+# Tests for bin-gate/.local/bin/comment-lint.py
 #
 # Harness traps: every fixture runs from its own folder on relative paths, so a
 # random temporary path cannot carry an RC or NC marker into the output. The first
@@ -8,7 +8,7 @@
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${COMMENT_LINT:-$BATS_TEST_DIRNAME/../../bin/.local/bin/comment-lint.py}"
+SCRIPT="${COMMENT_LINT:-$BATS_TEST_DIRNAME/../../bin-gate/.local/bin/comment-lint.py}"
 
 setup() {
   cd "$BATS_TEST_TMPDIR" || return 1

@@ -1,12 +1,12 @@
 ---
 name: shellharden normalization of the dotfiles scripts
-description: "Since 2026-09-12 the dotfiles' bin/.local/bin/, claude/.claude/hooks/ and bash/ are shellharden-clean: the `$VAR` / `[ \"$x\" != \"\" ]` style there is tool output, never to be reverted or raised as a finding. In any project, `--replace` breaks `for x in $list`"
+description: "Since 2026-09-12 the dotfiles' bin-*/.local/bin/, claude/.claude/hooks/ and bash/ are shellharden-clean: the `$VAR` / `[ \"$x\" != \"\" ]` style there is tool output, never to be reverted or raised as a finding. In any project, `--replace` breaks `for x in $list`"
 metadata:
   type: project
 ---
 
 In `~/dotfiles`, running `shellharden --replace` was twice declined on diff-size grounds, because its rewrites on already-quoted code are style preferences: `${VAR}` collapsed to `$VAR`, `[ -n "$x" ]` turned into `[ "$x" != "" ]`.
-The user reversed that on 2026-09-12, and `shellharden --check` is now clean across `bin/.local/bin/` and `claude/.claude/hooks/`.
+The user reversed that on 2026-09-12, and `shellharden --check` is now clean across `bin-*/.local/bin/` and `claude/.claude/hooks/`.
 
 **Why:** the earlier decision cost more than it saved. `rules/shell.md` puts `shellharden --replace` first in the mandatory gate, so every edit to a dirty file replayed the full rewrite and the unrelated hunks had to be reverted by hand each time. Normalizing once ends the recurrence.
 

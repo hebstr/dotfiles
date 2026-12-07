@@ -34,7 +34,7 @@ A verbatim-rule line that has to quote forbidden punctuation still needs the `<!
 **How to apply:**
 - When prose-lint flags em/en dash violations, fix only the ones that are actual rhetorical punctuation in continuous prose. Convert to comma, semicolon, colon, parens, or restructure.
 - Never "fix" a typographic em dash by replacing the glyph with a word (`n/a`, `none`, `for`, etc.) or converting a `### X — Y` header to `### X : Y`. If the linter flags such cases, the linter rule is wrong and should be tightened at the source.
-- The source of prose-lint is at `~/dotfiles/bin/.local/bin/prose-lint`. Stow-managed; edit the dotfiles path, never the `~/.local/bin/` symlink.
+- The source of prose-lint is at `~/dotfiles/bin-gate/.local/bin/prose-lint`. Stow-managed; edit the dotfiles path, never the `~/.local/bin/` symlink.
 
 ## When to invoke /workflow:write
 

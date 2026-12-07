@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
-# Tests for bin/.local/bin/sys-update
+# Tests for bin-update/.local/bin/sys-update
 
 bats_require_minimum_version 1.5.0
 
-SCRIPT="${BATS_TEST_DIRNAME}/../../bin/.local/bin/sys-update"
+SCRIPT="${BATS_TEST_DIRNAME}/../../bin-update/.local/bin/sys-update"
 
 # ─── stub factory ───────────────────────────────────────────────────────────
 # Stubs are written into ${STUBS} and the test sets PATH=${STUBS}, so only

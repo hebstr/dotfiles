@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 
-SCRIPT="$BATS_TEST_DIRNAME/../../bin/.local/bin/instructions-budget"
+SCRIPT="$BATS_TEST_DIRNAME/../../bin-gate/.local/bin/instructions-budget"
 
 setup() {
   WORK=$(realpath "$(mktemp -d)")

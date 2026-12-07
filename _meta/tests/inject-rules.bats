@@ -385,7 +385,7 @@ field() {
     'ln -sfn a b' 'ln --symbolic a b' 'claude plugin install foo' 'systemctl --user restart x' 'sys-update cargo' \
     'for t in a b; do uv tool install "$t"; done' 'if true; then sys-update; fi' 'if false; then :; else stow x; fi' \
     'GGSQL_SKIP_GENERATE=1 cargo install x' 'DEBIAN_FRONTEND=noninteractive apt-get install -y jq' \
-    'A="b c" stow x' 'bin/.local/bin/sys-update cargo' '~/.local/bin/sys-update' $'uv tool \\\n  install x' \
+    'A="b c" stow x' 'bin-update/.local/bin/sys-update cargo' '~/.local/bin/sys-update' $'uv tool \\\n  install x' \
     $'# note \\\nstow x' $'ls # note \\\nstow x' $'echo a\\\\\nstow x'; do
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(bash_call "$c")"
@@ -427,7 +427,7 @@ field() {
 @test "leaves commands that only look like an install alone" {
   # shellcheck disable=SC2016
   for c in 'ln a b' 'cargo build' 'npm install' 'uv sync' 'sudo -A ufw status' 'echo cargo install' 'command -v stow' \
-    'shellcheck bin/.local/bin/sys-update' 'x=$(dirname stow)' 'x="$(ls stow)"' 'for f in stow; do cat "$f"; done' \
+    'shellcheck bin-update/.local/bin/sys-update' 'x=$(dirname stow)' 'x="$(ls stow)"' 'for f in stow; do cat "$f"; done' \
     'command -v showboat' 'showboat-x --help'; do
     run_hook "$(bash_call "$c")"
     [ -z "$output" ] || {
@@ -495,9 +495,9 @@ field() {
 @test "denies a direct run of sudo-askpass, every time" {
   # shellcheck disable=SC2016,SC2088
   for c in 'sudo-askpass' '~/.local/bin/sudo-askpass' '"$HOME/.local/bin/sudo-askpass"' \
-    'bash bin/.local/bin/sudo-askpass' '"$SUDO_ASKPASS"' '${SUDO_ASKPASS} prompt' 'x=$(sudo-askpass)' \
+    'bash bin-system/.local/bin/sudo-askpass' '"$SUDO_ASKPASS"' '${SUDO_ASKPASS} prompt' 'x=$(sudo-askpass)' \
     'timeout 5 sudo-askpass' 'true && sudo-askpass>out' 'DISPLAY=:0 sudo-askpass' 'DISPLAY=:0 "$SUDO_ASKPASS" test' \
-    'bash -x bin/.local/bin/sudo-askpass' 'sh -x ~/.local/bin/sudo-askpass test' 'bash -c "sudo-askpass"' \
+    'bash -x bin-system/.local/bin/sudo-askpass' 'sh -x ~/.local/bin/sudo-askpass test' 'bash -c "sudo-askpass"' \
     'if sudo-askpass; then echo ok; fi' 'for i in 1; do sudo-askpass; done' '{ sudo-askpass; }' \
     'time sudo-askpass' '! sudo-askpass' $'# note \\\nsudo-askpass'; do
     for attempt in 1 2; do
@@ -512,11 +512,11 @@ field() {
 
 @test "leaves reading, linting and testing sudo-askpass alone" {
   # shellcheck disable=SC2016
-  for c in 'sudo -A -v' 'cat bin/.local/bin/sudo-askpass' 'shellcheck bin/.local/bin/sudo-askpass' \
+  for c in 'sudo -A -v' 'cat bin-system/.local/bin/sudo-askpass' 'shellcheck bin-system/.local/bin/sudo-askpass' \
     'bats _meta/tests/sudo-askpass.bats' 'echo "$SUDO_ASKPASS"' 'command -v sudo-askpass' \
     'SUDO_ASKPASS=/x sudo -A -v' '[ -x "$SUDO_ASKPASS" ]' 'SUDO_ASKPASS=~/.local/bin/sudo-askpass sudo -A -v' \
-    'SUDO_ASKPASS="$HOME/.local/bin/sudo-askpass" sudo -A -v' 'bash -n bin/.local/bin/sudo-askpass' \
-    $'git add a \\\n  bin/.local/bin/sudo-askpass' $'shellcheck a \\\n  bin/.local/bin/sys-update'; do
+    'SUDO_ASKPASS="$HOME/.local/bin/sudo-askpass" sudo -A -v' 'bash -n bin-system/.local/bin/sudo-askpass' \
+    $'git add a \\\n  bin-system/.local/bin/sudo-askpass' $'shellcheck a \\\n  bin-update/.local/bin/sys-update'; do
     run_hook "$(bash_call "$c")"
     [ -z "$output" ] || {
       echo "matched: $c"

@@ -18,7 +18,7 @@ bats_require_minimum_version 1.5.0
 #   4. The blocking message goes to stderr, hence --separate-stderr throughout.
 
 SCRIPT="${UNSLOP_COMMENTS_PRETOOL_HOOK:-$BATS_TEST_DIRNAME/../../claude/.claude/hooks/unslop-comments-pretool.sh}"
-REAL_LINT="$BATS_TEST_DIRNAME/../../bin/.local/bin/comment-lint.py"
+REAL_LINT="$BATS_TEST_DIRNAME/../../bin-gate/.local/bin/comment-lint.py"
 
 setup() {
   WORK=$(realpath "$(mktemp -d)")

@@ -9,9 +9,9 @@ REPO="${BATS_TEST_DIRNAME}/../.."
 setup() {
   CLONE="${BATS_TEST_TMPDIR}/clone"
   STUBS="${BATS_TEST_TMPDIR}/stubs"
-  mkdir -p "${CLONE}/_meta/hooks" "${CLONE}/bin/.local/bin" "$STUBS"
+  mkdir -p "${CLONE}/_meta/hooks" "${CLONE}/bin-gate/.local/bin" "$STUBS"
   cp "${REPO}/_meta/hooks/launch" "${CLONE}/_meta/hooks/launch"
-  _probe "${CLONE}/bin/.local/bin/probe-tool" repo
+  _probe "${CLONE}/bin-gate/.local/bin/probe-tool" repo
 }
 
 _probe() {
@@ -66,7 +66,7 @@ _probe() {
   while read -r launcher name; do
     [ "$launcher" = _meta/hooks/launch ]
     [ -x "${REPO}/${launcher}" ]
-    [ -f "${REPO}/bin/.local/bin/${name}" ]
-    [ -x "${REPO}/bin/.local/bin/${name}" ]
+    [ -f "${REPO}/bin-gate/.local/bin/${name}" ]
+    [ -x "${REPO}/bin-gate/.local/bin/${name}" ]
   done <<<"$entries"
 }

@@ -2,13 +2,13 @@
 
 Design note on automating the "no comments in code" discipline of `claude/.claude/rules/code.md`, section "Comments and code text", decided 2026-12-05.
 The three steps are implemented, the third on 2026-12-06.
-The docstring of `bin/.local/bin/comment-lint.py` and `_meta/tests/comment-lint.bats` are the authority on what the detector reports, and the skill's `SKILL.md` on the procedure of a pass; this note holds what they cannot.
+The docstring of `bin-gate/.local/bin/comment-lint.py` and `_meta/tests/comment-lint.bats` are the authority on what the detector reports, and the skill's `SKILL.md` on the procedure of a pass; this note holds what they cannot.
 
 ## A detector, then a skill, then a hook on new writes
 
 Approved by the user on 2026-12-05.
 
-1. The detector, `bin/.local/bin/comment-lint.py`.
+1. The detector, `bin-gate/.local/bin/comment-lint.py`.
    Its list of allowed forms is closed: a form it does not know is a candidate, a wrong candidate costing one triage decision where a wrong allowance is silent.
 2. The skill, `claude/.claude/skills/unslop-comments/SKILL.md`, user-invocable only, on the model of `prune`.
    - A WHY is checked to be true before it moves: the `site-alisp` pass of 2026-12-05 met a comment justifying an `!important` by the wrong cause, repeated in a tracking note.

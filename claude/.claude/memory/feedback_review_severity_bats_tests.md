@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-When reviewing bats `.bats` test files for personal shell tooling (e.g. `_meta/tests/*.bats` covering scripts under `~/dotfiles/bin/.local/bin/`), do NOT raise the following finding patterns:
+When reviewing bats `.bats` test files for personal shell tooling (e.g. `_meta/tests/*.bats` covering scripts under `~/dotfiles/bin-*/.local/bin/`), do NOT raise the following finding patterns:
 
 - Failure-injection coverage for `cmd || warn …` bash idioms where the error branch is a one-liner printf-to-stderr: testing this exercises bash's `||` operator, not application logic
 - Non-dry-run mutating-path coverage when the script gates the path behind `sudo` re-exec and `EUID != 0` checks: adding coverage requires either running tests as root or building fake-EUID infrastructure, disproportionate for personal Ubuntu tooling whose author always inspects with `--dry-run` first
@@ -40,7 +40,7 @@ When reviewing bats `.bats` test files for personal shell tooling (e.g. `_meta/t
 
 **Assertions whose expected value coincides with the requested input prove nothing about provenance.** A closing report asserting `✓ pkg <the version we just asked for>` cannot distinguish reading the installed tree from echoing the request or the pin. The fix is not to add more packages to the assertion list when their pin, latest, and tree version all coincide too: seed one package's tree version away from *both* its pin and its latest, so any implementation echoing either fails.
 
-**How to apply:** when reviewing `.bats` files for scripts under `~/dotfiles/bin/.local/bin/`, drop the above categories before reporting. Real concerns that remain in scope: tests that pass for the wrong reason (no differential assertion), missing cross-validation, brittle substring matches that would match incidentally, hermeticity gaps (PATH/env leakage, silent symlink-loop degradation, stub writes escaping the sandbox), and bash bugs in the test code itself.
+**How to apply:** when reviewing `.bats` files for scripts under `~/dotfiles/bin-*/.local/bin/`, drop the above categories before reporting. Real concerns that remain in scope: tests that pass for the wrong reason (no differential assertion), missing cross-validation, brittle substring matches that would match incidentally, hermeticity gaps (PATH/env leakage, silent symlink-loop degradation, stub writes escaping the sandbox), and bash bugs in the test code itself.
 
 One criterion settles the recurring "this abort path is untested" finding, which arrives undifferentiated and is wrong either way in bulk. A command failing under `set -e` deserves a test only when the failure leaves state that a later guard misreads: a fetch straight to its destination behind a next-run `[[ ! -f "$DEST" ]]` guard lets a transfer cut mid-flight leave a partial file the guard accepts as installed, which is a missing rollback path and in scope. A failure with no such state, where the retry is idempotent, gets a test that only asserts that `set -e` aborts, which is a test of bash. Split the finding on that question before accepting or rejecting it. Note also that a stub cannot validate a remedy carried by a flag (a hand-written `curl` stub does not implement `--remove-on-error`, the remedy used then): assert that the script *passes* the flag, which is a differential assertion on the code, rather than that the stub honours it, which is the stub-fidelity trap above.
 
