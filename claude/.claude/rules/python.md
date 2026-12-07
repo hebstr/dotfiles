@@ -90,7 +90,7 @@ pyrefly check -p default <path> 2>&1    # only if the run above emitted the fall
 ```
 
 - **No notice**: a config governs the file. The bare run is the result; its own preset and rule severities decide.
-- **Notice present**: nothing governs the file, so the first run proved nothing. Re-run with `-p default` and take that as the result. `-p` supplies a base configuration without any file. `default` is the baseline preset. Omitting `-p` gives the same thing only when a config governs the check; with no config it falls back to `basic`, which is why this branch passes `-p default` explicitly. `basic` being that weakened fallback, it is never the right explicit choice here.
+- **Notice present**: nothing governs the file, so the first run proved nothing. Re-run with `-p default` and take that as the result. `-p` supplies a base configuration without any file. `default` is the baseline preset. Omitting `-p` gives the same thing only when a config governs the check; with no config it falls back to `basic`, which is why this branch passes `-p default` explicitly. `basic` being that weakened fallback, it is never the right explicit choice here. `strict` is a per-project choice and never a machine default: a project that wants it declares it in its own config, which then governs.
 
 **Never pass `-p` when a config exists.** The flag overrides the config's preset in both directions: `-p basic` silences a project that declared `strict`, and `-p default` overrides one that declared `off`. A project that pinned its own preset did so deliberately.
 

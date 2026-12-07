@@ -75,7 +75,7 @@ The three verdicts the inventory could not settle alone, and which the user owns
 | PLAN-ORPHANS.md                 |   232 | 2026-09-30, 59.2 KB to 49.4 KB, 297 lines to 264; 2026-10-13, 52,095 B to 37,623 and 270 lines to 232 | little left: the scan tables, the per-step rationale and the walkthrough blocks are the reserve |
 | DESIGN-OPENCODE-HARNESS.md      |   201 | 2026-09-30, 32.5 KB to 29.3 KB, 261 lines to 247; 2026-10-14, 29,618 B to 22,993 and 248 lines to 201 | little left: the rejected ways, the 9B's live measurements, the walkthrough block and the three open points are the reserve |
 | DESIGN-GPU-REMOTE.md            |   186 | 2026-09-30, 46.1 KB to 37.5 KB, 244 lines to 215; 2026-10-14, 37,492 B to 31,036 and 215 lines to 186 | little left: the three rejected lists, the 2026-09-20 measurements, the step 9 ceiling table, the two fragile assumptions and the four open points are the reserve |
-| PLAN-PYREFLY.md                 |    18 | 2026-10-14, 16,566 B to 2,085 and 169 lines to 18 | migrate its 7 accented lines; nothing left to prune: the preset rejection is all that stayed |
+| PLAN-PYREFLY.md                 |    12 | 2026-10-14, 16,566 B to 2,085 and 169 lines to 18; 2026-12-07, deleted | — |
 | PLAN-TOOL-UPDATERS.md           |   120 | 2026-09-30, 26.3 KB to 16.3 KB, 250 lines to 159; 2026-10-14, 16,396 B to 12,252 and 159 lines to 118 | little left: the `devtools-update` rejection with its table, the skeleton `DESIGN-GPU-REMOTE.md` defers to, the RETURN-trap learning and the three zotero rejected options with the snap measurement behind the first are the reserve |
 | DESIGN-AGENT-SKILLS.md          |   111 | 2026-10-13, 19,355 B to 13,479 and 154 lines to 111 | little left: the three rejected ways, the placement criterion `DESIGN-POC.md` freezes, and the first run's `OK` that no suite reproduces |
 | RECO-SESSION-DISCIPLINE.md      |   115 | 2026-10-14, 18,257 B to 13,929 and 141 lines to 115 | migrate its 65 French lines; little left to prune: the two one-way research blocks, frozen by `PLAN-SESSION-DISCIPLINE.md` and by a memory, « My take », « Tradeoffs », the dated measurement table and the three open items of « Final recommendation » are the reserve |
@@ -102,7 +102,7 @@ The three verdicts the inventory could not settle alone, and which the user owns
 **A gitignored input is not the measurement, and what decides its fate is recoverability rather than the criterion.** The row above records what left `pdf-tables-eval/` on 2026-10-15, both halves recoverable, the PDFs from `~/Zotero/storage` by their key and the renders from the PDFs.
 The campaign's figures never covered either, counting only lines `git ls-tree` could see.
 
-Five rows were decisions rather than passes: two taken on 2026-09-30, one on 2026-10-02, one on 2026-10-13 and one on 2026-11-08.
+Six rows were decisions rather than passes: two taken on 2026-09-30, one on 2026-10-02, one on 2026-10-13, one on 2026-11-08 and one on 2026-12-07.
 `CONTINUE-OPENCODE-CPD.md` was an empty file, a handoff consumed and left behind, imported empty in `42fb9ab`: gone, an empty file being no placeholder.
 `PROMPT-PDF-TABLES-EVAL.md` went the same way on 2026-10-02, for the opposite reason: it was a full buffer, and the evidence that it had been consumed on 2026-09-23 is that its own deliverables exist, `pdf-tables-eval/` beside `_meta/notes/pdf-inspector-reco.md` rewritten the same evening and `rules/pdf.md` revised on 2026-09-26.
 A buffer whose chantier closed is never a pass candidate, which is why its 27 lines were never worth a criterion.
