@@ -538,6 +538,53 @@ That is the gate's consumer, and the premise test passes on it.
 - Whether the 20,000-byte plan cap holds, or the three over-cap plans prove it wrong by being unsplittable without losing record.
 - The reco's figure "40,000 characters per on-demand file" was checked on 2026-11-06 against the vendor's own `code.claude.com/docs/en/memory`, under its heading about Claude ignoring the end of a subdirectory `CLAUDE.md` (an external anchor, so `refs-lint.py` reports it dangling by design): the limit applies to path-scoped rules, a subdirectory `CLAUDE.md` or `CLAUDE.local.md`, and their `@path` imports, and not to any file read with the Read tool. It therefore binds every file of `claude/.claude/rules/` and binds no `PLAN.md`. No rules file is near it; re-derive with `wc -m claude/.claude/rules/*.md`.
 
+## `install.md` travels alone and precedes the command it governs (design approved by the user on 2026-12-07)
+
+This overturns "`showboat.md` and `install.md` travel together" of "Step 1 (2026-09-26)" and, in "Where each block goes", the pairing stated by the `showboat.md` and `environment.md` rows.
+
+**Decision.** Five parts, each named in the approval question:
+
+1. `showboat.md` leaves the pair: `want showboat install` becomes `want install`, and `want showboat` fires on a `showboat` command. `install.md` takes one line requiring a showboat trace for a change of system state, and gives up the sentence of "Covered is not current" that measures the unpruned patches (114 MB each on 2026-10-29) to stay under the per-file cap.
+2. The session's first command matching the install triggers is refused, `install.md` riding in `additionalContext`, and the retry passes; a read-only command or a false positive is refused the same way. When another block takes the room under the cap (`pdf`, `docx`, `secrets`), the refusal repeats until `install.md` has been delivered whole (decided by the user on 2026-12-07).
+3. Triggers added: `cargo install`, `npm install -g` and `npm i -g`, `snap install` and `refresh`, `ln -s`, `sys-update`, `uv pip install`, `uv python install` and `upgrade`, `uv tool upgrade`, and the prefixes `sudo -A` and `sudo -A bash -c '…'`. A `sudo -A` before any other command triggers nothing.
+4. A direct run of `sudo-askpass`, by name, by path, through `bash` or `sh`, or through `$SUDO_ASKPASS`, is denied every time.
+5. No new check in `instructions-budget`, since no `want` call names two files after part 1; a case of `inject-rules.bats` runs the hook on the real `install.md`, the stub bodies of the suite being unable to see a size defect.
+
+**Why.** The hooks reference places the `additionalContext` of a `PreToolUse` hook next to the tool result, so a text injected without a decision is read after the command has run: an earlier trigger alone cannot put the ban on `ln -s` before the `ln -s`, nor the askpass warning before the password is printed.
+The precedents for refusing once are the `*.pdf` branch of the `Read` case of `inject-rules.sh` and "A skill the artefact's type implies is loaded by a deny, not by a rule (2026-10-29)".
+The pair over the cap also cost whole deliveries: some sessions received `showboat.md` and never `install.md`, which this counts against the sessions that received `showboat.md`:
+
+```
+awk -F'\t' '$1 < "2026-12-07" && $3 ~ /^inject/ {n=$4; sub(/.*\//,"",n); if (n=="showboat.md") s[$2]=1; if (n=="install.md") i[$2]=1}
+  END {for (k in s) {t++; if (!(k in i)) m++} print m+0, "of", t}' \
+  "${XDG_STATE_HOME:-$HOME/.local/state}/claude-code/instructions.log"
+```
+
+Transcripts of 2026-11-30 to 2026-12-07, read on 2026-12-07, show that the added commands are rare: the one `cargo install` hit sat inside an `rg` pattern, the `sys-update` hits were `--list`, `--dry-run` or patterns, and the `ln -s` hits were patterns or test links.
+
+**Rejected.**
+
+- **Shortening `install.md` until the pair fits**: about a quarter of a file just out of review, and no room for either file to grow.
+- **Swapping the delivery order**: it moves the delay onto `showboat.md`.
+- **A second registration of the hook**, each output string being capped on its own: a second `settings.json` entry and a script with two roles sharing the marker. It is the fallback if part 1 fails (see the weakest assumption).
+- **Refusing only state-changing verbs**: a verb list to maintain in the hook, to save one retry per session and subagent.
+- **A permission rule for `sudo-askpass`**: a broad pattern also refuses a `cat` or a `shellcheck` of the script, and a prefix pattern misses its paths.
+- **A blanket `sudo` trigger**, and **doing nothing**.
+
+**Weakest assumption, untested.** One line of `install.md` is enough for a showboat trace to be kept. If an install goes through without one, co-delivery comes back through the second registration.
+The refusal also rests on `additionalContext` surviving a `deny`, measured on 2026-12-05 on Claude Code 2.1.337, the version installed on 2026-12-07 (`reference_claude_code_best_practices.md`).
+
+**Residuals of the hook as built.**
+
+- The askpass guard reads command position as the other triggers do, so a quoted alternation such as `'a|sudo-askpass'` is refused every time, and a run behind `env`, `xargs`, `command`, `exec` or `source` is not seen.
+- A session marker that cannot be written refuses every install command, as it already does the native `Read` of a PDF.
+- The first command of the quoted code of a `showboat exec` is not in command position, so `showboat exec n.md bash "uv tool install x"` is neither refused nor given `install.md`, on the traced route `install.md` itself asks for (replayed on 2026-12-07). A later command of that code, after `&&` or `;`, is seen.
+
+**Open.**
+
+- A `showboat verify` that is a session's first `showboat` command runs before `showboat.md` is read, the injection carrying no decision. The line of `install.md` asks for the read, but a session that verifies a trace without any install command never sees that line.
+- The `pdf.md` and `docx.md` pair stays over the cap when one command fires both, covered by the existing pointer line.
+
 ## Open
 
 - Whether user-level `paths:` globs match files outside the project directory (`~/.claude/memory/*.md` read from another project).

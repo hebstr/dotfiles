@@ -376,12 +376,99 @@ field() {
   [ -z "$output" ]
 }
 
-@test "injects showboat.md and install.md on an install command" {
-  for c in 'sudo apt install jq' 'uv tool install ruff' 'pip install x' 'cd ~/dotfiles && stow -n claude' 'claude plugin install foo' 'systemctl --user restart x'; do
+@test "refuses the first install command with install.md injected, for each trigger" {
+  for c in 'sudo apt install jq' 'sudo -A apt-get install -y jq' "sudo -A bash -c 'apt-get update'" \
+    'uv tool install ruff' 'uv tool upgrade --all' 'uv python install 3.14' 'uv python upgrade' \
+    'pip install x' 'uv pip install x' 'cargo install x' 'npm install -g x' 'npm i --global x' \
+    'snap install x' 'sudo snap refresh' 'cd ~/dotfiles && stow -n claude' 'ln -s a b' 'ln -f -s a b' \
+    'ln -sfn a b' 'ln --symbolic a b' 'claude plugin install foo' 'systemctl --user restart x' 'sys-update cargo'; do
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(bash_call "$c")"
-    [[ $(field additionalContext) == *BODY-showboat*BODY-install* ]] || {
+    [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* && $(field additionalContext) != *BODY-showboat* ]] || {
       echo "missed: $c"
+      return 1
+    }
+  done
+}
+
+@test "lets the retry through once install.md is delivered" {
+  run_hook "$(bash_call 'stow claude')"
+  [ "$(field permissionDecision)" = deny ]
+  [[ $(field permissionDecisionReason) == *rules/install.md*retry* ]]
+  run_hook "$(bash_call 'stow claude')"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "refuses again while another block takes the room of install.md" {
+  awk 'BEGIN { for (i = 0; i < 9400; i++) printf "x"; print "" }' >"$RULES/pdf.md"
+  run_hook "$(bash_call 'sudo apt install ./report.pdf')"
+  [ "$(field permissionDecision)" = deny ]
+  [[ $(field additionalContext) == *"read $RULES/install.md before acting on this call"* ]]
+  run_hook "$(bash_call 'sudo apt install ./report.pdf')"
+  [ "$(field permissionDecision)" = deny ]
+  [[ $(field additionalContext) == *BODY-install* ]]
+  run_hook "$(bash_call 'sudo apt install ./report.pdf')"
+  [ -z "$output" ]
+}
+
+@test "does not refuse an install command when install.md does not exist" {
+  rm "$RULES/install.md"
+  run_hook "$(bash_call 'stow claude')"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "leaves commands that only look like an install alone" {
+  for c in 'ln a b' 'cargo build' 'npm install' 'uv sync' 'sudo -A ufw status' 'echo cargo install' 'command -v stow'; do
+    run_hook "$(bash_call "$c")"
+    [ -z "$output" ] || {
+      echo "matched: $c"
+      return 1
+    }
+  done
+}
+
+@test "delivers the real install.md whole and under the cap" {
+  cp "$BATS_TEST_DIRNAME/../../claude/.claude/rules/install.md" "$RULES/install.md"
+  run_hook "$(bash_call 'stow claude')"
+  context=$(field additionalContext)
+  last=$(awk 'NF {line = $0} END {print line}' "$RULES/install.md")
+  [[ $context == *"$last"* ]]
+  [[ $context != *'not injected'* ]]
+  ((${#context} <= 9500))
+}
+
+@test "injects showboat.md alone and without a decision on a showboat command" {
+  run_hook "$(bash_call 'showboat init notes.md Setup')"
+  [ -z "$(field permissionDecision)" ]
+  [[ $(field additionalContext) == *BODY-showboat* ]]
+  [[ $(field additionalContext) != *BODY-install* ]]
+}
+
+@test "denies a direct run of sudo-askpass, every time" {
+  # shellcheck disable=SC2016,SC2088
+  for c in 'sudo-askpass' '~/.local/bin/sudo-askpass' '"$HOME/.local/bin/sudo-askpass"' \
+    'bash bin/.local/bin/sudo-askpass' '"$SUDO_ASKPASS"' '${SUDO_ASKPASS} prompt' 'x=$(sudo-askpass)' \
+    'timeout 5 sudo-askpass' 'true && sudo-askpass>out'; do
+    for attempt in 1 2; do
+      run_hook "$(bash_call "$c")"
+      [[ $(field permissionDecision) == deny && $(field permissionDecisionReason) == *'sudo -A -v'* ]] || {
+        echo "not denied on attempt $attempt: $c"
+        return 1
+      }
+    done
+  done
+}
+
+@test "leaves reading, linting and testing sudo-askpass alone" {
+  # shellcheck disable=SC2016
+  for c in 'sudo -A -v' 'cat bin/.local/bin/sudo-askpass' 'shellcheck bin/.local/bin/sudo-askpass' \
+    'bats _meta/tests/sudo-askpass.bats' 'echo "$SUDO_ASKPASS"' 'command -v sudo-askpass' \
+    'SUDO_ASKPASS=/x sudo -A -v' '[ -x "$SUDO_ASKPASS" ]'; do
+    run_hook "$(bash_call "$c")"
+    [ -z "$output" ] || {
+      echo "matched: $c"
       return 1
     }
   done

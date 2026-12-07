@@ -203,13 +203,30 @@ Agent | Task)
   want agents
   ;;
 Bash)
-  seg_start='(^|[;&|('$'\n'']|&&|\|\||\$\()[[:space:]]*(sudo[[:space:]]+|timeout[[:space:]]+[^[:space:]]+[[:space:]]+)*'
+  seg_start='(^|[;&|('$'\n'']|&&|\|\||\$\()[[:space:]]*(sudo[[:space:]]+(-A[[:space:]]+(bash[[:space:]]+-c[[:space:]]+["'\''][[:space:]]*)?)?|timeout[[:space:]]+[^[:space:]]+[[:space:]]+)*'
+  install_cmd='(apt|apt-get|systemctl)[[:space:]]'
+  install_cmd+='|stow([[:space:]]|$)'
+  install_cmd+='|claude[[:space:]]+plugin[[:space:]]+install'
+  install_cmd+='|(uv[[:space:]]+)?pip3?[[:space:]]+install'
+  install_cmd+='|uv[[:space:]]+(tool|python)[[:space:]]+(install|upgrade)'
+  install_cmd+='|cargo[[:space:]]+install'
+  install_cmd+='|npm[[:space:]]+(install|i)[[:space:]]+(-g|--global)'
+  install_cmd+='|snap[[:space:]]+(install|refresh)'
+  install_cmd+='|ln([[:space:]]+-[^[:space:]]+)*[[:space:]]+(-[a-zA-Z]*s[a-zA-Z]*|--symbolic)([[:space:]]|$)'
+  install_cmd+='|sys-update([[:space:]]|$)'
+  askpass_run='((bash|sh)[[:space:]]+)?["'\'']?([^[:space:];&|]*/)?(sudo-askpass|\$\{?SUDO_ASKPASS\}?)["'\'']?([[:space:];&|<>)]|$)'
+  [[ $cmd =~ ${seg_start}${askpass_run} ]] &&
+    decide deny "Running sudo-askpass prints the password into the conversation and the transcript: test the dialog with sudo -A -v instead."
   [[ $cmd =~ (^|[^[:alnum:]_-])(detect-pdf|pdf2md|pdftotext|pdfinfo|pdftoppm)([^[:alnum:]_-]|$) || ${cmd,,} =~ \.pdf([^[:alnum:]]|$) ]] && want pdf
   [[ $cmd =~ ${seg_start}(libreoffice|soffice)([[:space:]]|$) || ${cmd,,} =~ \.docx([^[:alnum:]]|$) ]] && want docx
-  if [[ $cmd =~ ${seg_start}(apt|apt-get)[[:space:]] || $cmd =~ ${seg_start}uv[[:space:]]+tool[[:space:]]+install || $cmd =~ ${seg_start}(pip|pip3)[[:space:]]+install || $cmd =~ ${seg_start}stow([[:space:]]|$) || $cmd =~ ${seg_start}claude[[:space:]]+plugin[[:space:]]+install || $cmd =~ ${seg_start}systemctl[[:space:]] ]]; then
-    want showboat install
+  if [[ $cmd =~ ${seg_start}(${install_cmd}) ]]; then
+    want install
+    if ! injected install && [[ -r $rules_dir/install.md ]]; then
+      decide deny "This call is refused so that rules/install.md is read before the command runs: apply it, then retry. A retry is refused again only while the file has not been delivered whole."
+    fi
   fi
   [[ $cmd =~ ${seg_start}(/snap/bin/)?(chromium|chromium-browser|firefox)([[:space:]]|$) ]] && want chromium
+  [[ $cmd =~ ${seg_start}showboat([[:space:]]|$) ]] && want showboat
   ;;
 esac
 
