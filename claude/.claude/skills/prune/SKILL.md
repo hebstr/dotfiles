@@ -16,7 +16,7 @@ It carries the order of the pass and nothing else.
 Three things sit outside it and are never restated here.
 The criterion is a rule, in the "Plans and tracking" bullet of the global `CLAUDE.md` and in the "Content" section of `rules/claude-files.md`, both loaded every session.
 What the criterion protects is the reserve, in that same "Content" section.
-The motifs, 138 of them at the completest grain thirty-six passes reached, are in `~/dotfiles/.claude/PRUNE-OBSERVATIONS.md` § "The motifs of the thirty-six passes": read that section before step 3 on a dense file, and never from recall.
+The motifs, at the completest grain thirty-six passes reached, are in `~/dotfiles/.claude/PRUNE-OBSERVATIONS.md` § "The motifs of the thirty-six passes": read that section before step 3 on a dense file, and never from recall.
 
 "Nothing left to cut here" is a first-class verdict.
 The campaign that produced this procedure ended with most of its rows reading "little left", and a pass that confirms one is a pass that delivered.

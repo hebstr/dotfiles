@@ -3,6 +3,8 @@
 Personal stow-managed configuration.
 This note holds the repository layout, the stow package conventions and the rationale each package carries, so a fresh machine can be rebuilt from the clone alone.
 The ordered fresh-install sequence, with the steps this note leaves out (moving the stock `~/.bashrc`, `~/.profile` and `~/.bash_logout` aside, installing Node before any `npm`, apt packages, Syncthing, the toolchain), is `_meta/notes/system/wsl-init-tuto.md`, written for WSL but machine-agnostic in everything but its package selection.
+The repository has no root `README.md`, decided on 2026-09-30 (`4ef11de`): a personal configuration repository has no reader to land on it, and its reproducibility half moved here.
+No thin README was kept either, and the public landing page showing none is accepted.
 
 ## Structure
 

@@ -11,56 +11,16 @@ That reco left no report anywhere in the repository, so both recommendations sur
 
 ## The corpus of the deep pass, and where it stands
 
-Opened on 2026-09-30, once `.claude/` became a repository of its own (`DESIGN-CLAUDE-REPO.md`), which is what changed the price of a cut: a deletion is recoverable from `42fb9ab` on, where the three passes of 2026-09-29 had to be right the first time.
-That recoverability changed hands on 2026-11-07 and every `42fb9ab`-based hash in this file with it: the nested repository is gone, the parent now tracks these notes, and `git cat-file -e 42fb9ab` fails here, so reaching any commit before the move means cloning `~/archive/pro-dotfiles/claude-notes-2026-11-07.bundle` first and running the command there. From the parent's own first commit of these notes on, `git log` in `~/dotfiles` prices a pass as that nested history used to.
+Opened on 2026-09-30, once `.claude/` became a repository of its own (`DESIGN-CLAUDE-REPO.md`), the notes imported as `42fb9ab`.
+That nested repository is gone since 2026-11-07 and the parent tracks these notes, so every `42fb9ab`-based hash in this file, the sha bounds of the readings below included, resolves only in a clone of `~/archive/pro-dotfiles/claude-notes-2026-11-07.bundle`.
 A note `.claude/.gitignore` leaves out has no history from the move on, so what a pass cuts from one and nothing else holds is moved first to another holder.
-The three earlier passes touched one file; of the twenty-seven others, twenty-one were passed and two have never had a pass of their own, the `Pass` column below being the one copy of where each stands and the `Next` column the verdict of the corpus-grain inventory of 2026-10-13, which read all of them.
-Those counts run over the table's 30 rows less `PLAN-SESSION-DISCIPLINE.md`, `DESIGN-COMMIT-GUARD.md` and the `pdf-tables-eval/` directory row, and a pass of this file itself never counts as one of them.
-Twenty-one plus two falls four short of twenty-seven because four rows are neither: this file, passed but never counted, and `CONTINUE-OPENCODE-CPD.md`, `PROMPT-PDF-TABLES-EVAL.md` and `PLAN-SQL.md`, all three deleted.
-`DESIGN-COMMIT-GUARD.md` is the thirtieth row and counts in neither set: it was created on 2026-10-15 out of the plan's commit-guard half and had no pass of its own until 2026-12-07, but it was not a never-passed row either, the content having come out of three.
-`DEFERRED.md`, `DESIGN-POSITRON-THEME-FILTER.md`, `ANTI-SYCOPHANCY-PLAN.md`, `RECO-SESSION-DISCIPLINE.md` and `PLAN-PYREFLY.md` left the never-passed set on 2026-10-14, each on its first pass of its own.
-**Recount the `—` rows rather than carrying this figure: a deletion moves it, and so does a note created since the last reading.** Four writings of this count have been wrong, every time because a figure was carried instead of recounted.
-Line counts in the table are the reading taken when each row was last read for this, and they move with every session, so the figure is a starting order rather than a target.
-Re-reading the whole column is its own pass; a pass updates the rows it touches.
-**The drift is not entropy: it tracks which files are being worked.** The inventory of 2026-10-13 found the column out on ten of the twenty-three comparable rows, against eight on 2026-10-08, and the worst of it was the file the routing pass had cut by 46 lines and which had gained 135 since, where six of the nine passed rows had not moved by a line.
-`DEFERRED.md` is the one negative drift the campaign has met, a file that shrinks as its rows get closed.
-**The never-passed rows are exhausted as a source of targets**, and the two left are both keeps, so every target from here is a second pass of a row whose `Next` cell reads "little left".
-`PLAN-PYREFLY.md`, the last never-passed row that was not a keep, was passed on 2026-10-14 and answered the question its row had carried: `rules/python.md` and `rules/install.md` did hold nearly all of it, and 87 % of the file went in one pass.
-**A note written in the same lot as the rules file that carries its content is prunable to a frame from the day that lot lands**, which is the shape to look for rather than size: the inventory read ~70 lines and the pass gave 151.
-`DESIGN-POSITRON-THEME-FILTER.md` is now the smallest row of the corpus outright at 4,331 bytes, under `DESIGN-BATS-HOOK.md`'s 6,188, which is a keep.
-The four files above 40 KB other than it are still all spoken for, as the rows below state.
-Share no longer picks the target, and an estimate now reads high where four passes running had met theirs: `RECO-CLAUDE-MD-ARCHITECTURE.md` was read at 47 %, the highest of any never-passed English row, and delivered 31 % of the lines; the four that followed gave 43 of the ~45 read, 48 of the ~45, 41 of the ~30 and 47 of the ~45; then `PLAN-LUA.md` gave 23 of ~35, `DESIGN-CADRER.md` 32 of ~50 and `DESIGN-WINDOWS.md` 8 of ~20, 66 %, 64 % and 40 %, all three on a second pass of a row.
-**The five widest shortfalls, derived over the nineteen estimates the records and this head stated, seventeen of them in a record that has since gone and two only here, are `DESIGN-WINDOWS.md`'s 40 %, `ANTI-SYCOPHANCY-PLAN.md`'s 44 %, `RECO-SESSION-DISCIPLINE.md`'s 47 %, `PLAN-ORPHANS.md`'s 38 of ~70 and `DESIGN-SSH.md`'s 28 of ~45.** That withdraws the reading that made 66 %, 64 % and 40 % three of the four widest, and `PLAN-LUA.md`'s 66 % the widest when it was written: neither was derived over every estimate the records state.
-**A first pass undershoots as well**, and the rule that read the other way is withdrawn: `DESIGN-POSITRON-THEME-FILTER.md` gave 9 of ~13, 69 %, `ANTI-SYCOPHANCY-PLAN.md` 11 of ~25, 44 %, the second widest shortfall of the campaign, and the 47 % read on `RECO-CLAUDE-MD-ARCHITECTURE.md` was 37 lines delivered against ~55, 67 %, a figure this paragraph had carried as a share of the file instead.
-**And a pass overshoots**, which withdraws what was left of the rule: `PLAN-UPDATER-HYGIENE.md` gave 26 of ~15, 173 %, and `PLAN-PYREFLY.md` 151 of ~70, 216 %, the widest of the campaign.
-The estimate carries no direction at all, and the one thing the inventory reliably under-reads is a note whose content sits in another file the same lot wrote, whether a rules file or the scripts and comments of its own artefacts, neither of which it opened.
-What is left in this file is the motif list, the tool's catalogue and the reserve.
-**Measured against the import on 2026-10-14, the campaign was net additive and this file was why.** By `git ls-tree -r` at `42fb9ab` against `5fdfe79`, notes only and `pdf-tables-eval/` excluded, the corpus went from 27 files, 5,145 lines and 760,057 bytes to 25 files, 5,459 lines and 875,728 bytes, up 15.2 % in bytes; the corpus **without this file** went from 737,879 bytes to 667,391, down 9.6 %, while this file went from 22,178 to 208,337, up 186,159, which is 2.64 times what the passes removed from everything else and 23.8 % of the corpus.
-**So no further pass could reach the objective**, a pass adding about 27 lines of record here to remove 8 to 47 from a smaller row, and the decision below took the register instead of another row.
-**What the thirty-six per-pass records were for was settled by the user on 2026-10-14: the motifs, and nothing else.** Lift and drop was taken over keeping the records while cutting their apparatus, and over keeping the file as it stood on the ground that the records were the deliverable.
-Priced before the cut, the thirty-six `## Pass of` sections held 186,018 bytes, 89.3 % of the file, their 309 bullets carrying 298 bolded motif leads over 22,776 bytes of lead text, against 1,025 bytes before the first `##` and 21,294 in the two other `##` sections.
-The second option had at most 37 KB of room in the 49,573 bytes of non-bullet record, the pass of 2026-10-14 having already taken the figures, the rankings and the tallies out of it, and reached no objective at all.
-**The cut took this file from 208,337 bytes to 58,720 and the corpus to 726,531, 4.4 % below its 760,057 at the import, which is the objective met.** Both figures are `git ls-tree -r` at `d565466` rather than a reading of the working tree, which a concurrent session moves.
-It is 2.1 times what the thirty-six passes removed from every other note put together, 70,488 bytes, and no other move on the table reached it.
-What remained after it was the split `PLAN-SESSION-DISCIPLINE.md` owed, done on 2026-10-15, and the regrouping no pass has ever attempted, a `merged into|fusion|regroup` search over this file matching nothing at `9121341`, before this paragraph wrote the pattern into it and made the search match itself: the converse of the false negative this file already records, where quoting a dead name silences the check for it.
-The two rows with no pass of their own are `DESIGN-CPD.md` at 16,932 bytes over 113 lines and `DESIGN-BATS-HOOK.md` at 6,188, both keeps.
-**An inventory's estimate is read against what a pass may touch, never against the file.** `DESIGN-TRANSCRIPTION.md` was read at about 210 cuttable lines of 512 and gave 228 net, the memory that holds its decisions being a stronger holder than the inventory could see; `DESIGN-INSTRUCTION-ROUTING.md` went the other way, 90 net against about 120, because a third of the file was already protected by the arbitration of `TRIAGE-MEMORY.md`, and an inventory taken file by file cannot see a ruling held in another row.
-`DESIGN-CLAUDE-REPO.md` gave 41 against ~30 for the symmetric reason, one memory holding the executed half of nearly every section, and the inventory read no memory at all.
-The language order is unchanged and still points the other way: the three rows pruned on 2026-10-14 owed only their migration and all three took it on 2026-10-16, `PLAN-PYREFLY.md` and `ANTI-SYCOPHANCY-PLAN.md` in pass 1 and `RECO-SESSION-DISCIPLINE.md` in pass 2, and the row pruned on 2026-10-13 took pass 3 the same day, `PLAN-SESSION-DISCIPLINE.md` taking pass 4 on 2026-10-16, `DESIGN-COMMIT-GUARD.md` closing the campaign as its last French row in pass 5 the same day.
-Those six are a campaign of their own from 2026-10-16, and `DESIGN-CADRER.md` § "The six French `.claude/` notes are finished as a campaign" holds its order, its register and the inbound citations a rename repoints: the figures this paragraph carried are there instead, recounted: `ANTI-SYCOPHANCY-PLAN.md`'s had drifted from 54 to 64, and `TRIAGE-MEMORY.md`'s 57 was the length of its French block where the register counts accented lines, a change of measure rather than a drift.
-A migration is never one of the passes this file counts, and the `Next` column's "migrate its N French lines" verdicts are the inventory's reading of 2026-10-13 rather than live figures.
-Taking a French row still means splitting the work, prune first and migrate second, under the re-authoring constraint of `DESIGN-CADRER.md`, and the pass says which it is doing.
-`PLAN-PYREFLY.md` had been named as next on 2026-09-30 because its "Adversarial review" was then the last of the three passages targeting the deleted `rules/environment.md` still untreated, and half that reason was spent on 2026-10-01 in `a6e139a` when the obsolescence note was added outside any prune pass.
-Its pass of 2026-10-14 closed neither half: the bullet stayed verbatim, the retarget being the user's call, so a tracked item survived the pass that was supposed to consume it.
-**The corpus-grain inventory of 2026-10-13 read the twenty-six notes the corpus then held and the six of `pdf-tables-eval/`, and the `Next` column carries its verdict per row**, about 1,730 lines of 7,246 judged cuttable.
-The same day's deletion of `PLAN-SQL.md` and cut of `DEFERRED.md` took the corpus to twenty-five notes and 7,149 lines.
-Four verdicts are not prunes.
-`PLAN-SESSION-DISCIPLINE.md` splits: its « Implémentation du noyau » is 724 lines, 52 % of the file, and is a commit-guard mechanism with its own eleven walkthrough blocks and three live `DEFERRED.md` rows rather than a part of the measurement campaign that opened the plan. <!-- prose-lint:ignore -->
-**Run on 2026-10-15 as `DESIGN-COMMIT-GUARD.md`, the user's name, and the French carried over verbatim, the user's call too: the migration stays a pass of its own because the move leaves 197 accented lines in the plan against 128 in the new note, so translating one half would split the debt rather than close it.** The section measured 719 lines at the cut and not 724, and the walkthrough blocks fourteen and not eleven, both figures having been read from section titles rather than from the file.
-`DESIGN-CPD.md` and `DESIGN-BATS-HOOK.md` are keeps, the first a chantier whose every step is still untested, the second 61 lines of rejected options, a dependency table nothing else holds and one unresolved residual.
-`PLAN-SQL.md` was deleted the same day, below.
-The three verdicts the inventory could not settle alone, and which the user owns, are the two French rows that would be re-authored rather than translated and the name a split would give the new note.
-`DESIGN-POC.md` was called a row and not a candidate on 2026-10-08, on the ground that a chantier closed the same day leaves nothing executed to cut; its pass five days later gave 48 lines, so a note written beside its own artefact is prunable from the day the artefact exists.
+
+**Reading the table.** The `Lines` column is the reading taken when a row was last read for a pass: it drifts with the files being worked, and a pass updates the row it touches and no other, so a wrong count there is a dated reading and a note with no row is no defect (ruled 2026-12-08).
+A `Next` cell no later pass rewrote is the verdict of the corpus-grain inventory of 2026-10-13, a "migrate its N French lines" included, a row created since excepted; the French campaign that followed is `DESIGN-CADRER.md` § "The six French `.claude/` notes are finished as a campaign".
+
+**The per-pass records are gone, on the user's decision of 2026-10-14: the motifs, and nothing else.**
+From the import to that day this file had grown by 186,159 bytes, 2.64 times what the passes had removed from every other note, and dropping the records took it from 208,337 bytes to 58,720.
+Rejected: keeping the records while cutting their apparatus, which had at most 37 KB of room and reached no objective, and keeping the file as it stood on the ground that the records were the deliverable.
 
 ```
 | File                            | Lines | Pass | Next, by the inventory of 2026-10-13 |
@@ -70,7 +30,7 @@ The three verdicts the inventory could not settle alone, and which the user owns
 | TRIAGE-MEMORY.md                |   281 | 2026-10-13, 81,861 B to 35,956 and 552 lines to 281 | migrate its 57 French lines |
 | DESIGN-INSTRUCTION-ROUTING.md   |   483 | 2026-09-30, from 455, 75 lines cut against 29 added, 35 moved to memory; 2026-10-13, 74,035 B to 61,133 and 544 lines to 454; 2026-10-14, 61,133 B to 58,693 and 454 lines to 430; 2026-12-08, 83,441 B to 64,797 and 613 lines to 483 | little left: "Where each block goes", the `install.md` section, the walkthrough, the rejected lists and the A/B figures are the reserve |
 | DESIGN-TRANSCRIPTION.md         |   284 | 2026-10-13, 71,915 B to 41,008 and 512 lines to 284 | done, 228 net against the ~210 read |
-| PRUNE-OBSERVATIONS.md           |   331 | 2026-09-30, 60 lines cut against 49 added; 2026-10-13, 451 to 550 over four records, then 550 lines to 544 and 109,520 B down 5,765 at `a789310`, this record included; 2026-10-14, 219,997 B to 206,942 and 1,056 lines to 1,040, likewise, then 208,337 B to 58,720 and 1,042 lines to 323, the thirty-six records lifted into one motif list and dropped | the motif list is the content of the file, and the tool's catalogue, the four passages a citer freezes and the closing section are the reserve |
+| PRUNE-OBSERVATIONS.md           |   333 | 2026-09-30, 60 lines cut against 49 added; 2026-10-13, 451 to 550 over four records, then 550 lines to 544 and 109,520 B down 5,765 at `a789310`, this record included; 2026-10-14, 219,997 B to 206,942 and 1,056 lines to 1,040, likewise, then 208,337 B to 58,720 and 1,042 lines to 323, the thirty-six records lifted into one motif list and dropped; 2026-12-08, 80,973 B to 52,290 and 471 lines to 333 | the motif list is the content of the file, and the tool's catalogue, the rejected lists, the thirty-seventh and thirty-eighth readings and the weakest assumption are the reserve |
 | PLAN-ORPHANS.md                 |   232 | 2026-09-30, 59.2 KB to 49.4 KB, 297 lines to 264; 2026-10-13, 52,095 B to 37,623 and 270 lines to 232 | little left: the scan tables, the per-step rationale and the walkthrough blocks are the reserve |
 | DESIGN-OPENCODE-HARNESS.md      |   461 | 2026-09-30, 32.5 KB to 29.3 KB, 261 lines to 247; 2026-10-14, 29,618 B to 22,993 and 248 lines to 201; 2026-12-08, 82,654 B to 61,937 and 569 lines to 461 | little left: the rejected ways, the 9B's live measurements, the walkthrough blocks and the open points are the reserve |
 | DESIGN-GPU-REMOTE.md            |   186 | 2026-09-30, 46.1 KB to 37.5 KB, 244 lines to 215; 2026-10-14, 37,492 B to 31,036 and 215 lines to 186 | little left: the three rejected lists, the 2026-09-20 measurements, the step 9 ceiling table, the two fragile assumptions and the four open points are the reserve |
@@ -97,31 +57,6 @@ The three verdicts the inventory could not settle alone, and which the user owns
 | CONTINUE-OPENCODE-CPD.md        |     0 | 2026-09-30, deleted | — |
 | pdf-tables-eval/ (deleted)      |     0 | 2026-09-30, 9262 lines cut, 6 files kept; 2026-10-15, the 16 PDF copies and the 95 page renders deleted, 38.6 MB, neither ever tracked; 2026-11-08, the 6 analysis files deleted whole, 1029 lines | — |
 ```
-
-**A gitignored input is not the measurement, and what decides its fate is recoverability rather than the criterion.** The row above records what left `pdf-tables-eval/` on 2026-10-15, both halves recoverable, the PDFs from `~/Zotero/storage` by their key and the renders from the PDFs.
-The campaign's figures never covered either, counting only lines `git ls-tree` could see.
-
-Six rows were decisions rather than passes: two taken on 2026-09-30, one on 2026-10-02, one on 2026-10-13, one on 2026-11-08 and one on 2026-12-07.
-`CONTINUE-OPENCODE-CPD.md` was an empty file, a handoff consumed and left behind, imported empty in `42fb9ab`: gone, an empty file being no placeholder.
-`PROMPT-PDF-TABLES-EVAL.md` went the same way on 2026-10-02, for the opposite reason: it was a full buffer, and the evidence that it had been consumed on 2026-09-23 is that its own deliverables exist, `pdf-tables-eval/` beside `_meta/notes/docs/pdf-inspector-reco.md` rewritten the same evening and `rules/pdf.md` revised on 2026-09-26.
-A buffer whose chantier closed is never a pass candidate, which is why its 27 lines were never worth a criterion.
-`PLAN-SQL.md` went on 2026-10-13, and it is the first note deleted whole rather than a buffer: `rules/sql.md` is a strict superset of it, down to the rejected tools and the verified facts, while `_meta/notes/dev/sql-gate.md` holds the install trace and the header of `format-on-edit.bats` holds the `grep`-in-the-stub-`PATH` trap.
-What died with it: an application-state table naming two files that no longer exist, a completeness list whose criteria were met and two of whose figures had drifted, and two adversarial reviews proposed on 2026-08-09 and never launched, dropped rather than rehomed since a proposal is made once.
-Repointed in the same edit: `feedback_bats_comment_carve_out`, which named this file as the holder of the exit-2 rationale.
-The only other citer was this file's own table.
-`pdf-tables-eval/` kept its 959 lines of analysis (`COMPARAISON.md` and the four `detail-lot-*.md`) and its README, and lost the 9,262 lines of raw `pdf2md` output, sixteen per-article dumps: `_meta/notes/docs/pdf-inspector-reco.md` and `rules/pdf.md` carry the conclusions, so the criterion's "a measurement no better copy holds" did not protect them.
-
-**Those 1,029 lines went whole on 2026-11-08, on the user's decision that nothing would be done with them, and the row is the campaign's one deletion the criterion argued against.** Two readings of the same day had just established the opposite: that the four `detail-lot-*.md` were the only holder of each table's denominator derivation, of the per-lot counting conventions that define what a false cell is, and of the alternative counts under a different convention, none of which `COMPARAISON.md` carried; and that the directory cost no context at all, no hook or `paths:` rule loading it, `rules/pdf.md` citing only the decision note. The recommendation was therefore to keep, twice, and the user overrode it.
-What the fold into `_meta/notes/docs/pdf-inspector-reco.md` saved, as the "regroup or delete" the user offered: the sixteen-article selection table with producer, language and evaluated pages, which is the only thing that makes a reprise possible now that the PDF copies are gone; the counting conventions, with the one divergence between lots that qualifies the aggregate (55 cells of 415 on Schmidt); the per-form breakdown, which is what `rules/pdf.md` rule 6 rests on; the error-type distribution; and the limits.
-What went: the cell-by-cell examples of the 38 tables, each denominator's derivation, and the `-layout` failure mode per table. A reprise can therefore compare aggregates and no longer tables.
-**The lesson the register keeps is about the offer rather than the content: "regroup what matters or delete" is an instruction a note can absorb, and quantifying the loss before writing it is what made the fold defensible rather than a silent downgrade of every figure in `rules/pdf.md`.**
-
-Outside the `.claude/` corpus, on the same day and by the same criterion, the user decided the repository needs no `README.md` and it was deleted: a personal configuration repository has no reader to land on it, and the reproducibility half it carried moved to `_meta/notes/system/dotfiles-bootstrap.md`, versioned where the `.claude/` copies of those rationales are not.
-No thin README was kept: what remained was either already in `_meta/notes/system/wsl-init-tuto.md` or now in that note, and the one live `DEFERRED.md` row the README owned, its bootstrap not running on a fresh Ubuntu, is closed by the note pointing at that tutorial for the ordered sequence.
-The consequence is external and accepted: `github.com/hebstr/dotfiles` answers 200 to an unauthenticated API call, so the repository is public and its landing page now shows no README at all.
-
-What makes that cut reversible is git rather than reproducibility, checked the same day: pdf-inspector is at 1.25.2 against the 1.24.0 the eval ran on, so a rerun measures a different tool and git is the only way back to those bytes. That way is now the archive bundle alone, `~/archive/pro-dotfiles/claude-notes-2026-11-07.bundle`, which holds both the six analysis files and the raw output at `42fb9ab`: the parent-repository route the note first gave was voided on 2026-11-08, when the confidentiality read before the push took `.claude/pdf-tables-eval/` out of every commit that held it, so no `git show` of the parent reaches those bytes any more.
-Section counts throughout are `##` headings, the convention every pass used.
 
 ## The motifs of the thirty-six passes
 
@@ -181,6 +116,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 - **A "keep" clause inside an applied verdict row is reserve only where it says nothing holds the passage.**
 - **A protected section loses a bullet when the rule states its constraint in its own words**, and the reserve's walkthrough clause does not protect a bullet a memory holds better.
 - **A reserve block's applied commands are still applied**, and a spent consumer cannot always be deleted because the reserve quotes it.
+- **A gitignored input is not the measurement**, and what decides its fate is recoverability rather than the criterion.
 - **The one item of a section nobody executed stays**, where the executed ones around it go.
 
 ### The executed shapes a pass takes whole
@@ -289,7 +225,9 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 ### How a pass runs, and what a record costs
 
 - **Cut by block, not by clause**: ten edits for 600 bytes is where a pass stops.
+- **Neither size nor share picks a target**: the shape to look for is a note whose content sits in a rules file or an artefact written in the same lot, prunable to a frame from the day that lot lands.
 - **One short line beats amending a third file.**
+- **A user's "regroup what matters or delete" is an instruction a note can absorb**, and quantifying the loss before writing the fold is what keeps it from silently downgrading every figure that rested on the deleted files.
 - **A status block gets shorter and more accurate in the same edit by being stated in the negative.**
 - **A verbatim citation dictates the wording of a block the pass rewrites from scratch.**
 - **A trade can be voided by the pass's own earlier cut**, and one verification can split two ways in the same pass.
@@ -303,7 +241,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 
 ## The check after each cut
 
-Both regrets are the same defect, and attention does not fix it.
+A cut breaks references, and attention does not catch them.
 A mechanical sweep does, and since 2026-09-30 it is `bin-gate/.local/bin/refs-lint.py`: it reports the named references of a target that resolve nowhere, then lists every reference to an internal enumeration, which a cut breaks without breaking any name.
 Run it after every cut, not at the end: without it, two references out of three cuts went through unnoticed, and once it was in place it caught two more within the second, both renames rather than deletions.
 
@@ -321,20 +259,11 @@ A before-and-after is taken on the file in place, never on a copy sitting in the
 The dead-name kind of false positive is why the tool gates nothing and stays hand-run: on the file that records deletions, every record reads as a dangling reference, which is what all of this file's own hits are.
 No count carries forward, each falling as a file shrinks.
 
-## What the pass of `PLAN-SESSION-DISCIPLINE.md` did not establish
-
-- **The measured motive is not what the scope suggested.** Section 5 of `verifier.md` reads live passages only, its `rg` matching `^#{1,4} .*(next|blocker|étape|step|…)` and `^\*\*(statut|status)`, and its own rule declares a section recording an event an archive.
-  The dated sections are therefore invisible to it except through four ancestor headings carrying "étape".
-  The gain lands on sections 1 to 4, which read the whole file whenever it is in `WRITES`, and on the status block, which section 5 read at every pass in every session.
-- **The 1,540-line target was not reachable under the criterion.** The reserve protects the 14 walkthrough blocks (about 381 lines), the internal "Rejected" and "Voies écartées" lists, the fragile hypotheses, the unclosed residuals, and everything step 4 must still compare.
-  Since the split of 2026-10-15 those 14 blocks are `DESIGN-COMMIT-GUARD.md`'s reserve, not the plan's, and the plan's reserve is the clause after them.
-
 ## The criterion is now a rule, the root carrying one clause and the scoped file the whole test (decided 2026-09-30)
 
 **Decision.** The `/design` held until the pruning was over ran on 2026-09-30, its approved form is split by the routing test of `rules/claude-files.md`, and `0eb3760` carries it.
 The "Plans and tracking" bullet of the global `CLAUDE.md` gains "deleting is half of updating, by the criterion of `rules/claude-files.md`", paid for by dropping its four examples of a decision accepted in conversation.
 The "Content" section of `rules/claude-files.md` gains four bullets: the criterion at the top of this file, the reserve it protects, the artefact motif together with the homing of a fact that has no other holder, and the name check after each cut.
-Measured after the edits and the verifier's corrections: `CLAUDE.md` at 12,104 bytes against the `instructions-budget` threshold of 12,288, and `claude-files.md` at 5,043 characters against the 9,000-character injection cap.
 No figure from the passes went into the rule, and the motif list above is where what each pass removed has gone.
 The root clause is a deliberate exemption from the section 3 check of `skills/commit/agents/verifier.md`, which fires on a root passage naming a mechanism written in the same session: the "keeps nothing, not even a sentence naming the hook" clause of the routing test belongs to its step 1, a deterministic mechanism, while a `paths:` rule is step 2, and the "+ root" rows are the precedent.
 A later pass that refiles it should read this paragraph first.
@@ -349,82 +278,30 @@ The root bullet is what fires the behaviour and is read every turn, so leaving i
   One pass already costs 577 to 816 s and has its own `/design` pending on that cost; the criterion is arbitrated rather than mechanical, so a blank-context subagent would file noise on a plan of that size; and the verifier reports without ever cutting.
 - **A `prune` skill holding the motifs, the two files keeping a pointer.** A skill is invoked rather than triggered, so the everyday case of a session closing a step stays uncovered, and the condition set that day was that the skill comes after, and only if the work delivers, which the campaign met on 2026-10-16.
   What this entry does not close is the procedure, approved on 2026-10-16 in the last section of this file: the motifs stay here and the criterion stays in the two always-loaded files, and the skill carries the order of the pass alone.
-  The prune-pass handovers had turned this entry into a blanket prohibition no pass had read against it, traced on 2026-10-14 to `24b1391` of 2026-10-01, a handover's compression of this bullet copied forward by every buffer after it.
 
-**Open.** The mechanical form exists since 2026-09-30, the deep pass having given it the consumer it lacked: `bin-gate/.local/bin/refs-lint.py`, which `rules/claude-files.md` now names in place of the `rg -F` by hand, pinned by `_meta/tests/bin-gate/refs-lint.bats`.
+**Open.** The mechanical form is `bin-gate/.local/bin/refs-lint.py`, which `rules/claude-files.md` names, pinned by `_meta/tests/bin-gate/refs-lint.bats`.
 The gate half of that plan is dead and is not to be re-proposed: the tool reports a false positive on every deletion this very file records.
-The weakest assumption of the approved form, untested: that a criterion in prose produces deletions at all, every pass this file records having run under explicit instruction with the user arbitrating.
+The weakest assumption of the approved form was that a criterion in prose produces deletions at all, which the thirty-seventh reading, in the section below, answers no.
 Over-firing has a backstop (the verifier flags a false claim); under-firing has none, since the additive half is the habit.
-The destination the rule names exists: the parent repository tracks these notes since 2026-11-07, so a commit message and `git blame` receive what a pass deletes (`DESIGN-CLAUDE-REPO.md`).
-That is no remedy for the inflation, which comes from the additive habit: git changes the cost of a deletion and its countability, not the habit.
-Counting a deletion became possible on 2026-09-30, when the user imported the notes as `42fb9ab`: from that commit to the move of 2026-11-07, `git -C .claude log --numstat` priced every pass, as `git log --numstat -- .claude` does since for the tracked notes, and the assumption above stops being unmeasurable.
 
-**First reading of that count, taken 2026-10-01 over `42fb9ab..24b1391`, 29 commits:** 497 lines added against 548 deleted, net 51 removed, excluding the `pdf-tables-eval/` row, which was one decision rather than a pass, and `PROMPT.md`.
-So the criterion does produce deletions against the additive habit, by a margin thin enough that a single writing session reverses it: `PLAN-SESSION-DISCIPLINE.md` grew by more than the whole corpus shrank over that same span.
-The assumption is answered "marginally yes" rather than confirmed.
-The span is named by its end sha and not by `HEAD`: a count bounded by `HEAD` excludes the commit that records it and is falsified by the next one.
-A rerun states its own end sha and the two exclusions.
-
-**Fifth reading, over `42fb9ab..9fa1c02`, 43 commits: net 11 *added* under the narrow pathspec, and net 72 removed with `':(exclude)PROMPT*.md'` added.**
-**That exclusion is what the reading settled, and the argument covers every buffer rather than the bare name.** `PROMPT.md` is excluded because a buffer's resting state is empty, so its lines leave on consumption and were never a record; a second buffer named after its chantier is not durable content either.
-Excluding only the bare name makes writing the handover destroy the figure the handover exists to carry: 83 lines of that reading's swing were one such file.
-Keeping the narrow pathspec is the alternative, and it means reading a figure that counts a buffer as a note.
-A pass is priced by its own commit rather than by the difference between two readings, which credits it with every commit that fell in between.
-A record's own figure tends to leave out the `Pass` column and the table the same commit writes, so comparing two passes means measuring both the same way.
-
-**Sixth reading, over `42fb9ab..d65e70d`, the head before the `DESIGN-CADRER.md` pass: 1,497 added against 962 deleted, net 535 *added*.**
-The campaign flipped to net growth here and stayed there, by a margin no longer thin, so a figure carried from the fifth reading reports a state that ended on 2026-10-01.
-Per file over that span the passed rows were down 346 lines and twelve rows up 881, **this file accounting for 194 of them**: the subtractive half works where it runs, one file per conversation, and the additive half runs in every session, so the second-largest grower of the campaign was the record of the campaign.
-That is the record eating most of the gain, at the grain of the whole corpus rather than of one pass.
-**The commit count in every reading is pathspec-filtered**, 82 under the two exclusions against 88 bare at that sha, so a rerun that prints `git rev-list --count` without the pathspec reports a different count for the same span and reads as a drift that never happened.
-
-**Thirty-sixth reading, over `42fb9ab..d565466`, the commit that lifted the records: 4,132 added against 4,495 deleted, net 363 *removed*, over 156 commits filtered and 162 bare**, predicted from the pass's own diff before it landed and verified at it to the line.
-At `3f4fb5d` it read 4,135 against 4,498, net 363 *removed* still, over 157 commits filtered and 163 bare, and a reading bounded by anything but a sha is falsified by the next commit of its own session, which is what happened to this sentence twice before it named one.
-The thirty-fifth read 352 at `9121341` and the closing commit `5fdfe79` took it to 354, 3,933 against 3,579, over 155 commits filtered and 161 bare, which is where this reading starts; the series had landed on its own prediction twenty-one consecutive times and had not been under 400 since the fifth until the thirty-third.
-**This is the first reading net *removed* since the fifth**, which the sixth's "flipped to net growth here and stayed there" had held against ever since: the prediction is verified rather than carried, and a rerun that finds the pass split over two commits restates the two commit counts.
-Every reading between the sixth and the thirty-fourth is gone, as the second, third, fourth and seventh to tenth went on 2026-10-13, each having been a dated figure whose only consumer was the next reading; the ordinals of the survivors are not renumbered, so the gaps in the series are deliberate.
-Three rules outlive those figures.
-A reading that says where it will land has to count the commit that lands it, which is what the twelfth missed by one line.
-A pass that rewrites lines without removing any is invisible to a count that prices lines, as the `DEFERRED.md` pass of 2026-10-14 was.
-And so is a homing move out of the corpus, as the `DESIGN-WINDOWS.md` pass's was into `claude/.claude/rules/shell.md`.
-What the series established beyond the readings kept: **the campaign count prices the corpus and not the method**, since the growth between any two readings is written by ordinary sessions rather than by passes, which is why a pass is read by its own commit; and the two deep passes of 2026-10-13 were the first time the subtractive half outran a day of ordinary sessions, taking the count from 1,017 net added at the seventh reading to 582 at the ninth.
-
-Nothing else is pending here, and the reserve of `PLAN-SESSION-DISCIPLINE.md` and of `DESIGN-COMMIT-GUARD.md` is what remains of it.
-Its line counts are in the section "What the pass of `PLAN-SESSION-DISCIPLINE.md` did not establish" above, one copy holding them, and they grow with every session that writes to either file.
+**How a reading of the notes' line count is taken**, for the series of numbered readings this file ran: lines added against deleted over the `*.md` of `.claude/` between two shas, under two exclusions: `pdf-tables-eval/`, one decision rather than a pass, and the prompt buffers (`PROMPT*.md` when the series ran), whose resting state is empty.
+A reading is bounded by a sha and never by `HEAD`, states a commit count filtered by the same pathspec beside the bare one, and counts the commit that lands it when it predicts where it will land.
+The count is blind to a rewrite that removes no line and to a homing move out of the corpus, and a pass is priced by its own commit rather than by the difference between two readings.
+What the series established is that **the campaign count prices the corpus and not the method**, the growth between two readings being written by ordinary sessions, and this file's records were at one point the second-largest grower.
+The thirty-seventh and thirty-eighth readings are in the section below; the others are cut and the ordinals left as they were.
 
 ## The procedure becomes a user-level `prune` skill while the criterion stays a rule (decided 2026-10-16)
 
 **Decision.** The pass gets a skill, built the same day at `claude/.claude/skills/prune/SKILL.md` and stowed as a single directory link, invoked as `/prune`.
 The criterion stays in the global `CLAUDE.md` and in the "Content" section of `rules/claude-files.md`, and the motif list stays in this file: the skill carries the order of the pass and nothing else.
-Eight items, approved separately by the user on 2026-10-16.
+The skill states the procedure the user approved that day; what follows is what it does not carry.
 
-1. **Scope: a project's `.claude/` notes and the decision notes of `_meta/notes/`**, which is the `paths:` glob set of `rules/claude-files.md`.
-   The memory store is out: it answers the admission test and the index-line ceiling of `rules/memory.md` rather than this criterion, it has a mechanical backstop the notes do not have in the `inject-rules.sh` deny, and "Fourth pass: the sweep under the admission criterion" of `TRIAGE-MEMORY.md` established that a body prune cannot move the dimension the ceiling counts.
-   The always-loaded set is out too, governed by `instructions-budget` and by the routing test.
-   The homing move stays in scope and is left to the baseline, as `DESIGN-POC.md` § "The skill writes the note and leaves the memory to the baseline" does.
-2. **Placement: user level**, ruled by `DESIGN-AGENT-SKILLS.md` § "Where a skill the user writes goes is decided by its coupling to this machine" rather than assumed.
-   Its load-bearing steps read this machine's corpus: `refs-lint.py`, a dotfiles artefact pinned by `_meta/tests/bin-gate/refs-lint.bats` and present on no other machine, the motif list above, and `~/.claude/memory/` as the homing destination.
-   A marketplace `workflow:prune` would have to ship or discover the tool and could defer to no motif list at all.
-3. **The inventory is a deliverable of its own, validated before any cut**, and what it delivers is a target order with the per-hit citation map, never a promised share.
-   The motifs forbid the promise: an estimate carries no direction, an inventory read file by file cannot see a holder in a memory or a sibling row, and reading a section closely protects more than an estimate predicts.
-4. **No per-pass record.** Priced in this file: the record was the campaign's second-largest grower, at one reading 2.64 times what the passes had removed from every other note, and the reading that closed the register found a further pass adding about 27 lines of record here to remove 8 to 47 from a smaller row.
-   A pass writes its commit message.
-   The one exception is a motif the list above does not already hold, appended here.
-   Outside dotfiles a pass creates no per-project corpus, and a new motif comes to this file, the single central corpus.
-   **Narrowed on 2026-10-16, before the first run, on a fact the eight items did not have:** `R-hebstr/.claude/PRUNE-OBSERVATIONS.md` already exists, opened 2026-10-04 with a `Pass` column, an order diverging from the dotfiles precedent on purpose and three-class per-pass records.
-   An existing project register is a holder rather than an invention, so it governs the record's shape there, and the price measured above bounds this 208 KB file rather than a register of a hundred lines.
-   Where no register exists, `git log` answers whether a note has been passed and the pass adds no file.
-5. **The frontier.** Unattended: a passage whose artefact the repository carries, a status block duplicating the steps below, a bullet whose head carries an executed state word and whose body ends on a sha, an objective or success-criteria block, a section whose own header says it is superseded, a dangling pointer.
-   Handed to the user: everything the reserve protects, which of inlining, repointing or leaving as record repairs a broken reference, a French row owing a prune then a migration, the name a split note takes, and a never-launched review proposal.
-   Written by the pass as its own step: the reread, every defect a pass makes being in the prose the pass wrote.
-6. **The two restructuring guards are cited, not restated.** `feedback_note_restructure_guards` holds both probes of 2026-10-14 with their measurements, and the step names the action: a non-empty replacement, a structure count after the edit, and a snapshot with a survivor comparison on a whole-file rewrite.
-7. **Stop rule**, in the shape `feedback_review_severity_heuristic_code` gives one: the pass stops when the next candidate is reserve or costs more edits than lines, the floor being the motif's ten edits for 600 bytes.
-   It stops without a second opinion, and "nothing left to cut here" is a verdict rather than a failure.
-8. **The mechanical half stays deferred.** Folding the per-hit citation map, the quoted-span sweep, the structure count and the survivor comparison into `refs-lint.py` or a sibling was costed and deferred: the sweep is two lines of prescription in the skill, and nothing would consume a second tool except the pass itself.
+- **Why the memory store stays out, beyond what the skill's `description:` says**: it has a mechanical backstop the notes do not have in the `inject-rules.sh` deny, and "Fourth pass: the sweep under the admission criterion" of `TRIAGE-MEMORY.md` established that a body prune cannot move the dimension the ceiling counts.
+- **The skill is user level**, ruled by `DESIGN-AGENT-SKILLS.md` § "Where a skill the user writes goes is decided by its coupling to this machine": its load-bearing steps read this machine's corpus (`refs-lint.py`, pinned by `_meta/tests/bin-gate/refs-lint.bats` and present on no other machine, the motif list above, `~/.claude/memory/` as the homing destination), and a marketplace `workflow:prune` would have to ship or discover the tool and could defer to no motif list at all.
+- **The mechanical half stays deferred.** Folding the per-hit citation map, the quoted-span sweep, the structure count and the survivor comparison into `refs-lint.py` or a sibling was costed and deferred: the sweep is two lines of prescription in the skill, and nothing would consume a second tool except the pass itself.
 
 **Why the rule alone was not enough, and the reading that settles it.**
-The `Open` paragraph above named the approved form's weakest assumption as untested, that a criterion in prose produces deletions at all.
-It is measurable from `42fb9ab` on, and the thirty-seventh reading answers no.
+The approved form's weakest assumption, in the `Open` paragraph above, is measurable from `42fb9ab` on, and the thirty-seventh reading answers no.
 Over `42fb9ab..47876d6`, 2026-09-30 to 2026-10-15, `*.md` under the two exclusions: 5,053 added against 5,466 deleted, net 413 *removed*, over 161 commits filtered and 168 bare.
 Classified by commit over the same span and pathspec: 27 whose subject names a prune, net 1,855 removed; 90 net-positive, 1,473 added; 32 net-zero; and twelve other net-negative commits totalling 31 removed, of which the largest at 11 lines is `109d7fe`, the commit that opened the campaign, five are `DEFERRED.md` row closures the plan-upkeep rule already mandates, and the remaining six are a `panache` repair and five one-line corrections.
 **So the criterion in prose, net of the campaign's own commits and of row closures, produced ten lines in sixteen days, against 1,855 from the invoked passes.**
@@ -443,29 +320,14 @@ That does not contradict the `Rejected` entry above.
 - **A growth ratchet on the staged file**, refusing further growth of a note already over a watch threshold, which would mechanise "a tracking update deletes as well as records".
   Rejected 2026-10-31 on the premise test, with the backlog row of 2026-09-30 that had carried it since, no mechanism capping growth being true and deciding nothing.
   **Thirty-eighth reading, over `47876d6..119680a`, 2026-10-16 to 2026-10-30, `*.md` under the two exclusions: 1,515 added against 1,036 deleted, net 479 *added*, over 63 commits filtered and 63 bare.**
-  So the direction after the campaign is additive, which is the sixth reading's finding and not the thirty-sixth's, at about 32 lines a day spread over 29 notes, under one line per note per day.
+  So the direction after the campaign is additive, at about 32 lines a day spread over 29 notes, under one line per note per day.
   The distribution is flat over the fortnight: 6 notes over 40 KB against 7 on 2026-10-13, 9 over 30 against 8, 11 over 20 against 12, and one alone over 100 KB, `DESIGN-COMMIT-GUARD.md` at 167,435 B against 164,538 at `47876d6`, so 2,897 B over the fortnight.
   The drift a ratchet would catch is therefore that one, where the case it would matter in is the one the invoked pass demonstrably takes, `PLAN-SESSION-DISCIPLINE.md` going from 236 KB to 62 KB.
   Its watch threshold is also the figure this file says does not pick the target, which is the ground the harness-trigger entry above fell on.
   Cross-model L1 agreed on the day's figures; it was briefed on an unfiltered net 431 over a `--since` bound, which this reading restates under the pathspec and the sha bounds the series requires.
 - **A tool and no skill**, the mechanical sweeps in code and the arbitration left to the user.
   It covers one step of six while every deciding step stays arbitrated.
-  Kept as item 8 rather than refused.
+  Kept as the deferred mechanical half above rather than refused.
 
-**Weakest assumption, untested.** That a procedure derived from thirty-six dotfiles passes transfers to another repository.
-Two instances bear on it and they differ in kind, which is why the clause "with no corpus and no table" was dropped from this sentence on 2026-10-16.
-The pass of 2026-10-13/14 on `claude-code-plugins` ran against no register at all, produced the three-phase order the skill takes, and reached 54 % over its notes and 78 % on its `PLAN.md`.
-`R-hebstr` has run its own campaign since 2026-10-04, four prune-labelled commits of eleven and pass 1 done, against a register that sets its own order: that is the instance item 4 was narrowed for, and the one the first `/prune` runs against.
-The consumer base recounted on 2026-10-16 under `fdfind -u`, a bare run under-reading it because most of these directories are gitignored: 23 `.claude/` directories under `~` holding at least one note, counting `.md` less `PROMPT*.md` as the campaign's own pathspec does, four of them at twelve or above, dotfiles 26, `eds-prise` 23, `R-hebstr` 19 and `md-nesrine` 12.
-Only dotfiles had moved since the reading of 2026-10-14, by one note, and again on 2026-10-17 to 27 with `DESIGN-TYPST-REVIEW.md`, the three other rows recounted unchanged the same day; `R-hebstr` then went to 20 hours later, its own pass 3 having extracted `XLSX-STYLE.md` out of § Pièges, so a count of this base decays from the consumers' own passes and not only from dotfiles. All of it under `fdfind -u -e md --max-depth 1`, the depth limit being load-bearing: a bare run counts a note repository's subdirectories and over-reads `eds-prise` at 26 and `md-nesrine` at 14.
-The first figures written into this paragraph counted the buffers in and so read every row high against a reading that excluded them, which is this file's own rule that comparing two readings means measuring both the same way.
-If the assumption fails it fails as the inventory step having nothing to read, and the repair is a scope clause rather than a redesign.
-
-**Open.**
-
-- The first pass goes to `R-hebstr`, as its own campaign's pass 2 on `DEFERRED.md`, settled 2026-10-16.
-  What stays open after it is the order of the two other project rows, `eds-prise` at 23 notes and already 36 prune-labelled commits deep, and `md-nesrine` at 12, whose precondition fell the same day: its `.claude/` was imported as its own repository at `bec2712` with the three-hook prek gate at `7e81be8`, so no project row is blocked on recoverability any more.
-- Whether a project's `PLAN.md` is one target or a split like `PLAN-SESSION-DISCIPLINE.md` was.
-  `eds-prise`'s measured 1,105 lines and 251,906 bytes on 2026-11-06, and it is the first one the campaign will meet.
-- Whether the record exception of item 4 ever fires again.
-  The motif list is at the completest grain thirty-six passes reached, so the marginal motif of a dotfiles pass is near zero; on another repository it is unmeasured.
+**Weakest assumption.** That a procedure derived from thirty-six dotfiles passes transfers to another repository: if it fails, it fails as the inventory step having nothing to read, and the repair is a scope clause rather than a redesign.
+Prune-labelled commits have landed since on `eds-prise`, `R-hebstr`, `quarto-hebstr-doc` and `eds-avc` (their nested `.claude/` histories, read 2026-12-08), and no verdict has been drawn from them.
