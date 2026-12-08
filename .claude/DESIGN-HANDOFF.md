@@ -11,7 +11,7 @@ Scope: the dotfiles `claude` package (the hooks, the skills, `CLAUDE.md`, `rules
 1. One skill, `handoff`, in the dotfiles `claude` package, invocable by the model and by `/handoff`, called by section 0.2 of the `commit` skill when that section concludes that nothing remains to pursue, and executed before section 0.4.
    Branch 1 is its empty outcome, the way `commit` with nothing to commit is one.
    `close` is abandoned.
-2. The reread's scope is the write journal's tail, the entries of `claude-code-writes-<session>.log` whose timestamp exceeds the stamp, deduplicated and unfiltered.
+2. The reread's scope is the write journal's tail, the entries of `claude-code-writes-<session>.log` whose timestamp exceeds the stamp, deduplicated, with no filter but the temporary directories.
    It is not the output of `commit-stale.sh`.
 3. The reread is a pass of the existing verifier (`skills/commit/agents/verifier.md`) in a fresh context, launched as step 0.1.2 launches it, with `WRITES` holding that tail alone.
    It is not a reread by the thread that wrote the files.
@@ -20,7 +20,7 @@ Scope: the dotfiles `claude` package (the hooks, the skills, `CLAUDE.md`, `rules
 5. The branch is decided and the brief written **before** the reread, which covers the brief.
 6. Branch 2 holds when the next step is gated on a `/name` only the user can type, or belongs to another working directory, or needs a context this conversation has burned.
    Otherwise branch 1, an unfinished workstream whose plan carries the next step included.
-7. The brief's content contract is the seven points below, carried by the skill.
+7. The brief's content contract is the seven points of section 3 of the skill, which carries it.
    `rules/claude-files.md`, section "`.claude/HANDOFF.md`", keeps the buffer's lifecycle.
 8. `ending-gate.sh` gains no clause.
 9. `closure-check.sh` stays and is reduced to a router, its procedure moving into the skill.
@@ -60,78 +60,46 @@ Measured on 2026-11-08 over the transcripts of `~/.claude/projects`, that list m
 | Visible: outside any `.claude/` / unignored `.claude/`        | 24 / 9         |
 ```
 
-`excluded()` of `commit-stale.sh` drops a `.claude/` path that the enclosing project ignores, and drops the memory store unconditionally; its journal branch drops the same paths again through `in_work_tree_unignored`.
-Checked the same day from each parent root: the `.claude/` notes of `eds-prise` and of `quarto-hebstr-doc` are ignored, `~/dotfiles/.claude/HANDOFF.md` and `~/dotfiles/.claude/DEFERRED.md` are ignored, and only the notes `~/dotfiles/.claude/.gitignore` whitelists by name are visible.
-So the paths where both defects of 2026-11-08 lived, an ignored `.claude/` note and the brief itself, are exactly the paths that list cannot print, which step 0.1.4 of `commit/SKILL.md` already states for `.claude/HANDOFF.md` without drawing the consequence for the scope.
+Both defects of 2026-11-08 lived on paths that list cannot print: an ignored `.claude/` note, and the brief itself.
 
 Replay: count, per transcript and outside sidechains, the Bash calls whose command holds `writes.sh` without `--restamp`, then the distinct `file_path` of the `Edit` and `Write` calls that follow the last of them.
 
-"Unfiltered" has one exception, found on the smoke test of 2026-11-08 rather than designed: a path under `/tmp` or `$TMPDIR` is dropped, because the session scratchpad is journaled like any other write and holds no tracking file.
-`commit-stale.sh` drops it as a side effect of `in_work_tree_unignored`, which the journal's tail does not inherit.
-A path in another repository stays in, that being the write a project session makes to a `~/dotfiles` note, which no other mechanism reaches.
-
-The stamp is the tail's only input, which the audit of 2026-11-08 found to be a hole of its own: `writes.sh --restamp` mints a fresh `date +%s%N` and writes it to the stamp file, carrying the per-path seals over unchanged, so every write between the verifier's pass and that reseal which no applied finding named falls behind the stamp and leaves the tail.
-The gate is unaffected, reading the per-path seals, and `tail.sh` reads only the stamp value.
-The window is usually the fix edits of step 0.1.3 alone, and the second pass step 0.1.4 prescribes over it is triggered off `commit-stale.sh`, so the paths most exposed are the ones that list already filters: both mechanisms miss the same class.
-L1 and L2 both returned `valid`. Section 1 of the skill now carries the instruction to add that window to the scope; keying the tail on the last verifier stamp instead, through a separate restamp marker, would touch `writes.sh` and is left to the user.
-
-Two corrections to the suggestion's premises follow.
-`writes.sh` records a `sha256` digest per path under the stamp, through `digest()` of `commit-stale.sh`, never the file's content: the snapshot establishes that a file moved and restores nothing to reread.
-And no mechanism prints the journal's tail today, `commit-stale.sh --only` applying `excluded()` like the other modes, so the skill computes it; `((ts > stamp))` in bash is exact on the 19-digit values of `date +%s%N` and is the idiom the journal branch of `commit-stale.sh` already uses.
+**The restamp window**, a hole the audit of 2026-11-08 found.
+The stamp value is the tail's only input, and `writes.sh --restamp <path>...` writes a fresh `date +%s%N` there while carrying every other seal over unchanged.
+Every write made between the verifier's pass and that reseal, and named by no applied finding, therefore falls behind the stamp and leaves the tail, while the gate, which reads the seals, is unaffected.
+The window is usually the fix edits of step 0.1.3 alone, and the second pass step 0.1.4 prescribes over it is triggered off `commit-stale.sh`, so both mechanisms miss the paths that list filters.
+L1 and L2 both returned `valid`.
+Section 1 of the skill instructs adding that window to the scope; the mechanical form, a restamp marker distinct from the verifier stamp with the tail keyed on the latter, touches `writes.sh` and is left to the user.
 
 ## The reread is a verifier pass, and the brief is one of its inputs
 
 **A fresh context, not a self-reread.** The suggestion had the skill reread the delta itself.
 "What reading the repository establishes" in `PLAN-SESSION-DISCIPLINE.md` rules that out: verifying inside the build conversation is the self-critique that both that note and `CLAUDE.md` declare bound to fail, and the verifier exists for that reason.
-Reusing it verbatim also costs nothing to specify and comes back with `SWEEP=no`, so section 5 does not sweep twice in a day.
-Cost, from the table above: one to eight files, median one.
 
 **The brief precedes the pass.** Of the two defects of 2026-11-08, one was two wrong counts in the brief, written after everything else.
 A reread placed before the branch cannot see them, which inverts the order the suggestion proposed.
 
-**Failure handling is cited, not copied, corrected 2026-11-08 by the audit.** Section 4 said only to copy `STAMP_FILE`, `STAMP_VALUE` and `SWEEP` as printed, which has no referent at exit 3, where no `STAMP_` line is printed at all, and it dropped the stamp read-back of step 0.1.4.
-It now cites steps 0.1.1 and 0.1.4 for the handling and states only what differs for this caller, a third copy being what the rule against restating a caller's own rules exists to prevent.
-Section 4 also now refuses `--restamp` with no path, that form resealing the whole journal and so certifying the content section 1 handed to no pass.
-
-**Stop rule.** The reread is clean when the pass reports no `Findings`, every entry of its `Out of scope` has an answer, which section 0.2 already requires, and no path of the tail was left unread.
-Exactly one pass runs: applying a finding is itself a write, so an unbounded rule would regress.
-The writes the fixes produce are resealed and named, as step 0.1.4 prescribes for a pass cut short.
+**Exactly one pass runs.** Applying a finding is itself a write, so an unbounded rule would regress.
 
 ## Branch 2 is the next step this conversation cannot take
 
-The criterion is stated so it is not re-litigated per session.
-Branch 2 holds on one of three mechanical reasons, and on nothing else:
+The criterion is stated so it is not re-litigated per session: the three reasons of part 6 of the decision above, numbered 1 to 3 in that order and carried by section 2 of the skill.
 
-1. the next step is gated on a `/name` only the user can type, which covers every procedure skill of this package but `commit`, and `workflow/sync`, `workflow/reco`, `workflow/write` and the `audit/` passes of `~/Documents/packages/skills`;
-2. it belongs to another working directory or another repository;
-3. it needs a context this conversation has burned, a review of the session's own work included, which `CLAUDE.md` already sends to a fresh conversation.
-
-An unfinished workstream is not a reason by itself: the plan carries its next step, and a brief repeating it duplicates the note, against the rule of `rules/claude-files.md` that a prompt worth keeping goes to the note that owns it.
-
-The audit of 2026-11-08 found reason 3 silent on the review `commit` section 0.3 proposes, which runs after the branch is decided, so a session changing enough code to earn a review could conclude branch 1 and learn of it one step later.
-The ordering is not what is fixed: the branch question is whether a brief carries more than the bare `/name`, which this conversation can answer without 0.3's `numstat`, and restating that threshold in the skill would drift against its owner.
-Section 2 now says a review of the session's own work is reason 3 when the fresh conversation needs the inputs, the measured bounds and the interdictions a command cannot carry.
-Cross-model split: L2 `valid` on the ordering, L1 `invalid` on the ground that 0.3's command is self-contained while conceding the wording admits the reading. The remedy is the same either way; the counter-example is this audit's own brief, which routes to `/audit:walkthrough` and carries four external inputs and four interdictions.
+**Reason 3 and the review `commit` section 0.3 proposes.** The audit of 2026-11-08 found reason 3 silent on this review, which is proposed after the branch is decided, so that a session could conclude branch 1 and learn of it one step later.
+The ordering was left as it is: the branch question is whether a brief carries more than the bare `/name`, which this conversation can answer without 0.3's `numstat`, and restating that threshold in the skill would drift against its owner.
+Cross-model split: L2 `valid` on the ordering, L1 `invalid` on the ground that 0.3's command is self-contained while conceding the wording admits the reading.
+The remedy, the same either way, is the paragraph of section 2 of the skill that makes such a review reason 3 when the fresh conversation needs what a command cannot carry; the counter-example was that audit's own brief, which routed to `/audit:walkthrough` and carried four external inputs and four interdictions.
 
 Evidence, the four non-empty buffers on disk on 2026-11-08, which the three reasons cover exactly: `eds-prise/.claude/HANDOFF-SNDS.md` opens on `/design` and `HANDOFF-UNSLOP.md` on `/poc`, reason 1; `claude-code-litrev/.claude/PROMPT.md` states its own reason 2, its destination being a `DEFERRED.md` that a dotfiles session does not write; `eds-prise/.claude/HANDOFF.md`, a site-by-site classification of 121 citations, is reason 3.
 The rate the branch criterion has to explain is 46 of 105 sessions writing a buffer against 93 of 105 committing, so both branches live inside committing sessions and "did we commit" cannot be the criterion.
 
 ## What a brief must carry
 
-Seven points, derived from `eds-prise/.claude/HANDOFF-COMMENTS.md` of 2026-11-08, the only worked example, which satisfied all seven.
+The seven points of section 3 of the skill were derived from `eds-prise/.claude/HANDOFF-COMMENTS.md` of 2026-11-08, the only worked example, which satisfied all seven.
 It was good because the writing session held the whole context, which is what the contract replaces.
-That buffer was consumed the same day, measured at 0 bytes while this design ran, so the derivation below is all that is left of it and no session can reread the example.
-
-1. **The opening line is the `/name`** when the brief routes to a gated skill, the rest of the file being its argument, per `rules/claude-files.md`; otherwise an imperative title naming the task.
-2. **The current state with the evidence that establishes it**, a sha, a dated measurement, a count, never recall.
-3. **What the reader must not do**, named: the skill not to invoke, the command that has no CLI route, the pass that would stop at its first step.
-4. **The ground truth for each step**, as the command that produces it rather than as a description of it.
-5. **The bounds and the traps**, each dated and each measured.
-6. **What is owed elsewhere and must not be folded in**, with where it is filed.
-7. **Where the record goes**: the note that takes the outcome, and the ceiling or the gate that governs writing to it.
+That buffer was consumed the same day, measured at 0 bytes while this design ran, so no session can reread the example.
 
 The contract lives in the skill because the skill is the only writer of a brief.
-`rules/claude-files.md` keeps the lifecycle it already holds, one file per project, empty as its resting state, overwritten whole, one prompt at a time.
 
 ## The trigger is section 0.2 of `commit`, not a git event and not a phrase
 
@@ -158,7 +126,7 @@ A list in that family buys too little to pay for a gate, and `feedback_no_litera
 The route that would be deterministic, firing when commit blocks are delivered with no handoff marker, is refuted by the same lookahead measurement: it would demand a handoff at the first of a median eight commits.
 
 `closure-check.sh` stays, for the 90 % of sessions where the user still asks and as the net under the instruction lever.
-Its injected reminder, which today carries the whole procedure, duplicates the skill once the skill exists and shrinks to a routing line sending the model to `handoff`.
+Its injected reminder carried the whole procedure, which duplicated the skill once the skill existed, and is now a routing line sending the model to `handoff`.
 That also makes the two false positives cheap: firing on a message about the locution then costs a reread, not a wrong answer.
 Narrowing its regex further is not attempted: distinguishing a message about the locution from one posing it is the same natural-language problem as above.
 
@@ -171,6 +139,7 @@ Narrowing its regex further is not attempted: distinguishing a message about the
 - **A `Stop` hook as the trigger, instead of section 0.2.** Refuted by the 62 % of sessions carrying a user turn after their last commit, and by the precision of the only detector a hook could use.
 - **`commit-stale.sh` as the source of the reread's scope.** It filters 117 of the 150 post-pass paths, including both carriers of the defects of 2026-11-08.
 - **A self-reread by the thread that wrote the files.** The chantier's own finding on axis 1, and the reason the verifier runs in a subagent.
+- **A mechanism for the writes made before a `/clear`.** A post-`/clear` context cannot enumerate what the earlier one wrote (audit of 2026-11-08), so section 1 of the skill names the residual instead.
 
 ## Measurements this note now holds
 
@@ -199,79 +168,39 @@ The locution figure is the prevalence of the pattern under a reduced copy of the
 
 ## Open
 
-- **The `Unknown skill` of 2026-11-08 was a missing link, not a scan window.** The reduced `closure-check.sh` fired on the user's locution as designed and asked for the skill, and both `handoff` and `claude:handoff` came back `Unknown skill` from the `Skill` tool, which was first attributed to the harness having scanned the skills directory before the file existed.
-  The cause, found at 21:04 the same day: `~/.claude/skills/` is a real directory carrying one symlink per skill, as `rules/install.md` prescribes for the `claude` package, and `stow claude` had not been rerun after the skill directory was created, so the path the harness scans held no `handoff` at all and the next session's skill list missed it too.
-  `stow -n -v claude` named that single link and nothing else; it was created at 21:06, and the `Skill` listing gained the skill inside that same session, with no restart, so a skill is invocable as soon as its link exists.
-  The procedure of 2026-11-08 was then run by hand, in its own order, and reported an empty scope, so the first end-to-end test of the routing still belongs to a session that did not build the chain.
-  What it teaches is narrower than "a session cannot measure a mechanism it has just created": a new skill directory needs its `stow` pass before any session sees it.
 - **The recall of `closure-check.sh`** stays unmeasured: step 4 of `PLAN-SESSION-DISCIPLINE.md`, which owed it, was closed on 2026-12-06.
 - **Whether section 0.2 concludes at the right moment** is the weakest assumption and is untested: the step 4 remeasure that was to judge it was abandoned.
-- **A brief written outside the skill** reached the content contract through nothing, the contract living in the skill, and the condition this was acceptable under was already false: the `CLAUDE.md` bullet on prompts made the session a second writer, unasked at a context limit.
-  Closed 2026-11-08 by the audit, with the user's ruling on the scope: that bullet now names the skill as the only writer and sends the model to invoke it at a session boundary as at closure.
-  The always-loaded budget bounded the wording, the file sitting at 12250 bytes of 12288 before the change and at 12284 after, so the next addition to `CLAUDE.md` names what it displaces.
-- **A `/clear` earlier in the session** moves the session id, so its writes sit in a journal the tail never opens. Step 0.1.1 of `commit` unions `git status` for that case and this pass does not, and the ignored `.claude/` paths escape that union anyway, so the residual is named in section 1 rather than closed. Added by the audit of 2026-11-08; a post-`/clear` context cannot enumerate what the earlier one wrote, so no mechanism is proposed.
-- **A write made through Bash or by hand** is absent from the journal, so the reread's tail misses it.
-  `CLAUDE.md` forbids shell writes, and `git status` catches the unignored ones, which leaves an ignored `.claude/` file written outside `Edit` and `Write` as the residual.
 - **The `description` stays closure-shaped**, and deliberately since 2026-11-08: its clauses all name the end of a session, while branch-2 reasons 2 and 3 are not closure-shaped, so the audit asked for a session-boundary trigger clause.
-  Declined under "Test the premise before building": the `CLAUDE.md` bullet closed at the same audit is always loaded and already sends the model to invoke the skill at a context limit or from another working directory, so the clause would duplicate an always-on mechanism. L1 agreed.
+  Declined under "Test the premise before building": the `CLAUDE.md` bullet on prompts, which the same audit made name the skill as the only writer, is always loaded and already sends the model to invoke it at a context limit or from another working directory, so the clause would duplicate an always-on mechanism. L1 agreed.
   The residual is a deliberate handover request that is neither of those triggers, "what do I need to resume this in a fresh conversation"; reopen on one that fired nothing.
 - **The `handoff` name** is the user's, after Matt Pocock's; nothing in `~/Documents/packages/skills` or this package held that name before 2026-11-08.
 
 ## The journal's tail is a tested script, 2026-11-08
 
 **Decision: the computation lives in `claude/.claude/skills/handoff/scripts/tail.sh` with `_meta/tests/claude/handoff-tail.bats`, and section 1 of the skill calls it.**
-The shell block the skill first carried was justified by "what `commit/SKILL.md` already inlines in its steps 0.1.1 and 0.1.4", and that precedent does not exist: both fences of that file are script invocations, the logic having already been extracted, and the only inline computation left there is the `rg | jq` of `agents/verifier.md`.
 What governs is the approved decision "The shell of the `commit` skill moves into tested scripts" of `DESIGN-COMMIT-GUARD.md`, whose motive applies verbatim: the text of a `SKILL.md` is seen neither by shellcheck, nor by bats, nor by the review criterion of section 0.3 of `commit`.
-Its first red test is the one that bit here: an unreadable stamp or journal must exit with an error, never with an empty list, and in this skill an empty list is what section 4 reads as "the pass already covered everything".
-Run in the session of 2026-11-08, the block answered a bare `No such file or directory` with no path on stdout, which is indistinguishable from an empty scope.
-Drift measured on the twin block: 28 of 31 launches of 0.1.1 conformed, three paraphrased, one losing the union.
+The block the skill first inlined answered, in the session of 2026-11-08, a bare `No such file or directory` with no path on stdout, indistinguishable from an empty scope, which section 4 of the skill reads as "the pass already covered everything".
+Drift measured on the twin block, that of step 0.1.1 of `commit`: 28 of 31 launches conformed, three paraphrased, one losing the union.
 
-**An absent journal is not a failure, corrected 2026-11-08 by the audit.** The script read `[[ ! -r $journal ]]` for both the absent and the unreadable file and exited 1 on each, where `write-journal.sh` creates the log only at its first append, so a session that wrote nothing, the ordinary standalone shape through `closure-check.sh`, was told to announce a failure and rebuild its scope from recall.
-`writes.sh` reads the same state as "no journaled path" and continues at exit 0, so the two scripts of one chain disagreed.
-The branches are now split: absent exits 0 with a note on stderr, present and unreadable exits 1, and the test that pinned the old contract was rewritten rather than supplemented, so that branch added no test of its own.
-The two stderr assertions were tightened at the same time, both having matched on `journal` and so discriminated nothing.
-
-**Two arithmetic and stamp corrections, 2026-11-08.** `((ts > stamp))` read a timestamp carrying a leading zero as octal, printing `value too great for base` and dropping that path at exit 0 without counting it; it is now `((10#$ts > 10#$stamp))`, the form `commit-stale.sh` already uses in `((10#$ctime > stamp))`, which reads `08` as the decimal 8 and so excludes the path on its stated timestamp rather than on an error.
-The stamp took the same `-e` against `-r` split as the journal: an unreadable stamp was reported as a missing one and the whole journal became the scope at exit 0, while the skill inferred from that message that no verifier pass had run. It now exits 1 on its own message, so `No stamp file means no verifier pass ran` is true again.
-Exit 1 therefore carries four shapes and three of them print nothing.
-Rejected at the same pass: that the exit codes are unobservable because the tool merges the streams. Measured in the deciding form, a bare invocation exiting non-zero, the tool prints `Exit code <n>` ahead of the output and exit 0 is the absence of that line, so the contract is readable as written and the section records the measurement.
+**An absent journal exits 0 and an unreadable one exits 1**, a split the audit of 2026-11-08 made: `write-journal.sh` creates the log only at its first append, so a session that wrote nothing is the ordinary standalone shape through `closure-check.sh`, and `writes.sh` already read that state as no journaled path.
+The stamp takes the same split, an unreadable one having been taken for a missing one, which made the whole journal the scope at exit 0.
+Rejected at the same pass: that the exit codes are unobservable because the tool merges the streams, refuted by the measurement section 1 of the skill records.
 
 A parent-directory discriminator was considered, to tell "this session wrote nothing" from "the runtime location is wrong", and rejected: all three scripts resolve `${XDG_RUNTIME_DIR:-/tmp}`, and that fallback always exists, so the test is inert in every drift case.
-What remains is a residual the skill now states rather than a guard: `write-journal.sh` exits 0 when `jq` is absent, swallows a failed append under `|| true`, and reaches only its registered tools, so an absent journal never proves nothing was written.
+What remains is a residual section 1 of the skill states rather than a guard: an absent journal never proves nothing was written.
 The strict form would be a positive marker, the hook touching the journal at session start, which changes `write-journal.sh` and is left to the user.
 
 Not folded into `writes.sh` as a flag: the rule is not the gate's (section 1 declines `commit-stale.sh` and its `excluded()`), it has one caller, and `writes.sh` then sat in the frozen path list of the step 4 preflight.
 
-**What the suite found, and the script now holds.** Tab is an IFS whitespace character, so a journal line opening on a tab collapses to a single field: `IFS=$'\t' read -r ts path` yields the path in `ts` and an empty `path`, and the block's `[ -n "$p" ]` guard dropped it in silence.
-The loop therefore counts an empty path as malformed rather than skipping it, and a malformed line prints the valid paths with a count on stderr instead of hiding them.
-A truncated write leaves three shapes and not the two claimed here until the audit of 2026-11-08: `read` returns non-zero on a final line carrying no newline, so the loop body never ran for it and the path was dropped at exit 0 with nothing on stderr, which is the silent short list the script's first red test exists to forbid.
-The residual test after the loop (`[[ -z $ts$path ]] || malformed=...`) is what counts it; at EOF after a terminated line `read` clears both variables, so a normal pass counts nothing (measured 2026-11-08).
-Cross-model split on the finding: L1 `invalid` on the ground that no producer exists, `write-journal.sh` appending one terminated line per `printf`, L2 `valid` on the mechanism. Accepted on the direction of the degradation rather than on its frequency, the fix being two lines and one test.
+**Two WHYs of the loop.** Tab is an IFS whitespace character, so a journal line opening on a tab collapses to a single field: `IFS=$'\t' read -r ts path` yields the path in `ts` and an empty `path`, which the loop therefore counts as malformed rather than skipping.
+`read` returns non-zero on a final line carrying no newline, so the loop body never runs for it and the residual test after the loop is what counts it; at EOF after a terminated line `read` clears both variables, so a normal pass counts nothing (measured 2026-11-08).
+Cross-model split on the finding about that final line, raised by the audit of 2026-11-08: L1 `invalid` on the ground that no producer exists, `write-journal.sh` appending one terminated line per `printf`, L2 `valid` on the mechanism. Accepted on the direction of the degradation rather than on its frequency, the fix being two lines and one test.
 
 ## Three contract decisions of the audit, 2026-11-08
 
-**The temporary filter names its variables and strips a trailing slash.** `case $path in "$tmpdir"/* | /tmp/*)` let a scratchpad path through when `$TMPDIR` ended in a slash, measured on a `TMPDIR` outside `/tmp`, so the script normalises it and section 1 names `$TMPDIR` and `/tmp` instead of "the temporary directories".
-Two further shapes stay uncovered at zero occurrences, by the stop rule of `feedback_review_severity_heuristic_code`: a `$TMPDIR` carrying a glob metacharacter, and one prefixing real work, which would empty the scope. `TMPDIR` is unset on this machine, so the `/tmp` fallback covers every path today.
+**The temporary filter** names `$TMPDIR` and `/tmp` and strips a trailing slash; the two shapes section 1 of the skill leaves uncovered stay so by the stop rule of `feedback_review_severity_heuristic_code`.
 
-**A brief names no sha the commit about to run can rewrite.** Point 2 of the contract asks for a sha, a dated measurement or a count, and the brief is composed before the blocks of `commit` section 0.4, so "uncommitted" and a commit count are falsified by the very commit that follows, and a HEAD sha by any later rebase.
-The brief that opened this audit carried both defects and the rebase of the same evening proved the second.
-Nothing re-checks the brief after 0.4, so the contract now bounds what may be claimed rather than adding a step that does not exist.
+**A brief names no sha the commit about to run can rewrite.** The brief is composed before the blocks of `commit` section 0.4 and nothing re-checks it after, so point 2 of section 3 of the skill bounds what may be claimed rather than adding a step that does not exist.
+The brief that opened this audit carried both shapes, a claim the next commit falsifies and a HEAD sha, and the rebase of the same evening proved the second.
 
-**An unconsumed brief the user declines to overwrite goes to a topic-suffixed buffer.** The convention is the repository's own rather than a new one: measured 2026-11-08, `eds-prise/.claude/` carries `HANDOFF.md` plus four `HANDOFF-<topic>.md`, and `R-hebstr/.claude/` carries `PROMPT.md` and `PROMPT-GT.md`.
-The same measurement confirms the four non-empty buffers this note already cites and `HANDOFF-COMMENTS.md` at 0 bytes.
-It also contradicts `rules/claude-files.md`, which says one file per project holds the prompt; that line is owed a correction outside this skill.
-
-## Implementation of 2026-11-08
-
-Four artifacts, built the same day the design was approved:
-`claude/.claude/skills/handoff/SKILL.md`, whose five sections are the decision's five procedural halves;
-section 0.2 of `claude/.claude/skills/commit/SKILL.md`, which carries the routing and names itself the only point where the end of the session is known;
-the `reminder` of `claude/.claude/hooks/closure-check.sh`, reduced from the whole procedure to a routing line, with the `assert_injects` substring of `_meta/tests/closure-check.bats` following it;
-and the `!DESIGN-HANDOFF.md` line of `.claude/.gitignore`.
-
-Two more the same evening, from the decision above: `claude/.claude/skills/handoff/scripts/tail.sh` and `_meta/tests/handoff-tail.bats`, the suite written red first (12 failing on the absent script) and green at 13 once the IFS shape was added.
-
-Gate: `shellharden`, `shfmt -d -i 2` and `shellcheck` clean on the hook, `bats _meta/tests/closure-check.bats` 28/28, `_meta/tests/instructions-budget.bats` clean, and both touched frontmatters parse under `yaml.safe_load`.
-The script passes the same three tools and `bats _meta/tests/handoff-tail.bats` 19/19, the audit of that evening having taken the suite from 13 to 19.
-The opencode `skill` permission map in `opencode/.config/opencode/opencode.json` defaults to `"*": "allow"`, which is what an auto-invoked certification carrying no git write wants, so nothing was owed there on 2026-11-08.
-The mirror was: the audit of that evening changed the prompt bullet of `CLAUDE.md`, and `AGENTS.md` carried the same rule in its skill-free form, so its line now names the skill as the only writer too, by the rule of [[project_opencode_agents_md_mirror]]. Found by the verifier, this note having claimed the change touched no rule of `CLAUDE.md`.
+**An unconsumed brief the user declines to overwrite goes to a topic-suffixed buffer**, the form `eds-prise` and `R-hebstr` already carry rather than a new one; the line of `rules/claude-files.md` it contradicts is filed in `DEFERRED.md`.
