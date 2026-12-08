@@ -425,12 +425,17 @@ Current behaviour is in `git-write-guard.sh` and its suite, mirrored in the two 
 **Rejected.** Gating only the pruning forms of `gc`, for the reason above; exempting `-h` or `--dry-run`, a parser per verb for a usage text.
 
 **Residuals.**
-- `git reflog $x` passes, the subcommand being unreadable.
+- An expansion in an argument the guard reads can pass, the word being unreadable: `git reflog $x`, `git reflog $(echo expire)` and `git reflog {expire,--all}`, and on other verbs of `mixed` `git config {core.hooksPath,/dev/null}`, `git worktree {add,-b,x,../x}`, `git symbolic-ref {HEAD,refs/heads/x}`, `git apply {-R,x.patch}`, `git checkout-index $o -a`, `git read-tree $o -m HEAD` and `git fetch origin $r`.
 - `git config gc.pruneExpire now` and the other `gc.*` writes pass, under the item "Open, not decided" of "every git write verb is gated", and bear on any later maintenance git runs on its own.
 - The five new verbs of `left` join the expansion checks: `"$x" prune` is refused in a command that does not name git.
 - `reflog` being in `mixed`, its reads are refused too inside a shell string (`bash -c 'git reflog'`) and behind an unreadable program name in a command that names git.
 - `Bash(git prune*)` and `git prune*` also deny `git prune-packed`, which the guard passes.
 - The opencode rules are anchored (`git gc*`) instead of the `git*<verb>*` form of the other denies, which would catch `git log -- claude/.claude/skills/history` and any git command quoting a `docs(prune)` header. `git -C . gc` matches no deny there.
+
+**Walkthrough of `git-write-guard.bats` on `c67cb79` (2026-12-08, reviewer `posit-dev:critical-code-reviewer`, 4 findings, all accepted).** The guard is untouched: three of them add cases to the suite, one widens a residual above.
+Each added case was run against the mutant it claims to catch, in a copied tree: an exemption of `-h` for the verbs of `left`, of `-h` or `--dry-run` for the writing `reflog` subcommands, and a `reflog_writes` regex losing an anchor all passed the suite before.
+The two cases that catch the lost anchor, `git reflog drop-cache` and `git reflog feat/write`, also pin the documented read `git reflog <ref>`, which no case exercised: a `reflog_writes` refusing every first argument but `show`, `list`, `exists` and an option passed too.
+Not covered: an exemption of `-n` alone for the writing `reflog` subcommands.
 
 ## The shell of the `commit` skill moves into tested scripts (framing approved on 2026-09-24)
 

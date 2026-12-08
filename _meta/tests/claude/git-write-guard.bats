@@ -963,7 +963,7 @@ commit_file() {
 
 @test "denies the verbs that rewrite history or destroy the way back to it, in every form" {
   local c
-  for c in 'git history drop HEAD' 'git history fixup HEAD' 'git history reword HEAD' 'git history split HEAD' 'git history drop --dry-run HEAD' 'git gc' 'git gc --auto' 'git gc --prune=now' 'git -c gc.pruneExpire=now gc' 'git -C . gc' 'git prune' 'git prune -n' 'git repack -a -d' 'git repack -ad' 'git maintenance run --task=gc' 'git maintenance start'; do
+  for c in 'git history drop HEAD' 'git history fixup HEAD' 'git history reword HEAD' 'git history split HEAD' 'git history drop --dry-run HEAD' 'git gc' 'git gc -h' 'git gc --auto' 'git gc --prune=now' 'git -c gc.pruneExpire=now gc' 'git -C . gc' 'git prune' 'git prune -n' 'git repack -a -d' 'git repack -ad' 'git maintenance run --task=gc' 'git maintenance start'; do
     run_guard "$c"
     [ "$status" -eq 2 ]
     [[ $output == *"leave it to the user"* ]]
@@ -975,7 +975,7 @@ commit_file() {
 
 @test "denies the reflog subcommands that write, in every form" {
   local c
-  for c in 'git reflog expire --expire=now --all' 'git reflog delete HEAD@{1}' 'git reflog drop --all' 'git reflog write refs/heads/x a b m' 'git -C . reflog expire --all' 'git reflog 2>/dev/null expire --all'; do
+  for c in 'git reflog expire --expire=now --all' 'git reflog expire --dry-run --all' 'git reflog expire -h' 'git reflog delete HEAD@{1}' 'git reflog drop --all' 'git reflog write refs/heads/x a b m' 'git -C . reflog expire --all' 'git reflog 2>/dev/null expire --all'; do
     run_guard "$c"
     [ "$status" -eq 2 ]
     [[ $output == *"leave it to the user"* ]]
@@ -987,7 +987,7 @@ commit_file() {
 
 @test "passes the reflog reads, and a read that only names a gated word as an argument" {
   local c
-  for c in 'git reflog' 'git reflog -8 --date=iso' 'git reflog show' 'git reflog show origin/main --date=iso' 'git reflog show expire' 'git reflog -1 expire' 'git reflog list' 'git reflog exists refs/heads/main' 'git log --oneline -- claude/.claude/skills/history' 'git log --grep gc' 'git count-objects -v'; do
+  for c in 'git reflog' 'git reflog -8 --date=iso' 'git reflog show' 'git reflog show origin/main --date=iso' 'git reflog drop-cache' 'git reflog feat/write' 'git reflog show expire' 'git reflog -1 expire' 'git reflog list' 'git reflog exists refs/heads/main' 'git log --oneline -- claude/.claude/skills/history' 'git log --grep gc' 'git count-objects -v'; do
     run_guard "$c"
     [ "$status" -eq 0 ]
   done
