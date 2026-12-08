@@ -29,6 +29,7 @@ if [ -n "$GH_FAILS" ]; then
 fi
 case "$*" in
 'release list'*) echo 'v1.0  Latest  v1.0' ;;
+'api repos/me/proj/hooks'*) printf '11\n12\n' ;;
 esac
 SH
   chmod +x "$BATS_TEST_TMPDIR/stub/gh"
@@ -82,6 +83,61 @@ field() {
   run -0 diagnose
   [[ $output == *'not pushed'* ]]
   [[ $output != *"${FIRST:0:7} first"* ]]
+}
+
+@test "lists every fetched remote branch with the commits HEAD lacks" {
+  git init -q --bare "$BATS_TEST_TMPDIR/remote.git"
+  git remote add origin "$BATS_TEST_TMPDIR/remote.git"
+  run -0 diagnose
+  [ "$(field 'fetched remote branch')" = none ]
+  git push -q -u origin main
+  git switch -q -c feature
+  second 'only on feature'
+  git push -q origin feature
+  git switch -q main
+  git branch -q -D feature
+  second 'ahead of main'
+  git push -q origin main
+  git reset -q --hard HEAD~1
+  git remote set-head origin main
+  run -0 diagnose
+  [ "$(field 'fetched remote branch')" = "origin/feature, commits HEAD lacks: 1
+origin/main, commits HEAD lacks: 1" ]
+}
+
+@test "a failed read stops the diagnosis instead of counting zero" {
+  printf 'garbage' >.git/index
+  run ! diagnose
+  [[ $output != *'uncommitted entries:'* ]]
+  git read-tree HEAD
+  printf '1111111111111111111111111111111111111111\n' >.git/refs/heads/broken
+  run ! diagnose
+  [[ $output != *'commits in all refs:'* ]]
+}
+
+@test "a stash adds no commit and no merge to the counts" {
+  printf 'x\n' >>a
+  git stash -q
+  run -0 diagnose
+  [ "$(field 'commits in all refs')" = 1 ]
+  [ "$(field 'merge commits')" = 0 ]
+  [ "$(field 'other refs')" = refs/stash ]
+}
+
+@test "says that only HEAD is looked at for unpushed commits" {
+  run -0 diagnose
+  [[ $output == *'== Unpushed (commits of HEAD on no remote branch'* ]]
+}
+
+@test "reads the whole GitHub inventory and names what it leaves out" {
+  git remote add origin https://github.com/me/proj.git
+  run -0 diagnose
+  [ "$(field webhooks)" = 2 ]
+  grep -qE '^release list .*--limit 1000' "$GH_LOG"
+  grep -qE '^api repos/me/proj/hooks .*--paginate' "$GH_LOG"
+  [[ $output == *'NOT CHECKED: environments'* ]]
+  GH_FAILS='api' run -0 diagnose
+  [ "$(field webhooks)" = 'NOT CHECKED (HTTP 403: nope)' ]
 }
 
 @test "finds mentions and hashes in the searched folders, ignored files included" {

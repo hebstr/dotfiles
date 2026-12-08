@@ -13,7 +13,7 @@ g() {
 
 count() {
   local out
-  out=$("$@")
+  out=$("$@") || return
   if [[ -z $out ]]; then
     printf '0'
   else
@@ -23,6 +23,13 @@ count() {
 
 line() {
   printf '%-28s %s\n' "$1:" "$2"
+}
+
+report() {
+  local label=$1 value
+  shift
+  value=$("$@")
+  line "$label" "$value"
 }
 
 probe() {
@@ -45,23 +52,32 @@ g rev-parse --verify -q HEAD >/dev/null || die 'the repository has no commit'
 
 printf '== State\n'
 line 'branch' "$(g symbolic-ref --short -q HEAD || printf 'DETACHED')"
-line 'HEAD' "$(g rev-parse HEAD)"
-line 'commits in all refs' "$(g rev-list --all --count)"
-line 'uncommitted entries' "$(count g status --porcelain)"
+report 'HEAD' g rev-parse HEAD
+report 'commits in all refs' g rev-list --exclude=refs/stash --all --count
+report 'uncommitted entries' count g status --porcelain
 line 'upstream' "$(g rev-parse --abbrev-ref '@{u}' 2>/dev/null || printf 'none')"
-line 'merge commits' "$(g rev-list --all --merges --count)"
-line 'local branches' "$(count g for-each-ref --format='%(refname:short)' refs/heads)"
-line 'tags' "$(count g for-each-ref --format='%(refname)' refs/tags)"
+report 'merge commits' g rev-list --exclude=refs/stash --all --merges --count
+report 'local branches' count g for-each-ref --format='%(refname:short)' refs/heads
+tracked=$(g for-each-ref --format='%(refname) %(symref)' refs/remotes)
+[[ -n $tracked ]] || line 'fetched remote branch' 'none'
+while read -r ref symref; do
+  [[ -n $ref && -z $symref ]] || continue
+  lacking=$(g rev-list --count "HEAD..$ref")
+  line 'fetched remote branch' "${ref#refs/remotes/}, commits HEAD lacks: $lacking"
+done <<<"$tracked"
+report 'tags' count g for-each-ref --format='%(refname)' refs/tags
 refs=$(g for-each-ref --format='%(refname)')
 other=$(grep -vE '^refs/(heads|tags|remotes)/' <<<"$refs" || true)
 other=${other//$'\n'/ }
 line 'other refs' "${other:-none}"
-line 'linked worktrees' "$(($(count g worktree list) - 1))"
-line 'shallow' "$(g rev-parse --is-shallow-repository)"
+worktrees=$(count g worktree list)
+line 'linked worktrees' "$((worktrees - 1))"
+report 'shallow' g rev-parse --is-shallow-repository
 
 signed=0
 encoded=0
-mapfile -t commits < <(g rev-list --all)
+all=$(g rev-list --all)
+mapfile -t commits <<<"$all"
 for commit in "${commits[@]}"; do
   header=$(g cat-file commit "$commit" | sed -n '1,/^$/p')
   [[ $header != *$'\ngpgsig'* ]] || signed=$((signed + 1))
@@ -70,7 +86,7 @@ done
 line 'signed commits' "$signed"
 line 'commits with an encoding' "$encoded"
 
-printf '\n== Unpushed (on no remote branch, as of the last fetch)\n'
+printf '\n== Unpushed (commits of HEAD on no remote branch, as of the last fetch)\n'
 unpushed=$(g log --format='%h %s' HEAD --not --remotes)
 if [[ -z $unpushed ]]; then
   printf 'none\n'
@@ -89,11 +105,12 @@ if [[ $url =~ github\.com[:/]([^/]+/[^/]+)/?$ ]]; then
       --jq '"\(.visibility), \(.forkCount) forks, \(.stargazerCount) stars"'
     probe 'issues' gh issue list -R "$slug" --state all --limit 1000 --json number --jq length
     probe 'pull requests' gh pr list -R "$slug" --state all --limit 1000 --json number --jq length
-    probe 'releases' gh release list -R "$slug"
+    probe 'releases' gh release list -R "$slug" --limit 1000
     probe 'actions secrets' gh secret list -R "$slug"
     probe 'actions variables' gh variable list -R "$slug"
     probe 'deploy keys' gh repo deploy-key list -R "$slug"
-    probe 'webhooks' gh api "repos/$slug/hooks" --jq length
+    probe 'webhooks' count gh api "repos/$slug/hooks" --paginate --jq '.[].id'
+    printf 'NOT CHECKED: environments and their secrets and variables, Pages, wiki, discussions, rulesets\n'
   else
     printf 'NOT CHECKED: gh is not installed\n'
   fi

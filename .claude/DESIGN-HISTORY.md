@@ -42,6 +42,16 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - The rehearsal writes no sentinel file where a link lies on its path: through one that `HEAD` holds, it would land outside the copy.
 - The verification compares commit messages through `sed`, which keeps a missing final newline missing where `awk` adds one.
 
+## The diagnosis
+
+- A read whose failure must stop the diagnosis is assigned before it is printed (`report`), and `count` returns the failure of its command: a substitution passed as an argument loses its status, and `count` also runs under the `if` of `probe`, where errexit is off. A failed read stops the diagnosis rather than counting zero.
+- `refs/stash` is left out of the commit and merge counts: a stash commit is a merge.
+- Remote branches are those of the last fetch, each with the commits `HEAD` lacks. The diagnosis does not ask the remotes (`git ls-remote`): both modes of `rewrite.sh` do before writing anything real, so what the remote branch of the same name received since the last fetch shows only there, and other branches and tags not at all.
+- Accepted limit: the refusals of `rewrite.sh` that rest on the layout of `.git` (a link inside it outside `hooks`, a `.git` that is not a plain directory, alternates, `core.worktree`, Git LFS content under a purge) are not announced. The rehearsal refuses before anything real is written, and none of the 51 repositories under `~/Documents` and `~/dotfiles` was in such a state on 2026-12-08. A leftover `.git/filter-repo`, refused too and not announced, is cleared by hand before the rehearsal: one of the 51 held one that day.
+- Accepted limit: the GitHub inventory reads the `origin` URL in its `github.com/<owner>/<repo>` forms only. An SSH host alias or another remote gets "nothing checked", without the `NOT CHECKED` marker.
+- Accepted limit: issues and pull requests are counted up to 1000 and releases listed up to 1000, with no line saying so.
+- Webhooks are counted from their identifiers: with `--paginate`, `gh api` applies `--jq` to each page, so `length` would print one number per page.
+
 ## The terminal is the barrier, and a weak one
 
 `~/.claude/hooks/git-write-guard.sh` does not read the git calls a script makes, nor `filter-repo-rs`, nor `gh repo delete`.
@@ -76,3 +86,4 @@ Not measured: whether the shell tool of opencode has a terminal.
 - That no built-in command is named `history` rests on the commands reference of Claude Code, read on 2026-12-08; the strings of the binary prove nothing either way. Settled for good once `/history` is seen to load this skill.
 - Any rewrite of a history with merges or tags, purge or not, is unsupported until a real case.
 - Cost grows with the commit count, several processes per commit: a rehearsal took 22 s on a witness of 400 commits, a diagnosis 23 s on 1214 (2026-12-08).
+- `citations.sh` skips binary files and follows no link, to a file or to a directory, under the searched roots, with no `INCOMPLETE` and no line saying so (measured 2026-12-08): not decided.
