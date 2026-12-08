@@ -189,6 +189,59 @@ origin/main, commits HEAD lacks: 1" ]
   [[ $output == *INCOMPLETE* ]]
 }
 
+@test "names what the search does not reach" {
+  printf '\0%s\n' "$FIRST" >"$HOME/Documents/user/blob.bin"
+  mkdir "$BATS_TEST_TMPDIR/away"
+  printf '%s\n' "$FIRST" >"$BATS_TEST_TMPDIR/away/far.md"
+  ln -s "$BATS_TEST_TMPDIR/away" "$HOME/Documents/user/linked"
+  run -0 bash "$SCRIPTS/citations.sh" "$REPO"
+  [[ $output == *'NOT CHECKED: binary files'* ]]
+  [[ $output != *blob.bin* ]]
+  [[ $output != *far.md* ]]
+}
+
+@test "finds the commits cited in commit messages, the stash aside" {
+  second "undo $FIRST"
+  citing=$(git rev-parse --short=12 HEAD)
+  printf 'x\n' >>a
+  git stash -q
+  run -0 bash "$SCRIPTS/citations.sh" "$REPO"
+  [[ $output == *"commit $citing:1"$'\t'"$FIRST"$'\t'"${FIRST:0:12}"* ]]
+  [ "$(grep -c '^commit ' <<<"$output")" = 1 ]
+  printf 'old\tnew\n%s\t%040d\n' "$FIRST" 1 >"$BATS_TEST_TMPDIR/map.tsv"
+  run -0 bash "$SCRIPTS/citations.sh" "$REPO" "$BATS_TEST_TMPDIR/map.tsv"
+  [[ $output == *"commit $citing:1"$'\t'"$FIRST"$'\t'000000000000* ]]
+}
+
+@test "finds a mention written in another case" {
+  git remote add origin git@github.com:me/proj.git
+  printf 'ref: Me/Proj@v1\n' >"$HOME/Documents/user/pin.yml"
+  run -0 bash "$SCRIPTS/citations.sh" "$REPO"
+  [[ $output == *'pin.yml:1:'*'Me/Proj@v1'* ]]
+}
+
+@test "no ripgrep configuration file thins the lists" {
+  printf 'see %s\n' "$FIRST" >"$HOME/Documents/user/note.md"
+  printf -- '--max-columns=5\n' >"$BATS_TEST_TMPDIR/ripgreprc"
+  RIPGREP_CONFIG_PATH="$BATS_TEST_TMPDIR/ripgreprc" run -0 bash "$SCRIPTS/citations.sh" "$REPO"
+  [[ $output == *"note.md:1"$'\t'"$FIRST"* ]]
+}
+
+@test "after a rewrite, lists the citations of the changed commits only" {
+  changed=$(printf '1%.0s' {1..40}) kept=$(printf '3%.0s' {1..40}) gone=$(printf '4%.0s' {1..40})
+  {
+    printf 'old\tnew\n'
+    printf '%s\t%s\n' "$changed" "$(printf '2%.0s' {1..40})" "$kept" "$kept" "$gone" pruned
+    printf 'aaaaaaa%033d\t%040d\n' 1 5 2 6
+  } >"$BATS_TEST_TMPDIR/map.tsv"
+  printf '%s\n' "${changed:0:9}" "$kept" "$gone" aaaaaaa >"$HOME/Documents/user/note.md"
+  run -0 bash "$SCRIPTS/citations.sh" "$REPO" "$BATS_TEST_TMPDIR/map.tsv"
+  [[ $output == *"note.md:1"$'\t'"${changed:0:9}"$'\t'222222222222* ]]
+  [[ $output != *note.md:2* ]]
+  [[ $output == *"note.md:3"$'\t'"$gone"$'\t'pruned* ]]
+  [[ $output == *"note.md:4"$'\t'aaaaaaa$'\t'ambiguous* ]]
+}
+
 @test "refuses a directory that is not the top of a repository" {
   mkdir sub
   run -1 bash "$SCRIPTS/diagnose.sh" "$REPO/sub"

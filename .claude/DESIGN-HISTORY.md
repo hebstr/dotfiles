@@ -14,7 +14,7 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - Claude runs no git write on a real repository: the user runs the rehearsal and the rewrite. The suites run both on witness repositories built under `mktemp`, and hold nothing from the source project.
 - The light outcome is a few lines of prose in `SKILL.md`, with no script. `git history` is not used. The traps of removing text from unpushed commits come from `DESIGN-CLAUDE-REPO.md`, "The confidentiality read before the push (2026-11-08)".
 - GitHub is guided, never scripted: a force push leaves the old commits readable by SHA, so deleting and recreating the repository is the user's call, after the inventory of what the deletion loses.
-- The consumers of the hashes are listed before any write, by two searches that do not depend on a lockfile format, over `~/Documents` and `~/dotfiles`, ignored files included (and over the repository itself when it sits outside both).
+- The consumers of the hashes are listed before any write, by two searches that do not depend on a lockfile format, over `~/Documents` and `~/dotfiles`, ignored files included (and over the repository itself when it sits outside both), the hash search reading the commit messages of the target too.
 - Citations are listed with their new hash after a rewrite and never substituted: a citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit.
 - The plan file and the hash map live in the target repository, `.claude/history-plan` and `.claude/history-map.tsv`, and git must ignore both (user, 2026-12-08): the convention for such files, they survive a restore of `.git`, and they never dirty the tree.
 - Signed commits are accepted, the signatures of the recreated ones dropped and counted (user, 2026-12-08): 8 of 51 repositories under `~/Documents` and `~/dotfiles` held signed commits that day, committed by a forge or a third party, and no rewrite can keep the signature of a commit it recreates.
@@ -52,6 +52,14 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - Accepted limit: issues and pull requests are counted up to 1000 and releases listed up to 1000, with no line saying so.
 - Webhooks are counted from their identifiers: with `--paginate`, `gh api` applies `--jq` to each page, so `length` would print one number per page.
 
+## The citation search
+
+- The commit messages of other repositories are not searched: correcting one would take a rewrite of that repository.
+- The stash is left out of the messages: git writes the hash of `HEAD` into each stash message.
+- The mention search ignores case, GitHub resolving an owner and a repository whatever theirs, and `rg` runs with `--no-config`, since a configuration file can empty a list with no error.
+- Accepted limit, named by a `NOT CHECKED` line: binary files, text held compressed, and what a link leads to outside the searched folders (measurements under "Rejected").
+- Accepted limit, with no line saying so: a hash glued to a word character (the `g<hash>` of `git describe`, an underscore) or in upper case, and the pin of a submodule, which lives under the excluded `.git` of the superproject. On 2026-12-08 no such string under the searched folders resolved to a commit of a local repository, and none of those repositories held a submodule.
+
 ## The terminal is the barrier, and a weak one
 
 `~/.claude/hooks/git-write-guard.sh` does not read the git calls a script makes, nor `filter-repo-rs`, nor `gh repo delete`.
@@ -68,6 +76,8 @@ Not measured: whether the shell tool of opencode has a terminal.
 - Merge support now: no repository with a motive is known to ask for it (4 of 50 local repositories hold merges, 9 hold tags, counted 2026-12-08).
 - Refusing signed commits: it would block the repositories holding them for signatures nothing can keep.
 - `--prune-empty never`: it also keeps every commit the purge empties.
+- `rg --text` in the citation search (measured 2026-12-08 on 316 000 files, 89 000 of them holding a NUL byte): one search went from 13 s to 211 s, the 10 rows it added were 7-character strings in 3 data files, 9 of them digits only, and text held compressed stays unread.
+- `rg --follow` there (same day): no added row, 74 000 more files listed, and the 194 broken links under the searched folders would print `INCOMPLETE` on every run. 21 links led outside them, all to files.
 - A record written by the rehearsal for `run` to check: the replay on a copy covers it.
 - `jj` (v0.48.0, read from its documentation and source on 2026-12-08, never installed or run):
   - no purge over the whole history was found in its documentation, so `filter-repo-rs` stays;
@@ -86,4 +96,3 @@ Not measured: whether the shell tool of opencode has a terminal.
 - That no built-in command is named `history` rests on the commands reference of Claude Code, read on 2026-12-08; the strings of the binary prove nothing either way. Settled for good once `/history` is seen to load this skill.
 - Any rewrite of a history with merges or tags, purge or not, is unsupported until a real case.
 - Cost grows with the commit count, several processes per commit: a rehearsal took 22 s on a witness of 400 commits, a diagnosis 23 s on 1214 (2026-12-08).
-- `citations.sh` skips binary files and follows no link, to a file or to a directory, under the searched roots, with no `INCOMPLETE` and no line saying so (measured 2026-12-08). The remedy is not decided; it is examined before the first real rewrite, together with the refusals of `rewrite.sh` that `SKILL.md` leaves out of its list (user, 2026-12-08).

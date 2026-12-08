@@ -26,7 +26,7 @@ bash ~/.claude/skills/history/scripts/diagnose.sh <repository>
 ```
 
 Report what it found, every `NOT CHECKED` and `INCOMPLETE` included: neither means "none".
-List the consumers of the hashes (mentions of the repository, strings resolving to a commit) before proposing anything that writes.
+List the consumers of the hashes (mentions of the repository, strings resolving to a commit in files and in commit messages) before proposing anything that writes.
 Then ask what no script can see: other clones, other machines, anyone who cloned or forked it.
 
 ## 2. Choose, with the user
@@ -75,6 +75,7 @@ identity <name> <email@host in angle brackets>
 - Messages are one line. Write them after reading the diffs of the range, in the convention of the repository.
 - `purge` names one file exactly, or a directory with a trailing slash. A path still in `HEAD` is refused: the user removes it with a commit first.
 - `identity` applies to the squashed commits only.
+- A replayed commit keeps its message: one citing a commit the plan changes goes stale unless a `reword` line replaces it, on one line, so its body is lost. The diagnosis lists the messages that cite a commit.
 
 Before settling the `purge` lines, look for the earlier names of every purged path, with a command that prints names and no content: `git -c core.quotePath=false log -M --diff-filter=R --name-status --format='commit %h'`.
 A row whose new name is purged gives an old name to purge too, to be followed in turn.
@@ -107,11 +108,36 @@ The backup directory must be new, outside the repository and outside every folde
 On a failure once the history is being rewritten, the script prints the restore command, which sets the current `.git` aside as `replaced.git` in the backup directory.
 When the branch could not be moved, it says that nothing was rewritten and prints none.
 
-Refused, with no way around in this version: merges, tags, other branches, stashes, linked worktrees, shallow clones, declared message encodings, links inside `.git` outside `hooks`, and a purge where Git LFS holds content.
+### Refusals
+
+No way around in this version:
+
+- a history with merges or tags;
+- a commit declaring a message encoding;
+- a `.git` that is not a plain directory (a submodule, a linked worktree checked out, a separate git directory), or that holds a link outside `hooks`;
+- a purge where `.git/lfs` exists;
+- a machine whose Syncthing configuration cannot be read or names no folder.
+
+Cleared by the user, by hand, before the rehearsal:
+
+- a work tree that is not clean: commit what it holds, a stash being refused too;
+- a detached `HEAD`: switch to the branch;
+- any ref besides the branch, the tracking branches of its name, the `HEAD` of each remote and tags (above): other local or remote-tracking branches, stashes, notes, replace refs. Deleting one loses what only it holds, and a branch left on the remote keeps the old history;
+- a remote branch of the same name, fetched or not, with commits `HEAD` lacks: integrate them without a merge;
+- a remote that cannot be asked: network or credentials;
+- a linked worktree: remove it;
+- a shallow clone: `git fetch --unshallow`;
+- borrowed objects (`.git/objects/info/alternates`): `git repack -a`, then remove that file;
+- `core.worktree` set in the local configuration: unset it, only where the work tree is the repository itself;
+- a leftover `.git/filter-repo`, or a `.filter-repo-rs.toml` at the top: move it aside;
+- `.claude/history-plan` or `.claude/history-map.tsv` not ignored by git, or a map left by an earlier rewrite: ignore them, move the old map aside;
+- a plan the script cannot apply, among them a `tip` that is not `HEAD`, a commit outside its history and a purged path still in it: the message names the cause;
+- a temporary directory (`TMPDIR`) inside a folder Syncthing shares: point it elsewhere;
+- a purge without `filter-repo-rs` installed.
 
 ### After the run
 
-- The script lists each citation of a changed commit with its new hash and substitutes nothing. A citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit: go through them with the user.
+- The script lists the citations of a changed commit it finds, in files and in the commit messages of the repository, with the new hash, and substitutes nothing. Report its `NOT CHECKED` and `INCOMPLETE` lines with them. A citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit: go through them with the user.
 - Remote-tracking branches are gone on purpose. From now on, no fetch or pull from the old remote and no push from an old clone: either brings the old history back. Other clones are replaced, not updated.
 - The backup holds everything that was removed. The user destroys it last, once the result and the remote are checked.
 
