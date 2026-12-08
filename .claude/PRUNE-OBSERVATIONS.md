@@ -52,6 +52,7 @@ Rejected: keeping the records while cutting their apparatus, which had at most 3
 | DESIGN-BATS-HOOK.md             |    61 | — | keep |
 | DESIGN-POSITRON-THEME-FILTER.md |    40 | 2026-10-14, 6,255 B to 4,331 and 49 lines to 40 | little left: the `git status` size measurement, the restage and `required` rejections, the four accepted limits, the three ways ruled out and the escaping WHY are the reserve |
 | DEFERRED.md                     |    51 | 2026-10-13, 49.6 KB to 40.3 KB, four rows out; 2026-10-14, 40,285 B to 33,474 and 41 lines to 41; 2026-12-08, 38,174 B to 29,469 and 51 lines to 51, fifteen rows compacted, none out | little left: every row is a live residual, and the cloudflared chantier, the chosen remedies and the triggers are the reserve |
+| PLAN-AGENT-AGNOSTIC.md          |    15 | 2026-12-08, 12,186 B to 1,643 and 49 lines to 15 | little left: the direction statement, the three pointers to where it was weighed and the two open points are the reserve |
 | PLAN-SQL.md                     |    99 | 2026-10-13, deleted | — |
 | PROMPT-PDF-TABLES-EVAL.md       |    27 | 2026-10-02, deleted | — |
 | CONTINUE-OPENCODE-CPD.md        |     0 | 2026-09-30, deleted | — |
