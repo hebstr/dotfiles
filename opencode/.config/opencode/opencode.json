@@ -700,6 +700,11 @@
     },
     {
       "action": "skill",
+      "resource": "history",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
       "resource": "poc",
       "effect": "ask"
     },

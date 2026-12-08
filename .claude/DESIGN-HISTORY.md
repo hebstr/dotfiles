@@ -1,52 +1,44 @@
 # DESIGN: a manual `history` skill diagnoses a repository, then guides one of three outcomes
 
-Approved by the user on 2026-12-08, not implemented.
-It generalizes a one-off rewrite run on 2026-12-07 on one private project, whose scripts are the source material; their location is in the private `DEFERRED.md`.
+Approved by the user and implemented on 2026-12-08.
+It generalizes a one-off rewrite run on 2026-12-07 on one private project.
+
+The artefacts: `claude/.claude/skills/history/` (`SKILL.md`, `scripts/diagnose.sh`, `scripts/citations.sh`, `scripts/rewrite.sh`) and the suites `_meta/tests/claude/history-*.bats`.
+Current behaviour, the refusals included, is in those files; what follows keeps the decisions, the rejected alternatives and the limits that still bind.
 
 ## Decision
 
-- One skill, `history`, invoked by the user only (`disable-model-invocation: true`), with its scripts under `claude/.claude/skills/history/scripts/`, on the precedent of `handoff` and its `tail.sh`.
+- One skill, `history`, invoked by the user only (`disable-model-invocation: true`, and an `ask` rule in `opencode.json`), with its scripts beside it, on the precedent of `handoff` and its `tail.sh`.
 - Three outcomes: do nothing (the default: a readable history, or too many consumers of the hashes), tidy unpushed commits, rewrite published history for a real motive only (a purge, an unreadable history).
 - No trigger on a commit count, and no routine rewriting of published history.
-- Claude runs no git write on a real repository: the user runs the rehearsal and the rewrite.
+- Claude runs no git write on a real repository: the user runs the rehearsal and the rewrite. The suites run both on witness repositories built under `mktemp`, and hold nothing from the source project.
+- The light outcome is a few lines of prose in `SKILL.md`, with no script. `git history` is not used. The traps of removing text from unpushed commits come from `DESIGN-CLAUDE-REPO.md`, "The confidentiality read before the push (2026-11-08)".
+- GitHub is guided, never scripted: a force push leaves the old commits readable by SHA, so deleting and recreating the repository is the user's call, after the inventory of what the deletion loses.
+- The consumers of the hashes are listed before any write, by two searches that do not depend on a lockfile format, over `~/Documents` and `~/dotfiles`, ignored files included (and over the repository itself when it sits outside both).
+- Citations are listed with their new hash after a rewrite and never substituted: a citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit.
+- The plan file and the hash map live in the target repository, `.claude/history-plan` and `.claude/history-map.tsv`, and git must ignore both (user, 2026-12-08): the convention for such files, they survive a restore of `.git`, and they never dirty the tree.
+- Signed commits are accepted, the signatures of the recreated ones dropped and counted (user, 2026-12-08): 8 of 51 repositories under `~/Documents` and `~/dotfiles` held signed commits that day, committed by a forge or a third party, and no rewrite can keep the signature of a commit it recreates.
+- Backup: a copy of `.git`, not a bundle (a bundle loses the reflog), outside every folder of the Syncthing configuration (the bare `~` of its defaults block excepted, see "Open"), refusing when that file cannot be read. The temporary copies of the rehearsal are held to the same rule. It holds whatever is purged, and the user destroys it last.
+- No pinned `filter-repo-rs` version: `history-tool.bats` and `history-rewrite.bats` pin the behaviours relied on, and the rehearsal validates the installed binary.
 
-## The light outcome is a few lines of prose, with no script
+## What the code cannot say for itself
 
-- With `fixup!` commits: `git rebase --autosquash @{u}`. Without: `git rebase -i @{u}`.
-- Text to remove from unpushed commits has its own traps (the edit lands in the introducing commit, a replayed `git rm --cached` deletes the worktree copy, the reflog, the unreachable objects and `.git/filter-repo/` each need clearing): `DESIGN-CLAUDE-REPO.md`, "The confidentiality read before the push (2026-11-08)".
-- `git history` is not used.
+- `filter-repo-rs --path` is a raw string prefix: it takes `a.bak` with `a`, and `datax/` with `data`. The purge goes through `--path-regex`, anchored and escaped.
+- It prunes a commit that was already empty, and keeps a root commit the purge empties. The report lists every pruned commit rather than preventing either.
+- Without `--partial` the tool removes `origin`; with it the work tree is still reset, which makes a clean tree a precondition.
+- A purged path still in `HEAD` is refused: the final tree has to be identical, and that reset would delete the file from the work tree.
+- A message is fed to `git commit-tree` on standard input and not through `-F`, which would add a final newline.
+- A commit declaring an encoding is refused: `git commit-tree` drops the header and the tool transcodes the message.
+- A remote-tracking branch holding commits `HEAD` does not is refused: deleting it would lose them, and the force push that follows would destroy them on the remote.
+- `core.worktree` is refused because a copy of `.git` would write into the real work tree, a `.git` that is a link because the backup would copy the link, Git LFS content because a purge would leave it.
+- `run` replays the rewrite on a throwaway copy and compares its `HEAD` with the announced one before asking anything, so a plan edited since the rehearsal is refused with nothing written and no state file is needed.
 
-## The diagnosis is a read-only script
+## The terminal is the barrier, and a weak one
 
-- State: what is unpushed, merges, tags, branches, stashes, worktrees, signed commits.
-- Consumers, by two searches that do not depend on a lockfile format, over `~/Documents` and `~/dotfiles`, ignored files included: the mentions of `owner/repo` (pins by tag), and the hexadecimal strings that resolve to a commit of the repository (lockfiles, notes).
-- GitHub side through `gh` reads. Other clones and machines cannot be detected: the skill asks.
-- The consumers are listed before any write.
-
-## The rewrite reads a plan file, and `run` needs a rehearsed result and a terminal
-
-- `rewrite.sh rehearse|run`. The plan file replaces the constants: `tip`, `squash <first> <last> <message>`, `reword`, `purge`, optional identity. Counts and branch name are derived.
-- Mechanism kept from the source script: `git commit-tree` to regroup, then `filter-repo-rs --partial --invert-paths` to purge. Without `--partial` the tool removes `origin`; with it the work tree is still reset, so a clean tree is a precondition.
-- Backup: a copy of `.git`, not a bundle (a bundle loses the reflog), outside every folder listed in the Syncthing configuration (the bare `~` of its defaults block excepted), refusing when that file cannot be read. It holds whatever is purged and is destroyed by the user, last.
-- Rehearsal on copies of `.git`: refusals, two runs ending on the same `HEAD`, untracked files surviving, restore from the backup, real repository untouched.
-- Verification: identical final tree, purged paths absent from every commit, purged blobs unreadable, no other ref, reflog expired, objects pruned, `.git/filter-repo/` removed.
-- `run` takes the `HEAD` announced by `rehearse` and asks for a confirmation typed at a terminal.
-- No pinned `filter-repo-rs` version: the rehearsal validates the installed one.
-- Refused in the first version: merges, tags, any other ref.
-- The old-to-new map composes the regrouping with the `commit-map` of `filter-repo-rs`. The source script paired commits by rank, which a commit pruned by the purge would shift.
-- The hash search of the diagnosis runs again afterwards and lists each citation with its new hash. Nothing is substituted: a citation may already have been wrong, and a commit inside a squashed range maps to the episode commit.
-- `~/.claude/hooks/git-write-guard.sh` does not read the git calls a script makes, nor `filter-repo-rs`, nor `gh repo delete`: the terminal confirmation is the barrier, the Bash tool of Claude having no terminal (measured 2026-12-08).
-
-## GitHub is guided, never scripted
-
-- A force push leaves the old commits readable by SHA: deleting and recreating the repository is the user's call, after the inventory of what the deletion loses.
-- The command shows the target derived from `origin`, without `--yes`.
-- No fetch from the old remote and no push from an old clone: either brings the old history back.
-
-## Tests run on synthetic witness repositories
-
-Bats suites under `_meta/tests/claude/`, building their repositories under `mktemp`, run by Claude like the other suites.
-Nothing from the source project enters them.
+`~/.claude/hooks/git-write-guard.sh` does not read the git calls a script makes, nor `filter-repo-rs`, nor `gh repo delete`.
+`run` therefore asks for a confirmation typed at a terminal, which the Bash tool of Claude does not have (measured 2026-12-08).
+`script -qec` fabricates one (measured the same day, and the suite relies on it): the barrier stops a direct or inadvertent run, not a deliberate wrapper, which `SKILL.md` forbids by name.
+Not measured: whether the shell tool of opencode has a terminal.
 
 ## Rejected
 
@@ -55,9 +47,12 @@ Nothing from the source project enters them.
 - Two skills: the light outcome needs no script.
 - `git history` (EXPERIMENTAL in git 2.56.1): its subcommands are `drop`, `fixup`, `reword` and `split`, it runs no hook and it refuses merges.
 - Merge support now: no repository with a motive is known to ask for it (4 of 50 local repositories hold merges, 9 hold tags, counted 2026-12-08).
+- Refusing signed commits: it would block the repositories holding them for signatures nothing can keep.
+- `--prune-empty never`: it also keeps every commit the purge empties.
+- A record written by the rehearsal for `run` to check: the replay on a copy covers it.
 - `jj` (v0.48.0, read from its documentation and source on 2026-12-08, never installed or run):
   - no purge over the whole history was found in its documentation, so `filter-repo-rs` stays;
-  - it replaces only the regrouping, about 35 of the 302 lines of the source script;
+  - it replaces only the regrouping, a small part of the script;
   - every rewrite updates the committer date, rebased descendants included, so kept commits change beyond their parent;
   - pinning that date goes through a debug key (`debug.commit-timestamp`, `JJ_TIMESTAMP`), one value per command as the source reads;
   - the git write guard does not see its commands, `jj git push` aside;
@@ -68,9 +63,8 @@ Nothing from the source project enters them.
 
 ## Open
 
-- Untested, the weakest assumption: the `commit-map` of `filter-repo-rs` 1.0.5 accounts for the commits the purge prunes. If it does not, the map has to be built another way. First test of the implementation.
-- Unchecked: that no built-in command is already named `history`.
-- Not decided: where the plan file and the hash map live.
-- Not decided: whether signed commits are refused (`git commit-tree` without a signing option drops the signature).
-- A purge on a history with merges or tags is unsupported until a real case.
-- No repository was known on 2026-12-08 to be waiting for a rewrite.
+- Never run on a real repository: no rehearsal and no rewrite outside witness repositories. No repository was known on 2026-12-08 to be waiting for one.
+- That no built-in command is named `history` rests on the commands reference of Claude Code, read on 2026-12-08; the strings of the binary prove nothing either way. Settled for good once `/history` is seen to load this skill.
+- Defect: `synced_folders` of `rewrite.sh` drops every folder whose path is a bare `~`, not only the one of the defaults block, so a real share of the whole home would go unseen and a backup inside it accepted. No such folder was configured on 2026-12-08. To fix with a test that fails without it.
+- Any rewrite of a history with merges or tags, purge or not, is unsupported until a real case.
+- Cost grows with the commit count, several processes per commit: a rehearsal took 22 s on a witness of 400 commits, a diagnosis 23 s on 1214 (2026-12-08).
