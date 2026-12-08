@@ -165,7 +165,7 @@ Each adapter is now in place, in `claude/.claude/settings.json`, `opencode.json`
 
 - **No `AskUserQuestion` step, in any agent** (developed under "Rejected" below).
 - **opencode's "always" answer is accepted and documented, not blocked**: it approves `git commit *` for the rest of the session, a deliberate click of the user's, whereas blocking it would take code on an undocumented plugin event (`permission.replied`).
-- Why opencode needs no hook: without a verifier there is no stamp to check, and the `permissions` rules of `opencode.json` carry the rerouted forms (`*git -* …*` at `ask`, `git*<verb>*` at `deny`), their limits being under "Open points" of `.claude/DESIGN-OPENCODE-HARNESS.md`.
+- Why opencode needs no hook: without a verifier there is no stamp to check, and the `permissions` rules of `opencode.json` carry the rerouted forms (`*git -* …*` at `ask`, `git*<verb>*` at `deny`), their limits being under "Open points" of `.claude/DESIGN-OPENCODE-HARNESS.md`, those of the anchored denies under "Residuals" of "The verbs that rewrite history or destroy the way back to it".
   The `commit` skill stays at `ask` there, its closing procedure still needing Claude Code's journal, session id and Agent tool.
 
 **Why the native dialog carries the confirmation.** Verified on 2026-09-25 in `code.claude.com/docs/en/permissions`: "Rules are evaluated in order: deny, then ask, then allow", so an `ask` rule beats the bare `Bash` allow and any allow rule a "don't ask again" would save.
@@ -410,6 +410,27 @@ This does not reopen "Gate C", rejected on 2026-09-27 for reading a pre-`/clear`
 - `excluded()` exempts the memory directory from the staleness check entirely, by the realpath of `~/.claude/memory`, which is `~/dotfiles/claude/.claude/memory` here. Measured on 2026-09-30 after the fix: with a peer journal naming both, `--only` reports `claude/.claude/rules/memory.md` as `unsealed` and stays silent on `claude/.claude/memory/MEMORY.md`. The two files of the A3 incident were therefore exempt for a second, independent reason, and ownership evidence does not reach them. Whether a memory file should be ownership-checked while staying exempt from staleness is open.
 
 **The subtraction, not ordered.** The three fixes are additive, and the subtraction that would offset the growth of the guard is a redesign the user has not ordered: ask git what a command will commit (`git diff --name-only HEAD -- <pathspec>` for the pathspec form, the staged set for the bare one) instead of re-deriving pathspec and index semantics in bash, which would kill A2a by construction and retire the `specs`, `tracked` and `fallback` machinery of `staging_specs`, `commit_specs`, `move_specs` and `take` along with whichever `deny` sites stop being reachable. Its cost is that the guard runs a git command per candidate pathspec inside a `PreToolUse` hook, and that the fallback list, which today names every form it cannot resolve, becomes git's own answer.
+
+## The verbs that rewrite history or destroy the way back to it are the user's (2026-12-08)
+
+**Decision (user): `history`, `gc`, `prune`, `repack` and `maintenance` are refused in every form, and `reflog` is refused for `expire`, `delete`, `drop` and `write`.**
+`git history` moved branches past the decision "a branch or HEAD moves only through a gated verb".
+The others drop, or for `reflog write` alter, the reflog entries or the unreachable objects that lead back to a lost commit.
+Current behaviour is in `git-write-guard.sh` and its suite, mirrored in the two permission files and `AGENTS.md`.
+
+- `gc` whole: a bare `gc` already expires old reflog entries and prunes old loose objects, and `git -c gc.pruneExpire=now gc` carries no flag for a narrower test to read.
+- `-h`, `--dry-run` and `prune -n` are refused with the rest. Replayed over the 13 496 unique Bash commands of the transcripts (7-day retention), 1 125 of them holding one of the six words: 7 new refusals, each one only for a `-h` usage call, and none lost. No real call of a write form was found there.
+- `reflog_writes` reads the first argument alone: after an option, git 2.56.1 takes the next word as a revision of `show` (`git reflog -1 exists HEAD` fails on the revision `exists`).
+
+**Rejected.** Gating only the pruning forms of `gc`, for the reason above; exempting `-h` or `--dry-run`, a parser per verb for a usage text.
+
+**Residuals.**
+- `git reflog $x` passes, the subcommand being unreadable.
+- `git config gc.pruneExpire now` and the other `gc.*` writes pass, under the item "Open, not decided" of "every git write verb is gated", and bear on any later maintenance git runs on its own.
+- The five new verbs of `left` join the expansion checks: `"$x" prune` is refused in a command that does not name git.
+- `reflog` being in `mixed`, its reads are refused too inside a shell string (`bash -c 'git reflog'`) and behind an unreadable program name in a command that names git.
+- `Bash(git prune*)` and `git prune*` also deny `git prune-packed`, which the guard passes.
+- The opencode rules are anchored (`git gc*`) instead of the `git*<verb>*` form of the other denies, which would catch `git log -- claude/.claude/skills/history` and any git command quoting a `docs(prune)` header. `git -C . gc` matches no deny there.
 
 ## The shell of the `commit` skill moves into tested scripts (framing approved on 2026-09-24)
 

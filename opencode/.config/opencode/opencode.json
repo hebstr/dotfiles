@@ -770,6 +770,51 @@
     },
     {
       "action": "shell",
+      "resource": "git history*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git gc*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git prune*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git repack*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git maintenance*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reflog expire*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reflog delete*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reflog drop*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reflog write*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
       "resource": "git*config core.hooksPath*",
       "effect": "deny"
     },

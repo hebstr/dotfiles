@@ -12,9 +12,9 @@ session=$(printf '%s' "$payload" | jq -r '.session_id // ""' 2>/dev/null) || exi
 cwd=$(printf '%s' "$payload" | jq -r '.cwd // ""' 2>/dev/null) || exit 0
 
 confirmed='add|commit|rm|mv'
-left='push|reset|checkout|switch|restore|stash|merge|rebase|tag|cherry-pick|revert|clean|pull|am|update-ref|fast-import|replay|filter-branch|bisect|send-pack'
+left='push|reset|checkout|switch|restore|stash|merge|rebase|tag|cherry-pick|revert|clean|pull|am|update-ref|fast-import|replay|filter-branch|bisect|send-pack|history|gc|prune|repack|maintenance'
 gated="$confirmed|stage|$left|branch"
-mixed='symbolic-ref|worktree|fetch|config|apply|checkout-index|read-tree'
+mixed='symbolic-ref|worktree|fetch|config|apply|checkout-index|read-tree|reflog'
 gated_word="(^|[^[:alnum:]_-])($gated)([^[:alnum:]_-]|\$)"
 hide=$'\x1e'
 jq_file="${BASH_SOURCE[0]%/*}/git-write-guard.jq"
@@ -392,6 +392,10 @@ fetch_writes() {
   return 1
 }
 
+reflog_writes() {
+  [[ ${1-} =~ ^(expire|delete|drop|write)$ ]]
+}
+
 branch_writes() {
   local tok value listing=0 positional=0 skip=0
   for tok in "$@"; do
@@ -752,6 +756,9 @@ while ((t < ${#tok[@]})); do
     if ((wt_ish >= 0)) && ! local_commit "${args[wt_ish]}" "${aflags[wt_ish]}"; then
       leave "git worktree add with a commit-ish that is not a commit of the local repository (git then creates a branch tracking a remote one)"
     fi
+  fi
+  if [[ $sub == reflog ]] && reflog_writes "${args[@]}"; then
+    leave "git reflog expire, delete, drop or write, which changes the record that leads back to a lost commit"
   fi
   if [[ $sub == fetch ]] && fetch_writes "${args[@]}"; then
     leave "git fetch into a local ref (a refspec with a colon, -u, --refmap)"

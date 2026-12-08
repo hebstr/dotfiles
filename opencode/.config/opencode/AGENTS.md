@@ -37,9 +37,10 @@ Read a file from it when a rule below points to it, and not before.
 
 ## Hard limits
 
-- Never run a git command that writes, except `git add`, `git rm`, `git mv` and `git commit`: push, reset, checkout of files, switch, restore, stash, branch, tag, merge, rebase, cherry-pick, revert, clean, pull, fetch, am, update-ref, fast-import, replay, filter-branch, bisect, send-pack.
+- Never run a git command that writes, except `git add`, `git rm`, `git mv` and `git commit`: push, reset, checkout of files, switch, restore, stash, branch, tag, merge, rebase, cherry-pick, revert, clean, pull, fetch, am, update-ref, fast-import, replay, filter-branch, bisect, send-pack, history, gc, prune, repack, maintenance.
   The user runs those.
   Nor `git config core.hooksPath`, which disarms the prek hooks for every later commit, nor the forms that overwrite working tree files: `git apply -R`, `git checkout-index -f`, `git read-tree -u`.
+  Nor `git reflog expire`, `delete`, `drop` and `write`, which change the record that leads back to a lost commit.
   Nor `gh pr create`, `gh pr merge` and `gh pr close`.
 - When a commit makes sense, propose it as one `bash` block opening on `cd <project> && `, then the `git add` of the paths `git status` shows and `git commit -m "<type(scope): subject>"` in Conventional Commits form, the header 72 characters at most and one clause.
   The prefix because a `cd` persists from one call to the next: an unprefixed block stages and commits wherever the shell was left, the nested `.claude` repository included.
