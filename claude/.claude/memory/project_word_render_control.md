@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-`word-render` (bash driver plus `word-render-payload.ps1`, `bin-tools` stow package, `_meta/tests/word-render.bats`) renders a `.docx` through the real Word on `ju-TP2`, captures landing in `<project>/.claude/screenshots/`.
+`word-render` (bash driver plus `word-render-payload.ps1`, `bin-tools` stow package, `_meta/tests/bin-tools/word-render.bats`) renders a `.docx` through the real Word on `ju-TP2`, captures landing in `<project>/.claude/screenshots/`.
 Word there is `Word (Unlicensed Product)` and the user has no subscription, so **every write path is shut** (`ExportAsFixedFormat`, `SaveAs2` to PDF and to `.docx`, and `PrintOut` to `Microsoft Print to PDF` all block forever) and the default `pdf` mode refuses on `Application.Caption` in 10 s rather than hanging.
 That refusal, and the `-match 'Unlicensed'` guard of the payload, match an English caption while Windows on `ju-TP2` runs `fr-FR` (measured 2026-10-04), so Office's own UI language is what carries them; whether a French Office language pack would silence both and turn the 10 s refusal back into a 240 s wait is untested.
 **`word-render --capture` is the route that works**, verified 2026-10-04 on a 9-page deliverable (9 distinct captures, each framed from its top edge to its own footer number, 58 s): Word's layout engine runs fully in reduced functionality, so the line breaking, justification, pagination and colours read from a capture are Word's own. It carries no text layer and it is the screen rendering rather than the print one.

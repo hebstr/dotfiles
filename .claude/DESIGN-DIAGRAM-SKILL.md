@@ -2,7 +2,7 @@
 
 Design note for the `diagram` skill and for the home of the measured Pele limits, approved by the user on 2026-11-17 after `/design`, each decision named separately (a fourth, the provisional staging of the limits in this note, was executed on 2026-11-17 and deleted).
 It formalises the exploration practice of `eds-prise` on 2026-11-16 and 2026-11-17, where `scripts/fig_flowchart.R` (Gmisc, grid) was rebuilt with `hebstr::easy_diagram()` and paused by the user.
-Implemented on 2026-11-17: the limits in `DIAGRAM-OUT.md`, `diagram/scripts/board.R` with `_meta/tests/diagram-board.bats`, and `diagram/SKILL.md`.
+Implemented on 2026-11-17: the limits in `DIAGRAM-OUT.md`, `diagram/scripts/board.R` with `_meta/tests/claude/diagram-board.bats`, and `diagram/SKILL.md`.
 Why a note: the decision constrains later sessions, and anyone who missed the conversation would propose the rejected homes for the limits again.
 
 ## The practice is a typed skill, because no always-on mechanism covers a multi-step procedure with traps

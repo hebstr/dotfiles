@@ -12,6 +12,10 @@ When GNU `parallel` is not on the PATH, the same `entry` drops `--jobs` and runs
 Both machines carry `/usr/bin/parallel` (WSL checked by the user 2026-09-18), so the fallback is a guard for a fresh install only.
 Committed in `e2cecbb` (2026-09-18).
 
+The `entry` passes `-r`, the suites sitting one folder per tested package under `_meta/tests/`.
+Without it, `bats` skips every subfolder with exit 0: `1..0` on a directory that holds only subfolders, the loose suites alone when some sit beside them (measured 2026-12-08 on bats 1.10.0).
+A green run of a hand-typed command therefore says nothing without its count, the reference being `bats -r --count _meta/tests/`.
+
 The original whole-suite choice was never documented (the hook arrived in commit `1bcbd47`, message `.`).
 It is kept because scripts depend on one another in ways the file names do not show, so a change to one script can break another script's tests:
 
@@ -42,10 +46,12 @@ That asymmetry inside one file is not an oversight: the `CURRENT=` assignment ru
 The method is the lesson, not the inventory. `set -e` fires on the failing construct as written, and a probe that lifts it out of its nesting answers a different question: the same pipeline measured fatal five times out of five at the top level and harmless five times out of five inside the function, and an earlier probe wrapping each case in `( … ) || echo` reported both safe, `set -e` being disabled in the left operand of a list.
 Reproduce in place, or do not conclude.
 
+A test that counts entries of the shared `TMPDIR` fails under parallelism on a concurrent `mktemp`: its remedy is a `TMPDIR` of its own rather than less parallelism.
+
 ## Running only the affected tests was rejected
 
 The rejected option: a wrapper receives the staged paths (`pass_filenames = true`) and maps each one to its test file by name.
-The mapping itself is mechanical, since every `.bats` file bears the name of the script it tests.
+The mapping itself is mostly mechanical, most `.bats` files bearing the name of the script they test.
 What sinks the option is the dependency table above, which would have to be maintained by hand: a missing entry lets a broken test pass silently, exactly on the change that affects another script.
 It would save about 15 s per commit over the parallel run, which does not pay for that silent failure.
 
@@ -56,7 +62,7 @@ Leaving the hook unchanged (51 s per matching commit) was the third option; para
 
 ## Open points
 
-- Test isolation under parallelism rests on two green runs (2026-09-18), on the twenty parallel passes recorded above, and against them on one unexplained failure.
+- Test isolation under parallelism rests on two green runs (2026-09-18), on the twenty parallel passes recorded above, and against them on three commit-time failures, none with an established cause.
   On 2026-09-30 the hook failed once at commit time, exit 1 on a suite of 1,483 tests, and four runs afterwards came back green at 1,483: serial, `bats --jobs 12`, `prek run bats-tests --all-files`, and the retried commit, which produced `0638496`.
   It happened a second time on 2026-11-06, exit 1 at commit time on the 1,830 tests of the staged state, and every run after it came back green: four `prek run bats-tests` in that same state, three parallel runs of the whole suite, and every commit since.
   Neither failing test was ever identified, the output being truncated before the `not ok` line, on the terminal the first time and at the harness's own storage the second, so nothing establishes whether it was an isolation defect under parallelism or something outside the suite.

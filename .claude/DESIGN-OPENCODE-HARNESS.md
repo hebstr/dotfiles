@@ -21,7 +21,7 @@ opencode has no equivalent of the `paths:` frontmatter of Claude Code rules, and
 
 ## Plugin skills are exposed through a link farm that a script regenerates
 
-A new `bin-tools/.local/bin/opencode-skills-sync` maintains one symlink per enabled plugin skill in a dedicated directory outside the dotfiles, which `opencode.json` declared under `skills.paths` until 2026-11-08, nothing reading it since (see "Open points"), and `_meta/tests/opencode-skills-sync.bats` pins its behaviour.
+A new `bin-tools/.local/bin/opencode-skills-sync` maintains one symlink per enabled plugin skill in a dedicated directory outside the dotfiles, which `opencode.json` declared under `skills.paths` until 2026-11-08, nothing reading it since (see "Open points"), and `_meta/tests/bin-tools/opencode-skills-sync.bats` pins its behaviour.
 
 Referent: `agent-skills-update` and its suite, which already maintain skill links from an installer's state.
 
@@ -135,7 +135,7 @@ Why the guard protects two roots rather than one: every file under `~/.claude` t
 
 ## The hooks plugin translates the payload and reports back to the model, 2026-09-21
 
-`opencode/.config/opencode/plugins/claude-hooks.ts`, stowed the same day, pinned by `_meta/tests/claude-hooks-plugin.bats`, which drives the plugin through `node` against stub hook scripts under a fake `HOME`.
+`opencode/.config/opencode/plugins/claude-hooks.ts`, stowed the same day, pinned by `_meta/tests/opencode/claude-hooks-plugin.bats`, which drives the plugin through `node` against stub hook scripts under a fake `HOME`.
 Since the port of 2026-11-11 the suite's driver stands in for the V2 host: it collects what `setup()` registers through a recording context, then fires one hook against an event shaped like the host's.
 
 - It covers the `edit` and `write` tools. Under V1 they were the only ones a non-GPT model got, `apply_patch` replacing them for `gpt-*` ids alone (`registry.ts`, v1.18.31); V2 registers `patch` for every agent, and it runs no hook (see "What V2 changes in the plugin's three contracts, measured 2026-11-11").

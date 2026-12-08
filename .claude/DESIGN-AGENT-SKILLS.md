@@ -36,7 +36,7 @@ Vendoring a copy into `claude/.claude/skills/` was rejected: that directory hold
 ## Updates run through a dedicated `agent-skills-update` script and module
 
 Decision, implemented 2026-09-18: `bin-update/.local/bin/agent-skills-update`, wired into `sys-update` as the `agent-skills` module (no sudo), on the model of `claude-plugins-update` and its `update_claude_plugins` wrapper.
-Its steps and its exit codes are established by the script and by `_meta/tests/agent-skills-update.bats`, the module's wiring by `_meta/tests/sys-update.bats`, both guards included: it skips when the directory `~/.agents` resolves into is outside a git working tree, and it exits non-zero when a lock entry is not current upstream.
+Its steps and its exit codes are established by the script and by `_meta/tests/bin-update/agent-skills-update.bats`, the module's wiring by `_meta/tests/bin-update/sys-update.bats`, both guards included: it skips when the directory `~/.agents` resolves into is outside a git working tree, and it exits non-zero when a lock entry is not current upstream.
 What neither states: the currency check joins the lock fields on the unit separator `\x1f` rather than with `@tsv`, because `read` collapses consecutive tabs as whitespace and an empty hash would otherwise take the `ref` value and be reported stale.
 
 Why `update -g` is safe to drive: in `skills` 1.7.0 it compares each lock entry's `skillFolderHash` with GitHub and reinstalls a changed skill through `add <source> --skill <name> -g -y`, whose targets are the detected agents plus every agent reading `~/.agents/skills` (`ensureUniversalAgents`).

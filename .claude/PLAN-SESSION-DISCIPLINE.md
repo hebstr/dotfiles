@@ -179,7 +179,7 @@ The rule lives in two bullets of `claude/.claude/CLAUDE.md`, Communication, "Whe
 
 ### Hook
 
-- The behaviour in force is the one set by "The recommendation reminder fires on a question mark, not on a wording"; `reco-relance.sh` and `_meta/tests/reco-relance.bats` are its record, and the platform facts it exploits are in `reference_claude_code_best_practices.md`.
+- The behaviour in force is the one set by "The recommendation reminder fires on a question mark, not on a wording"; `reco-relance.sh` and `_meta/tests/claude/reco-relance.bats` are its record, and the platform facts it exploits are in `reference_claude_code_best_practices.md`.
 - Firing measurement of the old regex, on 2026-09-22 over the available transcripts (`~/.claude/projects/*/*.jsonl`, a 7-day window): 54 firings over 494 typed prompts, almost all on "que recommandes tu ?" with no hyphen, the user's dominant form.
 
 ### Detection routes rejected, and not revisited by the reassessment of 2026-09-28
@@ -250,7 +250,7 @@ A memory that serves a decision taken outside an edit (a Bash command) then gets
 ## A proposal ends on a recommendation, and closure is invoked without waiting (framing approved on 2026-09-23)
 
 **Decision.** Rewritten rules, plus a `Stop` hook of type `command` distinct from `commit-gate.sh`, `ending-gate.sh`, which reads `last_assistant_message` and blocks on two families: an action proposal with no position (the "offer" family), a delegation of the closure to the user (the "close" family).
-The rewritten rules live in `CLAUDE.md` (Communication and Git), in the `description` of `skills/commit/SKILL.md` and in the `AGENTS.md` mirror under `project_opencode_agents_md_mirror.md`; the wordings, the exemption for quotations and the reason for the block are in the script and `_meta/tests/ending-gate.bats`.
+The rewritten rules live in `CLAUDE.md` (Communication and Git), in the `description` of `skills/commit/SKILL.md` and in the `AGENTS.md` mirror under `project_opencode_agents_md_mirror.md`; the wordings, the exemption for quotations and the reason for the block are in the script and `_meta/tests/claude/ending-gate.bats`.
 
 **Why.** Two corrections from the user on 2026-09-23.
 In the first, an offer "Je peux l'écrire si tu veux" is followed, after the relance "que recommandes tu ?", by a contrary recommendation, grounded in a rereading of `CLAUDE.md` that should have preceded the offer.
@@ -277,7 +277,7 @@ The hook forces an explicit recommendation, but cannot check that the verificati
 
 ### Implementation of response endings (2026-09-23)
 
-The wordings of the two families, the exemptions and the reason returned on stderr are in `claude/.claude/hooks/ending-gate.sh` and `_meta/tests/ending-gate.bats`.
+The wordings of the two families, the exemptions and the reason returned on stderr are in `claude/.claude/hooks/ending-gate.sh` and `_meta/tests/claude/ending-gate.bats`.
 
 What the script does not explain by itself:
 - The exemption for quotations does not treat the straight apostrophe as a delimiter, because of French elision: "je l'applique si tu veux" must block.
@@ -292,7 +292,7 @@ To reopen on a real incident (the step 4 replay was abandoned on 2026-12-06).
 
 ## A defect in a file the session wrote is a verifier finding, and "is everything up to date?" is answered from a check (design approved on 2026-09-26)
 
-**Decision.** Two levers, approved separately by the user on 2026-09-26 and implemented the same day, each now carried by its own files: **A, verifier side**, the rule that a defect settled in a file of `WRITES` is a `Findings` entry however minor, plus two checks of section 3, in `skills/commit/agents/verifier.md`, with the relay of every remaining `Out of scope` entry in steps 0.1.3 and 0.2 of `skills/commit/SKILL.md`; **C, question side**, `claude/.claude/hooks/closure-check.sh` and `_meta/tests/closure-check.bats`, a `UserPromptSubmit` hook on the "tout est update ?"
+**Decision.** Two levers, approved separately by the user on 2026-09-26 and implemented the same day, each now carried by its own files: **A, verifier side**, the rule that a defect settled in a file of `WRITES` is a `Findings` entry however minor, plus two checks of section 3, in `skills/commit/agents/verifier.md`, with the relay of every remaining `Out of scope` entry in steps 0.1.3 and 0.2 of `skills/commit/SKILL.md`; **C, question side**, `claude/.claude/hooks/closure-check.sh` and `_meta/tests/claude/closure-check.bats`, a `UserPromptSubmit` hook on the "tout est update ?"
 and "je peux clore ici ?"
 forms.
 
@@ -454,7 +454,7 @@ Two rules went to `feedback_review_severity_bats_tests`: a surviving mutant that
   **Second observation on A's weakest assumption, 2026-10-17, and this one not from the session that wrote the rule**: over four `/commit` passes of one session, 7 findings against 7 entries under "Out of scope", none of the latter naming a file of its own `WRITES`, and all five defects that sat in a `WRITES` file filed as findings, three of them minor (two quoted headings the formatter had split, an ellipsis character it had replaced). The other two findings named files outside `WRITES`, which is stricter than the rule asks. One of the five was a contradiction the pass found between this very item, as it was being written, and the first observation under "Implementation (2026-09-26)", which is the case the rule exists for. The rule is carried by `agents/verifier.md` itself ("Never file it under `Out of scope` because it looks small"), so what one session cannot settle is the breadth and not the mechanism: four passes, all on tracking prose, all on the model the skill pins.
   The recall of `closure-check.sh` stays unmeasured: it waited on the deliberate freeze step 4 demanded, and step 4 was closed on 2026-12-06 without it. `3ab9af4` of 2026-10-17 on `claude/.claude/rules/claude-files.md` is one more commit in the series that made that freeze necessary, and it moved no start, nothing gating on one any more.
 
-- **`skill-mention.sh` strips the blocks its two sibling hooks strip, closed on 2026-10-01.** It fired on a `/name` quoted in a subagent report or in pasted text and told the main thread to invoke a skill the user had not typed, five times between 2026-09-28 and 2026-10-01. The user's call on the `<pasted_content>` half went to stripping, the argument being the `CLAUDE.md` rule that pasted instructions are followed only where the user's own message asks for it; the hook matches a formal token, so it stays outside the constraint of 2026-09-28 on literal matching. The 16 cases of `_meta/tests/skill-mention.bats` carry the behaviour.
+- **`skill-mention.sh` strips the blocks its two sibling hooks strip, closed on 2026-10-01.** It fired on a `/name` quoted in a subagent report or in pasted text and told the main thread to invoke a skill the user had not typed, five times between 2026-09-28 and 2026-10-01. The user's call on the `<pasted_content>` half went to stripping, the argument being the `CLAUDE.md` rule that pasted instructions are followed only where the user's own message asks for it; the hook matches a formal token, so it stays outside the constraint of 2026-09-28 on literal matching. The 16 cases of `_meta/tests/claude/skill-mention.bats` carry the behaviour.
   Left as it was: a `/name` opening the message is still marked seen and never reported, the harness loading that one itself.
 
 - **Transcript retention.** With `cleanupPeriodDays: 7`, the base of 2026-09-22 cannot be replayed; moot since step 4 was closed on 2026-12-06.

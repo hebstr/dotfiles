@@ -39,7 +39,7 @@ The destination the criterion names is the commit message, so what writes that m
 
 The `excluded()` of `commit-stale.sh` compares `$root/.claude/` and `$top/.claude/`, which become `.claude/.claude/` when the root is `.claude` itself, so the exemption evaporates.
 That is the behaviour to keep, and `DEFERRED.md` no longer carries the row that called it a defect: the evaporating exemption is what makes every file of a `.claude` commit pass the staleness check, file by file, and correcting it would exempt all of them and let any commit through, the bulk import included.
-Both sides are pinned in `_meta/tests/commit-stale.bats`, by "checks the files of a .claude commit when .claude itself is the root" against "leaves out the project's .claude directory and the memory directory" and "leaves out the repository's own .claude directory when the root is a subdirectory of it".
+Both sides are pinned in `_meta/tests/claude/commit-stale.bats`, by "checks the files of a .claude commit when .claude itself is the root" against "leaves out the project's .claude directory and the memory directory" and "leaves out the repository's own .claude directory when the root is a subdirectory of it".
 
 ## What the paired blocks give up, and it is not the check
 

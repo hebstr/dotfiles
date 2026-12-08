@@ -72,10 +72,10 @@ Sur la machine cible, il faut déjà :
 
 ## Tests
 
-Tests bats avec `dconf` stubbé, dans `_meta/tests/gnome-config.bats` :
+Tests bats avec `dconf` stubbé, dans `_meta/tests/bin-system/gnome-config.bats` :
 
 ```bash
-bats ~/dotfiles/_meta/tests/gnome-config.bats
+bats ~/dotfiles/_meta/tests/bin-system/gnome-config.bats
 ```
 
 Couvre : usage/help, commande et domaine inconnus, `dump` (fichier, chemin dconf, création du répertoire, tous domaines, curation de `shell`), `restore` (absence de dump, backup /tmp, `dconf load`), `diff` (absence de dump, match).

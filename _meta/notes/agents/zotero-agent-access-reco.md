@@ -150,7 +150,7 @@ Sous opencode avec ce modèle, la lecture seule tient donc aux permissions (`cur
 ## The recurring lookups run through `zotero-skill.sh` (2026-11-15)
 
 Decision of 2026-11-15, taken in a session that wrote the preprint section of `SKILL.md`.
-`claude/.claude/skills/zotero/scripts/zotero-skill.sh` carries what is deterministic, `_meta/tests/zotero-skill.bats` pins it, and `SKILL.md` names each subcommand and what it prints.
+`claude/.claude/skills/zotero/scripts/zotero-skill.sh` carries what is deterministic, `_meta/tests/claude/zotero-skill.bats` pins it, and `SKILL.md` names each subcommand and what it prints.
 The route of the 2026-09-23 decision is unchanged: GET on the local API and `rg` on the caches, no MCP server.
 
 ### Premise

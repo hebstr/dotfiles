@@ -91,7 +91,7 @@ Then the diff itself, on md-nesrine, 2026-09-12:
 - the same driver on the real v4.2.5 to v4.2.6 change: 439 lines, all in `docs/<date>_rapport-stat.docx`, the template moving from `chazard_modele_these_medecine_2022.dotx` to `template.dotx`, hebstr from 0.18.1 to 0.18.2, and every figure extent widening.
 - the twelve other docx of that commit: 0 lines, so they were already noise in history.
 
-`bats _meta/tests/out-textconv.bats` covers the classification itself, 29 tests in 7,6 s on battery: one per noise source of the table above, the font key and its obfuscation header sharing one and PNG recompression or IDAT splitting having none, a body change, a font subset payload and an embedded PNG pixel still visible, the output shape, a PNG trailer neutralised and still visible, the six fallbacks and the two usage errors.
+`bats _meta/tests/git/out-textconv.bats` covers the classification itself, 29 tests in 7,6 s on battery: one per noise source of the table above, the font key and its obfuscation header sharing one and PNG recompression or IDAT splitting having none, a body change, a font subset payload and an embedded PNG pixel still visible, the output shape, a PNG trailer neutralised and still visible, the six fallbacks and the two usage errors.
 The comparison helpers assert both renderings non-empty, since a driver that crashes on both sides renders identically and a bare `diff` of two empty streams reports agreement.
 Six mutations were run against the suite to check it tests what it claims, measured on 2026-09-12 against the 28 tests: dropping the embedded-PNG branch, dropping `dcterms:created`, dropping the member sort and zeroing the obfuscation offset each fail exactly one test, dropping the one-line-per-tag split fails two, since the title assertion reads the split as well, and a driver replaced by `exit 0` fails all 28.
 
@@ -136,7 +136,7 @@ The layout mirrors `sys-orphans`, which lists findings under a counted header an
 
 ### Why a recomputing mode rather than a printed command
 
-The restore is conditional per file: a working copy re-rendered after staging is only unstaged, never overwritten, and `_meta/tests/metadata-only.bats` pins that with a render made between the hook's message and the `--restore` run.
+The restore is conditional per file: a working copy re-rendered after staging is only unstaged, never overwritten, and `_meta/tests/bin-gate/metadata-only.bats` pins that with a render made between the hook's message and the `--restore` run.
 A printed command can only keep that guarantee by carrying the condition, which is what made the loop unreadable.
 `--restore` keeps it by deciding at execution time, and costs a second mode in the script with its own tests.
 
@@ -189,7 +189,7 @@ The second half is taken in two projects: eds-prise declared the four lines on 2
 
 Measured the same day over every tracked binary of eds-prise, md-nesrine and eds-avc, each paired with a simulated re-render that moves every field the writers were measured to move: 112 of 112 pairs collapse to the same bytes, 0 differ, the three `.pptx` of eds-avc among them at 111, 71 and 147 members preserved.
 A pass costs 79 ms per file on battery, so about 4,4 s over eds-prise's 56 tracked binaries, of which the anchored attribute reaches the 43 that sit under an `output/` tree.
-`_meta/tests/clean-out-meta.bats` pins the contract in 27 tests, and six mutations of the program each fail between one and four of them, measured on the 23 the suite carried before 2026-10-24.
+`_meta/tests/git/clean-out-meta.bats` pins the contract in 27 tests, and six mutations of the program each fail between one and four of them, measured on the 23 the suite carried before 2026-10-24.
 Three of those tests came out of the `/audit:walkthrough` pass of 2026-10-24, which then measured every class of the handler's exception tuple to be pinned by exactly one test, dropping `NotImplementedError` excepted: that mutation fails nothing, `RuntimeError` already covering it by inheritance.
 
 ### The index goes quiet, `git status` does not

@@ -49,7 +49,7 @@ The `css-lint` wrapper first planned was dropped: with the shared config beside 
 Delivered:
 
 - `css/.local/bin/{stylelint,prettier}`, stow symlinks to the pinned toolchain, so both tools are on the PATH;
-- a `*.css | *.scss` arm in `claude/.claude/hooks/format-on-edit.sh`, modelled on the R, Python and shell arms and covered by five tests of `_meta/tests/format-on-edit.bats` (including the order of the passes, formatting continuing when `stylelint --fix` exits 2, and the exclusion of generated CSS);
+- a `*.css | *.scss` arm in `claude/.claude/hooks/format-on-edit.sh`, modelled on the R, Python and shell arms and covered by five tests of `_meta/tests/claude/format-on-edit.bats` (including the order of the passes, formatting continuing when `stylelint --fix` exits 2, and the exclusion of generated CSS);
 - `claude/.claude/rules/css.md`, the auto-loaded gate rule on `**/*.{css,scss}`;
 - `bin-update/.local/bin/css-toolchain-update`, wired as the `css-toolchain` module of `sys-update` (the existing `npm` module covers global packages only, not this pinned directory);
 - `css` in the stow package list, `stylelint` and `prettier` in the CLI inventory.
@@ -68,7 +68,7 @@ Three side effects had to be fixed in that repository, and will recur in every r
 - `filetree.yml` feeds the `filetree` shortcode, which walks the repository on disk at `depth: 2`: `node_modules/` would have appeared in `example.qmd`. It went into `exclude`, and the two new root files were described.
 - `CONTRIBUTING.md` listed the hook set without CSS/SCSS and did not mention the prior `npm ci`.
 
-The cases `css-toolchain-update` covers are enumerated by the `@test` titles of `_meta/tests/css-toolchain-update.bats`.
+The cases `css-toolchain-update` covers are enumerated by the `@test` titles of `_meta/tests/bin-update/css-toolchain-update.bats`.
 The suite was validated by mutating the script on copies, through the `CSS_TOOLCHAIN_UPDATE` override: loss of `--save-exact`, `--check` installing anyway, the empty/null guard neutralised, the curl failure guard removed, the `none` fallback of a corrupted manifest removed, the `npm ci` advice made unconditional. Each mutation fails only the tests of its own perimeter.
 Outside that validation: the peer-conflict tests added on 2026-11-05 (no mutation targets the probe, `--strict-peer-deps` or the `ERESOLVE` discrimination), and the three tests of 2026-11-06, "drift is still reported when every bump is held back", "a partial hold-back still suppresses the hint the install makes moot" and "every registry call is bounded by a timeout" (the mutation "`npm ci` advice made unconditional" stays discriminating after the move to `report_drift`, but none targets the hold-back path or the timeout flags).
 

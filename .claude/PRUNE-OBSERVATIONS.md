@@ -351,7 +351,7 @@ The root bullet is what fires the behaviour and is read every turn, so leaving i
   What this entry does not close is the procedure, approved on 2026-10-16 in the last section of this file: the motifs stay here and the criterion stays in the two always-loaded files, and the skill carries the order of the pass alone.
   The prune-pass handovers had turned this entry into a blanket prohibition no pass had read against it, traced on 2026-10-14 to `24b1391` of 2026-10-01, a handover's compression of this bullet copied forward by every buffer after it.
 
-**Open.** The mechanical form exists since 2026-09-30, the deep pass having given it the consumer it lacked: `bin-gate/.local/bin/refs-lint.py`, which `rules/claude-files.md` now names in place of the `rg -F` by hand, pinned by `_meta/tests/refs-lint.bats`.
+**Open.** The mechanical form exists since 2026-09-30, the deep pass having given it the consumer it lacked: `bin-gate/.local/bin/refs-lint.py`, which `rules/claude-files.md` now names in place of the `rg -F` by hand, pinned by `_meta/tests/bin-gate/refs-lint.bats`.
 The gate half of that plan is dead and is not to be re-proposed: the tool reports a false positive on every deletion this very file records.
 The weakest assumption of the approved form, untested: that a criterion in prose produces deletions at all, every pass this file records having run under explicit instruction with the user arbitrating.
 Over-firing has a backstop (the verifier flags a false claim); under-firing has none, since the additive half is the habit.
@@ -403,7 +403,7 @@ Eight items, approved separately by the user on 2026-10-16.
    The always-loaded set is out too, governed by `instructions-budget` and by the routing test.
    The homing move stays in scope and is left to the baseline, as `DESIGN-POC.md` § "The skill writes the note and leaves the memory to the baseline" does.
 2. **Placement: user level**, ruled by `DESIGN-AGENT-SKILLS.md` § "Where a skill the user writes goes is decided by its coupling to this machine" rather than assumed.
-   Its load-bearing steps read this machine's corpus: `refs-lint.py`, a dotfiles artefact pinned by `_meta/tests/refs-lint.bats` and present on no other machine, the motif list above, and `~/.claude/memory/` as the homing destination.
+   Its load-bearing steps read this machine's corpus: `refs-lint.py`, a dotfiles artefact pinned by `_meta/tests/bin-gate/refs-lint.bats` and present on no other machine, the motif list above, and `~/.claude/memory/` as the homing destination.
    A marketplace `workflow:prune` would have to ship or discover the tool and could defer to no motif list at all.
 3. **The inventory is a deliverable of its own, validated before any cut**, and what it delivers is a target order with the per-hit citation map, never a promised share.
    The motifs forbid the promise: an estimate carries no direction, an inventory read file by file cannot see a holder in a memory or a sibling row, and reading a section closely protects more than an estimate predicts.

@@ -32,7 +32,7 @@ Exit 3 says `CLAUDE_CODE_SESSION_ID` is unusable; exit 1 says the journal exists
 On exit 3, and on the first three shapes of exit 1, nothing is printed, so a failure never reads as an empty scope.
 A non-zero exit is visible: the tool prints `Exit code <n>` ahead of the output, and exit 0 is the absence of that line (measured 2026-11-08).
 A malformed line is the third shape: the valid paths are still printed and stderr names how many lines were skipped, so the scope is that list plus whatever those lines held.
-The cases are pinned by `_meta/tests/handoff-tail.bats`.
+The cases are pinned by `_meta/tests/claude/handoff-tail.bats`.
 
 The temporary directories are the one thing dropped, `$TMPDIR` and `/tmp`, the session scratchpad living there and holding no tracking file.
 The script strips a trailing slash from `$TMPDIR` before matching, that shape having let a scratchpad path through; a `$TMPDIR` carrying a glob metacharacter, or one prefixing real work, stays uncovered at zero occurrences.

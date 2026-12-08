@@ -9,7 +9,7 @@ The audit then asked the other 20 modules the same question, **does any of them 
 Not established for `quarto-update`: no invocation inside the 7-day transcript retention, which proves nothing either way.
 Nor the code now in `rig-update` and `gh-update`: the walkthrough of 2026-09-18 read a `rig-update` that the release-`.deb` decision replaced the same day, and `gh-update` was written after it.
 Covered: `sys-cleanup` with `_meta/tests/sys-cleanup.bats` on 2026-09-25, `sys-update` and `syncthing-update` on 2026-09-18 (`/audit:walkthrough`, reviewer `posit-dev:critical-code-reviewer`).
-`duckdb-update` on 2026-10-23, same reviewer, on the download path that `f14f001` (2026-10-22) introduced: no Blocking and no Required finding, two fixes taken in `8d04920`, the install `mv` now restoring the backup it displaced and the cleanup trap keeping the run's own exit status, each pinned by a `@test` of `_meta/tests/duckdb-update.bats`.
+`duckdb-update` on 2026-10-23, same reviewer, on the download path that `f14f001` (2026-10-22) introduced: no Blocking and no Required finding, two fixes taken in `8d04920`, the install `mv` now restoring the backup it displaced and the cleanup trap keeping the run's own exit status, each pinned by a `@test` of `_meta/tests/bin-update/duckdb-update.bats`.
 `bash/.profile`, step 5 below, was covered on 2026-09-26 by `/audit:walkthrough bash/.profile`, whose fixes are `88968bb`: the `case ":$PATH:"` guard the step adds landed in `698a42f` on 2026-08-19, so the pass read it, and nothing but a same-day header alignment has touched the file since.
 
 ## Design decision: prune at creation, not a new `sys-cleanup` module

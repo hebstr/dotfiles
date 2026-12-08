@@ -2,7 +2,7 @@
 
 Design note on automating the "no comments in code" discipline of `claude/.claude/rules/code.md`, section "Comments and code text", decided 2026-12-05.
 The three steps are implemented, the third on 2026-12-06.
-The docstring of `bin-gate/.local/bin/comment-lint.py` and `_meta/tests/comment-lint.bats` are the authority on what the detector reports, and the skill's `SKILL.md` on the procedure of a pass; this note holds what they cannot.
+The docstring of `bin-gate/.local/bin/comment-lint.py` and `_meta/tests/bin-gate/comment-lint.bats` are the authority on what the detector reports, and the skill's `SKILL.md` on the procedure of a pass; this note holds what they cannot.
 
 ## A detector, then a skill, then a hook on new writes
 
@@ -14,7 +14,7 @@ Approved by the user on 2026-12-05.
    - A WHY is checked to be true before it moves: the `site-alisp` pass of 2026-12-05 met a comment justifying an `!important` by the wrong cause, repeated in a tracking note.
    - `identical` does not settle a cleanup on its own (accepted by the user on 2026-12-05, the review of `--verify` that day having found several false `identical`).
    - The copy `--verify` compares against is a `cp` of the working tree. `git show` would miss uncommitted changes and write through a redirect.
-3. A `PreToolUse` hook on added lines, on the model of `prose-lint-pretool.sh`: `claude/.claude/hooks/unslop-comments-pretool.sh`, with its suite `_meta/tests/unslop-comments-pretool.bats`, registered beside the prose hook under the `Edit|Write` matcher of `settings.json` and run after it by the opencode plugin `claude-hooks.ts`.
+3. A `PreToolUse` hook on added lines, on the model of `prose-lint-pretool.sh`: `claude/.claude/hooks/unslop-comments-pretool.sh`, with its suite `_meta/tests/claude/unslop-comments-pretool.bats`, registered beside the prose hook under the `Edit|Write` matcher of `settings.json` and run after it by the opencode plugin `claude-hooks.ts`.
    It waited for two real triage passes in which the detector missed no comment and reported no non-comment: the passes of 2026-12-05 on `R-hebstr` and of 2026-12-06 on `services` met it, once the `usethis` marker defect was repaired.
 
 ## Allowed forms the user ruled on 2026-12-05
@@ -105,7 +105,7 @@ A deterministic check is the first route of `rules/claude-files.md`, section "Wh
 
 The tracked files measured are those of `dotfiles` and of the repositories under `~/Documents/{des,packages,services,m2}`.
 The trap cases ran on Pygments 2.17.2 (system) and 2.21.0, the tracked files on 2.21.0.
-The trap corpus section of `_meta/tests/comment-lint.bats` was rebuilt from the measured cases and holds others the table does not cover: JSONC, TypeScript and the arithmetic base prefix, which Pygments reports as a comment.
+The trap corpus section of `_meta/tests/bin-gate/comment-lint.bats` was rebuilt from the measured cases and holds others the table does not cover: JSONC, TypeScript and the arithmetic base prefix, which Pygments reports as a comment.
 
 ```
 | Case | tree-sitter-language-pack 1.29.0 | Pygments |

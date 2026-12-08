@@ -2,7 +2,7 @@
 
 `claude/.claude/statusline.sh` renders `Context N% | 5h: N% (reset) | 7d: N% (reset)` from the JSON the CLI pipes to the `statusLine` command declared in `claude/.claude/settings.json`.
 It has no dependency beyond `jq` and coreutils, and it must never write to stderr or exit non-zero: the CLI renders whatever lands on stdout, so a failure shows up as a mangled line rather than an error.
-`_meta/tests/statusline.bats` pins it, and `prek.toml`'s `bats-tests` hook lists the script's path explicitly so a change to it replays that suite.
+`_meta/tests/claude/statusline.bats` pins it, and `prek.toml`'s `bats-tests` hook lists the script's path explicitly so a change to it replays that suite.
 
 ## The payload
 
@@ -77,7 +77,7 @@ The BSD `stat -f %m` fallback it carried until 2026-11-13 was unreachable, the G
 
 `sirmalloc/ccstatusline`, MIT, TypeScript, 13.6k stars, the npm package behind most Claude Code statusline screenshots. Its feature set is an order of magnitude wider: powerline rendering, a React/Ink configuration TUI, multi-line layouts, per-widget colours, git and JJ widgets, block timers, usage forecasts, cost tracking and spend-limit widgets.
 
-Not adopted. It spawns a Node or Bun process on every repaint, queries an Anthropic usage API with its own backoff, credential lookup and per-account cache, and keeps its configuration in `~/.config/ccstatusline/settings.json`, outside the stow tree. The script it would replace is one `bash` plus two `jq` calls per render (the live parse, then either the cache read or the cache write, which are exclusive branches), has no network surface, no credential access and no state beyond a cache of a few hundred bytes, and is pinned by `_meta/tests/statusline.bats`. The widgets worth having (model name, git branch) are either already on screen or one line of bash away; the ones that justify the runtime (forecasts, cost) need the usage API.
+Not adopted. It spawns a Node or Bun process on every repaint, queries an Anthropic usage API with its own backoff, credential lookup and per-account cache, and keeps its configuration in `~/.config/ccstatusline/settings.json`, outside the stow tree. The script it would replace is one `bash` plus two `jq` calls per render (the live parse, then either the cache read or the cache write, which are exclusive branches), has no network surface, no credential access and no state beyond a cache of a few hundred bytes, and is pinned by `_meta/tests/claude/statusline.bats`. The widgets worth having (model name, git branch) are either already on screen or one line of bash away; the ones that justify the runtime (forecasts, cost) need the usage API.
 
 What was taken instead: the stale-window rule above. What was looked at and left: `statusLine.refreshInterval` in `settings.json`, supported since Claude Code 2.1.97 and accepted at 2.1.323 (`Math.max(1, refreshInterval) * 1000` in the bundle). It is unset here on purpose. The only element that would benefit is the reset countdown, whose finest unit is the minute, and the cost is a process spawn every N seconds for the whole session.
 

@@ -111,7 +111,7 @@ Tested 2026-12-03 against the local hook of `dotfiles`, `prek run prose-lint --f
 ## Open points
 
 - Not tested: the upstream `panache-format` on a machine without `air`, `ruff` or `jarl`.
-- `metadata-only` fetched by prek from GitHub ran with nothing staged; its refusal from a clone is covered by `_meta/tests/metadata-only.bats` alone.
+- `metadata-only` fetched by prek from GitHub ran with nothing staged; its refusal from a clone is covered by `_meta/tests/bin-gate/metadata-only.bats` alone.
 - `prose-lint` uses `mapfile`, so it needs bash 4 or later, and it was tried on Linux only.
   Its messages and exemptions name conventions of these dotfiles.
 - `metadata-only` uses `mapfile -d`, which needs bash 4.4 or later.

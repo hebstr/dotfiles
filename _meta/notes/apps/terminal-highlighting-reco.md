@@ -83,7 +83,7 @@ The `bash` stow package is also stowed on `ju-TP2` (WSL), per the `stow` command
 
 The wrapper `update_blesh` records `skipped (blesh not installed)`, the wording of the app-gated modules such as `update_zotero`, unless `~/.local/share/blesh/ble.sh` exists, then runs `run_or_dry bash ~/.local/share/blesh/ble.sh --update`; the module needs no sudo.
 This follows `update_claude` (`claude update`) and the decision recorded in `rules/environment.md` (archived in `_meta/notes/system/environment-archive.md` since 2026-09-26) that the `npm` module stays an inline one-liner, a tool that updates itself having no bespoke distribution shape to wrap.
-`_meta/tests/sys-update.bats` hardcodes the module lists, so it takes the new module in the same change.
+`_meta/tests/bin-update/sys-update.bats` hardcodes the module lists, so it takes the new module in the same change.
 
 The mechanism was checked on 2026-09-25 by installing the nightly into a scratch directory: the installed copy carries `_ble_base_repository=release:nightly-20260908+d81fd54`, so `--update` takes the `ble-update/.download-nightly-build` path of `ble.pp` (download the tarball, compare its hash with the previous download, `cp -Rf` over the install) and exited 0.
 Two limits of that path, read in `ble.pp` and accepted:

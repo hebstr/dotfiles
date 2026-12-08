@@ -97,12 +97,12 @@ cd ~/dotfiles && stow --no-folding bin-system && readlink -f ~/.local/bin/sudo-a
 Two bats suites cover the branches. `sudo-askpass.bats` covers the helper: the password on stdout alone, the prompt sudo hands over used as the dialog title, refusal without a display, refusal without zenity, cancellation and timeout propagated as failures. `sys-update.bats` covers the switch, under `setsid --wait`, which puts the script in a session with no controlling terminal and propagates its exit status, where a bare `setsid` would not.
 
 ```bash
-cd ~/dotfiles && shellcheck bin-system/.local/bin/sudo-askpass bin-update/.local/bin/sys-update bash/.profile && echo "shellcheck: clean" && bats _meta/tests/sudo-askpass.bats _meta/tests/sys-update.bats 2>&1 | rg -c "^ok " | xargs -I{} echo "bats: {} tests passed"
+cd ~/dotfiles && shellcheck bin-system/.local/bin/sudo-askpass bin-update/.local/bin/sys-update bash/.profile && echo "shellcheck: clean" && bats _meta/tests/bin-system/sudo-askpass.bats _meta/tests/bin-update/sys-update.bats 2>&1 | rg -c "^ok " | xargs -I{} echo "bats: {} tests passed"
 ```
 
 ```output
 shellcheck: clean
-bats: 71 tests passed
+bats: 72 tests passed
 ```
 
 The real end-to-end run, not replayable (it invalidates the sudo cache and opens a window that waits for input), launched from a context with no controlling terminal:

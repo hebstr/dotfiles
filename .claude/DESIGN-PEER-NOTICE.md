@@ -6,7 +6,7 @@ The commit guard, which refuses a commit taking another session's work, is a sep
 
 ## Decision: one hook, `claude/.claude/hooks/peer-notice.sh`, has the model announce and makes a writer wait
 
-Its suite is `_meta/tests/peer-notice.bats`.
+Its suite is `_meta/tests/claude/peer-notice.bats`.
 
 Five points, approved together.
 

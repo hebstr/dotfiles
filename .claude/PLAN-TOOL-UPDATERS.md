@@ -7,7 +7,7 @@ A third, `zotero-update`, was added 2026-09-23 under its own section "Design: `z
 **Remaining: step 9, unscheduled.**
 The step numbering is load-bearing: the cloudflared row of `DEFERRED.md` cites step 8 for the fixture miss below, so the executed steps keep their positions.
 
-A post-change grep recorded as "N/A vacuously" for test fixtures was wrong: `_meta/tests/sys-update.bats` hardcodes two module-enumeration lists and a sudo-flag test, so adding a `sys-update` module always touches that suite.
+A post-change grep recorded as "N/A vacuously" for test fixtures was wrong: `_meta/tests/bin-update/sys-update.bats` hardcodes two module-enumeration lists and a sudo-flag test, so adding a `sys-update` module always touches that suite.
 
 Design learning (step 1): a per-function `trap '... $tmp' RETURN` is wrong here.
 RETURN traps are global without `functrace`, so the trap re-fires when `main` returns, where `$tmp` is unset, aborting under `set -u`.
@@ -50,7 +50,7 @@ Every non-cargo-dist updater in `bin-update/.local/bin/` follows the same shape,
 
 One script, two tools (approved granularity: they back a single gate in `rules/lua.md` and version as one capability), as two internal update functions sharing the skeleton, run in sequence, each independently version-checked and skippable.
 `lua-toolchain-update` always tracks latest, like duckdb/quarto: the versions pinned in `_meta/notes/dev/lua-toolchain.md` were for reproducing that one trace, not a policy.
-Tag forms, the per-arch asset names and the install targets are in `update_stylua`, `update_luals` and `detect_arch`, with a case per behaviour in `_meta/tests/lua-toolchain-update.bats`; the LuaLS tree swap mirrors `quarto-update`'s, scoped to `~/.local` with no sudo.
+Tag forms, the per-arch asset names and the install targets are in `update_stylua`, `update_luals` and `detect_arch`, with a case per behaviour in `_meta/tests/bin-update/lua-toolchain-update.bats`; the LuaLS tree swap mirrors `quarto-update`'s, scoped to `~/.local` with no sudo.
 The one upstream oddity is in `_meta/notes/dev/lua-toolchain.md`: LuaLS self-reports `3.18.2-dev` for the `3.18.2` release tag, which `installed_semver` has to tolerate.
 
 ## Steps
@@ -76,7 +76,7 @@ Steps 1 to 6 and 8 were done on 2026-07-20; what they did is in git, and only th
 ## Design: `zotero-update` moves Zotero off the snap onto zotero-deb (decided 2026-09-23)
 
 Decision: a `zotero-update` module modelled on `syncthing-update`, configuring the zotero-deb apt repository and joining `ALL_MODULES` and `SUDO_MODULES` in `sys-update`, on the stable channel rather than beta.
-What the script and `_meta/tests/zotero-update.bats` cannot state themselves, decided with it.
+What the script and `_meta/tests/bin-update/zotero-update.bats` cannot state themselves, decided with it.
 A failed key fetch aborts with exit 1 before writing the source line when no keyring is installed, rather than "keeping the installed key", which on a first install (this script run directly) would leave a `signed-by` pointing at a missing file (walkthrough 2026-09-23).
 No apt pin, unlike `syncthing-update`, `apt-cache policy zotero` showing no Ubuntu candidate to outrank.
 And the closing version comes from `dpkg-query` rather than from `zotero --version`, a GUI binary.

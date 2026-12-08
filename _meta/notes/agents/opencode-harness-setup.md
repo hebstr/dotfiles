@@ -133,7 +133,7 @@ So everything this trace describes still holds except the inference endpoint it 
 The `ju-tp2` provider stays declared and unused with its own 98304 limit, so the day it comes back only `model` changes; rationale in `.claude/DESIGN-CPD.md`, "The user's harness comes from a clone of the public dotfiles".
 
 ```bash
-bats _meta/tests/opencode-skills-sync.bats _meta/tests/claude-hooks-plugin.bats _meta/tests/llama-session.bats _meta/tests/claude-plugins-update.bats >/dev/null && echo "suites pass"
+bats _meta/tests/bin-tools/opencode-skills-sync.bats _meta/tests/opencode/claude-hooks-plugin.bats _meta/tests/bin-tools/llama-session.bats _meta/tests/bin-update/claude-plugins-update.bats >/dev/null && echo "suites pass"
 ```
 
 ```output

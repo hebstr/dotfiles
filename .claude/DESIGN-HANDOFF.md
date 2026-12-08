@@ -219,7 +219,7 @@ The locution figure is the prevalence of the pattern under a reduced copy of the
 
 ## The journal's tail is a tested script, 2026-11-08
 
-**Decision: the computation lives in `claude/.claude/skills/handoff/scripts/tail.sh` with `_meta/tests/handoff-tail.bats`, and section 1 of the skill calls it.**
+**Decision: the computation lives in `claude/.claude/skills/handoff/scripts/tail.sh` with `_meta/tests/claude/handoff-tail.bats`, and section 1 of the skill calls it.**
 The shell block the skill first carried was justified by "what `commit/SKILL.md` already inlines in its steps 0.1.1 and 0.1.4", and that precedent does not exist: both fences of that file are script invocations, the logic having already been extracted, and the only inline computation left there is the `rg | jq` of `agents/verifier.md`.
 What governs is the approved decision "The shell of the `commit` skill moves into tested scripts" of `DESIGN-COMMIT-GUARD.md`, whose motive applies verbatim: the text of a `SKILL.md` is seen neither by shellcheck, nor by bats, nor by the review criterion of section 0.3 of `commit`.
 Its first red test is the one that bit here: an unreadable stamp or journal must exit with an error, never with an empty list, and in this skill an empty list is what section 4 reads as "the pass already covered everything".

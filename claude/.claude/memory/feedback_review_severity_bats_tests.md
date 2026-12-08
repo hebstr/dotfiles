@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-When reviewing bats `.bats` test files for personal shell tooling (e.g. `_meta/tests/*.bats` covering scripts under `~/dotfiles/bin-*/.local/bin/`), do NOT raise the following finding patterns:
+When reviewing bats `.bats` test files for personal shell tooling (e.g. `_meta/tests/*/*.bats` covering scripts under `~/dotfiles/bin-*/.local/bin/`), do NOT raise the following finding patterns:
 
 - Failure-injection coverage for `cmd || warn …` bash idioms where the error branch is a one-liner printf-to-stderr: testing this exercises bash's `||` operator, not application logic
 - Non-dry-run mutating-path coverage when the script gates the path behind `sudo` re-exec and `EUID != 0` checks: adding coverage requires either running tests as root or building fake-EUID infrastructure, disproportionate for personal Ubuntu tooling whose author always inspects with `--dry-run` first

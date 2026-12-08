@@ -75,7 +75,7 @@ Rejected, with what disqualifies each:
 
 ### The route is built and blocked on Office activation, measured 2026-10-04
 
-The tool is `word-render` with its `word-render-payload.ps1`, both in the `bin-tools` stow package, tested by `_meta/tests/word-render.bats`.
+The tool is `word-render` with its `word-render-payload.ps1`, both in the `bin-tools` stow package, tested by `_meta/tests/bin-tools/word-render.bats`.
 The scheduled task `Claude-WordRender` was registered on `ju-TP2` that day with the user's authorisation, for the logged-on user, interactive logon, `RunLevel Limited`, no trigger and `MultipleInstances IgnoreNew`; its action is fixed at `%LOCALAPPDATA%\word-render\word-render-payload.ps1`.
 `word-render` prints the registration command when the task is missing, so the task is reproducible from the tool rather than from this note.
 
