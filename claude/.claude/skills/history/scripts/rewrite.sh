@@ -20,11 +20,10 @@ usage() {
 }
 
 on_exit() {
-  local status=$?
   [[ -z ${tmp:-} ]] || rm -rf -- "$tmp"
-  if ((status != 0)) && [[ -n ${restore_backup:-} ]]; then
-    printf '\nrewrite: stopped after the backup. Restore with:\n  rm -rf %q && cp -a %q %q\n' \
-      "$restore_repo/.git" "$restore_backup/.git" "$restore_repo/.git" >&2
+  if [[ -n ${restore_backup:-} ]]; then
+    printf '\nrewrite: stopped after the backup. Restore with:\n  mv %q %q && cp -a %q %q\n' \
+      "$restore_repo/.git" "$restore_backup/replaced.git" "$restore_backup/.git" "$restore_repo/.git" >&2
   fi
 }
 
@@ -101,10 +100,12 @@ read_plan() {
 # --- preconditions ---
 
 check_repository() {
-  local top dirty remote ref kind worktrees header commit file merges
+  local top dirty remote ref kind worktrees header commit file merges link
   top=$(g rev-parse --show-toplevel) || die "$repo is not a work tree"
   [[ $top == "$repo" ]] || die "$repo is not the top of a work tree"
   [[ -d $repo/.git && ! -L $repo/.git ]] || die "$repo/.git is not a plain directory"
+  link=$(find "$repo/.git" -path "$repo/.git/hooks" -prune -o -type l -print -quit)
+  [[ -z $link ]] || die "$link is a link inside .git: a copy would share what it points to"
   [[ -z $(g config --local --get core.worktree || true) ]] || die 'core.worktree is set'
   branch=$(g symbolic-ref -q HEAD) || die 'HEAD is detached'
   [[ $(g rev-parse --is-shallow-repository) == false ]] || die 'the clone is shallow'
@@ -143,6 +144,16 @@ check_repository() {
     header=$(g cat-file commit "$commit" | sed -n '1,/^$/p')
     [[ $header != *$'\nencoding '* ]] || die "$commit declares a message encoding"
     [[ $header != *$'\ngpgsig'* ]] || signed+=("$commit")
+  done
+}
+
+check_remotes() {
+  local remote held
+  for remote in "${remotes[@]}"; do
+    held=$(g ls-remote "$remote" "$branch") || die "cannot ask $remote what it holds"
+    [[ -n $held ]] || continue
+    g merge-base --is-ancestor "${held%%$'\t'*}" HEAD 2>/dev/null ||
+      die "$remote holds commits HEAD does not: integrate them first"
   done
 }
 
@@ -284,7 +295,10 @@ regroup() {
 
 move_refs() {
   local remote
-  g update-ref -m 'history rewrite' "$branch" "$new_tip" "$old_head"
+  g update-ref -m 'history rewrite' "$branch" "$new_tip" "$old_head" || {
+    restore_backup=''
+    die "$branch could not be moved from $old_head: nothing was rewritten"
+  }
   for remote in "${remotes[@]}"; do
     if g symbolic-ref -q "refs/remotes/$remote/HEAD" >/dev/null; then
       g symbolic-ref -d "refs/remotes/$remote/HEAD"
@@ -304,7 +318,10 @@ purge() {
   for path in "${purge_paths[@]}"; do
     args+=(--path-regex "$(regex_of "$path")")
   done
-  (cd -- "$repo" && filter-repo-rs --partial --force --invert-paths "${args[@]}" >/dev/null)
+  mkdir -- "$work/worktree"
+  (cd -- "$repo" &&
+    GIT_WORK_TREE="$work/worktree" GIT_INDEX_FILE="$work/index" \
+      filter-repo-rs --partial --force --invert-paths "${args[@]}" >/dev/null)
   while read -r old new; do
     filtered[$old]=$new
   done <"$repo/.git/filter-repo/commit-map"
@@ -322,7 +339,10 @@ clean_clone() {
     g update-ref -d "$ref"
   done < <(g for-each-ref --format='%(refname)' refs/replace)
   rm -rf -- "$repo/.git/filter-repo"
-  ((${#purge_paths[@]} == 0)) || rm -rf -- "$repo/.git/rr-cache"
+  if ((${#purge_paths[@]} > 0)); then
+    rm -rf -- "$repo/.git/rr-cache" "$repo/.git/lost-found"
+    g update-index --clear-resolve-undo
+  fi
   rm -f -- "$repo/.git/ORIG_HEAD" "$repo/.git/FETCH_HEAD" "$repo/.git/COMMIT_EDITMSG"
   g reflog expire --expire=now --expire-unreachable=now --all
   g gc --prune=now --quiet
@@ -331,8 +351,7 @@ clean_clone() {
 # --- verification ---
 
 record() {
-  git --git-dir="$1" cat-file commit "$2" |
-    awk 'body { print; next } /^$/ { body = 1; print; next } /^(author|committer) / { print }'
+  git --git-dir="$1" cat-file commit "$2" | sed -E '1,/^$/{/^(author|committer) |^$/!d}'
 }
 
 expected_record() {
@@ -400,6 +419,7 @@ verify() {
   unreachable=$(g fsck --unreachable --no-reflogs --no-progress)
   [[ -z $unreachable ]] || die 'unreachable objects remain'
   [[ ! -e $repo/.git/filter-repo ]] || die '.git/filter-repo came back'
+  ((${#purge_paths[@]} == 0)) || [[ ! -e $repo/.git/lost-found ]] || die '.git/lost-found still holds content'
 }
 
 # --- report ---
@@ -448,8 +468,8 @@ report() {
 
 synced_folders() {
   grep -o '<folder [^>]*path="[^"]*"' "$SYNCTHING_CONFIG" |
-    sed "s/.* path=\"//; s/\"\$//; s/&quot;/\"/g; s/&apos;/'/g; s/&#39;/'/g; s/&amp;/\\&/g" |
-    grep -vx '~'
+    grep -v '^<folder id="" ' |
+    sed "s/.* path=\"//; s/\"\$//; s/&quot;/\"/g; s/&#34;/\"/g; s/&apos;/'/g; s/&#39;/'/g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\\&/g"
 }
 
 outside_synced() {
@@ -513,7 +533,7 @@ apply_on() {
 # --- rehearsal ---
 
 prepare_copy() {
-  local copy=$1 path target pattern
+  local copy=$1 path target pattern root
   mkdir -p -- "$copy"
   cp -a -- "$repo/.git" "$copy/.git"
   git -C "$copy" reset -q --hard
@@ -521,6 +541,7 @@ prepare_copy() {
   cp -- "$repo/.claude/history-plan" "$copy/.claude/history-plan"
   printf '\n/.claude/history-plan\n/.claude/history-map.tsv\n%s\n' "$SENTINEL" >>"$copy/.git/info/exclude"
   sentinels=("$SENTINEL")
+  root=$(realpath -e -- "$copy")
   for path in "${purge_paths[@]}"; do
     if [[ $path == */ ]]; then
       target=$path$SENTINEL
@@ -530,6 +551,7 @@ prepare_copy() {
       printf '/%s\n' "$pattern" >>"$copy/.git/info/exclude"
     fi
     [[ ! -e $copy/$target ]] || continue
+    [[ $(realpath -m -- "$copy/$target") == "$root/$target" ]] || continue
     mkdir -p -- "$(dirname -- "$copy/$target")" 2>/dev/null || continue
     sentinels+=("$target")
   done
@@ -556,6 +578,7 @@ rehearse() {
   local real=$repo name first second synced head_one head_two before after target
   name=$(basename -- "$repo")
   check_repository
+  check_remotes
   resolve_plan
   tmp=$(mktemp -d)
   outside_synced "$(realpath -e -- "$tmp")"
@@ -621,6 +644,7 @@ run_rewrite() {
   [[ $expected =~ ^[0-9a-f]{7,40}$ ]] || usage
   name=$(basename -- "$repo")
   check_repository
+  check_remotes
   resolve_plan
   check_backup "$target"
   tmp=$(mktemp -d)
@@ -658,6 +682,9 @@ mode=$1
 repo=$(realpath -e -- "$2")
 mapfile -t local_env < <(git rev-parse --local-env-vars)
 unset "${local_env[@]}"
+tmp=''
+restore_repo=''
+restore_backup=''
 trap on_exit EXIT
 case $mode in
 rehearse)

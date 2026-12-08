@@ -76,6 +76,10 @@ identity <name> <email@host in angle brackets>
 - `purge` names one file exactly, or a directory with a trailing slash. A path still in `HEAD` is refused: the user removes it with a commit first.
 - `identity` applies to the squashed commits only.
 
+Before settling the `purge` lines, look for the earlier names of every purged path, with a command that prints names and no content: `git -c core.quotePath=false log -M --diff-filter=R --name-status --format='commit %h'`.
+A row whose new name is purged gives an old name to purge too, to be followed in turn.
+The survivor report of the rehearsal matches identical content only, and git misses a rename made together with a heavy edit: ask the user what else held that content.
+
 When the motive is sensitive content, never print it: exclude the paths to purge from every diff and log that shows patches (`-- . ':(exclude)<path>'`).
 
 Show the plan to the user and get it accepted.
@@ -90,6 +94,7 @@ bash ~/.claude/skills/history/scripts/rewrite.sh rehearse <repository>
 ```
 
 It works on copies and ends on the `HEAD` it obtained.
+Both modes ask each remote what its branch holds, which needs the network and the user's credentials, and refuse commits `HEAD` lacks.
 Read its report with the user: the new log, the `pruned:` lines (a commit that was already empty is pruned too), the signatures dropped, and above all any purged content that survives under a kept path.
 A root commit emptied by a purge stays, empty.
 
@@ -99,9 +104,10 @@ bash ~/.claude/skills/history/scripts/rewrite.sh run <repository> <HEAD> <new ba
 
 The user types it in a terminal outside Claude Code.
 The backup directory must be new, outside the repository and outside every folder Syncthing shares.
-On a failure after the backup, the script prints the restore command.
+On a failure once the history is being rewritten, the script prints the restore command, which sets the current `.git` aside as `replaced.git` in the backup directory.
+When the branch could not be moved, it says that nothing was rewritten and prints none.
 
-Refused, with no way around in this version: merges, tags, other branches, stashes, linked worktrees, shallow clones, declared message encodings, and a purge where Git LFS holds content.
+Refused, with no way around in this version: merges, tags, other branches, stashes, linked worktrees, shallow clones, declared message encodings, links inside `.git` outside `hooks`, and a purge where Git LFS holds content.
 
 ### After the run
 

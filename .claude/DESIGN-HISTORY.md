@@ -18,20 +18,29 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - Citations are listed with their new hash after a rewrite and never substituted: a citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit.
 - The plan file and the hash map live in the target repository, `.claude/history-plan` and `.claude/history-map.tsv`, and git must ignore both (user, 2026-12-08): the convention for such files, they survive a restore of `.git`, and they never dirty the tree.
 - Signed commits are accepted, the signatures of the recreated ones dropped and counted (user, 2026-12-08): 8 of 51 repositories under `~/Documents` and `~/dotfiles` held signed commits that day, committed by a forge or a third party, and no rewrite can keep the signature of a commit it recreates.
-- Backup: a copy of `.git`, not a bundle (a bundle loses the reflog), outside every folder of the Syncthing configuration (the bare `~` of its defaults block excepted, see "Open"), refusing when that file cannot be read. The temporary copies of the rehearsal are held to the same rule. It holds whatever is purged, and the user destroys it last.
+- Backup: a copy of `.git`, not a bundle (a bundle loses the reflog), outside every folder of the Syncthing configuration (the one of its defaults block, told by its empty `id`, excepted), refusing when that file cannot be read. The temporary copies of the rehearsal are held to the same rule. It holds whatever is purged, and the user destroys it last.
 - No pinned `filter-repo-rs` version: `history-tool.bats` and `history-rewrite.bats` pin the behaviours relied on, and the rehearsal validates the installed binary.
 
 ## What the code cannot say for itself
 
 - `filter-repo-rs --path` is a raw string prefix: it takes `a.bak` with `a`, and `datax/` with `data`. The purge goes through `--path-regex`, anchored and escaped.
 - It prunes a commit that was already empty, and keeps a root commit the purge empties. The report lists every pruned commit rather than preventing either.
-- Without `--partial` the tool removes `origin`; with it the work tree is still reset, which makes a clean tree a precondition.
-- A purged path still in `HEAD` is refused: the final tree has to be identical, and that reset would delete the file from the work tree.
+- Without `--partial` the tool removes `origin`; with it the tool still ends on a `git reset --hard`, which overwrites what `git status` does not show (an `assume-unchanged` edit, lines a clean filter strips). The purge therefore gets a throwaway work tree and index (`GIT_WORK_TREE`, `GIT_INDEX_FILE`): the tool never writes the real ones, and restoring `.git` is a complete restore.
+- The real index is then never reset, so after a purge the script clears its resolve-undo entries, which can hold a purged blob alive.
+- A purged path still in `HEAD` is refused: the final tree has to be identical.
+- A purge removes `.git/lost-found`, where `git fsck --lost-found` writes blobs as plain files that neither `gc` nor the verification reads. Other plain files of `.git` are not searched for purged content (editor backups, edited patches, the state of an interrupted `am`): accepted limit, none of the 53 local git directories held such content on 2026-12-08.
+- A purge takes the paths named and no other: earlier names of a purged file are looked up by hand while the plan is written (`SKILL.md`), and neither the script nor its survivor report follows a rename.
 - A message is fed to `git commit-tree` on standard input and not through `-F`, which would add a final newline.
 - A commit declaring an encoding is refused: `git commit-tree` drops the header and the tool transcodes the message.
 - A remote-tracking branch holding commits `HEAD` does not is refused: deleting it would lose them, and the force push that follows would destroy them on the remote.
+- Each remote is also asked what its branch holds (`git ls-remote`), since the tracking branch only knows the last fetch (user, 2026-12-08): both modes therefore need the network, and a remote that cannot be asked refuses. Limit: only the branch of the same name is asked for, at the fetch URL; other branches and tags of the remote are not looked at, and would keep the old history after the push.
 - `core.worktree` is refused because a copy of `.git` would write into the real work tree, a `.git` that is a link because the backup would copy the link, Git LFS content because a purge would leave it.
+- A link anywhere inside `.git` is refused too, `hooks` excepted: `cp -a` copies it as a link, so the `gc` of a rehearsal copy would prune the real object store.
 - `run` replays the rewrite on a throwaway copy and compares its `HEAD` with the announced one before asking anything, so a plan edited since the rehearsal is refused with nothing written and no state file is needed.
+- The restore message does not depend on the exit status, which reads 0 in the `EXIT` trap of a script killed by a signal: it is disarmed on success, and when the branch could not be moved, nothing having been rewritten then.
+- The restore command moves the current `.git` aside into the backup instead of removing it: another session may have committed since.
+- The rehearsal writes no sentinel file where a link lies on its path: through one that `HEAD` holds, it would land outside the copy.
+- The verification compares commit messages through `sed`, which keeps a missing final newline missing where `awk` adds one.
 
 ## The terminal is the barrier, and a weak one
 
@@ -65,6 +74,5 @@ Not measured: whether the shell tool of opencode has a terminal.
 
 - Never run on a real repository: no rehearsal and no rewrite outside witness repositories. No repository was known on 2026-12-08 to be waiting for one.
 - That no built-in command is named `history` rests on the commands reference of Claude Code, read on 2026-12-08; the strings of the binary prove nothing either way. Settled for good once `/history` is seen to load this skill.
-- Defect: `synced_folders` of `rewrite.sh` drops every folder whose path is a bare `~`, not only the one of the defaults block, so a real share of the whole home would go unseen and a backup inside it accepted. No such folder was configured on 2026-12-08. To fix with a test that fails without it.
 - Any rewrite of a history with merges or tags, purge or not, is unsupported until a real case.
 - Cost grows with the commit count, several processes per commit: a rehearsal took 22 s on a witness of 400 commits, a diagnosis 23 s on 1214 (2026-12-08).

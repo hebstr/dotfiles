@@ -129,6 +129,25 @@ rehearsed() {
 
 # --- run ---
 
+@test "rehearse writes nothing through a link that HEAD holds on a purged path" {
+  printf '.claude/\n' >.gitignore
+  put a 1
+  put data/x.csv v
+  put here/y v
+  put moved/y v
+  commit first
+  git rm -q -r data here
+  mkdir -p "$BATS_TEST_TMPDIR/outside"
+  ln -s "$BATS_TEST_TMPDIR/outside" data
+  ln -s moved here
+  commit linked
+  plan "tip $(at 0)" 'purge data/'
+  rehearsed
+  plan "tip $(at 0)" 'purge data/x.csv' 'purge here/y'
+  rehearsed
+  [ -z "$(ls -A "$BATS_TEST_TMPDIR/outside")" ]
+}
+
 @test "run without a terminal is refused and writes nothing" {
   fixture
   full_plan
@@ -161,6 +180,53 @@ rehearsed() {
   run ! git cat-file -e "${old[0]}"
   [ "$(git for-each-ref --format='%(refname)')" = refs/heads/main ]
   [ ! -e .git/filter-repo ]
+}
+
+@test "a purge keeps the local content git status does not show" {
+  fixture
+  full_plan
+  git config filter.local.clean "sed '/^LOCAL/d'"
+  printf 'b filter=local\n' >>.git/info/attributes
+  printf 'LOCAL line\n' >>b
+  git add b
+  touch -d 2020-01-01 b
+  git update-index --assume-unchanged a
+  printf 'assumed edit\n' >a
+  git update-index --skip-worktree c
+  printf 'skipped edit\n' >c
+  [ -z "$(git --no-optional-locks status --porcelain)" ]
+  rehearsed
+  run -0 typed proj run "$REPO" "$NEW" "$BACKUP"
+  [ "$(cat a)" = 'assumed edit' ]
+  [ "$(cat b)" = $'1\nLOCAL line' ]
+  [ "$(cat c)" = 'skipped edit' ]
+  [ "$(git ls-files -v a c)" = $'h a\nS c' ]
+}
+
+@test "a resolve-undo entry does not keep a purged blob alive" {
+  fixture
+  full_plan
+  purged=$(git rev-parse "$(at 4):secret.txt")
+  kept=$(git rev-parse HEAD:a)
+  printf '0 %040d\ta\n100644 %s 1\ta\n100644 %s 2\ta\n100644 %s 3\ta\n' 0 "$kept" "$kept" "$purged" |
+    git update-index --index-info
+  git add a
+  [ -n "$(git ls-files --resolve-undo)" ]
+  rehearsed
+  run -0 typed proj run "$REPO" "$NEW" "$BACKUP"
+  run ! git cat-file -e "$purged"
+}
+
+@test "a purge removes what fsck --lost-found wrote, the backup keeping it" {
+  fixture
+  full_plan
+  purged=$(git rev-parse "$(at 4):secret.txt")
+  mkdir -p .git/lost-found/other
+  git cat-file blob "$purged" >".git/lost-found/other/$purged"
+  rehearsed
+  run -0 typed proj run "$REPO" "$NEW" "$BACKUP"
+  [ ! -e .git/lost-found ]
+  [ -f "$BACKUP/.git/lost-found/other/$purged" ]
 }
 
 @test "the map pairs every old commit with its new one, pruned ones named" {
@@ -227,6 +293,29 @@ rehearsed() {
   untouched
 }
 
+@test "a synced folder whose name Syncthing escapes in its XML still refuses" {
+  fixture
+  full_plan
+  printf '<configuration>\n  <folder id="a" label="a" path="~/q&#34;&lt;&gt;&#39;&amp;lt;" type="sendreceive">\n  </folder>\n</configuration>\n' \
+    >"$HOME/.config/syncthing/config.xml"
+  mkdir -p "$HOME/q\"<>'&lt;"
+  rehearsed
+  run -1 typed proj run "$REPO" "$NEW" "$HOME/q\"<>'&lt;/b"
+  [[ $output == *'inside the synced folder'* ]]
+  untouched
+}
+
+@test "a share of the whole home refuses, unlike the bare path of the defaults block" {
+  fixture
+  full_plan
+  rehearsed
+  printf '<configuration>\n  <folder id="a" label="a" path="~/synced" type="sendreceive">\n  </folder>\n  <folder id="h" label="h" path="~" type="sendreceive">\n  </folder>\n</configuration>\n' \
+    >"$HOME/.config/syncthing/config.xml"
+  run -1 typed proj run "$REPO" "$NEW" "$BACKUP"
+  [[ $output == *'inside the synced folder'* ]]
+  untouched
+}
+
 @test "an unreadable or empty Syncthing configuration refuses" {
   fixture
   full_plan
@@ -257,6 +346,81 @@ rehearsed() {
   [ -z "$(git status --porcelain)" ]
 }
 
+commits_before() {
+  local tool=$1 pattern=$2 status=$3 real
+  real=$(command -v "$tool")
+  mkdir -p "$BATS_TEST_TMPDIR/stub"
+  cat >"$BATS_TEST_TMPDIR/stub/$tool" <<EOF
+#!/bin/sh
+case "\$PWD \$*" in
+$pattern)
+  "$(command -v git)" -C "$REPO" commit -q --allow-empty -m concurrent
+  $status
+  ;;
+esac
+exec "$real" "\$@"
+EOF
+  chmod +x "$BATS_TEST_TMPDIR/stub/$tool"
+}
+
+@test "a commit made before the branch moves stops the run with no restore to follow" {
+  fixture
+  full_plan
+  rehearsed
+  commits_before git "*\" -C $REPO \"*\" update-ref -m \"*" ''
+  PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
+  [[ $output == *'nothing was rewritten'* ]]
+  [[ $output != *'Restore with'* ]]
+  [ "$(git log -1 --format=%s)" = concurrent ]
+}
+
+@test "the restore command sets the current .git aside instead of removing it" {
+  fixture
+  full_plan
+  rehearsed
+  commits_before filter-repo-rs "\"$REPO \"*" 'exit 9'
+  PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
+  eval "$(sed -n '/Restore with:/{n;p;}' <<<"$output" | tr -d '\r')"
+  [ "$(git rev-parse HEAD)" = "$HEAD_BEFORE" ]
+  [ "$(git --git-dir="$BACKUP/replaced.git" log -1 --format=%s)" = concurrent ]
+}
+
+# The stub signals its whole process group. script(1) gives the rewrite a group
+# of its own, and the stub refuses to signal when it finds itself in the one of
+# bats. The outer shell of script ignores the signal so the output survives it.
+signalled() {
+  local command
+  command="trap : INT HUP TERM; $(printf '%q ' bash "$SCRIPT" run "$REPO" "$NEW" "$BACKUP")"
+  PATH="$BATS_TEST_TMPDIR/stub:$PATH" script -qec "$command" /dev/null <<<proj
+}
+
+@test "a signal after the backup still prints the restore command" {
+  fixture
+  full_plan
+  rehearsed
+  real=$(command -v filter-repo-rs)
+  mine=$(ps -o pgid= $$ | tr -d ' ')
+  mkdir -p "$BATS_TEST_TMPDIR/stub"
+  cat >"$BATS_TEST_TMPDIR/stub/filter-repo-rs" <<EOF
+#!/bin/sh
+if [ "\$PWD" = "$REPO" ]; then
+  [ "\$(ps -o pgid= \$\$ | tr -d ' ')" != "$mine" ] || exit 7
+  kill -"\$SIG" 0
+  sleep 2
+fi
+exec "$real" "\$@"
+EOF
+  chmod +x "$BATS_TEST_TMPDIR/stub/filter-repo-rs"
+  for SIG in INT HUP TERM; do
+    export SIG
+    run signalled
+    [[ $output == *'Restore with'* ]]
+    eval "$(sed -n '/Restore with:/{n;p;}' <<<"$output" | tr -d '\r')"
+    [ "$(git rev-parse HEAD)" = "$HEAD_BEFORE" ]
+    rm -rf -- "$BACKUP"
+  done
+}
+
 @test "a tool that takes a neighbouring path is caught by the verification" {
   fixture
   plan "tip $(at 0)" 'purge secret.txt'
@@ -267,6 +431,39 @@ rehearsed() {
   HEAD_BEFORE=$(git rev-parse HEAD)
   PATH="$BATS_TEST_TMPDIR/stub:$PATH" run -1 rehearse
   [[ $output == *'the tree of HEAD changed'* ]]
+  untouched
+}
+
+@test "a purge gone wrong leaves the work tree whole, so the restore is complete" {
+  fixture
+  plan "tip $(at 0)" 'purge secret.txt'
+  rehearsed
+  real=$(command -v filter-repo-rs)
+  mkdir -p "$BATS_TEST_TMPDIR/stub"
+  # shellcheck disable=SC2016
+  printf '#!/bin/sh\n[ "$PWD" = "%s" ] && exec "%s" --partial --force --invert-paths --path secret.txt\nexec "%s" "$@"\n' \
+    "$REPO" "$real" "$real" >"$BATS_TEST_TMPDIR/stub/filter-repo-rs"
+  chmod +x "$BATS_TEST_TMPDIR/stub/filter-repo-rs"
+  PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
+  [[ $output == *'the tree of HEAD changed'* ]]
+  [ "$(cat secret.txt.bak)" = neighbour ]
+  eval "$(sed -n '/Restore with:/{n;p;}' <<<"$output" | tr -d '\r')"
+  [ "$(git rev-parse HEAD)" = "$HEAD_BEFORE" ]
+  [ -z "$(git status --porcelain)" ]
+}
+
+@test "a message that loses its final newline is caught by the verification" {
+  fixture
+  full_plan
+  real=$(command -v git)
+  mkdir -p "$BATS_TEST_TMPDIR/stub"
+  # shellcheck disable=SC2016
+  printf '#!/bin/sh\ncase " $* " in\n*" commit-tree "*)\n  head -c -1 | "%s" "$@"\n  exit\n  ;;\nesac\nexec "%s" "$@"\n' \
+    "$real" "$real" >"$BATS_TEST_TMPDIR/stub/git"
+  chmod +x "$BATS_TEST_TMPDIR/stub/git"
+  HEAD_BEFORE=$(git rev-parse HEAD)
+  PATH="$BATS_TEST_TMPDIR/stub:$PATH" run -1 rehearse
+  [[ $output == *'has not the expected identity, dates or message'* ]]
   untouched
 }
 
@@ -293,6 +490,16 @@ refuses() {
   refuses "expected 'squash"
   plan "tip $(at 0)" 'purge secret.txt' 'identity Bo <bo@example.org>'
   refuses 'identity applies to squashed commits'
+}
+
+@test "an early failure removes nothing the environment names" {
+  fixture
+  plan 'purge secret.txt'
+  mkdir -p "$BATS_TEST_TMPDIR/precious"
+  tmp="$BATS_TEST_TMPDIR/precious" restore_backup=x restore_repo=y run -1 rehearse
+  [[ $output == *'has no tip'* ]]
+  [[ $output != *'Restore with'* ]]
+  [ -d "$BATS_TEST_TMPDIR/precious" ]
 }
 
 @test "refuses a plan the history does not bear" {
@@ -350,6 +557,20 @@ refuses() {
   refuses 'HEAD is detached'
 }
 
+@test "refuses a link inside .git before any copy, hooks excepted" {
+  fixture
+  full_plan
+  mv .git/objects "$BATS_TEST_TMPDIR/store"
+  ln -s "$BATS_TEST_TMPDIR/store" .git/objects
+  refuses 'is a link inside .git'
+  git cat-file -e "$HEAD_BEFORE"
+  rm .git/objects
+  mv "$BATS_TEST_TMPDIR/store" .git/objects
+  mv .git/hooks "$BATS_TEST_TMPDIR/hooks"
+  ln -s "$BATS_TEST_TMPDIR/hooks" .git/hooks
+  rehearsed
+}
+
 @test "refuses a merge, a declared encoding, a shallow clone and LFS content" {
   fixture
   git checkout -q -b side
@@ -391,6 +612,35 @@ refuses() {
   run -0 typed proj run "$REPO" "$NEW" "$BACKUP"
   [ "$(git for-each-ref --format='%(refname)')" = refs/heads/main ]
   [ "$(git remote get-url origin)" = "$BATS_TEST_TMPDIR/remote.git" ]
+}
+
+theirs() {
+  git clone -q "$BATS_TEST_TMPDIR/remote.git" "$BATS_TEST_TMPDIR/other"
+  git -C "$BATS_TEST_TMPDIR/other" commit -q --allow-empty -m theirs
+  git -C "$BATS_TEST_TMPDIR/other" push -q
+}
+
+@test "refuses a commit the remote holds and this clone never fetched" {
+  fixture
+  git init -q -b main --bare "$BATS_TEST_TMPDIR/remote.git"
+  git remote add origin "$BATS_TEST_TMPDIR/remote.git"
+  git push -q -u origin main
+  full_plan
+  rehearsed
+  theirs
+  run -1 typed proj run "$REPO" "$NEW" "$BACKUP"
+  [[ $output == *'origin holds commits HEAD does not'* ]]
+  untouched
+  refuses 'origin holds commits HEAD does not'
+}
+
+@test "refuses a remote it cannot ask, and accepts one that lacks the branch" {
+  fixture
+  full_plan
+  git remote add origin "$BATS_TEST_TMPDIR/nowhere.git"
+  refuses 'cannot ask origin'
+  git init -q --bare "$BATS_TEST_TMPDIR/nowhere.git"
+  rehearsed
 }
 
 # --- what a rewrite changes ---
