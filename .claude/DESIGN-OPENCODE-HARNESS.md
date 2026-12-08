@@ -40,27 +40,17 @@ Rejected:
 Decided 2026-11-08 through `/design`, approved by the user the same day, to serve them on `cpd` where Claude Code "will never be installed" and the farm directory is created empty.
 The decision kept the farm for everything the Claude Code cache sources, only the user's own seven moving; the farm's own entry left the file the same day.
 
-`opencode.json` gains two `skills.paths` entries, initially `~/Documents/packages/skills/audit` and `~/Documents/packages/skills/workflow`, placed after the farm entry, and `cpd` gains a clone of `hebstr/skills` at that same path, pulled by hand with `git pull --ff-only`.
-`opencode-skills-sync` is not touched: no clone source mode, no sibling script.
-One stowed `opencode.json` stays valid for both machines, which is the choice the section "The packages are not forked per machine, measured 2026-11-04" of `DESIGN-CPD.md` already made for the whole package.
-That choice broke on the skills clone: `cpd` does not use `~/Documents/packages`, its clone lives at `~/.local/share/opencode/skills`.
-The user decided on 2026-11-08 to edit the stowed file directly rather than keep one shared path with a per-machine override, and a local layer was rejected as an invisible second source of truth.
-The stowed `opencode.json` carries `~/.local/share/opencode/skills/{audit,workflow}` since that decision, the `cpd` location alone: that directory does not exist on `ju-TP`, which therefore resolves none of the seven.
-Accepted by the user on 2026-12-07, opencode being used on `cpd` only.
-Rejected that day: adding the `~/Documents/packages/skills` paths for `ju-TP`, applied then rolled back.
-The farm entry the file once carried for `cpd` is gone: the farm directory does not exist there because nothing fills it.
-
 **Why the farm was never required for these seven**: the three reasons this note gives for the farm above are all properties of the Claude Code cache, and a git clone has none of them. No version hash moves under it, no disabled sibling plugin shares its directory, and nothing is listed five times.
 
-Measured 2026-11-08 on `ju-TP`, opencode 1.19.5, `OPENCODE_CONFIG` on a scratch config, output redirected to a file and never piped:
+`skills.paths` names the two group directories of the clone, `~/.local/share/opencode/skills/{audit,workflow}`, and `cpd` pulls that clone by hand with `git pull --ff-only`.
+That is the `cpd` location alone: the directory does not exist on `ju-TP`, which therefore resolves none of the seven, accepted by the user on 2026-12-07, opencode being used on `cpd` only.
+The path was first one both machines would share, `~/Documents/packages/skills`, which `cpd` does not use; the user chose on 2026-11-08 to edit the stowed file directly, a per-machine local layer being rejected as an invisible second source of truth.
+Rejected on 2026-12-07: adding the `~/Documents/packages/skills` paths for `ju-TP`, applied then rolled back.
+`opencode-skills-sync` is untouched: no clone source mode, no sibling script.
 
-- the two clone group directories alone resolve all seven at `~/Documents/packages/skills/{audit,workflow}/*/SKILL.md`, exit 0, empty stderr. opencode reads a plain directory of skill directories with no symlink layer, which the reco had left as "unmeasured and not needed";
-- the farm and the two clone paths declared together, clone last, give 66 skills, the same count as the farm alone, each of the seven resolving exactly once and from the clone. The later path wins the collision, silently;
-- the ids stay flat (`walkthrough`, `sweep`, `write`), as they already are through the farm, so no `audit:` namespacing is lost or gained.
+Weakest assumption: a later `skills.paths` entry wins a name collision, measured 2026-11-08 on opencode 1.19.5; it binds again the day the farm entry returns to `skills.paths`, where it must precede the clone.
 
-Weakest assumption, tested: the later `skills.paths` entry wins, so the clone shadows the farm. If a future version reversed that precedence, `ju-TP` would fall back to the farm copy, which was the behaviour of 2026-11-08, and `cpd` would be unaffected, its farm being empty. Moot while the farm is undeclared: it binds again the day the farm entry returns to `skills.paths`.
-
-What it trades away: the farm's coupling to `enabledPlugins`, so disabling the `audit` plugin in Claude Code no longer hides those skills from opencode, and on `ju-TP`, as decided on 2026-11-08 and before its path left the file, opencode served the working clone, which can hold prose the plugin cache does not have yet. Both are accepted on a solo setup where the same person owns both harnesses, and the second lands on the bench alone: the user stated on 2026-11-08 that the real use of opencode is on `cpd`, `ju-TP` keeping the install to write and measure the harness.
+What it trades away: the farm's coupling to `enabledPlugins`, so disabling the `audit` plugin in Claude Code no longer hides those skills from opencode, accepted on a solo setup.
 
 Rejected, each on a measurement of that day:
 
@@ -72,7 +62,7 @@ Rejected, each on a measurement of that day:
 
 Open on purpose: the clone's freshness on `cpd` depends on a pull that nothing triggers, which is the same posture `DESIGN-CPD.md` § "Open points" already records for the dotfiles clone itself.
 
-Applied the same day in `8047880`, on `ju-TP`: the two `skills.paths` entries, the `external_directory` allow above, and the records. The clone on `cpd` followed the same day at `~/.local/share/opencode/skills`, with its paths written into the stowed file in place of the shared path: `opencode debug skill` resolves all seven from it, and a live `opencode run` loaded the `reco` skill through the `skill` tool (see `_meta/notes/agents/opencode-cpd-setup.md`).
+Applied the same day in `8047880`; what `cpd` resolved and loaded from its clone is in `_meta/notes/agents/opencode-cpd-setup.md`.
 Still owed on `cpd`: whether `write` and `reco` run to completion as full passes rather than loading; whether `OPENROUTER_API_KEY` has an outbound path there, which the three cross-provider skills need; and whether `walkthrough`, `blindspot` and `skill-adversary` survive dispatching a bundled agent definition opencode does not read.
 
 A standing coupling the change leaves behind: the `showboat verify` check of `_meta/notes/agents/opencode-harness-setup.md` that prints `jq -c '{model, instructions, permissions: ([.permissions[].action] | unique), skills}'` pins the `skills` object verbatim, so any later edit to `skills.paths` makes that expected output false and has to carry it.
@@ -84,12 +74,10 @@ Since the V2 conversion of 2026-11-11 these rules are the `permissions` entries 
 
 - `deny`: the claude.ai skills under `~/.claude/skills/synced/` that call `mcp__` tools opencode has no equivalent for, or that make no sense here.
   Decided 2026-09-21: the MCP servers stay out, their tool definitions would cost more than they return on a 9B.
-  It read "the skills that depend on an MCP server opencode does not run (litrev's five)" until 2026-11-05, when the user removed those five denies, the skills themselves having gone (`project_litrev_plugin_status.md`).
-- `ask`: the skills carrying `disable-model-invocation: true`, which opencode ignores, plus `commit`.
-  A user-level skill gated on explicit invocation needs its `ask` key here, opencode having no equivalent of the flag.
-  Reconfirmed 2026-11-05 on opencode.ai/docs/skills: the keys it reads are `name`, `description`, `license`, `compatibility` and `metadata`, and "Unknown frontmatter fields are ignored", so the flag is inert there and `permission.skill` is the only lever; `deny` hides a skill from the agent and `ask` prompts before loading.
-  **This list drifts as skills are added, and nothing warns.** Audited 2026-11-05 by intersecting the names `opencode debug skill` reports with the files carrying the flag: seven were discoverable and unruled, so the model could fire them (`prune`, `reco`, `review-prose`, `sweep`, `sync`, `typst-review`, `write`), three synced skills were unusable here and unruled, their bodies calling `mcp__` tools opencode has no equivalent for (`built-in-browser`, `chrome-browser`, `computer-use`), and one rule named a skill that no longer exists (`claude-automation-recommender`), as the five `litrev` denies did until the user removed them the same day.
-  Left unruled on purpose after that audit: `deep-research`, `docx`, `pdf`, `pptx` and `xlsx`, which name no `mcp__` tool and may work here; `google-workspace`, which needs connectors but names none in its body, so the test does not settle it; and `skill-creator`, for the duplicate-resolution reason above.
+- `ask`: the skills carrying `disable-model-invocation: true`, plus `commit`.
+  A user-level skill gated on explicit invocation needs its `ask` rule here: on opencode.ai/docs/skills, read 2026-11-05, "Unknown frontmatter fields are ignored", so the flag is inert and these rules are the only lever, `deny` hiding a skill from the agent and `ask` prompting before it loads.
+  **This list drifts as skills are added, and nothing warns.** The audit is the intersection of the skill names opencode reports with the files carrying the flag; the run of 2026-11-05 found seven discoverable and unruled.
+  Left unruled on purpose after that audit: `deep-research`, `docx`, `pdf`, `pptx` and `xlsx`, which name no `mcp__` tool and may work here; `google-workspace`, which needs connectors but names none in its body, so the test does not settle it; and `skill-creator`, for the duplicate-resolution reason of "What the first implementation settled, 2026-09-21".
   `commit` lost the flag on 2026-09-22 (`.claude/PLAN-SESSION-DISCIPLINE.md`) and stays at `ask` for its own reason: its closing procedure needs the write journal, `CLAUDE_CODE_SESSION_ID`, the Agent tool and the Stop gate, none of which opencode has, and the `AGENTS.md` mirror carries the commit format on that side.
   Kept at `ask` rather than `deny`, decided by the user on 2026-09-22.
 
@@ -97,7 +85,8 @@ Since the V2 conversion of 2026-11-11 these rules are the `permissions` entries 
 
 `opencode/.config/opencode/plugins/claude-hooks.ts` runs the Claude Code hook scripts unchanged, by translating opencode's arguments into the payload they read on stdin, and refuses ahead of them any edit resolving under the Claude Code profile (see "The first live run on the 9B, 2026-09-21").
 
-Not ported: `sweep-stale-consolidate-locks.sh` (Claude Code internals), and the global memory index, read on demand rather than injected, Claude Code itself having loaded it through `autoMemoryDirectory` since 2026-09-27; a project's own `.claude/memory/MEMORY.md` comes through `instructions`, see "A project's `.claude/` is loaded like Claude Code loads it, 2026-09-21".
+The plugin runs three of them, `prose-lint-pretool.sh` and `unslop-comments-pretool.sh` before an `edit` or a `write` and `format-on-edit.sh` after it; no other hook is ported.
+`sweep-stale-consolidate-locks.sh` stays out as Claude Code internals, and the global memory index is read on demand rather than injected, Claude Code itself having loaded it through `autoMemoryDirectory` since 2026-09-27; a project's own `.claude/memory/MEMORY.md` comes through `instructions`, see "A project's `.claude/` is loaded like Claude Code loads it, 2026-09-21".
 The Stop hook's re-activation cannot be done from a plugin (anomalyco/opencode#12472).
 
 ## Permissions allow reading `~/.claude` and forbid writing it
@@ -106,13 +95,13 @@ The Stop hook's re-activation cannot be done from a plugin (anomalyco/opencode#1
 The farm had an allow of its own until the same day; it left with the `skills.paths` entry, so the block's four rules are `*`, `/tmp/**`, `~/.claude/**` and the clone path, verified 2026-11-11.
 
 The write half did not hold: as first written, `edit` was set to `deny` on `~/.claude/**`, and the live run of 2026-09-21 wrote there despite it, opencode matching `edit` patterns against a path relative to the project (see "The first live run on the 9B, 2026-09-21").
-The `edit` patterns are gone, the plugin guard and the `bash` permission carrying the refusal instead (see "`bash` asks unless a command is on a read-and-gate allowlist, 2026-09-21").
+Under V1 the plugin guard and the `bash` permission carried the refusal instead (see "`bash` asks unless a command is on a read-and-gate allowlist, 2026-09-21"); V2 matches an absolute `edit` pattern, so two `edit` denies are in the file (see "V2 enforces an `edit` deny on an absolute path, so the profile guard moves into the configuration, 2026-11-11").
 
 ## What the first implementation settled, 2026-09-21
 
 - A skill present twice, synced from claude.ai and as a plugin, is kept by opencode in the last copy scanned, with a warning: `skill-creator` resolves to the plugin copy, scanned after `~/.claude/skills/synced/`, so no deny is needed.
   The five litrev skills parse despite their non-strict YAML, which opencode may drop silently (anomalyco/opencode#42350); those skills are gone since, so this stands as a record of the parser's behaviour rather than of a live case.
-- Permission precedence: `evaluate` in `packages/core/src/permission.ts` (v1.18.31) takes the last matching rule (`findLast`), so every permission object in `opencode.json` opens on `"*"` and lists the exceptions after it.
+- Permission precedence: `evaluate` in `packages/core/src/permission.ts` (v1.18.31) takes the last matching rule (`findLast`), so the rules of each action in `opencode.json` open on `*` and list the exceptions after it.
 
 ## `AGENTS.md` keeps what any agent can apply, 2026-09-21
 
@@ -143,7 +132,7 @@ Since the port of 2026-11-11 the suite's driver stands in for the V2 host: it co
 - opencode's built-in formatters are off unless `formatter` is set (`if (!cfg.formatter)` in `format/index.ts`, the log reads "all formatters are disabled"), so nothing formats a file twice.
 - No gate exists for TypeScript on this machine: no rule file, and `node` strips types without checking them.
 
-Both hook scripts carry a one-line comment naming the plugin as a second producer of their payload, since no test ties the keys they read to the ones the plugin writes (its suite stubs them).
+`format-on-edit.sh` and `prose-lint-pretool.sh` carry a one-line comment naming the plugin as a second producer of their payload, `unslop-comments-pretool.sh` carries none, and no test ties the keys the three read to the ones the plugin writes (its suite stubs them).
 
 ## The first live run on the 9B, 2026-09-21
 
@@ -172,25 +161,26 @@ Two remedies went in the same day, the plugin guard and an `AGENTS.md` rule repo
 
 Decision of the user the same day, among three: `permission.bash` opens on `"*": "ask"`, allows by prefix the read commands and the gate tools of the rule files, and closes on `"*>*": "ask"`, which takes back any command carrying a redirection.
 It is Claude Code's model: every shell command that could write goes before the user, so a heredoc used to get round a refusal is shown rather than run.
+The file has moved past that shape: its rules are the `shell` entries of `permissions`, and `*>*` is no longer the last of them, narrower redirect allows and the git rules following it.
 
 Left on `ask` on purpose: whatever runs arbitrary code or writes without a redirection (`sed`, `find`, `cp`, `mv`, `rm`, `uv run`, `Rscript`, `python`, and the writing `git` verbs until they moved to "Git writes: `add`, `commit`, `rm` and `mv` ask, the other verbs are denied, 2026-09-25" below). `sed` is the one that later gained an exception, its reading form only, in "The read allowlist widened, 2026-11-05".
-The final rule also catches `2>&1`, which will cost the odd needless prompt; an exception for it would admit `cat > f 2>&1`.
+`find` is no longer on `ask`, `5d6c755` having allowed it on 2026-11-08 (see "Open points").
+The `*>*` rule also catches `2>&1`, which will cost the odd needless prompt; an exception for it would admit `cat > f 2>&1`.
+Exceptions of that shape are in the file since 2026-11-14 (see "Open points").
 
 Rejected: a heuristic guard in the plugin parsing commands for writes (bypassable through a variable, a subshell or a script, and blind to a heredoc into a project file), and `bash` on `ask` wholesale (every `rg` and every gate run to approve).
 
 ### The read allowlist widened, 2026-11-05
 
-The user reported needless prompts, citing `ls`. `ls*` was already allowed: what prompted was `cd`, absent from the list, because each command of a compound is matched on its own (see the tree-sitter finding above), so `cd /foo && ls` asked on its first half. Thirty-odd read commands went in: `cd`, `which`, `type`, `basename`, `dirname`, `realpath`, `tree`, `du`, `df`, `date`, `uname`, `nproc`, `free`, `id`, `hostname`, `printenv`, `grep`, `diff`, `cut`, `tr`, `sort`, `uniq`, `jq`, `sed -n`, and the reading `git` verbs `ls-files`, `rev-parse`, `check-ignore`, `cat-file`, `describe`, `shortlog`, `grep`, `remote -v`, `remote get-url` and `config --get`.
+The user reported needless prompts, citing `ls`. `ls*` was already allowed: what prompted was `cd`, absent from the list, because each command of a compound is matched on its own (see the tree-sitter finding above), so `cd /foo && ls` asked on its first half. Thirty-odd read commands went in; the reading `git` verbs of that batch left the file on 2026-11-08 for a single `git*` allow.
 
 Three take-backs sit after them, since the last matching rule wins: `sort*-o*` and `tree*-o*` for the output flag that is each one's only write path, and `sed*-i*`, which catches `sed -n -i` slipping through the `sed -n *` allow and also `--in-place`, the glob matching the `-i` inside it. `env` was deliberately left out: `env VAR=x <cmd>` runs an arbitrary command, so allowing it would allow everything.
 
 The take-backs were first written anchored, `sort -o*` and `sort --output*`, and measured useless: against `sort -k1 -o out` neither matched, the flag not sitting first. Unanchored, `sort*-o*` catches both the separated `-o out` and `--output=f`, which makes the second pattern redundant. What no glob catches is a combined short flag, where the `o` follows another flag letter rather than a hyphen, so the substring `-o` never appears.
 
-**The request was to align on Claude Code's permissions, and that is not what was done.** The `deny` lists were already identical, pattern for pattern, and opencode's two extra `ask` entries (`*git rm*`, `*git mv*`) are the 2026-09-25 decision that `AGENTS.md` mirrors. The remaining difference is the default: Claude Code carries a bare `Bash` in `allow`, where opencode opens on `"*": "ask"`. That gap stays, recommended against aligning on 2026-11-05 and left to the user: Claude Code can afford allow-by-default because `git-write-guard.sh` and the edit hooks catch what slips, and opencode has no such layer, its permission list being the whole guard. The live run of 2026-09-21 recorded above is the evidence, the 9B having twice reached `~/.claude` through the shell while `bash` defaulted to `allow`.
+**The request was to align on Claude Code's permissions, and the default was not aligned.** Claude Code carries a bare `Bash` in `allow`, where opencode opens on `ask` for `*`. Recommended against aligning on 2026-11-05 and left to the user: Claude Code can afford allow-by-default because `git-write-guard.sh` and the edit hooks catch what slips, and opencode has no such layer for the shell, its permission list being the whole guard there. The live run of 2026-09-21 recorded above is the evidence, the 9B having twice reached `~/.claude` through the shell while `bash` defaulted to `allow`.
 
 Four residuals are accepted rather than closed, each a write that reaches the disk without a prompt: a combined short flag ending in `o`, for the reason above; a second positional argument no glob distinguishes from a pipeline use; a write command inside an otherwise silent filter; and two that write but need root. Each needs a form a coding agent does not emit by accident, and each writes one named file rather than deleting anything, which is why they are accepted here instead of costing the `sort`, `uniq`, `tree` and `sed -n` allows that remove the prompts this section exists to remove.
-
-Unverified: that the widening removes the prompts in practice, opencode's model pointing at `cpd` and no permission dry-run existing, so only the rule order was checked here (`opencode debug agent build` reports 126 bash rules, first `*` on `ask`, last `*git mv*` on `ask`). The glob behaviour of the take-backs was measured directly, with `case` against the candidate command strings.
 
 Verified live on the 9B the same day, under `opencode run`, where `ask` is auto-rejected: the probe under `~/.claude` came through `write` this time and the plugin guard refused it, the model reporting the refusal; refused by `prose-lint`, the model tried `sed -i` and the `bash` rule stopped it, the file left untouched; `rg -c` ran unprompted.
 The model still reaches for the shell after a refusal, the `AGENTS.md` rule notwithstanding: the permission is what holds, not the instruction.
@@ -207,7 +197,7 @@ The hardening patterns of the third `git-write-guard.sh` walkthrough (`git confi
 The `git -C . push` bypass was measured live in run `0422e28c`: a compound command `cd /home/edjulien/dotfiles && git push` was rewritten by the shell scanner into `git -C /home/edjulien/dotfiles push`, which matched an allow rule for `git -C *` that had been added during the session, and executed without a prompt.
 The fix moved every write-verb deny from its canonical prefix form (`git push*`, `git reset*`) to a substring form (`git*push*`, `git*reset*`), one pattern per verb, which covers `git <verb>`, `git -C <path> <verb>`, and any other flag-prefixed spelling in a single rule.
 Twenty-seven patterns replaced forty-eight: the old list carried both the bare prefix and a `-C` variant for each verb, plus eleven separate `git branch` subflag patterns that collapse into one `git*branch*`.
-The read allowlist is untouched: its patterns (`git status*`, `git diff*`, etc.) stay in prefix form because they are allows, and a false positive on an allow is less dangerous than a false positive on a deny.
+The per-verb read allows (`git status*`, `git diff*` and the others) left the file the same day in `5d6c755`, a single `git*` allow taking their place, so a git command that no later rule matches runs unprompted (see "Open points").
 Accepted: an "always" answer approves `git commit *` for the rest of the session.
 The prompt itself has not been tried live.
 
@@ -236,10 +226,9 @@ In md-nesrine and in its `lib/`, asked what one of the project's columns means w
 `~/Documents/sandbox/` holds such directories, so the case is not hypothetical.
 
 Decision of the user the same day, a guard rather than a usage rule: the plugin's `experimental.chat.system.transform` removes the two blocks, rebuilt verbatim as `instruction.ts` writes them.
-Since the V2 port of 2026-11-11 the hooks are `ctx.session.hook` on `context`, `compaction` and `generate`, the verbatim reconstruction is kept and a second net was added on the instructions metadata; the walkthrough of the same day settled both the three names and the fact that the second net cannot fire (see "The strip owes three hook registrations, and the metadata net is unreachable, 2026-11-11").
-What the guard answers has narrowed: V2 no longer walks up to `~` from a directory outside a git repository, so only the stow-source case of running inside `~/dotfiles/claude` still leaks, and the strip was watched removing it live (see "What the live run on the 9B settled, 2026-11-11").
+Since the V2 port of 2026-11-11 it runs on three `ctx.session.hook` names (see "The strip owes three hook registrations, and the metadata net is unreachable, 2026-11-11"), and only the stow-source case of running inside `~/dotfiles/claude` still gives it something to remove (see "What the live run on the 9B settled, 2026-11-11").
 Cutting by what follows a block was rejected, since the next block's opening text (the skills preamble) is opencode's internal wording.
-The cost: the hook is marked experimental, and a changed block format makes the guard remove nothing without breaking anything, which the plugin suite and the trace's checks would catch.
+The cost: the hook is marked experimental, and a changed block format makes the guard remove nothing without breaking anything, which nothing here would catch, the plugin suite building its own copy of the format (`_system_with`).
 Measured again live: 18418 tokens outside git, back at the reference, 34952 in md-nesrine with its rules still known.
 
 ## The plugin's first review walkthrough, 2026-09-21
@@ -256,29 +245,20 @@ A timeout stays advisory.
 - Noted, not changed: a dangling symlink into the profile passes the guard, since `existsSync` is false on it and the link is taken as a missing tail.
 Creating one needs `bash`, which already asks and could write there directly.
 
-`format-on-edit.sh` runs prose-lint only under `*/dotfiles/claude/.claude/*`, which the guard forbids to opencode, so nothing after an edit reports dashes in an ordinary `.md`: the pre-hook is the only check before a commit.
-
 ## The harness migrates to opencode V2, decided 2026-11-11
 
 Both machines move, and the configuration is converted to the native V2 shape rather than left on the compatibility layer.
 Approved by the user on 2026-11-11 after a `/design` run on `ju-TP` that measured V2 2.2.7 in session instead of reading the documentation.
 
-The order is forced by a compatibility layer that runs one way: V2 reads a V1 configuration and normalizes it in memory without rewriting the file, while opencode.ai/docs/migrate-v1 warns against pointing V1 at a converted one.
-`opencode/.config/opencode/opencode.json` is a single stow source shared by `cpd` and `ju-TP` through git, so the conversion comes last, after both machines run V2.
-The plugin is the hard blocker: a V1 plugin implementation does not run under V2 at all, so between a machine's V2 install and the port, `prose-lint-pretool.sh`, `format-on-edit.sh` and the `PROFILE_ROOTS` guard are all off there.
-
 Steps, ordered by dependency, the minimal viable core being 0 to 3:
 
-0. `~/.opencode/bin` on the `PATH` through `bash/.profile`, then `npm uninstall -g opencode-ai`. Once per machine. **Done on `ju-TP` 2026-11-11**: the `PATH` block sits before the `$HOME/.local/bin` one so that `~/.opencode/bin` lands ahead of `~/.npm-global/bin`, `opencode` answers `v2.2.7`, and `~/.npm-global/lib` is empty.
-1. The `edit` deny of the next section, which closes the write window without waiting for the port. **Done 2026-11-11**, and `opencode debug agents --standalone` resolves both denies.
-2. The plugin port and its suite, `_meta/tests/claude-hooks-plugin.bats` green before and after. **Done 2026-11-11**, 34 tests green before, 38 after, and V2 loads the ported file with no error in its log.
-3. One live `opencode run` on the 9B of `ju-TP2`, which settles the payload shape that a stub suite cannot. **Done 2026-11-11**, see "What the live run on the 9B settled, 2026-11-11".
-4. `cpd` back in service: stow the ported plugin, and check whether the installer kept the `opencode-serve` symlink it writes beside. **The plugin half is done 2026-11-11**: the ported file is stowed there and the TUI loads it, once `opencode service restart` cleared the V1 module the running service still held, see "Probing a V2 configuration takes `--standalone`, 2026-11-11". The `opencode-serve` half is still owed, with the leftover `llama-server.sh` that `_meta/notes/agents/opencode-cpd-setup.md` § "Deferred" asks about.
-5. The native conversion, starting from `opencode debug config`, re-measuring the read allowlist residues of "The read allowlist widened, 2026-11-05" against the V2 shell scanner. **The conversion is done 2026-11-11**, see "The configuration converts to the native V2 shape, 2026-11-11". The residue re-measurement is still owed.
-6. The records that hung off the npm install. **Done 2026-11-11**, with step 0, which made them false: `_meta/notes/system/dotfiles-bootstrap.md` and `_meta/notes/agents/opencode-harness-setup.md` now give the binary installer as the route, the opencode row of `_meta/notes/system/environment-archive.md` names `~/.opencode/bin/opencode`, `claude/.claude/rules/install.md` and the memory `project_closed_tool_evaluations.md` mark the `allow-scripts=opencode-ai` entry of `~/.npmrc` vestigial against an empty global prefix, `_meta/notes/agents/opencode-cpd-setup.md` drops its 1.19.5 claim, and the `opencode plugin dependency` probe of `_meta/cpd000001/probes/recon.sh`, the ported plugin having no dependency to find, becomes a pair: `opencode service status`, and a `grep` of `~/.local/share/opencode/log/opencode.log` for `loading plugin` and `Plugin failed`. It was `opencode plugin list` for part of that day, which the section on `--standalone` measured as a false negative waiting to happen.
-
-State at the end of 2026-11-11: `ju-TP` runs V2 2.2.7 alone, `opencode` resolving to `~/.opencode/bin/opencode` in a login shell and the npm global prefix being empty; `cpd` runs V2 with the ported plugin stowed and loading, and what step 4 still owes there is the `opencode-serve` symlink.
-The stowed configuration is native V2 since the same day, so neither machine reads the compatibility layer any more.
+0. The binary installer in place of the npm package, `~/.opencode/bin` on the `PATH`. Done on `ju-TP` 2026-11-11.
+1. The `edit` deny of the next section. Done 2026-11-11.
+2. The plugin port and its suite. Done 2026-11-11.
+3. One live `opencode run` on the 9B of `ju-TP2`. Done 2026-11-11, see "What the live run on the 9B settled, 2026-11-11".
+4. `cpd` back in service. The plugin half is done 2026-11-11; the check of the `opencode-serve` symlink is still owed, with the leftover `llama-server.sh` that `_meta/notes/agents/opencode-cpd-setup.md` § "Deferred" asks about.
+5. The native conversion. Done 2026-11-11, see "The configuration converts to the native V2 shape, 2026-11-11"; re-measuring the read allowlist residues of "The read allowlist widened, 2026-11-05" against the V2 shell scanner is still owed.
+6. The records that hung off the npm install. Done 2026-11-11.
 
 ## V2 enforces an `edit` deny on an absolute path, so the profile guard moves into the configuration, 2026-11-11
 
@@ -307,60 +287,17 @@ With no matching rule the default is `ask`, but the `build` agent always opens o
 
 ## The ported plugin carries no runtime dependency, 2026-11-11
 
-`Plugin.define` is `export function define(plugin) { return plugin }` in `@opencode/plugin@2.2.7`, an identity.
-The port default-exports `Plugin.define({ id, setup })` with a value import of `@opencode/plugin`.
+The port default-exports `Plugin.define({ id, setup })` with a value import of `@opencode/plugin`, which nothing installs: the 2.2.7 binary serves it from its embedded cache at import time, and the bats driver maps the specifier to an identity `define` stub.
 
-Measured 2026-11-11 against the 2.2.7 server: a plain `{ id, setup }` default export fails to load with `SchemaError(Missing key at ["default"])`, so the host demands the marked form even though `define` is an identity.
-The remedy is the value import and the `Plugin.define` call, which the 2.2.7 server loads cleanly (probe under a scratch `XDG_CONFIG_HOME`: "loading plugin" with no failure, `setup` registered).
+Audit of `752f70f`, 2026-11-12, on `ju-TP` against 2.2.7: the host loads both that marked form and a plain `{ id, setup }` export, standalone and through a service, `setup` running in both.
+The `SchemaError(Missing key at ["default"])` that had motivated the marked form names an absent `default` export, and its likely cause is the module cache of "Probing a V2 configuration takes `--standalone`, 2026-11-11".
+The user kept the marked form that day: it is the upstream API, and the two failure modes in play, a cache that stops serving the package and a host that starts demanding the marked form, are both loud at startup, so the point is closed.
 
-The package is not installed on disk: the 2.2.7 binary serves `@opencode/plugin` from its embedded cache at import time, so nothing goes under `~/.config/opencode`.
-The bats driver cannot rely on that, so it registers a resolve hook mapping `@opencode/plugin` to an identity `define` stub before importing the plugin; the suite stays green without a 190 MB `node_modules` tree.
+`define` is an identity, verifiable on disk: `@opencode-ai/plugin@1.19.5` under `~/.opencode/node_modules` ships the V2 API under `./v2/promise`.
+That tree is the installer's own workspace and is kept; the V1 residue under `~/.config/opencode` went to the trash on 2026-11-12.
+What the stub cannot catch is the real package failing to resolve, and the only net is the `opencode plugin load` probe of `_meta/cpd000001/probes/recon.sh`.
 
-Weakest assumption: the host keeps demanding the marked form and serving the package from its embedded cache. A version that stopped serving it would break the value import at load time, visible in the server log as a module resolution failure rather than a schema error.
-
-Refuted on its central claim 2026-11-12, see "The audit of `Plugin.define` finds the host demands nothing, 2026-11-12": 2.2.7 loads both forms, and the marked one is kept for conformity with the upstream API rather than because the host asks for it.
-
-## The audit of `Plugin.define` finds the host demands nothing, 2026-11-12
-
-Audit of `752f70f` asked for by `HANDOFF-OPENCODE.md`, run on ju-TP against the same 2.2.7 binary, under node v24.22.3 where the brief recorded v22.23.4.
-The suite is still 42 tests and 0 failures on that node.
-
-**The deciding measurement does not reproduce.**
-Probes under a scratch `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME`, configuration reduced to `$schema` plus a provider on a dead `baseURL`, the plugin auto-discovered from `plugins/` as the stowed configuration declares it:
-
-- the port's `Plugin.define` form and the pre-`752f70f` plain-object form, the latter byte-identical to `752f70f^`, both log `loading plugin` with no `Plugin failed` and no `SchemaError`, under `opencode plugin list --standalone --print-logs` and under `opencode run --standalone`;
-- a two-line marker plugin written in each form proves the module is imported and `setup` called in both: the marker file holds `imported` then `setup` for the plain object as for the marked form;
-- the real plugin in the plain-object form, instrumented with the same two markers, is imported and its `setup` runs, the session failing on the dead provider and on nothing else;
-- through a background service under isolated state, both forms behave the same way.
-
-So 2.2.7 accepts `{ id, setup }` and the claim that the host demands the marked form is wrong.
-`SchemaError(Missing key at ["default"])` named an absent `default` key, which is the shape of a module that exports none, not of one whose default is a plain object.
-"Probing a V2 configuration takes `--standalone`, 2026-11-11" holds the likely cause, the service caching a plugin module by path, which stalled `cpd` the same day under the host's own `plugin must export a default definition with an id and an effect or setup function`.
-The value import therefore buys nothing against 2.2.7, and the decision it reversed, a type-only import and a plain object, was sound.
-Reverting it is a change to the plugin that this audit does not make: the user accepted on 2026-11-12 the recommendation to keep the marked form, which is the upstream API and whose two failure modes, a cache that stops serving the package and a host that starts demanding the marked form, are both loud at startup.
-So the plugin stays as `752f70f` left it and this point is closed rather than deferred.
-
-**The package is served off disk, and the disk is not clean.**
-The V2 scope exists nowhere under `~` (`fdfind` over `~/.cache`, `~/.opencode`, `~/.local/share`), and the scratch probes resolved the import with no `node_modules` anywhere up the path from the plugin, so the embedded-cache claim holds.
-What "nothing goes under `~/.config/opencode`" misses: `~/.config/opencode/node_modules` is a 63 MB tree of 2026-09-21 whose `package.json` declares `@opencode-ai/plugin@1.18.31`, and the V2 installer wrote a second 64 MB tree at `~/.opencode/node_modules` carrying `@opencode-ai/plugin@1.19.5` on 2026-11-11 at 14:22.
-Both are V1-scope and neither serves the port: moved aside, a standalone session still imports the plugin, runs its `setup` and fires `provider.updated`, failing on the dead endpoint and on nothing else, so neither tree is on the resolution path of the plugin or of `aisdk:@ai-sdk/openai-compatible`.
-The two differ in kind.
-The one under `~/.config/opencode` is residue of the npm route that `71a6417` retired from the records alone, with the `package.json` and `package-lock.json` that declared it; all three went to the trash on 2026-11-12, after which the real configuration still logs `loading plugin` with no failure.
-The one under `~/.opencode` is the installer's own workspace, scaffolded at 14:22 on 2026-11-11 beside a `.gitignore` listing `node_modules`, `package.json`, `package-lock.json`, `bun.lock` and itself, so a plugin written there finds its dependencies: it is kept, and an `opencode upgrade` owns it.
-
-That same tree is where the identity claim of the section above is verifiable: `@opencode-ai/plugin@1.19.5` ships the V2 API under the `./v2/promise` subpath, whose `plugin.js` is `export function define(plugin) { return plugin }` against an interface of exactly `{ id, setup }`.
-So the marked form is reachable from disk under another specifier, and the embedded cache is a convenience rather than the only route to it.
-
-**The bats stub stands in faithfully, and its gap is the only one left.**
-The driver's resolve hook short-circuits `@opencode/plugin` to `export const Plugin = { define: (p) => p }`, an identity like the real export, and the suite reaches no further than `mod.default.setup(ctx)`: no host schema check lies on its path, so the stub cannot diverge on anything the 42 tests exercise.
-What it cannot catch is the real package failing to resolve, and the live probe is the only net: the `opencode plugin load` line of `_meta/cpd000001/probes/recon.sh`, which greps `loading plugin|Plugin failed` out of the log.
-Acceptable, the suite's object being the plugin's logic while the import is one line whose failure is loud at startup.
-
-Measured against the neighbouring section at the same time: `opencode plugin list` lists no file plugin at all on 2.2.7, in either export form, standalone or on a service, from a scratch directory or from `~/dotfiles`.
-Its claim to "list the local plugins and not only the registry's" does not reproduce here, which strengthens rather than weakens the conclusion of that section, that the log is what answers the question.
-
-Weakest assumption: that auto-discovery is the only declaration route.
-Every probe above dropped the plugin in `<config>/opencode/plugins/`, as the stowed configuration does; a plugin named through a configuration key could meet a different schema, and that is the one place the error of 2026-11-11 could still live.
+Weakest assumption: auto-discovery from `plugins/` is the only declaration route tried; a plugin named through a configuration key could meet a different schema, which is where the error of 2026-11-11 could still live.
 
 ## What V2 changes in the plugin's three contracts, measured 2026-11-11
 
@@ -410,30 +347,21 @@ So the strip is kept, the verbatim route is the one that fires, and the instruct
 
 `OPENCODE_CONFIG` is ignored by 2.2.7, and `XDG_CONFIG_HOME` moves only what `opencode debug paths` reports: every other `debug` subcommand is answered by the background `opencode serve --service` process with the configuration it loaded at startup.
 A variant is therefore measured with `XDG_CONFIG_HOME` and `--standalone` together, which is how the two sections above were checked.
-The `OPENCODE_CONFIG` technique of "The seven skills of `hebstr/skills` leave the farm for the clone, 2026-11-08" no longer works.
 `opencode debug skill` is gone: the tool list is read from inside a session or through a probe plugin calling `ctx.tool.list()`, and the skill list through `opencode api get /api/skill` against the background service (`reference_claude_code_marketplace_mechanics`).
-`opencode upgrade` exists and is the candidate route to replace npm in `sys-update`, which step 6 did not do: that step rewrote the records alone, `sys-update` carries no opencode module and its `npm` one still runs `npm update -g` against an empty global prefix (measured 2026-11-11), so the open point below is where this sits.
 
 That same process caches a plugin module by path for its whole lifetime.
 A file whose content is replaced at a path the service has already imported keeps serving the old module, and the `watcher started` line the log shows on that very file does not make it reread; a path the process has never imported is taken without a restart, so a newly stowed plugin can work where an updated one does not.
 `opencode service restart` is what clears it, measured 2026-11-11 against a probe configuration: a plugin stripped of its `default` export was still listed under its old id by the running service, and listed with no id at all once restarted.
 That is what stalled `cpd` on 2026-11-11, `stow` having replaced the plugin's content at a path whose V1 module the running service still held, so the TUI reported `plugin must export a default definition with an id and an effect or setup function` while the file on disk was the ported one.
-`opencode plugin list` does list the local plugins and not only the registry's, and it is still no probe: it reports the state the server has already loaded, so it races the load on a cold process.
-That first half did not reproduce on 2026-11-12, the command listing no file plugin in any configuration tried (see "The audit of `Plugin.define` finds the host demands nothing, 2026-11-12"), which leaves the conclusion of this paragraph standing and strengthened.
-The first call after a `start` or a `restart` answers `No plugins found` and the second lists them, while `--standalone`, which starts a server per invocation, answers `No plugins found` every time (measured 2026-11-11).
+`opencode plugin list` is no probe: on 2026-11-11 it reported what the server had already loaded, answering `No plugins found` on the first call after a restart and on every `--standalone` call, and on 2026-11-12 it listed no file plugin in any configuration tried.
 What answers the question instead is the log, `loading plugin` and `Plugin failed` in `~/.local/share/opencode/log/opencode.log`, which is the pair `_meta/cpd000001/probes/recon.sh` now carries.
 
 ## The strip owes three hook registrations, and the metadata net is unreachable, 2026-11-11
 
-Second review walkthrough of `claude-hooks.ts`, run the day of the port on `01d3b18` and on `_meta/tests/claude-hooks-plugin.bats` together, with `posit-dev:critical-code-reviewer`.
-It changed the plugin twice and the suite five times; the suite went from 38 tests to 42 and stays the only gate.
-None of the five decisions of the port was reopened.
+Second review walkthrough of `claude-hooks.ts`, run the day of the port on `01d3b18` and its suite, with `posit-dev:critical-code-reviewer`.
+None of the decisions of the port was reopened.
 
-**The strip was registered on one of the three prompt builds.** 2.2.7 dispatches four request kinds onto four hook names, `primary` onto `context`, then `compaction`, `generate` and `title`, and `compaction` and `generate` both build their system array through the same `Uae`, which is where the `Instructions from: <path>` blocks and the `metadata.experimental.instructions` entry are assembled.
-So a callback on `context` alone left the profile unstripped in exactly the request where the context is already full.
-Every built-in module of the host registers one callback on `context`, `compaction` and `generate`, and the plugin now does the same through a named `strip` and a loop.
-Dropping a name from that loop fails that name's test and no other, measured both ways.
-The leak this closes is the stow-source one of "What the live run on the 9B settled, 2026-11-11"; from an ordinary project directory there was nothing to strip in any of the three.
+**The strip registers on `context`, `compaction` and `generate`.** 2.2.7 dispatches four request kinds onto four hook names, those three and `title`, and `compaction` and `generate` assemble the `Instructions from: <path>` blocks as an ordinary turn does, so a callback on `context` alone left the profile unstripped in the request where the context is already full.
 
 **The instructions metadata cannot fire against 2.2.7, and is kept anyway.** The host's state-entry keys are a closed set of seven literals (`core/date`, `core/environment`, `core/instructions`, `core/codemode`, `core/mcp-guidance`, `core/reference-guidance`, `core/skill-guidance`) plus a dynamic `api/<name>` namespace for plugin-supplied entries, and every instruction file is folded into the single `core/instructions` aggregate.
 No key is ever a file path, so `named.has(entry.key)` against the four absolute profile paths matches nothing.
@@ -442,23 +370,12 @@ This corrects "What V2 changes in the plugin's three contracts, measured 2026-11
 Kept by the user's ruling on the walkthrough, against the reviewer and against the intra-family L1, which both argued for deleting the branch with its two tests; the cross-provider L2 argued for keeping it and correcting this note instead.
 What the argument for keeping has to concede: the branch guesses that a future host would key an entry on an absolute filesystem path, where the host's own convention namespaces every key it has (`core/`, `api/`), so a per-file key would most likely be namespaced too and miss anyway.
 The two tests of the metadata route pin a contract of `stripGlobalProfile` rather than one of the host, and `_system_by_metadata` builds an entry shape 2.2.7 does not produce.
-Reopen on a host version whose keys are paths, or drop the branch at step 5 when the configuration is converted and the tool surface is re-measured; the conversion of 2026-11-11 left the branch in place.
+Reopen on a host version whose keys are paths.
 
 One hazard travels with the branch: its removal is `text.replace(entry.text, "")`, so loosening the key test to `core/instructions` would delete the whole aggregate, taking `AGENTS.md` and the project's own `.claude/CLAUDE.md` with the profile.
 That is a reason not to loosen it rather than a defect today.
 
-**`runHook` decoded each pipe chunk on its own.** `out += chunk` on a raw `Buffer` calls `toString()` per chunk, so a character split across a chunk boundary became two U+FFFD.
-Measured on this machine: 40000 U+2014 through the old form yields 3 replacement characters and a length of 40002 for 40000 characters; `setEncoding("utf8")` on both streams yields 0.
-The payload is the live one, `prose-lint` quoting an offending French line whose violation is an em dash.
-No trigger existed at the sizes the two hooks produce, one pipe chunk being 64 KiB; the fix replaces an incorrect idiom with its canonical form rather than adding a guard, which is why it was taken rather than noted.
-
-**The one branch of `resultParts` that production takes had no test.** The live run measured a real `edit` result's `content` as an array of parts, and the suite driver only ever built a string, so the array branch was uncovered: replacing its body with `return []` passed all 41 tests while silently dropping opencode's own result part from what the model reads back.
-The driver grew an `after-parts` phase and the suite a test that kills that mutant and the `[result.content]` one.
-
-**The `_system_with` fixture joined blocks with one newline where the host joins with two.** The host's renderer is `.join("\n\n")` over blocks whose content already ends in a newline, so two blocks sit three newlines apart, and the fixture was one short.
-Correcting it changed four exact-equality assertions and exposed what the old fixture concealed: on the real shape the strip leaves a newline behind, because it removes `<block>\n` out of a `\n\n` gap, so a stripped prompt carries three to four consecutive newlines where the block was.
-Cosmetic, a few tokens, and not fixed here: tightening the strip to consume the whole gap is a change to the plugin that no finding asked for.
-The assertions now pin the residue, so a later attempt to clean it up is visible rather than silent.
+**Noted, not fixed.** The strip leaves a newline behind where a block was, a residue the suite pins: consuming the whole gap is a change no finding asked for.
 
 **Noted, not fixed.** `JSON.stringify(result.output)` in `resultParts` is unguarded where the host's own helper wraps its equivalent in try/catch, and a throw from `execute.after` is unhandled by the host.
 It is unreachable for `edit` and `write`: their `content` is set, so `resultParts` returns from an earlier branch, and their `output` is a string, which the `typeof` test takes first.
@@ -466,53 +383,24 @@ Widening `EDIT_TOOLS` to a tool whose `output` is a non-serializable value, with
 
 ## The configuration converts to the native V2 shape, 2026-11-11
 
-Step 5, applied to `opencode/.config/opencode/opencode.json`.
-Two deprecated keys moved: `permission`, an object of four blocks, becomes `permissions`, an ordered array of `{action, resource, effect}` in which `bash` is spelled `shell`; `provider` becomes `providers`, whose entries carry `package`, its value prefixed `aisdk:`, and `settings`, in place of `npm` and `options`.
-`model` as a string and `skills.paths` stay, both being in the published schema and in neither deprecation.
-`Permission.Ruleset` is an array of objects with `additionalProperties: false` and admits no compact form, so the file goes from 206 lines to 737 for the same 134 rules in the same order: that cost is forced, not chosen.
-
-The equality was established before the file was touched.
-`opencode debug config --standalone` normalizes the V1 file to a document; that document, fed back as a configuration, normalizes to itself; and the converted file normalizes to the same document, `diff` clean in all three.
-The result validates against `https://opencode.ai/config.json` with zero errors (`jsonschema` 4.10.3, Draft 2020-12), and `opencode debug agents --standalone` still resolves both `edit` denies, `~` expanded to `/home/julien/.claude/**` and `/home/julien/dotfiles/claude/.claude/**`.
+Step 5, applied to `opencode/.config/opencode/opencode.json`: `permission` became the `permissions` array, in which `bash` is spelled `shell`, and `provider` became `providers`.
+`Permission.Ruleset` admits no compact form, so the length of the file is forced rather than chosen.
 
 The other half of step 5 is untouched: the conversion changes no rule, so the four accepted residues of "The read allowlist widened, 2026-11-05" stand exactly as V1's scanner left them.
-The command that section used to count the rules, `opencode debug agent build`, is gone from 2.2.7, whose `debug` subcommands are `agents`, `config`, `heap-dump` and `paths`; the replacement reads them out of `opencode debug agents --standalone` and is in `_meta/notes/agents/opencode-harness-setup.md` § "Checks".
 
-The user narrowed `ju-TP`'s role the same day, from the 2026-11-08 "write and measure the harness" to smoke tests alone, so the shared configuration is read as `cpd`'s.
-That is what settles the Better BibTeX JSON-RPC deny which `5d6c755` dropped on 2026-11-08 under a header naming only git permissions: left out rather than restored, the `zotero` package not being among the four stowed on `cpd`.
+The user narrowed `ju-TP`'s role the same day, from writing and measuring the harness to smoke tests alone, so the shared configuration is read as `cpd`'s.
+That is what settles the Better BibTeX JSON-RPC deny which `5d6c755` dropped on 2026-11-08 under a header that names no removed deny: left out rather than restored, the `zotero` package not being stowed on `cpd`.
 The record is in `_meta/notes/agents/zotero-agent-access-reco.md` § "La lecture seule tient au seul verrou de Zotero", with what still guards that endpoint.
 
 ## The suite could not tell the strip's two anchors apart, and the lone-block leak is unreachable, 2026-11-12
 
-Third review walkthrough of `claude-hooks.ts`, on `752f70f` with the suite at 42 tests, run with `posit-dev:critical-code-reviewer` on Sonnet per `reference_opus_cyber_classifier_review`.
-Two findings, neither Blocking nor Required.
-It changed the suite twice and the plugin not at all.
-None of the decisions of the port or of the 2026-11-11 round was reopened.
+Third review walkthrough of `claude-hooks.ts`, on `752f70f`, run with `posit-dev:critical-code-reviewer` on Sonnet per `reference_opus_cyber_classifier_review`.
+Two findings, neither Blocking nor Required; it changed the suite and not the plugin.
 
-**The fail-open on a hook timeout is contracted, not a gap.** `runHook`'s timer kills the process group, `close` settles `code ?? 1`, and only exit 2 throws, so a timed-out `prose-lint-pretool.sh` or `unslop-comments-pretool.sh`, which the same `before` loop runs through `runHook`, lets the edit through.
-Measured directly: a group `SIGKILL` gives node's `close` a null code and a `SIGKILL` signal, so `code ?? 1` is 1.
-That is the advisory-timeout rule of "The plugin's first review walkthrough, 2026-09-21" together with the exit-2 rule of "What the ported plugin no longer says in comments, 2026-11-11", and the test "before: a hook whose child keeps the pipes open is killed at the timeout" already asserts `ALLOWED` on exactly that path.
-Noted, the intra-family L1 agreeing that the claim holds.
+**The fail-open on a hook timeout is contracted.** A killed hook settles as exit 1 and only exit 2 throws, so a timed-out pre-hook lets the edit through: the advisory-timeout rule of "The plugin's first review walkthrough, 2026-09-21" together with the exit-2 rule of "What the ported plugin no longer says in comments, 2026-11-11".
 
-**The host renders `core/instructions` between four sibling entries, so a profile block is never the whole text of a part.** The 2.2.7 bundle builds the entry with `L.map((e) => "Instructions from: " + e.path + "\n" + e.content).join("\n\n")`, no header, no footer and no trim.
-A live capture under a scratch `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME` with `--standalone`, the configuration reduced to a provider on a dead `baseURL` and one capture plugin, returned four system parts whose third carries these entries in order: `core/codemode`, `core/skill-guidance`, `core/instructions`, `core/date`, `core/environment`.
-The block therefore sits between the skills text and `Today's date:`, bracketed by a blank line on both sides, which is the shape the verbatim route is written for.
-
-**The suite could not tell the two anchors apart, and each covers one edge.** `text.replace(block + "\n", "")` and `text.replace("\n" + block, "")` both fire on the only shape `_system_with` builds, and both leave the same residue, so dropping either one passed all 42 tests, measured both ways.
-They are not interchangeable in general:
-
-```
-| shape                          | both  | block+\n only | \n+block only |
-| ------------------------------ | ----- | ------------- | ------------- |
-| HEADER, block, skills text     | strip | strip         | strip         |
-| block first, skills text after | strip | strip         | LEAK          |
-| HEADER before, block last      | strip | LEAK          | strip         |
-| block alone                    | LEAK  | LEAK          | LEAK          |
-```
-
-`_system_edge` builds the two edge shapes by dropping the header, the trailing skills block, or both, and the tests "system: a profile block ending the part is removed" and "system: a profile block opening the part is removed" pin one anchor each.
-Measured before they were kept: each kills exactly one of the two mutants and nothing else, and the suite ran 44 tests with 0 failures on the real plugin, under node v24.22.3.
-Both read `jq -c` rather than `jq -r`, command substitution stripping the trailing newline that the first of them pins.
+**A profile block is never the whole text of a part.** The host joins the `core/instructions` blocks with a blank line, with no header, footer or trim, and a live capture placed the entry between `core/skill-guidance` and `core/date` in the same part.
+The two anchors of the replace each cover one edge shape, which the suite could not tell apart until each was pinned, by "system: a profile block ending the part is removed" and "system: a profile block opening the part is removed".
 
 **Noted, not fixed.** A part whose text is exactly one block leaks, and so does one whose last block lost its trailing newline to a trim, both measured.
 Neither is reachable against 2.2.7 by the capture above, and the fix the reviewer proposed, an unanchored replace guarded on `text === block`, covers the first and not the second.
@@ -523,18 +411,17 @@ It reshapes nothing the plugin touches on a llama.cpp provider.
 
 Weakest assumption: that `core/date` and `core/environment` always render after `core/instructions` in the same part.
 One capture settled it, on one configuration, and it recorded the `compaction` build alone: `context` and `generate` wrote no file in that run, which the probe does not explain.
-A host that left the instructions entry alone in its part, or that trimmed the part with that entry last, re-opens the leak, and the two new tests would not catch it: they pin the anchors, not the lone-block shape.
+A host that left the instructions entry alone in its part, or that trimmed the part with that entry last, re-opens the leak, and the two edge tests would not catch it: they pin the anchors, not the lone-block shape.
 
 ## Next, in the order agreed on 2026-09-21
 
+The trial and the A/B are suspended with the `ju-TP2` route they run on, itself suspended on 2026-11-05 until further notice (`_meta/notes/agents/opencode-harness-setup.md`), ruled by the user on 2026-12-08; the review of item 2 stays owed.
+
 1. The user's first interactive trial, in `~/Documents/services/md-nesrine` on a throwaway branch, following `.claude/ESSAI-OPENCODE.md` in that project (untracked there): the model's knowledge of the project rules without being shown them, `/design` as a slash command, a multi-step task with the gate, a hook refusal, a long session through compaction.
    Its results come back in a fresh conversation through the prompt at the end of that note.
-2. Then the adversarial reviews, held back so that they do not review a version the trial could still change.
-   Still pending: `/audit:blindspot claude/.claude/memory/project_opencode_agents_md_mirror.md`.
-   The walkthrough of `claude-hooks.ts` did not wait for the trial: the port made it a review of new code rather than of a version the trial could change, and it ran on 2026-11-11 (see "The strip owes three hook registrations, and the metadata net is unreachable, 2026-11-11").
-   A further one is owed only if the trial changes the plugin.
+2. The adversarial review still pending: `/audit:blindspot claude/.claude/memory/project_opencode_agents_md_mirror.md`.
+   A further walkthrough of `claude-hooks.ts` is owed only if the trial changes the plugin.
 3. Then, depending on what the trial shows: the farm freshness check deferred in `DEFERRED.md` (dormant while `skills.paths` does not name the farm), and the A/B against Gemma 4 12B set out in `DESIGN-GPU-REMOTE.md` § "The choice survives a second search, 2026-09-21".
-   The `bash` allowlist was the third item here and did not wait for the trial: the user hit the prompts in real use on `cpd`, so it was widened on 2026-11-05 (see "The read allowlist widened, 2026-11-05").
 
 ## Open points
 
@@ -547,7 +434,6 @@ A host that left the instructions entry alone in its part, or that trimmed the p
   Every passage of this note describing the farm as read is history.
   Rejected that day: retiring `opencode-skills-sync` (applied, then rolled back), and declaring the farm again now, opencode being used on `cpd` only.
   Its freshness gap is a row of `DEFERRED.md`, dormant until the farm is declared.
-- ~~Whether V2 still injects the global profile outside a git repository.~~ Closed 2026-11-11 by "What the live run on the 9B settled, 2026-11-11": the directory-walk case is gone, the stow-source case is not, and the strip stays.
 - No update module covers opencode since `npm uninstall -g opencode-ai` ran on 2026-11-11: the `npm` module of `sys-update` now updates nothing, `~/.npm-global/lib` being empty. `opencode upgrade` exists on 2.2.7 and is the candidate, which `rules/install.md` § "One entry point: `sys-update`" would take as an inline module or as a dedicated `opencode-update` script. Nothing keeps opencode current in the meantime.
 - Whether a V2 configuration can disable a tool by name, which would retire the `patch` hole instead of leaving it to the `edit` deny. To measure at step 5.
 - Whether `~/.claude/skills` leaves `skills` once V2 auto-discovers it. Dropping it is a choice rather than something the compatibility layer did: the normalized array still carried it verbatim on 2026-11-11, beside the two clone paths.
@@ -563,7 +449,13 @@ A host that left the instructions entry alone in its part, or that trimmed the p
 - **Reordered spellings of the hardening patterns run unprompted, open.** `git config --global core.hooksPath <dir>`, `git apply --index -R` and `git read-tree -m -u` end on `git*` and `allow`.
   The `--global` form had its own `deny` until `1494040`, and Claude Code's list still has it.
   Measured with the shell's `case` glob on 2026-12-07; a change of the rules is the user's to authorise.
+- **`find` and every git verb no rule names run unprompted, open.** `5d6c755` (2026-11-08) put `find *` and `git*` at `allow`: `find . -delete`, `git worktree remove` and `git gc` match no later rule, against the 2026-09-21 decision that kept `find` on `ask`.
+  The same commit allowed `;*`, `&&*` and `|*`; whether any resource opens that way under 2.2.7's scanner is unverified.
+  Its `2>&1*` and `>&*` allows are dead, `*>*` coming after them.
+  Measured 2026-12-08 by replaying the rules through the matching of "`**` matches, and a trailing ` *` covers the bare command, measured 2026-11-11", not through opencode's own matcher; a change of the rules is the user's to authorise.
 - **Several `deny` patterns block reads.** Measured with the shell's `case` glob on 2026-12-07: `git diff --staged` (`git*tag*`), `git diff --name-only` and `--name-status` (`git*am*`), `git merge-base` and `git log --no-merges` (`git*merge*`) are all denied.
   Left as is by the user that day: the error is a refusal, and tightening the patterns needs its own measurement.
-- **Compound read commands prompt on their redirections and pipes even when every subcommand is allowlisted.** Observed 2026-11-12 in `eds-prise`: `ls -la . && readlink -e ...` asked, and the user reported the same for chained reads. The V2 scanner checks every extracted subcommand on its own (the docs' "compound commands may produce several" resources), so the per-command allowlist was assumed to cover a compound; what prompts instead is the redirection or pipe form each half carries, matched against the whole-value rules in order, and none of `2>&1*`, `>*` or `|*` matches a bare redirection such as `rg foo 2>/dev/null`. The global file's own workaround for V1's whole-text matching (`; *`, `&& *`, `| *`, `2>&1 *`, `> *` on `allow`) sits after the closing `*> *` ask, so it is dead: a command starting with `&&` matches nothing else and falls through to `ask`. Unverified whether 2.2.7's scanner emits redirections as resources at all, no dry-run existing; the live prompt is the only evidence. The remedy that follows from the documented matching is one rule per read command in its redirected form (`rg * 2>/dev/null`, `ls* 2>&1` and the like), since a whole-value glob cannot name "any allowed command plus any redirection" without also naming the writes; the alternative, a single trailing `*` on `allow`, reopens every write to the shell and was rejected on 2026-09-21 for exactly that reason.
-  Applied in part 2026-11-14: the user chose to add rules after reading the transcripts of prior sessions, which gave the frequency per command and per redirection form (327 prompts were pure reads whose only prompt cause was a silencing redirection; `ls`, `rg`, `cat` and `grep` carried most of them). Six rules went in after the closing `*> *` ask: `ls * 2>/dev/null`, `ls * 2>&1`, `rg * 2>/dev/null`, `rg * 2>&1`, `cat * 2>/dev/null`, `grep * 2>/dev/null`. The other forms (`du`, `find`, `readlink`, `shellharden`, pipes, and the remaining commands at one to twenty-five prompts each) were left on `ask` on purpose: a full thirty-rule list would give a false sense of coverage since any unobserved form still prompts, and the cost is one click per occurrence. Unverified against 2.2.7's own matcher, no dry-run existing: if one of these six forms still prompts after a config reload, the scanner does not split the redirection off as its own resource and the patterns need re-measuring rather than widening.
+- **Compound reads still prompt on a redirection.** Counted 2026-11-14 over the transcripts of prior sessions: 327 prompts were pure reads whose only prompt cause was a silencing redirection, `ls`, `rg`, `cat` and `grep` carrying most of them, and six `allow` rules for those forms went in after `*>*`.
+  The other forms (`du`, `find`, `readlink`, `shellharden`, pipes and the rest, at one to twenty-five prompts each) stay on `ask` on purpose, a longer list suggesting a coverage it does not have; rejected on 2026-09-21: a trailing `*` at `allow`, which reopens every write through the shell.
+  Unverified against 2.2.7's own matcher: a prompt on one of the six forms after a reload means the scanner does not split the redirection off as its own resource, and the patterns need re-measuring rather than widening.
+  The six also admit a write redirection ahead of the suffix, open: `ls . > out 2>&1` and `cat a > b 2>/dev/null` end on `allow` in a replay of the rules on 2026-12-08, the same limit on the matcher applying; a change of the rules is the user's to authorise.
