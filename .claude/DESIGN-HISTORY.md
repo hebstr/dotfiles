@@ -86,4 +86,4 @@ Not measured: whether the shell tool of opencode has a terminal.
 - That no built-in command is named `history` rests on the commands reference of Claude Code, read on 2026-12-08; the strings of the binary prove nothing either way. Settled for good once `/history` is seen to load this skill.
 - Any rewrite of a history with merges or tags, purge or not, is unsupported until a real case.
 - Cost grows with the commit count, several processes per commit: a rehearsal took 22 s on a witness of 400 commits, a diagnosis 23 s on 1214 (2026-12-08).
-- `citations.sh` skips binary files and follows no link, to a file or to a directory, under the searched roots, with no `INCOMPLETE` and no line saying so (measured 2026-12-08): not decided.
+- `citations.sh` skips binary files and follows no link, to a file or to a directory, under the searched roots, with no `INCOMPLETE` and no line saying so (measured 2026-12-08). The remedy is not decided; it is examined before the first real rewrite, together with the refusals of `rewrite.sh` that `SKILL.md` leaves out of its list (user, 2026-12-08).
