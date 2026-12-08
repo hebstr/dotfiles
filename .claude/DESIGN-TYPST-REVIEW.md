@@ -5,7 +5,7 @@ It is the pass `_meta/notes/agents/typst-skill-reco.md` deferred when it adopted
 
 ## The reviewer is a personal skill, because every load-bearing step reads this machine
 
-Decision: `typst-review` lives in `claude/.claude/skills/typst-review/`, reached at `~/.claude/skills/typst-review`, next to `review-comments` and `relire`.
+Decision: `typst-review` lives in `claude/.claude/skills/typst-review/`, reached at `~/.claude/skills/typst-review`, next to `review-comments` and `review-section`.
 It is not a fifth skill of the `hebstr` marketplace.
 
 The criterion is the one `DESIGN-AGENT-SKILLS.md` states under "Where a skill the user writes goes is decided by its coupling to this machine": the marketplace takes only what someone else can install and run.

@@ -27,7 +27,7 @@ Scope: the dotfiles `claude` package (the hooks, the skills, `CLAUDE.md`, `rules
 
 **Why one skill rather than a step of `commit` or two skills.**
 The branch decision is the valuable half and needs both branches' criteria side by side; splitting them puts the choice back in the caller, which is where it is lost today.
-The precedent is cited by name: of the procedure skills of this package (`commit`, `design`, `poc`, `prune`, `relire`, `review-comments`, `review-prose`, `typst-review`), `commit/SKILL.md` is the only one the model may invoke, every other carrying `disable-model-invocation: true` or a "user-invocable ONLY" description, and its own `description` already carries "Also use to close a session".
+The precedent is cited by name: of the procedure skills of this package (`commit`, `design`, `poc`, `prune`, `review-comments`, `review-edits`, `review-section`, `typst-review`), `commit/SKILL.md` is the only one the model may invoke, every other carrying `disable-model-invocation: true` or a "user-invocable ONLY" description, and its own `description` already carries "Also use to close a session".
 A model-invoked closure skill is therefore the house form rather than an invention.
 The reference skills of the same directory (`ref`, `zotero`, `bash-defensive-patterns`, `bats-testing-patterns`) are loadable by the model and are not procedures, so they are no precedent either way.
 Folding the procedure into `commit` instead would load the brief contract at every one of a session's median 8 commits and would leave the 12 sessions in 105 that commit nothing with no entry point, where the user wants an explicit `/handoff`.

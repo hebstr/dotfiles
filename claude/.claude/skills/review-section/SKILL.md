@@ -1,6 +1,6 @@
 ---
-name: relire
-description: Assisted proofreading of a written document, section by section and point by point, invoked as `/relire <section>`.
+name: review-section
+description: Use when the user types `/review-section <section>` for an assisted proofreading of a written document, section by section and point by point.
 disable-model-invocation: true
 ---
 

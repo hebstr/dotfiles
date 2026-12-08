@@ -960,17 +960,17 @@
     },
     {
       "action": "skill",
-      "resource": "relire",
-      "effect": "ask"
-    },
-    {
-      "action": "skill",
       "resource": "review-comments",
       "effect": "ask"
     },
     {
       "action": "skill",
-      "resource": "review-prose",
+      "resource": "review-edits",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "review-section",
       "effect": "ask"
     },
     {

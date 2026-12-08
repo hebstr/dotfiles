@@ -155,7 +155,7 @@ The route of the 2026-09-23 decision is unchanged: GET on the local API and `rg`
 
 ### Premise
 
-Every session that looks up a reference consumes the skill: bibliography passes, and sourcing during a `/relire`.
+Every session that looks up a reference consumes the skill: bibliography passes, and sourcing during a `/review-section`.
 Three recomposition errors were measured on 2026-11-15, each one a hand-rolled version of something the script now does once:
 
 - a hand-paged listing truncated at 300 of 357 notices;

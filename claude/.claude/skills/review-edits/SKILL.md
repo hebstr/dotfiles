@@ -1,6 +1,6 @@
 ---
-name: review-prose
-description: Use when the user types `/review-prose <docx>` to carry the direct text edits a reviewer made on a rendered `.docx` back into the authored source.
+name: review-edits
+description: Use when the user types `/review-edits <docx>` to carry the direct text edits a reviewer made on a rendered `.docx` back into the authored source.
 disable-model-invocation: true
 ---
 
