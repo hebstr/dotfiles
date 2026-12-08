@@ -1,6 +1,6 @@
 ---
 name: "Shell failure propagation under set -Eeuo pipefail: what crashes and what is swallowed"
-description: "Failure shapes under set -Eeuo pipefail: grep as a mid-pipeline filter crashes the script, while a process substitution or the left operand of an && list swallows the failure and reports success; plus a filter whose exit status answers 'did I run' and not 'did I find something' (jq -e conflating absent-key with unparseable, jq -r letting a literal null through), and $? read after a command substitution in the same command, which reports the substitution's status and turns a gate sweep into a false pass"
+description: "Failure shapes under set -Eeuo pipefail: grep as a mid-pipeline filter crashes the script, while a process substitution or the left operand of an && list swallows the failure and reports success; plus a filter whose exit status answers 'did I run' and not 'did I find something' (jq -e conflating absent-key with unparseable, jq -r letting a literal null through), and $? read after a command substitution in the same command, which reports the substitution's status and turns a gate sweep into a false pass; and `printf | grep -q`, where SIGPIPE turns a match into a miss"
 metadata:
   type: feedback
 ---
@@ -105,4 +105,12 @@ Capture into a variable on its own line, immediately after the command, and read
 
 A sibling of it, from the same session: an env var whose value the tool rejects makes the whole invocation a usage error rather than a run with the flag off. `PANACHE_NO_CACHE=1` exits 2 with `invalid value '1' for '--no-cache' [possible values: true, false]`, so the boolean env vars of a clap-based CLI take `true` and `false`, never `1`. Combined with the `$?` shape above, a sweep can report success from a tool that never examined a single file.
 
-When auditing a new shell script, run: `rg -n 'grep[^|]*\|' script | grep -Ev '\|\| (true|echo|\{)'` to surface candidates. The `-E` is load-bearing: in basic syntax `|` and `(` are literal and the filter removes nothing.
+## A fifth shape: `grep -q` at the tail of a pipe, where a match reads as a miss
+
+`printf '%s' "$big" | grep -qE <re>` under `pipefail` can fail on a successful match: `grep -q` exits 0 at its first match, `printf` dies of SIGPIPE (141) on what it had left to write, and `pipefail` makes that the pipeline's status. It is a race, so no position in the text determines it. The fix is a here-string, `grep -qE <re> <<<"$big"`, which has no pipeline.
+
+It bit `_meta/cpd000001/probes/recon.sh` on 2026-11-04: six options present in a 51231-byte `llama-server --help` were reported `not found`. Replayed on those bytes on 2026-12-08 with `/usr/bin/grep`: the pipe form missed 32 to 45 times out of 50 per option, the here-string form never. Replay it in a clean `bash --noprofile --norc`: the Claude Bash tool shadows `grep` with a function, under which ten runs per option showed no miss.
+
+## Auditing a script
+
+For the mid-pipeline filter shape, run: `rg -n 'grep[^|]*\|' script | grep -Ev '\|\| (true|echo|\{)'` to surface candidates. The `-E` is load-bearing: in basic syntax `|` and `(` are literal and the filter removes nothing.

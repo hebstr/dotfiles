@@ -149,7 +149,7 @@
 - feedback_french_prose.md: Authorities, anglicisms, typography, straight quotes in eds-prise, EN/FR only, inclusive writing
 - feedback_fr_to_en_translation.md: Claude-facing content into English: migration keeps fidelity, a Claude draft is re-authored
 - feedback_verify_after_install.md: Smoke-test a new tool, hook or integration end-to-end before calling it done
-- feedback_shell_grep_pipefail.md: Shapes that fail or lie under `set -Eeuo pipefail` (mid-pipe grep, `&&` lists, `jq -e`, `$?`)
+- feedback_shell_grep_pipefail.md: Fail or lie under `set -Eeuo pipefail`: mid-pipe grep, `| grep -q`, `&&` lists, `jq -e`, `$?`
 - feedback_rg_misses_gitignored_trackers.md: Ignored paths vanish from `rg` and `fdfind`: `-u` is not `-uu`, `-H` not `-u`
 - feedback_git_clean_tree_hides_ignored.md: `git status --porcelain` omits ignored files, so a clean-tree guard misses one
 - feedback_line_number_cross_refs.md: Cite by name, not by line number; and when a drifted reference stays as record
