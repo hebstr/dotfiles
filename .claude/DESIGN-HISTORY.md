@@ -93,6 +93,5 @@ Not measured: whether the shell tool of opencode has a terminal.
 ## Open
 
 - Never run on a real repository: no rehearsal and no rewrite outside witness repositories. No repository was known on 2026-12-08 to be waiting for one.
-- That no built-in command is named `history` rests on the commands reference of Claude Code, read on 2026-12-08; the strings of the binary prove nothing either way. Settled for good once `/history` is seen to load this skill.
 - Any rewrite of a history with merges or tags, purge or not, is unsupported until a real case.
 - Cost grows with the commit count, several processes per commit: a rehearsal took 22 s on a witness of 400 commits, a diagnosis 23 s on 1214 (2026-12-08).
