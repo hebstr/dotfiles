@@ -12,7 +12,7 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - Three outcomes: do nothing (the default: a readable history, or too many consumers of the hashes), tidy unpushed commits, rewrite published history for a real motive only (a purge, an unreadable history).
 - No trigger on a commit count, and no routine rewriting of published history.
 - Claude runs no git write on a real repository: the user runs the rehearsal and the rewrite. The suites run both on witness repositories built under `mktemp`, and hold nothing from the source project.
-- The light outcome is a few lines of prose in `SKILL.md`, with no script. `git history` is not used. The traps of removing text from unpushed commits come from `DESIGN-CLAUDE-REPO.md`, "The confidentiality read before the push (2026-11-08)".
+- The light outcome is a few lines of prose in `SKILL.md`, with no script. `git history` is not used. The traps of removing text from unpushed commits come from the memory `reference_git_history_redaction`.
 - GitHub is guided, never scripted: a force push leaves the old commits readable by SHA, so deleting and recreating the repository is the user's call, after the inventory of what the deletion loses.
 - The consumers of the hashes are listed before any write, by two searches that do not depend on a lockfile format, over `~/Documents` and `~/dotfiles`, ignored files included (and over the repository itself when it sits outside both), the hash search reading the commit messages of the target too.
 - Citations are listed with their new hash after a rewrite and never substituted: a citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit.
@@ -20,6 +20,8 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - Signed commits are accepted, the signatures of the recreated ones dropped and counted (user, 2026-12-08): 8 of 51 repositories under `~/Documents` and `~/dotfiles` held signed commits that day, committed by a forge or a third party, and no rewrite can keep the signature of a commit it recreates.
 - Backup: a copy of `.git`, not a bundle (a bundle loses the reflog), outside every folder of the Syncthing configuration (the one of its defaults block, told by its empty `id`, excepted), refusing when that file cannot be read. The temporary copies of the rehearsal are held to the same rule. It holds whatever is purged, and the user destroys it last.
 - No pinned `filter-repo-rs` version: `history-tool.bats` and `history-rewrite.bats` pin the behaviours relied on, and the rehearsal validates the installed binary.
+- The rewrite removes no text inside a file: a purge takes whole paths.
+- The `description` stays as written (review of 2026-12-08): invocation is the user's alone, so findings on its breadth or narrowness are rejected.
 
 ## What the code cannot say for itself
 
@@ -50,6 +52,7 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - Accepted limit: the refusals of `rewrite.sh` that rest on the layout of `.git` (a link inside it outside `hooks`, a `.git` that is not a plain directory, alternates, `core.worktree`, Git LFS content under a purge) are not announced. The rehearsal refuses before anything real is written, and none of the 51 repositories under `~/Documents` and `~/dotfiles` was in such a state on 2026-12-08. A leftover `.git/filter-repo`, refused too and not announced, is cleared by hand before the rehearsal: one of the 51 held one that day.
 - Accepted limit: the GitHub inventory reads the `origin` URL in its `github.com/<owner>/<repo>` forms only. An SSH host alias or another remote gets "nothing checked", without the `NOT CHECKED` marker.
 - Accepted limit: issues and pull requests are counted up to 1000 and releases listed up to 1000, with no line saying so.
+- Accepted limit (user, 2026-12-08): the "Unpushed" section prints the subjects of the unpushed commits, so a subject carrying sensitive content is printed before the never-print rule of `SKILL.md` ("What Claude never does") can apply.
 - Webhooks are counted from their identifiers: with `--paginate`, `gh api` applies `--jq` to each page, so `length` would print one number per page.
 
 ## The citation search
@@ -93,5 +96,7 @@ Not measured: whether the shell tool of opencode has a terminal.
 ## Open
 
 - Never run on a real repository: no rehearsal and no rewrite outside witness repositories. No repository was known on 2026-12-08 to be waiting for one.
+- Never run either (2026-12-08): the push command of "After the run" in `SKILL.md`. The `git stash list` precaution under "Tidy the unpushed commits" rests on `git help stash`, with no measurement.
 - Any rewrite of a history with merges or tags, purge or not, is unsupported until a real case.
+- Undecided (2026-12-08): the "Mentions of the repository" section of `citations.sh` prints each matching line, up to 200 columns, so sensitive content on a line naming the repository is printed by the diagnosis, whatever the never-print rule of `SKILL.md` says.
 - Cost grows with the commit count, several processes per commit: a rehearsal took 22 s on a witness of 400 commits, a diagnosis 23 s on 1214 (2026-12-08).
