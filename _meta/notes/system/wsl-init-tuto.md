@@ -451,7 +451,7 @@ uv python install 3.13 3.14
 for t in showboat pyrefly "sqlfluff[rs]" huggingface-hub yt-dlp; do uv tool install "$t"; done
 ```
 
-Liste reprise de `_meta/notes/system/dotfiles-bootstrap.md` ; l'absence de manifeste versionné est suivie dans `.claude/DEFERRED.md`.
+Liste reprise de `_meta/notes/system/dotfiles-bootstrap.md`.
 
 ## 8. Positron (côté Windows)
 

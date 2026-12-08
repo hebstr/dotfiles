@@ -91,7 +91,7 @@ The three verdicts the inventory could not settle alone, and which the user owns
 | DESIGN-SSH.md                   |    69 | 2026-10-13, 19,782 B to 12,577 and 97 lines to 69 | little left: the `ssh.socket` arbitration, the rejected ways and the keep-alive residual are the reserve |
 | DESIGN-BATS-HOOK.md             |    61 | — | keep |
 | DESIGN-POSITRON-THEME-FILTER.md |    40 | 2026-10-14, 6,255 B to 4,331 and 49 lines to 40 | little left: the `git status` size measurement, the restage and `required` rejections, the four accepted limits, the three ways ruled out and the escaping WHY are the reserve |
-| DEFERRED.md                     |    41 | 2026-10-13, 49.6 KB to 40.3 KB, four rows out; 2026-10-14, 40,285 B to 33,474 and 41 lines to 41 | little left: every row is a live residual, and the cloudflared chantier, the chosen remedies and the triggers are the reserve |
+| DEFERRED.md                     |    51 | 2026-10-13, 49.6 KB to 40.3 KB, four rows out; 2026-10-14, 40,285 B to 33,474 and 41 lines to 41; 2026-12-08, 38,174 B to 29,469 and 51 lines to 51, fifteen rows compacted, none out | little left: every row is a live residual, and the cloudflared chantier, the chosen remedies and the triggers are the reserve |
 | PLAN-SQL.md                     |    99 | 2026-10-13, deleted | — |
 | PROMPT-PDF-TABLES-EVAL.md       |    27 | 2026-10-02, deleted | — |
 | CONTINUE-OPENCODE-CPD.md        |     0 | 2026-09-30, deleted | — |
