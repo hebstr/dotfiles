@@ -47,10 +47,10 @@ For each `sources[]` entry:
   1. Fetch the URL. Status 200 = alive; 404/410 = gone; 3xx redirect = note where it now points.
   2. Heuristic freshness: look for an explicit "Updated" / "Last updated" / `<meta property="article:modified_time">` / dateline in the rendered page; compare to `captured:` (and `published:` if set). If nothing parseable is found, report **unknown freshness**. When `published:` is omitted (living site), skip the "publication-date drift" check and only test URL liveness + last-modified heuristic.
 
-Output a single markdown rapport with one section per note and one row per source:
+Output a single markdown report, in the user's language, with one section per note and one row per source:
 
 ```markdown
-## Rapport de fraîcheur (2026-04-25)
+## Freshness report (2026-04-25)
 
 ### quarto/canouil-extensions
 - [FRESH]   mcanouil/quarto-code-window @ v1.1.5 — current latest
@@ -66,7 +66,7 @@ Output a single markdown rapport with one section per note and one row per sourc
 
 Status codes: `FRESH` (matches stored ref), `STALE` (newer commit/release), `BROKEN` (404 on file or repo), `UNKNOWN` (blog with no parseable date), `MOVED` (3xx redirect target ≠ stored URL), `GONE` (410, account deleted).
 
-`--check` stops here. The user reads the rapport and decides whether to run `--update` next.
+`--check` stops here. The user reads the report and decides whether to run `--update` next.
 
 ### `/ref --update [filter]`
 
