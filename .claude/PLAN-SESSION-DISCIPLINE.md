@@ -4,10 +4,8 @@ Chantier note: the discipline of updating the tracking, the stability of recomme
 Opened by `/cadrer` on 2026-09-22.
 On 2026-10-15 the commit-guard core (write journal, stamp, gate, `PreToolUse` guard, the `commit` skill and its verifier) moved out into `.claude/DESIGN-COMMIT-GUARD.md`; what stays here is the measurement campaign, the two hooks that carry Communication rules (`ending-gate.sh`, `reco-relance.sh`, with `closure-check.sh`) and the pruning.
 
-**Status (2026-10-08).
-Steps 1 to 3 done. **Step 4 closed on 2026-12-06 by the user: the remeasure is abandoned, `_meta/session-discipline/` is removed (the 36 scripts stay in git history, `git log --diff-filter=D -- _meta/session-discipline`; the 22 untracked JSON benches are deleted, so no pass can replay the 2026-09-22 count).** The rest of this block and the "Measurement scripts" bullet below are the record of the opportunistic phase. **Step 4 (the remeasure): its window stops being a condition, decided by the user on 2026-10-08 on a measurement.** The covered paths took 57 commits since 2026-09-24 and the longest silence observed on them is 1.97 days, where the comparable pass needs seven (`git log --since=2026-09-24` over the step 4 list, "Preflight of 2026-09-28"): the remeasure therefore demands a deliberate freeze of the harness rather than a wait, the harness being under constant development. It becomes opportunistic, to be run if a seven-day freeze presents itself, its scripts staying archived in `_meta/session-discipline/` and its counting replayable identically; it no longer freezes anything and a commit that moves the start has no effect any more. Last start observed before the lifting: `ff6aa2f` of 2026-10-08 at 21:59:10 +0200.
-A file of `rules/` counts as a covered mechanism on the same footing as a hook, the list naming "the global `CLAUDE.md` and its `rules/`" and the precedent being `472b09d`, which moved the start for `rules/chromium.md`; an exemption is written explicitly, like that of `.gitignore` at `3788eff`.
-What remains to be done lives in "Open points" and in the sections its bullets name, the only authoritative copy; the narrative of the substeps and their shas is in `git log`.**
+**Status: steps 1 to 3 done, step 4 closed on 2026-12-06 by the user, the remeasure abandoned.**
+What remains to be done lives in "Open points" and in the sections its bullets name, in the "Open" list of "Implementation (2026-09-28)" and in "The review threshold is still to be recalibrated".
 
 ## Objective
 
@@ -42,7 +40,7 @@ Two further strands attach to it: a methodical cleanup of the conventions that h
 
 ## What reading the repository establishes
 
-- **The rules exist and do not hold.** `CLAUDE.md` already carries "update all affected tracking files... Never wait for the user to ask", "A tracking-file write is not done when it lands, only when its claims are re-derived", and the objective reevaluation before any recommendation.
+- **The rules existed on 2026-09-22 and did not hold.** `CLAUDE.md` then carried "update all affected tracking files... Never wait for the user to ask", "A tracking-file write is not done when it lands, only when its claims are re-derived", and the objective reevaluation before any recommendation.
   Adding text changes nothing: the question is the mechanism that makes them hold.
 - **The strong lever is executable.** `.claude/ANTI-SYCOPHANCY-PLAN.md`, section "0. Anchoring on executable truth": an instruction is the weakest lever.
   No hook carries the closure discipline at that point: the only `Stop` hook of `~/.claude/settings.json` moves an ouroboros artefact, removed on 2026-10-08 with the plugin, the two gates this plan delivered holding the place since.
@@ -54,7 +52,7 @@ Two further strands attach to it: a methodical cleanup of the conventions that h
 
 Two subagents, lexical analysis of the transcripts `~/.claude/projects/*/*.jsonl`.
 Actual window: 161 transcripts, messages from 2026-09-15 to 2026-09-22, so 8 days and not 90: `cleanupPeriodDays` is `7` in `~/.claude/settings.json`.
-Scripts in the session scratchpad (`load.py`, `an.py`, `q2.py`, `q3.py`, `q3b.py`, `a2.py`, `a4.py`, `b2.py`), which does not survive the session.
+Its scripts (`load.py`, `an.py`, `q2.py`, `q3.py`, `q3b.py`, `a2.py`, `a4.py`, `b2.py`) have since been removed (bullet "Measurement scripts").
 
 ### Tracking and closure
 
@@ -129,22 +127,7 @@ Question for `/workflow:reco`:
    Done on 2026-09-22: section "Framing of step 3".
 3. Implementation following the framing, convention cleanup included, in the order of that section's decomposition.
    Done on 2026-09-22: substeps 0 to 6, see "Framing of step 3".
-4. Remeasure with the same count, over a comparable window.
-   Closed 2026-12-06, abandoned (status block at the top of this file); what follows is the record of the window, and nothing in it binds any more.
-   The window opened on 2026-09-24 and its start then moved about twenty times, once per change to a mechanism the measure covers, until it stopped gating on 2026-10-08, as the status block at the top of this file records; the chain of shas is `git log`'s and the sha-by-sha chronicle went with the pass of 2026-10-15.
-   What it left on record: which paths counted, and the precedent both ways, the shell-search point deferred past the window on 2026-09-22 against a start moved about twenty times since 2026-09-24.
-   The paths were the hooks `commit-gate.sh`, `ending-gate.sh`, `git-write-guard.sh` with `git-write-guard.jq`, `commit-stale.sh`, `closure-check.sh`, `reco-relance.sh`, `write-journal.sh`, `inject-rules.sh` and `inject-project-context.sh`; the `commit` skill with `agents/verifier.md` and `scripts/`; the global `CLAUDE.md` and its `rules/`; `settings.json`; and the `opencode` `AGENTS.md` mirror.
-   The recall of `closure-check.sh` stays unmeasured, its regex having been fitted on the same transcripts it was replayed on.
-   That of `reco-relance.sh`, which step 4 was also to measure, was done out of window on 2026-09-28 (section "The recommendation reminder fires on a question mark, not on a wording").
-   **Preflight of 2026-09-28, 13:26 local: the window has not run, and step 4 is deferred.** `bf02a32` is of the same morning, 09:04:07 +0200, so the window was 4 h 22 min old.
-   Counted before any analysis, as the user required: 159 transcripts under `~/.claude/projects/*/*.jsonl`, messages from 2026-09-21T08:01:48Z to 2026-09-28T11:30:54Z, 7 d 3 h of amplitude, 82 sessions of 5 turns or more, against 161 transcripts over 8 days and 79 eligible sessions at the baseline.
-   Only 2 sessions had started after the window start, one of them the measuring session, 11 turns between them and 1 reaching 5 turns; 3 sessions had any activity inside it.
-   Comparing that to a denominator of 79 would compare unequal durations, which the user ruled out.
-   Correction to the framing of that preflight: the first pass's scripts did exist, archived verbatim in `_meta/session-discipline/`, since removed (bullet "Measurement scripts"), so nothing had to be rewritten from the tables and no definition could drift.
-   `load.py` then `an.py`, rerun on a copy outside the repository, printed 159 sessions and 82 eligible over 2026-09-21 to 2026-09-28.
-   The two lexical patterns behind "sessions with a tracking or closure relance" were the regexes named `A` and `B` at the top of `an.py`, unchanged since 2026-09-22.
-   That rerun read 62 of those 82 sessions as carrying a relance (76 %, against 64/79 and 81 %), but its span lies almost entirely before the window start, so it measures the construction period and is not the remeasure.
-   The untested hypothesis of the baseline, that the reevaluation rule of `CLAUDE.md` pushes toward revising at every relance, stays untested.
+4. Remeasure with the same count over a comparable window: closed on 2026-12-06, abandoned, leaving unmeasured the recall of `closure-check.sh` (its regex fitted on the transcripts it was replayed on) and the baseline's hypothesis that the reevaluation rule of `CLAUDE.md` pushes toward revising at every relance.
 
 ## Framing of step 3 (approved on 2026-09-22)
 
@@ -168,10 +151,6 @@ The threshold of 30 lines added plus deleted that section 0.3 of `commit` applie
 
 The mechanism holds as long as a verifier in a fresh context, fed the journal's list, catches what the user catches today (the 34 contestations).
 If it does not, the gate becomes a ceremony, and the lever is then its prompt, not the gate.
-
-## Core implementation (step 3, substeps 1 to 4)
-
-Moved out on 2026-10-15 into `.claude/DESIGN-COMMIT-GUARD.md`, which carries the write journal, the stamp and its snapshot, the gate, the `PreToolUse` guard on `Bash` and the `commit` skill with its verifier and its scripts: the decisions, their rejected ways, the limits that still bind and the fourteen walkthroughs.
 
 ## Recommendations (substep 5)
 
@@ -213,10 +192,6 @@ Two other levers bear on the frequency of relances:
 
 ## Pruning (substep 6)
 
-Incident of the pass on the index, to know before any index pruning: removing the end of two lines by Edit also took their newlines, which merged three entries.
-Only the `comm` check of the index against the directory caught it; the entries were restored.
-That check is therefore the guard of any pass that touches `MEMORY.md`.
-
 ### Third pass: a verdict on the evidence for each memory file (framing approved on 2026-09-22)
 
 **Decision.** Every file of `~/.claude/memory/` gets one row of a verdict table (keep, delete, merge into, prune the body, correct a stale fact), with the evidence that grounds it: for a deletion, the text that covers the content, cited by name.
@@ -225,11 +200,8 @@ Every destructive verdict is rechecked in the main context before acting.
 The user validates the table batch by batch, then each Edit.
 
 **Why.** The two previous passes rested on the report of a single subagent, which the second had to correct (`rv-install` declared deleted when it had been renamed).
-No file has yet been read in full against `CLAUDE.md`, `rules/` and the skills.
-As of 2026-09-22 the store holds 114 files for 593,617 bytes, 15 of them above 8 KB, and 41 have neither an inbound `[[...]]` link nor a reference from `CLAUDE.md`, `rules/`, `skills/`, `hooks/`, the `.claude/` notes, `opencode/` or `claude-code-plugins`.
-That last figure does not show those files are useless: what reaches them is an index line the model opens on, and the `description` under it, the native selector over that field being gated off on this account.
 
-**The `review_severity` family forms a batch of its own.** Its 19 files (231,176 bytes as of 2026-09-22) are read by the "Scope filter" of `audit/walkthrough/agents/orchestrator.md` on each one's `description`, not by the index.
+**The `review_severity` family forms a batch of its own.** Its files are read by the "Scope filter" of `audit/walkthrough/agents/orchestrator.md` on each one's `description`, not by the index.
 A merge is admitted there only between files aimed at the same project.
 
 **Weakest assumption.** "Covered by a rule, therefore deletable" holds as long as the rule loads in the same contexts as the memory.
@@ -240,17 +212,14 @@ A memory that serves a decision taken outside an edit (a Bash command) then gets
 
 - A sequential review in conversation, one file at a time: 114 round trips, all the content read in the main context, and a merge only shows once both its files have been read.
 - Sticking to the open leftovers (pruning the bodies of `feedback_audit_walkthrough.md`, `reference_claude_code_best_practices.md`, `reference_tool_update_routines.md`, `feedback_r_environment.md`, and the form of the index): leaves the hundred other files unread in full.
-  Those leftovers go into the table.
-- A guard against reaccumulation (a redundancy check in the `commit` verifier): no measurement of how fast duplicates reappear; belongs to the framing of the index injection ("Open points").
+- A guard against reaccumulation (a redundancy check in the `commit` verifier): no measurement of how fast duplicates reappear; belongs to the framing of the index injection (`.claude/DESIGN-INSTRUCTION-ROUTING.md`).
 
-**Table.** The sort of 2026-09-22 produced more than 110 verdict rows, pruned on 2026-10-13 because the commits carry them: what is left of it lives in `.claude/TRIAGE-MEMORY.md`, with the four questions to the user and the findings outside memory, and the index-line ceiling is held there in "Index lines too long".
-
-**Open.** The validation grain within a batch, not settled.
+**Table.** The commits carry the verdict rows of the sort; what is left of it lives in `.claude/TRIAGE-MEMORY.md`, the index-line ceiling being held there in "Index lines too long".
 
 ## A proposal ends on a recommendation, and closure is invoked without waiting (framing approved on 2026-09-23)
 
 **Decision.** Rewritten rules, plus a `Stop` hook of type `command` distinct from `commit-gate.sh`, `ending-gate.sh`, which reads `last_assistant_message` and blocks on two families: an action proposal with no position (the "offer" family), a delegation of the closure to the user (the "close" family).
-The rewritten rules live in `CLAUDE.md` (Communication and Git), in the `description` of `skills/commit/SKILL.md` and in the `AGENTS.md` mirror under `project_opencode_agents_md_mirror.md`; the wordings, the exemption for quotations and the reason for the block are in the script and `_meta/tests/claude/ending-gate.bats`.
+The rewritten rules live in `CLAUDE.md` (Communication), in the `description` of `skills/commit/SKILL.md` and in the `AGENTS.md` mirror under `project_opencode_agents_md_mirror.md`; the wordings, the exemption for quotations and the reason for the block are in the script and `_meta/tests/claude/ending-gate.bats`.
 
 **Why.** Two corrections from the user on 2026-09-23.
 In the first, an offer "Je peux l'écrire si tu veux" is followed, after the relance "que recommandes tu ?", by a contrary recommendation, grounded in a rereading of `CLAUDE.md` that should have preceded the offer.
@@ -322,11 +291,9 @@ C's regex was checked against the measured forms only.
 
 Reco, design and implementation all done on 2026-09-26: the research is in `.claude/RECO-CLAUDE-MD-ARCHITECTURE.md`, the decision and its implementation record in `.claude/DESIGN-INSTRUCTION-ROUTING.md`, and what stays open in the bullet "Restructuring the global `CLAUDE.md`" of "Open points".
 
-**Not to redo.** `RECO-SESSION-DISCIPLINE.md` already covers file size against adherence, pruning, Matt Pocock (150 to 200 instructions, "Stale Documentation Poisons Context", a root file reduced to essentials with linked files loaded on demand, a 25-line repository `CLAUDE.md`), HumanLayer and the official documentation.
-`RECO-CLAUDE-MD-ARCHITECTURE.md` covers the architecture that report left open, and Pocock's work since.
-`~/dotfiles/_meta/notes/agents/agent-notes-discipline-reco.md`, third of the series, delivered 2026-11-06, covers the whole agent-facing corpus rather than the root file: the startup payload and its mechanism caps, the stale-figure defect, what the field puts at write time, the tooling, and a verdict on each convention in force under its section "Verdicts on the conventions in force". It sits in `_meta/notes/` and not beside the two above because that is the only one of the two repositories carrying a remote.
-The `/design` it feeds ran on 2026-11-06 and is approved: `.claude/DESIGN-INSTRUCTION-ROUTING.md` § "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form".
-Two of the reco's three recommendations were overturned there on re-derivation, so its "Verdicts on the conventions in force" stays the record of what was recommended and that section the record of what was decided.
+**Not to redo.** `RECO-SESSION-DISCIPLINE.md` already covers file size against adherence, pruning, Matt Pocock, HumanLayer and the official documentation; `RECO-CLAUDE-MD-ARCHITECTURE.md` the architecture that report left open, and Pocock's work since; `~/dotfiles/_meta/notes/agents/agent-notes-discipline-reco.md` (2026-11-06) the whole agent-facing corpus rather than the root file.
+The `/design` that last one feeds ran on 2026-11-06: `.claude/DESIGN-INSTRUCTION-ROUTING.md` § "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form".
+Two of that reco's three recommendations were overturned there on re-derivation, so its "Verdicts on the conventions in force" stays the record of what was recommended and that section the record of what was decided.
 
 ## The recommendation reminder fires on a question mark, not on a wording (design approved on 2026-09-28)
 
@@ -349,7 +316,7 @@ The two harness rows a bare question mark catches are `<command-message>workflow
 Replayed on the same frozen bench once implemented, on 2026-09-28: 62/63 `fires`, 11/11 `typo`, 12/18 `anchor`, 0/31 harness, 0/11 `commande`.
 The `fires` row lost is a ninth `<command-message>` prompt, a `/cadrer` invocation whose question mark sits in its `<command-args>`; the eight counted above miss it because the old hook fired on it, which put it in the `fires` bucket rather than in `noise`.
 Dropping it whole is by design, so 63/63 `fires` and 0/31 harness cannot both hold, and 62/63 is what the approved rule scores.
-The 11 `commande` rows carry no question mark at all, so they need nothing lexical to be skipped, and `NOT_A_LEMMA` has no successor in the hook.
+The 11 `commande` rows, prompts whose word sits two edits from `recommande` without being it, carry no question mark at all, so they need nothing lexical to be skipped.
 The 12 `anchor` rows retained are the genuine asks ("quelle approche recommandes tu ?", "recommandes tu de commit avant la revue adverse ou bien après ?"); of the 6 skipped, 4 are not asks ("ok je valide la voie A...", "non je voulais dire la relance reco").
 
 Volume, measured on 2026-09-28 against the live base and **not reproducible**, the retention sliding it: 1,069 typed prompts under 600 characters, 930 after the formal strip, 328 holding a question mark, 35 %, for about 33,000 tokens a week and never a block.
@@ -375,29 +342,23 @@ If that habit changes, the recall collapses with no net but the permanent rule o
 **Open.**
 
 - `closure-check.sh` keeps its regex: a question mark does not tell "je peux clore ici ?"
-  from any other question, and its reminder (reread the verifier's "Out of scope", reread the tracking files) is too expensive to carry on 35 % of prompts.
+  from any other question, and its reminder, which under `.claude/DESIGN-HANDOFF.md` now starts the `handoff` skill, is too expensive to carry on 35 % of prompts.
   A formal successor was named and not instructed: fire on a question mark **and** the existence, in this session, of a verifier report whose "Out of scope" has had no answer, which is a written file rather than a wording.
 
-- The "offer without a position" half of `ending-gate.sh` keeps its list for want of a labelled bench: nothing had frozen final assistant messages, and they expire under `cleanupPeriodDays: 7` like the prompts did.
-  Freezing that bench is the first step of any redesign of it, and it has to happen before the retention takes the messages.
-  Done on 2026-09-29, before any redesign: `ending_bench.py` wrote `ending_bench.json` beside it (bullet "Measurement scripts"), 1,503 stop points over 151 transcripts scanned, 142 of them contributing one, spanning 2026-09-21T20:12Z to that morning, 2.45 MB, kept out of the repository by the `*.json` rule of `3788eff` since it quotes assistant messages.
-  Of those two figures only the 142 re-derived from the file: the scanned count was not recorded in its `meta`, and the retention had already taken the set down to 147 transcripts by that afternoon, so 151 stands as a record of the run rather than as a reproducible number.
-  Replaying today's hook over them: 1,419 silent, 69 `offer`, 7 `close`, 8 both, the phrases led by "si tu veux" (44), "veux-tu que je" (13) and "lance /commit" (11).
-  The bench carried no judgement on which messages genuinely end on an offer without a position; that labelling followed the same day, over a stratified sample of 400 rows whose design and constants were in the docstrings of `ending_sample.py` and `ending_merge.py`.
-  The ninth shard, which relabels the first through a second labeller, answers the single-reader limit every earlier pass recorded and none had sized: raw agreement 0.96, Cohen's kappa 0.898 over 50 rows, 0.92 on the closure flag, the two disagreements both `offer` against `position`.
+- The "offer without a position" half of `ending-gate.sh` still carries its list.
+  A bench of final assistant messages was frozen on 2026-09-29, before any redesign (1,503 stop points over 142 transcripts), and the hook replayed on it: 1,419 silent, 69 `offer`, 7 `close`, 8 both, the phrases led by "si tu veux" (44), "veux-tu que je" (13) and "lance /commit" (11).
+  A stratified sample of 400 rows was labelled the same day, 50 of them twice: raw agreement 0.96, Cohen's kappa 0.898, 0.92 on the closure flag, the two disagreements both `offer` against `position`.
   **Verdict on the "offer" half: precision 0.299 (23 of its 77 offer-family firings are genuine), recall 0.212 (CI 0.150 to 0.295), about 85 missed offers in the silent population against 23 caught.** It fires wrongly seven times out of ten and catches one true offer in five.
   Per phrase, true against false: "dis-moi si" 0/10 and "tu veux que je" 0/3 carry no signal at all, "si tu veux" 11/33 carries the volume and most of the error, and only "quand tu veux" 6/3 and "veux-tu que je" 6/7 are above chance.
-  That table counts offer-family phrases alone: a first version of `ending_merge.py` iterated every phrase of a firing row, which put the close-family "lance /commit" in it at 6/2, double-counted with the offer phrase each of those 8 rows also carries, and the script was changed to skip a phrase matching `/commit`.
   The `close` half inverts: precision 0.867 (13 of 15) but recall 0.063, about 193 missed handoffs, so it is accurate and nearly blind.
   Caveat carried by the numbers: 19 of the 42 `offer` labels are marked low confidence.
   The two measured disagreements are a response ending on "j'attends ton feu vert pour passer au bilan" and one ending on "C'est anodin, je le laisse à ton choix.", both read `offer` by the first labeller and `position` by the second.
 
-  **A boundary the labellers named in prose, decided by the user on 2026-09-29: a response that applies a fix, reports its verification and verdict, then asks for the next review point is `position`.** The 21 rows of that shape in the sample were listed by id in `ADJUDICATED_POSITION` of `ending_merge.py`, by id rather than by a pattern over their prose.
+  **A boundary the labellers named in prose, decided by the user on 2026-09-29: a response that applies a fix, reports its verification and verdict, then asks for the next review point is `position`.**
   The reason: `CLAUDE.md` requires that in an adversarial review the user calls the stop, not the audited model, so asking for the next point after applying and verifying executes a rule rather than dodging a decision; labelling it an offer would make the gate fire against a behaviour the instructions demand.
-  The labellers had almost reached that reading on their own, 19 of the 21 rows already `position`, with 7 of the 21 at low confidence (5 of those 19, plus the two overridden rows), and on the 4 rows both labellers saw they agreed at high confidence, so the shape was a source of hesitation rather than of divergence.
-  The decision overrides two rows only, 930 (`none`) and 1138 (`offer`), and moves the recall from 0.204 to 0.212, the precision not at all, one of the 21 firing the hook and by the `close` family.
-  Priced before the call, the opposite ruling would have cost far more: treating all 21 as offers puts the estimated misses at 175 and the recall at 0.116.
-  The bench and its labels were deleted on 2026-12-06 with `_meta/session-discipline/`, so none of these figures can be re-derived and a redesign freezes a new bench.
+  19 of the 21 rows of that shape in the sample were already labelled so: the ruling moves the recall from 0.204 to 0.212 and the precision not at all, where treating all 21 as offers puts the estimated misses at 175 and the recall at 0.116.
+  The bench and its labels were deleted on 2026-12-06, so none of these figures can be re-derived and a redesign freezes a new bench before `cleanupPeriodDays: 7` takes the messages.
+  A *stop point* there is an assistant text entry, outside a sidechain, followed by a real user prompt, by a `Stop hook feedback` entry or by the end of the transcript, the third case existing because the hook exits 2; `last_assistant_message`, rebuilt from the entry's text blocks, matched 23 of the 24 rows holding a real `Ending gate:` feedback, the 24th predating `bcd7527`.
 
 - Whether the reminder placed on a question earns its tokens stays unmeasured, as it was for the wording trigger; step 4, which would have judged it, was closed on 2026-12-06.
 
@@ -426,48 +387,17 @@ Two rules went to `feedback_review_severity_bats_tests`: a surviving mutant that
 
 ## Open points
 
-- **A `handoff` skill closing every session, suggested by the user on 2026-11-08 and designed the same day: `.claude/DESIGN-HANDOFF.md`.** That note carries the nine approved decisions, its six rejected approaches, the measurements of 2026-11-08 that only the consumed `.claude/HANDOFF.md` buffer held, what stays open, and the record of the six artifacts built the same day under its section "Implementation of 2026-11-08".
+- **The fourth memory pass, opened by the user on 2026-10-06, closed by the sweep of 2026-10-09.** The decision and its implementation record are in `.claude/DESIGN-INSTRUCTION-ROUTING.md`, section "The store admits a note only when no mechanism already produces the behaviour, and the guard counts index lines"; the sweep in `.claude/TRIAGE-MEMORY.md`, section "Fourth pass: the sweep under the admission criterion".
+  **Open, a decision rather than a measurement:** whether to stop the count of unparsing memory frontmatters (19 on 2026-12-08) growing while that costs nothing, a `yaml.safe_load` at the commit gate being the cheap form.
+  The prose fix that "Body prunes of the third pass" of `TRIAGE-MEMORY.md` records did not hold; what the cost depends on and how to re-derive the count are in its section "A non-parsing frontmatter costs nothing while the native recall stays off".
 
-- **Both adversarial reviews the user accepted on 2026-10-11 ran that day.** The `write-journal.sh` pass returned zero finding, so no behaviour changed and the pass on its suite was never owed; its four measured-clean shapes are recorded in `feedback_review_severity_shell_installers.md` and in `26506fb`, and `DESIGN-COMMIT-GUARD.md` no longer carries the item, its open point having been dropped on 2026-10-16 once that evidence was derived. What the `skill-mention.sh` pass settled the same day is in `DESIGN-INSTRUCTION-ROUTING.md`, section "Step 3": the relay-tag guard and the rewritten injected message. The calibration that governed it, `feedback_review_severity_heuristic_code.md` with `feedback_no_literal_matching_on_natural_language.md`, held: of nine findings two were accepted, one rejected on the hooks doc and six noted for want of any producer on the real corpus.
-
-- **The fourth memory pass, opened by the user on 2026-10-06: framed the same day, its seven parts implemented on 2026-10-08.** The decision, its measurements, its seven rejected approaches, its weakest assumption and the implementation record are in `.claude/DESIGN-INSTRUCTION-ROUTING.md`, section "The store admits a note only when no mechanism already produces the behaviour, and the guard counts index lines"; that section also records what the framing corrected, the governing index fraction being lines rather than bytes.
-  **Step two, the sweep, ran on 2026-10-09 and closes the item.** Its four batches, its refused cuts, its closing measurements and the ceiling's margin are in `.claude/TRIAGE-MEMORY.md`, section "Fourth pass: the sweep under the admission criterion", which also carries the later narrowings of that margin.
-  **What binds from here:** only the unparsing frontmatters, which the sweep left out of scope.
-  One task for that pass, found on 2026-10-06 while measuring the descriptions: frontmatters that no longer parse, all on the unquoted `: ` in a value that "Body prunes of the third pass" of `TRIAGE-MEMORY.md` records quoting out of sixteen files on 2026-09-22, so the fix does not hold and the quoting is worth a mechanism rather than a pass.
-  Eight at that date and at the closure of 2026-10-08 (`feedback_concision`, `feedback_fr_to_en_translation`, `project_transcription_local_cpu`, `reference_better_bibtex_export_control`, `reference_flextable_grouped_rows`, `reference_git_html_id_filter`, `reference_gtsummary_notes_and_labels`, `reference_r_list_key_lookup`), twelve on 2026-10-16, re-derived by `yaml.safe_load` over the frontmatter of the store's 133 `.md` (`MEMORY.md`, the 134th, carrying none by design): the four added since are `feedback_bats_comment_carve_out`, `project_qmd_format_hook`, `reference_llama_server_gpu_serving` and `reference_plugin_skill_env_vars`, each on the same unquoted `: ` in its `description`.
-  That growth is the measurement the "mechanism rather than a pass" reading was missing: four new carriers in the eight days a prose fix was the only guard.
-  **Settled on 2026-11-06: the cost is nil today, on two conditions that are neither permanent nor ours.** The selector over the files' `description` exists in the binary but is gated off on this account, so selection is the model opening a file off the `MEMORY.md` index; and the frontmatter's writer never fires, keying on the literal configured path while writes land at the resolved store. `TRIAGE-MEMORY.md` § "A non-parsing frontmatter costs nothing while the native recall stays off" carries the evidence, the commands that re-derive it, and what the flag turning on would cost. What stays open is therefore a decision rather than a measurement: whether to stop the carrier count growing while that is free, a `yaml.safe_load` at the commit gate being the cheap form.
-
-- **Verifier cost on a small commit, opened on 2026-09-26, designed and implemented on 2026-09-30, and what stays open of it moved to `DESIGN-COMMIT-GUARD.md`** with the two seal residuals of 2026-09-30 and 2026-10-01 and the `shfmt` check owed on ju-TP2.
-
-- **Leftovers of the `/commit` of 2026-09-26, one still open.**
-  `PLAN-UPDATER-HYGIENE.md` still owes the adversarial-review status of `quarto-update` and the current code of `rig-update` and `gh-update`; its `bash/.profile`, `sys-cleanup` and `duckdb-update` halves are closed.
-
-- **Restructuring the global `CLAUDE.md`, opened and done on 2026-09-26.** Still open from its design note (`.claude/DESIGN-INSTRUCTION-ROUTING.md`, "Open"): whether user-level `paths:` globs match a file outside the project directory.
-  The three changes approved on 2026-11-06 were built the same day: the self-referential `paths:` on `rules/claude-files.md`, the plan growth cap in `inject-rules.sh`, and the `[live-count]` rule in `prose-lint`, which took the inverse scope of the dash rules and now reports on the lines a write adds. Their rejected approaches and what stays open on them are in that note's section "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form": the count rule's recall is bounded below by the copula form and not measured, and whether the 20,000-byte cap holds waits on the plans over it being split without losing record.
-
-- **The tracking rule carries its subtractive half, designed and implemented on 2026-09-30.** The criterion of the two pruning passes went into the "Plans and tracking" bullet of the global `CLAUDE.md` (one clause) and the "Content" section of `rules/claude-files.md` (four bullets); the decision, its three rejected approaches and its open points are in `.claude/PRUNE-OBSERVATIONS.md`, section "The criterion is now a rule, the root carrying one clause and the scoped file the whole test".
-  That file also holds what pruning a tracking file takes, as the motif list its thirty-six per-pass records were lifted into on 2026-10-14; the name-check bullet of `rules/claude-files.md` is the one pointer a session is actually shown, and it names the installed `bin-gate/.local/bin/refs-lint.py`.
-  Still open there: the weakest assumption, that a criterion in prose produces deletions at all, is untested.
+- **Restructuring the global `CLAUDE.md`, opened and done on 2026-09-26.** Still open, in `.claude/DESIGN-INSTRUCTION-ROUTING.md`: under its "Open", whether user-level `paths:` globs match a file outside the project directory; under its section "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form", the unmeasured recall of the `[live-count]` rule and whether the 20,000-byte plan cap holds.
 
 - **Closure discipline, design approved and implemented on 2026-09-26.** Section "A defect in a file the session wrote is a verifier finding, and "is everything up to date?" is answered from a check", subsection "Implementation (2026-09-26)".
-  **Second observation on A's weakest assumption, 2026-10-17, and this one not from the session that wrote the rule**: over four `/commit` passes of one session, 7 findings against 7 entries under "Out of scope", none of the latter naming a file of its own `WRITES`, and all five defects that sat in a `WRITES` file filed as findings, three of them minor (two quoted headings the formatter had split, an ellipsis character it had replaced). The other two findings named files outside `WRITES`, which is stricter than the rule asks. One of the five was a contradiction the pass found between this very item, as it was being written, and the first observation under "Implementation (2026-09-26)", which is the case the rule exists for. The rule is carried by `agents/verifier.md` itself ("Never file it under `Out of scope` because it looks small"), so what one session cannot settle is the breadth and not the mechanism: four passes, all on tracking prose, all on the model the skill pins.
-  The recall of `closure-check.sh` stays unmeasured: it waited on the deliberate freeze step 4 demanded, and step 4 was closed on 2026-12-06 without it. `3ab9af4` of 2026-10-17 on `claude/.claude/rules/claude-files.md` is one more commit in the series that made that freeze necessary, and it moved no start, nothing gating on one any more.
+  **Second observation on A's weakest assumption, 2026-10-17, not from the session that wrote the rule**: over four `/commit` passes of one session, 7 findings against 7 entries under "Out of scope", none of the latter naming a file of its own `WRITES`, all five defects that sat in a `WRITES` file filed as findings, three of them minor, and the other two findings naming files outside `WRITES`, which is stricter than the rule asks. The rule being carried by `agents/verifier.md` itself, what one session cannot settle is its breadth and not the mechanism: all four passes were on tracking prose and on the model the skill pins.
+  The recall of `closure-check.sh` stays unmeasured (step 4 of "Steps").
 
-- **`skill-mention.sh` strips the blocks its two sibling hooks strip, closed on 2026-10-01.** It fired on a `/name` quoted in a subagent report or in pasted text and told the main thread to invoke a skill the user had not typed, five times between 2026-09-28 and 2026-10-01. The user's call on the `<pasted_content>` half went to stripping, the argument being the `CLAUDE.md` rule that pasted instructions are followed only where the user's own message asks for it; the hook matches a formal token, so it stays outside the constraint of 2026-09-28 on literal matching. The 16 cases of `_meta/tests/claude/skill-mention.bats` carry the behaviour.
-  Left as it was: a `/name` opening the message is still marked seen and never reported, the harness loading that one itself.
-
-- **Transcript retention.** With `cleanupPeriodDays: 7`, the base of 2026-09-22 cannot be replayed; moot since step 4 was closed on 2026-12-06.
-  Raising the value is the user's call.
-
-- **Measurement scripts, formerly `_meta/session-discipline/`, removed 2026-12-06 (history record; recover with `git log --diff-filter=D -- _meta/session-discipline`).** The directory held the 36 `.py` of seven measurement batches, archived as they were written; `prek.toml` excluded it from `ruff-check`, `ruff-format` and `pyrefly-check` (decided 2026-09-22, exclusions dropped with the directory), because a rewrite would cost step 4's remeasure its identical counting, so no hook enforces anything there.
-  Nothing generated leaves the machine: `.gitignore` carried `_meta/session-discipline/*.pkl`, `*.txt`, `*.json` and `*.tsv`, which cover the pickles, `files.txt`, `a2.txt`, the TSV and the frozen benches, all of them quoting user prompts or project names.
-  Entry points, each run from that directory: `load.py` writes `s.pkl` for `an.py` (which writes `rows.pkl`), `q2.py`, `q3.py`, `q3b.py` and `probe.py`, while `ext.py` reads `files.txt` (a list of `.jsonl` paths to regenerate) and writes `msgs.pkl` for `a*.py` and `b*.py`; `commit_sessions.py <out.json>` writes the JSON that `detail.py`, `timeline.py <out.json> <session prefix>...` and `verifier_cost.py` read, `gate_blocks.py` standing alone; the four probes of 2026-09-30 read the same JSON, `verifier_size.py` printing the per-pass table and the cost split by regime and by `|WRITES|`, `verifier_phase.py <out.json> [since]` bracketing the section 5 phase against the rest of the pass, `verifier_yield.py` counting the section-5 signatures per day in the reports, and `verifier_trace.py <out.json> <session prefix>...` printing one pass call by call with its think and run times; `cost_sessions.py` prints one TSV row per session and `cost_periods.py <tsv>` aggregates it, `cost_thinking.py` standing alone; `python3 recall_classify.py` is the whole recall chain, about ten minutes, writing nothing, and `recall_bench.py` freezes `recall_bench.json`; `bench_probe.py`, `bench_probe2.py` and `volume_probe.py` replay the candidate trigger rules over that bench; `python3 ending_bench.py`, about twenty seconds, writes `ending_bench.json`, then `ending_sample.py`, the labelling pass, and `ending_merge.py` write `ending_labelled.json`.
-  Traps: `cost_sessions.py` and `cost_thinking.py` hard-code UTC+2 as local time, and `cost_periods.py` carries its period bounds in the code (09-22 15:32 and 09-26 16:37 local), a comparison of the `high` effort needing a third at 09-27 17:38; `verifier_cost.py` skips without a word a pass whose subagent transcript is gone; `gate_blocks.py` skips the `instructions-ab` projects, and the analysing session is hard-coded as `SELF` to exclude it; the `stop_blocks` column is always 0, the field it reads marking no Stop block; `bench_probe2.py` ends on a `KeyError: 'other'` in its trailing-question block, after printing everything the design used; `verifier_size.py` reads `|WRITES|` out of the agent prompt, which it finds for 88 of the 133 passes only, the prompt having carried both a `WRITES:` and a `WRITES=` heading and some parent transcripts being gone, so its size buckets run on a subset while its per-day table runs on all; `verifier_phase.py` brackets rather than measures, everything after the first section-5 command counting toward that phase although sections 1 to 4 interleave with it; `recall_load.py` is a second loader on purpose, sharing no pickle chain with `load.py`, the names differing so both can sit here.
-  Three definitions recorded here because `rules/code.md` routes a WHY out of the code.
-  `recall_classify.py`: `NOT_A_LEMMA` drops `commande`, `commandes`, `commander` and `commandez`, which sit two edits from `recommande` but are a different word, so "donne la commande" is not counted as a recommendation ask; and the classifier has a fourth bucket, `other`, beside noise, typo and anchor.
-  `ending_bench.py`: a *stop point* is an assistant text entry, outside a sidechain, followed by a real user prompt, by a `Stop hook feedback` entry or by the end of the transcript, the third case existing because the hook exits 2, so a definition keyed on the next prompt alone would miss exactly the firing messages; `.last_assistant_message` is reconstructed from the entry's text blocks rather than captured, the script's weakest assumption, which 23 of the 24 rows holding a real `Ending gate:` feedback confirm, the 24th being a message that predates `bcd7527` by six minutes.
-  `ending_sample.py`: shard 99 duplicates shard 00 on purpose, so that a second labeller's pass yields the agreement figure.
+- **Measurement scripts, formerly `_meta/session-discipline/`, removed on 2026-12-06.** The 36 `.py` stay in git history (`git log --diff-filter=D -- _meta/session-discipline`); the 22 untracked JSON benches are deleted, so no pass can replay the 2026-09-22 count.
 
 - **Shell search toward a hook.** Classed H at the pruning: `grep` still leads 634 Bash segments against 4,192 for `rg` over 7 days, which makes it a rule violated continuously.
   A `PreToolUse` on `Bash` flagging `grep` or `find` at the head of a segment is to be framed: the false positive of `| grep` on a short output is likely.
@@ -475,8 +405,5 @@ Two rules went to `feedback_review_severity_bats_tests`: a surviving mutant that
   Decided on 2026-09-22: the framing waited for the end of step 4, so as not to change the measured behaviour inside the window; that wait ended with the closure of 2026-12-06, and the framing is undecided.
 
 - **The adversarial-review stop signal, toward the skill.** Its place is `audit/walkthrough` in the `skills` repository, outside the scope of step 3; the bullet stays in `CLAUDE.md`.
-
-- **Memory index injection, closed on 2026-09-27.** The walkthrough of `_meta/instructions-ab/grade.py` pending from its implementation (`78a40b0`, `847f432`) is dropped: the harness was removed on 2026-12-06.
-  The `_meta/tests/inject-project-context.bats` half ran on 2026-10-12 (`fbcc7de`).
 
 - **The migration of the `commit` skill into a separate plugin is no longer waiting on step 4**, closed on 2026-12-06, so its trigger in `DESIGN-COMMIT-GUARD.md` has fired and nothing in this plan holds it back; the decision and its three open points are in `DESIGN-COMMIT-GUARD.md`, section "The `commit` skill moves to a separate plugin with its gate and its journal, once the mechanism is stable", and the framing of its scripts in "The shell of the `commit` skill moves into tested scripts".

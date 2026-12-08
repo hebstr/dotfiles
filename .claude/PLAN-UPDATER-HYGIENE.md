@@ -45,7 +45,7 @@ Out of scope:
 
 ## Steps
 
-All six are done. The numbering is frozen rather than renumbered: step 4 is cited where the design decision rejects a module for a transient need. `PLAN-SESSION-DISCIPLINE.md` stopped citing step 5 by ordinal at its prune pass of 2026-10-15, and now names this file for the adversarial-review status its leftovers bullet still owes.
+All six are done. The numbering is frozen rather than renumbered: step 4 is cited where the design decision rejects a module for a transient need.
 
 1. `claude-versions`: widen both `find` calls and correct the skip message.
    Claude Code stores each version as an executable file rather than the directory the `-type d` enumeration assumed, and whether that layout is stable is deliberately left unanswered.
