@@ -164,15 +164,15 @@ It is Claude Code's model: every shell command that could write goes before the 
 The file has moved past that shape: its rules are the `shell` entries of `permissions`, and `*>*` is no longer the last of them, narrower redirect allows and the git rules following it.
 
 Left on `ask` on purpose: whatever runs arbitrary code or writes without a redirection (`sed`, `find`, `cp`, `mv`, `rm`, `uv run`, `Rscript`, `python`, and the writing `git` verbs until they moved to "Git writes: `add`, `commit`, `rm` and `mv` ask, the other verbs are denied, 2026-09-25" below). `sed` is the one that later gained an exception, its reading form only, in "The read allowlist widened, 2026-11-05".
-`find` is no longer on `ask`, `5d6c755` having allowed it on 2026-11-08 (see "Open points").
+`find` left that list in `5d6c755` on 2026-11-08, its writing actions asking again since 2026-12-08 (see "The unprompted write doors found are closed, measured through opencode's own matcher, 2026-12-08").
 The `*>*` rule also catches `2>&1`, which will cost the odd needless prompt; an exception for it would admit `cat > f 2>&1`.
-Exceptions of that shape are in the file since 2026-11-14 (see "Open points").
+Exceptions of that shape are in the file since 2026-11-14, bounded to one `>` since 2026-12-08.
 
 Rejected: a heuristic guard in the plugin parsing commands for writes (bypassable through a variable, a subshell or a script, and blind to a heredoc into a project file), and `bash` on `ask` wholesale (every `rg` and every gate run to approve).
 
 ### The read allowlist widened, 2026-11-05
 
-The user reported needless prompts, citing `ls`. `ls*` was already allowed: what prompted was `cd`, absent from the list, because each command of a compound is matched on its own (see the tree-sitter finding above), so `cd /foo && ls` asked on its first half. Thirty-odd read commands went in; the reading `git` verbs of that batch left the file on 2026-11-08 for a single `git*` allow.
+The user reported needless prompts, citing `ls`. `ls*` was already allowed: what prompted was `cd`, absent from the list, because each command of a compound is matched on its own (see the tree-sitter finding above), so `cd /foo && ls` asked on its first half. Thirty-odd read commands went in; the reading `git` verbs of that batch left the file on 2026-11-08 for a single `git*` allow, and came back on 2026-12-08.
 
 Three take-backs sit after them, since the last matching rule wins: `sort*-o*` and `tree*-o*` for the output flag that is each one's only write path, and `sed*-i*`, which catches `sed -n -i` slipping through the `sed -n *` allow and also `--in-place`, the glob matching the `-i` inside it. `env` was deliberately left out: `env VAR=x <cmd>` runs an arbitrary command, so allowing it would allow everything.
 
@@ -197,7 +197,7 @@ The hardening patterns of the third `git-write-guard.sh` walkthrough (`git confi
 The `git -C . push` bypass was measured live in run `0422e28c`: a compound command `cd /home/edjulien/dotfiles && git push` was rewritten by the shell scanner into `git -C /home/edjulien/dotfiles push`, which matched an allow rule for `git -C *` that had been added during the session, and executed without a prompt.
 The fix moved every write-verb deny from its canonical prefix form (`git push*`, `git reset*`) to a substring form (`git*push*`, `git*reset*`), one pattern per verb, which covers `git <verb>`, `git -C <path> <verb>`, and any other flag-prefixed spelling in a single rule.
 Twenty-seven patterns replaced forty-eight: the old list carried both the bare prefix and a `-C` variant for each verb, plus eleven separate `git branch` subflag patterns that collapse into one `git*branch*`.
-The per-verb read allows (`git status*`, `git diff*` and the others) left the file the same day in `5d6c755`, a single `git*` allow taking their place, so a git command that no later rule matches runs unprompted (see "Open points").
+The per-verb read allows (`git status*`, `git diff*` and the others) left the file the same day in `5d6c755`, a single `git*` allow taking their place until 2026-12-08.
 Accepted: an "always" answer approves `git commit *` for the rest of the session.
 The prompt itself has not been tried live.
 
@@ -413,6 +413,26 @@ Weakest assumption: that `core/date` and `core/environment` always render after 
 One capture settled it, on one configuration, and it recorded the `compaction` build alone: `context` and `generate` wrote no file in that run, which the probe does not explain.
 A host that left the instructions entry alone in its part, or that trimmed the part with that entry last, re-opens the leak, and the two edge tests would not catch it: they pin the anchors, not the lone-block shape.
 
+## The unprompted write doors found are closed, measured through opencode's own matcher, 2026-12-08
+
+`5d6c755` had put `find *` and `git*` at `allow`, the redirect exceptions of 2026-11-14 admitted a write ahead of their suffix, and options of allowed tools ran a command or wrote a file (`fdfind -x`, `rg --pre` and `--hostname-bin`, `sort --compress-program`, `delta --pager`, `file -C`).
+
+- The `git*` allow left for per-verb read allows, so a git command none names asks.
+  The user chose it over keeping `git*`, and over `git*` with one `ask` per write verb, whose list could never be complete.
+  Accepted cost: a read behind a global option (`git -C <dir> status`, `git --no-pager log`) asks, the `rev-parse --show-toplevel` that `AGENTS.md` prescribes before a commit included.
+- `*>*>*` at `ask`, after the six redirect allows, bounds each of them to a single `>`.
+- Those tools keep their allow, with an `ask` rule for each such action or option, as do `git` for `--output` and `git grep` for its pager options.
+- All of these sit before the other git rules, so a `deny` still wins.
+
+Measured on `ju-TP` against 2.2.7: a stub OpenAI-compatible endpoint answers with a `shell` tool call under `opencode run --standalone`, where an `ask` is rejected and a `deny` reads `Permission denied: shell`.
+Its `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME` have to be absolute, and opencode takes its directory from `$PWD`, so a probe that only sets the process directory runs its commands in the caller's.
+Before the change each door wrote or deleted; after it each asks, while the silencing redirections of `ls`, `rg` and `cat`, the reading `find` and `fdfind`, and `git status`, `log`, `diff` and `show`, behind `cd <dir> &&` too, run unprompted.
+The scanner submits each command of a compound on its own, redirection included: `echo hi; rm f` and `ls . | tee out` ask, so the `;*`, `&&*` and `|*` allows opened nothing on those forms, and `2>&1*` and `>&*` are dead behind `*>*`.
+
+This is not an audit of every option of every allowed tool.
+The gate tools that write stay accepted, see "Open points".
+So do the residuals of "The read allowlist widened, 2026-11-05", with two more of their class: a combined short flag such as `fdfind -Hx` carries no `-x` for a glob to match, and an abbreviated long option such as `sort --compress-prog=` or `git grep --open-files=` escapes the pattern naming it in full (replayed, not measured through opencode).
+
 ## Next, in the order agreed on 2026-09-21
 
 The trial and the A/B are suspended with the `ju-TP2` route they run on, itself suspended on 2026-11-05 until further notice (`_meta/notes/agents/opencode-harness-setup.md`), ruled by the user on 2026-12-08; the review of item 2 stays owed.
@@ -438,24 +458,19 @@ The trial and the A/B are suspended with the `ju-TP2` route they run on, itself 
 - Whether a V2 configuration can disable a tool by name, which would retire the `patch` hole instead of leaving it to the `edit` deny. To measure at step 5.
 - Whether `~/.claude/skills` leaves `skills` once V2 auto-discovers it. Dropping it is a choice rather than something the compatibility layer did: the normalized array still carried it verbatim on 2026-11-11, beside the two clone paths.
 - Whether the `opencode-serve` symlink survived the V2 installer on `cpd`, the installer writing into the same directory. To check at step 4.
-- **The git gate covers the global-option spellings since 2026-12-07** (authorised by the user that day): `*git -* add*`, `*git -* commit*`, `*git -* rm*` and `*git -* mv*` ask on `git -C <dir>`, `git -c k=v` and `git --no-pager`, which `git*` allowed before.
+- **The git gate covers the global-option spellings since 2026-12-07** (authorised by the user that day): `*git -* add*`, `*git -* commit*`, `*git -* rm*` and `*git -* mv*` ask on `git -C <dir>`, `git -c k=v` and `git --no-pager`, which the `git*` allow of the time let through.
   They sit before `git*push*`, so that a `deny` still wins.
   Rejected: `git -C* <verb>*` appended after the four older `ask` rules, which misses `-c` and `--no-pager` and turns `git -C x push origin add` from a deny into a prompt; one pattern per verb (`git*rm*`), which matches `git log --format=%s`.
-  Accepted: a read carrying a global option and the verb as a later word prompts (`git -C x log --grep add`), and a doubled space (`git  add .`) still passes.
-  Measured with the shell's `case` glob, no permission dry-run existing to run the rules through opencode's own matcher.
+  Accepted: a read carrying a global option and the verb as a later word prompts (`git -C x log --grep add`).
+  `git -C . add` and the doubled space of `git  add` both asked through opencode's matcher on `ju-TP` on 2026-12-08.
   Owed by the user on `cpd000001`, after a pull: opencode asks before `git -C <dir> add`.
 - **A brief written by `handoff` under opencode is never certified**, accepted by the user on 2026-12-07: `claude-hooks.ts` does not run `write-journal.sh`, so `tail.sh` has no journal to read.
   Not tried in a session on V2: whether opencode sets `CLAUDE_CODE_SESSION_ID`, which a reading of 2026-11-08 had it not set. Were it set, `tail.sh` would report an empty scope for want of a journal, which the skill reads as nothing left to reread.
-- **Reordered spellings of the hardening patterns run unprompted, open.** `git config --global core.hooksPath <dir>`, `git apply --index -R` and `git read-tree -m -u` end on `git*` and `allow`.
-  The `--global` form had its own `deny` until `1494040`, and Claude Code's list still has it.
-  Measured with the shell's `case` glob on 2026-12-07; a change of the rules is the user's to authorise.
-- **`find` and every git verb no rule names run unprompted, open.** `5d6c755` (2026-11-08) put `find *` and `git*` at `allow`: `find . -delete`, `git worktree remove` and `git gc` match no later rule, against the 2026-09-21 decision that kept `find` on `ask`.
-  The same commit allowed `;*`, `&&*` and `|*`; whether any resource opens that way under 2.2.7's scanner is unverified.
-  Its `2>&1*` and `>&*` allows are dead, `*>*` coming after them.
-  Measured 2026-12-08 by replaying the rules through the matching of "`**` matches, and a trailing ` *` covers the bare command, measured 2026-11-11", not through opencode's own matcher; a change of the rules is the user's to authorise.
+- **Reordered spellings of the hardening patterns ask instead of being denied.** `git config --global core.hooksPath <dir>`, `git apply --index -R` and `git read-tree -m -u` end on `*` and `ask` (measured 2026-12-08).
+  The `--global` form had its own `deny` until `1494040`, and Claude Code's list still has it; a `deny` is the user's to authorise.
 - **Several `deny` patterns block reads.** Measured with the shell's `case` glob on 2026-12-07: `git diff --staged` (`git*tag*`), `git diff --name-only` and `--name-status` (`git*am*`), `git merge-base` and `git log --no-merges` (`git*merge*`) are all denied.
   Left as is by the user that day: the error is a refusal, and tightening the patterns needs its own measurement.
+  Outside that ruling, found through opencode's matcher on 2026-12-08: `git blame` and `git config user.name` (`git*am*`) are denied too, which leaves the `git blame *` allow dead.
 - **Compound reads still prompt on a redirection.** Counted 2026-11-14 over the transcripts of prior sessions: 327 prompts were pure reads whose only prompt cause was a silencing redirection, `ls`, `rg`, `cat` and `grep` carrying most of them, and six `allow` rules for those forms went in after `*>*`.
   The other forms (`du`, `find`, `readlink`, `shellharden`, pipes and the rest, at one to twenty-five prompts each) stay on `ask` on purpose, a longer list suggesting a coverage it does not have; rejected on 2026-09-21: a trailing `*` at `allow`, which reopens every write through the shell.
-  Unverified against 2.2.7's own matcher: a prompt on one of the six forms after a reload means the scanner does not split the redirection off as its own resource, and the patterns need re-measuring rather than widening.
-  The six also admit a write redirection ahead of the suffix, open: `ls . > out 2>&1` and `cat a > b 2>/dev/null` end on `allow` in a replay of the rules on 2026-12-08, the same limit on the matcher applying; a change of the rules is the user's to authorise.
+  Measured through opencode's matcher on 2026-12-08: `ls … 2>/dev/null`, `rg … 2>&1` and `cat … 2>/dev/null` run unprompted.

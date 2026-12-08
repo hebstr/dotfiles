@@ -75,7 +75,7 @@ llama-session          # terminal 1: holds the session, Ctrl-C tears it down
 opencode               # terminal 2, from the project directory
 ~~~
 
-A command outside the `bash` allowlist, or one carrying a redirection, asks for approval in the TUI; under `opencode run` such a request is rejected. The live checks of 2026-09-21 on the 9B (budget, skill filtering, plugin, permissions) are recorded in `.claude/DESIGN-GPU-REMOTE.md` step 10 and `.claude/DESIGN-OPENCODE-HARNESS.md`.
+A command outside the `shell` allowlist asks for approval in the TUI, as does one carrying a redirection, a single trailing `2>/dev/null` on `ls`, `rg`, `cat` or `grep` and `2>&1` on `ls` or `rg` excepted; under `opencode run` such a request is rejected. The live checks of 2026-09-21 on the 9B (budget, skill filtering, plugin, permissions) are recorded in `.claude/DESIGN-GPU-REMOTE.md` step 10 and `.claude/DESIGN-OPENCODE-HARNESS.md`.
 
 ## Checks
 

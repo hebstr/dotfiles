@@ -360,6 +360,111 @@
     },
     {
       "action": "shell",
+      "resource": "git status *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git diff *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git log *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git show *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git blame *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git ls-files *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git ls-tree *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git rev-parse *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git rev-list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git check-ignore *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git cat-file *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git describe *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git shortlog *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git grep *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git for-each-ref *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git show-ref *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git remote -v",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git remote get-url *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git config --get*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git config --list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git worktree list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
       "resource": "sort*-o*",
       "effect": "ask"
     },
@@ -405,11 +510,6 @@
     },
     {
       "action": "shell",
-      "resource": "git*",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
       "resource": "*>*",
       "effect": "ask"
     },
@@ -442,6 +542,101 @@
       "action": "shell",
       "resource": "grep * 2>/dev/null",
       "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*>*>*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "find*-delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "find*-exec*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "find*-ok*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "find*-fls*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "find*-fprint*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "fdfind* -x*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "fdfind* -X*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "fdfind*--exec*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rg*--pre *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rg*--pre=*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rg*--hostname-bin*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sort*--compress-program*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "delta*--pager*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "file* -C*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "file*--compile*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git*--output*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git grep*-O*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git grep*--open-files-in-pager*",
+      "effect": "ask"
     },
     {
       "action": "shell",
