@@ -490,6 +490,53 @@ OUT
   [[ $stderr == *"unreliable: open.sh: parse error"* ]]
 }
 
+@test "shfmt fallback is refused on a hash that bash keeps in the word" {
+  local fixture n=0
+  for fixture in 'echo $(v)#1' 'echo $((1+1))#a' 'echo $[1+1]#a' 'echo `v`#1' \
+    "echo \$'a'#1" 'cat <(v)#1' 'a=(x)#y' 'echo $(v)\\\n#1' 'echo $\\\n#'; do
+    n=$((n + 1))
+    printf '((10#$a))\n%b\n' "$fixture" >"g$n.sh"
+    _lint "g$n.sh"
+    [ "$status" -eq 2 ] || {
+      printf 'not refused: %s\n%s\n' "$fixture" "$output"
+      return 1
+    }
+  done
+  _pair sh '((10#$a))\necho $(v)#1\n' '((10#$a))\necho $(v)\n'
+  [ "$status" -eq 2 ]
+}
+
+@test "shfmt fallback is refused on a comment shfmt cuts short or on a NUL byte" {
+  printf '((10#$a))\nx=`echo a # z\\$;`\n' >tick.sh
+  printf '((10#$a))\necho # a\0bc\n' >nul.sh
+  printf '((10#$a))\necho x \\\0\n# c\n' >joined.sh
+  _lint tick.sh nul.sh joined.sh
+  [ "$status" -eq 2 ]
+  [[ $stderr == *"unreliable: tick.sh: parse error"* ]]
+  [[ $stderr == *"unreliable: nul.sh: parse error"* ]]
+  [[ $stderr == *"unreliable: joined.sh: parse error"* ]]
+}
+
+@test "shfmt fallback: a comment after a metacharacter or a continued blank is listed" {
+  _file case.sh <<'FIXTURE'
+((10#$a));# RC1
+true &&# RC2
+true
+z=$(# RC3
+true)
+echo a \
+# RC4
+FIXTURE
+  _lint case.sh
+  [ "$status" -eq 1 ]
+  _expect <<'OUT'
+case.sh:1: candidate: # RC1
+case.sh:2: candidate: # RC2
+case.sh:4: candidate: # RC3
+case.sh:7: candidate: # RC4
+OUT
+}
+
 @test "shfmt fallback: without shfmt the grammar error stands" {
   mkdir bin
   ln -s "$(command -v uv)" bin/uv
@@ -507,7 +554,7 @@ OUT
 }
 
 @test "verify: shell read by shfmt drops comments wherever its tree holds them" {
-  _pair sh '((10#$x))\nif a; # 1\nthen b\n# 2\nelif c\n# 3\nthen d\n# 4\nelse e\n# 5\nfi\n' '((10#$x))\nif a\nthen b\nelif c\nthen d\nelse e\nfi\n'
+  _pair sh '((10#$x))\nif a; # 1\nthen b\n# 2\nelif c\n# 3\nthen d\n# 4\nelse e\n# 5\nfi\n' '((10#$x))\nif a;\nthen b\nelif c\nthen d\nelse e\nfi\n'
   [ "$status" -eq 0 ]
   _pair sh '((10#$x))\nwhile a\n# 1\ndo b\n# 2\ndone\nfor i in 1; do # 3\n  b\n# 4\ndone\n' '((10#$x))\nwhile a\ndo b\ndone\nfor i in 1; do\n  b\ndone\n'
   [ "$status" -eq 0 ]
@@ -529,9 +576,47 @@ OUT
   [ "$status" -eq 1 ]
 }
 
-@test "verify: one parser reads both versions when the grammar reads only one" {
-  _pair sh '[[ ($a == x && $a =~ $r) ]] # c\n' '[[ ( $a == x && $a =~ $r ) ]]\n'
-  [ "$status" -eq 0 ]
+@test "verify: shell read by shfmt reports a change inside a slice" {
+  _pair sh '((10#$x))\necho ${a:1}\n' '((10#$x))\necho ${a:4}\n'
+  [ "$status" -eq 1 ]
+  _pair sh '((10#$x))\necho "${@:2}"\n' '((10#$x))\necho "${@}"\n'
+  [ "$status" -eq 1 ]
+  _pair sh '((10#$x))\necho ${a:1:2}\n' '((10#$x))\necho ${a:1:3}\n'
+  [ "$status" -eq 1 ]
+}
+
+@test "verify: shell read by shfmt tells an empty in list from no list" {
+  _pair sh '((10#$x))\nfor a; do b; done\n' '((10#$x))\nfor a in; do b; done\n'
+  [ "$status" -eq 1 ]
+  _pair sh '((10#$x))\nselect a; do b; done\n' '((10#$x))\nselect a in; do b; done\n'
+  [ "$status" -eq 1 ]
+}
+
+@test "shfmt fallback: a comment inside a slice is listed" {
+  _reads 'case.sh:3: candidate: # RC' <<'FIXTURE'
+((10#$x))
+echo ${a:$(
+echo 1 # RC
+)}
+FIXTURE
+}
+
+@test "verify: shfmt reads both versions as soon as the grammar rejects one" {
+  _pair sh '((10#$a))\n' 'true\n# c \\\n'
+  [ "$status" -eq 2 ]
+  [[ $output == *"shfmt cannot read the unit at line 1"* ]]
+}
+
+@test "verify: shell read by shfmt reports whitespace its tree does not hold" {
+  local pair
+  for pair in 'm[a-b]=1|m[a - b]=1' 'x=([3]=4)|x=([3]= 4)' 'x=(2 [3]=4)|x=(2[3]=4)' \
+    'x=([3]=4)|x=([3] =4)' 'echo ${m[a]}|echo ${m[ a ]}'; do
+    _pair sh "((10#\$x))\n${pair%|*}\n" "((10#\$x))\n${pair#*|}\n"
+    [ "$status" -eq 1 ] || {
+      printf 'not reported: %s\n%s\n' "$pair" "$output"
+      return 1
+    }
+  done
 }
 
 @test "verify: shell read by shfmt protects directives and the file header" {

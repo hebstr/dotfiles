@@ -79,17 +79,25 @@ Those on a base prefix before an expansion, a regex match inside parentheses and
 
 So a bash unit the grammar fails on goes to `shfmt`, a bash parser, for its comments and for its `--verify` tree.
 The grammar keeps every unit it reads.
-Measured on 2026-12-09 over the 145 tracked shell files of `dotfiles` outside `agents/`, with `shfmt` 3.8.0: both parsers give the same comment lines and texts on the 135 files the grammar reads, the 10 others stop being unreliable, and removing every comment of the 145 leaves each `shfmt` tree equal.
+Measured on 2026-12-09 over the 145 tracked shell files of `dotfiles` outside `agents/`, with `shfmt` 3.8.0: both parsers give the same comment lines and texts on the 135 files the grammar reads, the 10 others stop being unreliable, and removing every comment of the 145 leaves what `--verify` compares of a unit read by `shfmt` equal.
 
 The file stays unreliable when:
 
 - `shfmt` is absent or refuses it;
 - it holds a carriage return, `shfmt` dropping one that ends a word, which bash keeps;
-- one of its comments ends in a backslash, `shfmt` joining the next line to it where bash does not.
+- it holds a NUL byte, which bash drops, joining a `\<NUL><newline>` where `shfmt` does not;
+- one of its comments ends in a backslash, `shfmt` joining the next line to it where bash does not;
+- `shfmt` returns a comment text that differs from the source bytes (inside backquotes it drops an escaping backslash and ends the comment short);
+- the byte before a `#` it calls a comment, line continuations skipped, is not a blank, a newline, `;`, `&`, `|` or `(`: bash keeps the `#` of `$(a)#1` or `x=(a)#b` in the word.
+  A real comment after `)` or an opening backquote is refused with them, the safe side.
 
 `--verify` reads both versions with `shfmt` as soon as one needs it, the two kinds of tree not being comparable.
-The tree is `shfmt --to-json` without positions or comments, both recognised by their shape: comments sit under several keys (`Comments`, `Last`, `CondLast`, `ThenLast`, `DoLast`).
-Line continuations and the choice between `;` and a newline leave no trace in it.
+The tree is `shfmt --to-json` without positions or comments, both recognised by their shape.
+A position is a node with an integer `Offset`, a slice node having an `Offset` field too, and comments sit under several keys (`Comments`, `Last`, `CondLast`, `ThenLast`, `DoLast`).
+
+That tree does not hold what only a position tells (`for a in; do` against `for a; do`) nor the blanks that decide a subscript or an array element (`x=([3]=4)` against `x=([3]= 4)`), and `shfmt -w` itself writes `m[a-b]` as `m[a - b]`, another key of an associative array.
+So `--verify` also compares the source outside comments, trailing blanks and empty lines apart (ruled by the user on 2026-12-09, against keeping the raw bytes of subscripts and arrays only, which guards against no loss not yet found).
+The accepted cost is `differs` on any reformatting beyond trailing blanks and empty lines, line breaks and a formatter's included, which the skill settles by reading the diff.
 
 ## The hook lets through what it cannot judge
 
@@ -224,10 +232,22 @@ The detector unable to start, measured:
 
 Fixes ready if a finding gains a producer: `.split("\n")` on both sides of the opcodes; `open(..., newline="")`; `*.jsonc` in the extension case; the payload written to a file under `$TMPROOT` instead of the environment; `TMP` and `ADDED` passed through `ENVIRON`; the candidate test anchored on `substr($0, length(tmp) + 2) ~ /^[0-9]+(-[0-9]+)?: candidate: /`; `"${HITS//"$TMP"/"$FILE"}"` under `shopt -u patsub_replacement`.
 
+## Review of the `shfmt` fallback, 2026-12-09
+
+`posit-dev:critical-code-reviewer` reviewed the fallback of `2fcfa5d`; its defects are fixed.
+The stop rule of `feedback_review_severity_heuristic_code.md` was set aside, a false `identical` and a missed comment being correctness failures.
+The corpus measurement of section "`shfmt` reads the shell the bash grammar cannot" passed with those defects in place, removing comments also keeping equal a tree that drops code.
+Since `--verify` also compares the source, a pair that must read `differs` no longer exercises `strip_shell` when the two sources differ: a change to it is checked on the inventory or on the tree `shell_tree` returns.
+
+Left as they are:
+
+- the grammar path also misses the comment after a `\<NUL><newline>`, with no parse error (measured on one fixture; no tracked shell file holds a NUL).
+  So not every comment tree-sitter misses comes with one: the skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounded the "missed no comment" condition of step 3 too, and the hook cannot recover at all, hence that condition;
+- the `bats` dialect, tried on any bash unit the `bash` dialect refuses, also reads an `@test` block in a `.sh` file bash rejects, and no case pins what else it lets through;
+- no `shfmt` other than 3.8.0 was run.
+
 ## Open points
 
-- Not tested: that every comment tree-sitter misses comes with a parse error.
-  The skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounded the "missed no comment" condition of step 3 too. The hook cannot recover at all, hence the condition.
 - Measured on 2026-12-06 and closed in "Review of the hook, 2026-12-06": the hook with no network and an empty grammar cache.
 - Perl POD is reported as a candidate, no ruling covering it.
 - Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.

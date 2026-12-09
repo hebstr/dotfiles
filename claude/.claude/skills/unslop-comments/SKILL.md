@@ -120,6 +120,7 @@ for f in <file>...; do comment-lint.py --verify "<before-dir>$f" "$f"; echo "sta
 - **`differs` (1)**: read `git diff --no-index <before-dir><file> <file>` hunk by hunk.
   It can be wrong in the safe direction on a Typst file, a `.bats` suite or a comment on a heredoc line: there the file holds if every hunk removes comments and whitespace alone.
   A hunk that changes code, a formatter's included, is shown to the user, who keeps or reverts it.
+  In any shell file, `.bats` included, blanks inside a subscript or an array are code: `m[a - b]` is another key than `m[a-b]`.
   Check in the same reading that no shebang, directive, API documentation or shell file header comment went or moved, since their places are not compared once another difference is reported.
 - **`differs: added` or `moved`**: a comment became a directive, API documentation or file header, or changed place, because another went.
   Read what now obeys it, and restore or repair when the behaviour changed.

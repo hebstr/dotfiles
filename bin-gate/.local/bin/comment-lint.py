@@ -20,8 +20,9 @@ PATH and accepts it.
 
 `--verify` compares two versions of a file by their syntax trees without comments,
 and requires every shebang, directive, API documentation and shell file header
-comment to stay in place, none being removed, moved or added. Exit status is 0
-when identical, 1 when they differ, 2 when unproven.
+comment to stay in place, none being removed, moved or added. Shell code read by
+`shfmt` must also keep its source outside comments, trailing blanks and empty
+lines apart. Exit status is 0 when identical, 1 when they differ, 2 when unproven.
 """
 
 import argparse
@@ -271,23 +272,33 @@ def comment_nodes(root: Any, lang: str) -> Iterator[Any]:
             stack.extend(reversed(node.children))
 
 
-def strip_shell(node: Any, spans: list[tuple[int, int]]) -> Any:
+def strip_shell(node: Any, comments: list[tuple[int, int, str]]) -> Any:
     if isinstance(node, list):
-        items = (strip_shell(item, spans) for item in node)
+        items = (strip_shell(item, comments) for item in node)
         return [item for item in items if item is not None]
     if not isinstance(node, dict):
         return node
     if "Hash" in node:
-        spans.append((node["Hash"]["Offset"], node["End"]["Offset"]))
+        comments.append((node["Hash"]["Offset"], node["End"]["Offset"], node.get("Text", "")))
         return None
-    if "Offset" in node:
+    if isinstance(node.get("Offset"), int):
         return None
-    kept = {key: strip_shell(value, spans) for key, value in node.items()}
+    kept = {key: strip_shell(value, comments) for key, value in node.items()}
     return {key: value for key, value in kept.items() if value is not None and value != []}
 
 
+def misread_comment(data: bytes, start: int, end: int, text: str) -> bool:
+    if data[start + 1 : end] != text.encode():
+        return True
+    if data[start:].split(b"\n", 1)[0].endswith(b"\\"):
+        return True
+    while data.endswith(b"\\\n", 0, start):
+        start -= 2
+    return start > 0 and data[start - 1] not in b" \t\n;&|("
+
+
 def shell_tree(data: bytes) -> ShellTree | None:
-    if b"\r" in data:
+    if b"\r" in data or b"\0" in data:
         return None
     for dialect in ("bash", "bats"):
         try:
@@ -300,11 +311,11 @@ def shell_tree(data: bytes) -> ShellTree | None:
             break
     else:
         return None
-    spans: list[tuple[int, int]] = []
-    tree = strip_shell(json.loads(res.stdout), spans)
-    if any(data[start:].split(b"\n", 1)[0].endswith(b"\\") for start, _ in spans):
+    comments: list[tuple[int, int, str]] = []
+    tree = strip_shell(json.loads(res.stdout), comments)
+    if any(misread_comment(data, *comment) for comment in comments):
         return None
-    return ShellTree(tree.get("Stmts"), sorted(spans))
+    return ShellTree(tree.get("Stmts"), sorted((start, end) for start, end, _ in comments))
 
 
 def comment_spans(unit: Unit, root: Any) -> Iterator[tuple[int, int, int]]:
@@ -730,11 +741,18 @@ def signature(node: Any, unit: Unit) -> tuple[Any, ...] | None:
     return (node.type, tuple(items)) if items else None
 
 
+def bare_lines(data: bytes, spans: list[tuple[int, int]]) -> list[bytes]:
+    cursors = [0, *(end for _, end in spans)]
+    stops = [*(start for start, _ in spans), len(data)]
+    bare = b"".join(data[a:b] for a, b in zip(cursors, stops, strict=True))
+    return [line for line in (raw.rstrip(b" \t") for raw in bare.split(b"\n")) if line]
+
+
 def tree_of(root: Any, unit: Unit) -> Any:
     if not unit.data.strip():
         return None
     if isinstance(root, ShellTree):
-        return root.code
+        return root.code, bare_lines(unit.data, root.spans)
     return signature(root, unit)
 
 
