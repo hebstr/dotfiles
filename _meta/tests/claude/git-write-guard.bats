@@ -1151,6 +1151,28 @@ commit_file() {
   [[ $output == *"leave it to the user"* ]]
 }
 
+@test "reads a command followed by an empty comment" {
+  local c
+  for c in $'git status \x23' $'ls /tmp \x23' $'\x23\ngit status'; do
+    run_guard "$c"
+    [ "$status" -eq 0 ] || {
+      printf 'denied: %s\n' "$c"
+      false
+    }
+  done
+  for c in $'git push \x23' $'git push origin main \x23' $'\x23\ngit push'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ] || {
+      printf 'not denied: %s\n' "$c"
+      false
+    }
+    [[ $output == *"leave it to the user"* ]] || {
+      printf 'wrong reason: %s\n' "$c"
+      false
+    }
+  done
+}
+
 @test "denies a git write hidden after a hash glued to a substitution or a literal" {
   local c
   # shellcheck disable=SC2016

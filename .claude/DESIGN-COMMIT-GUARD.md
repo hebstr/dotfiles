@@ -453,6 +453,11 @@ Re-raise only with one that is not a probe.
 The remedy belongs to the filter's word decoding (`unquoted`), not to a pre-strip of `\<newline>` from the command, which would also join a comment ending in a backslash and the inside of single quotes, where bash does not.
 - Measured by the reviewer, nothing to change: `$!` still names the outer process substitution with the nested `<(printf …)`, so a jq runtime failure (filter edited in a copy) denies a command naming git and passes one that does not, and a shfmt failure denies through `pipefail`; `$(true)\\<newline>#c` and `(cd x)#c` are refused although bash reads a comment there (false refusals accepted), `{ echo a; }#c` is a syntax error for bash too; about 110 glued-hash payloads (preceding bytes `\r`, form feed, `\<CR><LF>`, 2 to 4 byte characters, heredocs, `case`, `((…))`, `[[ ]]`, nested `bash -c` and `eval`) found no other pass.
 
+**Empty comment (2026-12-09).** An empty comment (a bare `#`) has `Text: null` in shfmt 3.8.0, and `.Text | test(…)` in the backslash-comment test of `git-write-guard.jq` raised.
+Probe `printf '%s' 'git status #' | shfmt -ln bash --to-json | jq -j --rawfile c <(printf '%s' 'git status #') -f claude/.claude/hooks/git-write-guard.jq`: exit 5 (`null (null) cannot be matched, as it is not a string`) before, exit 0 with no `X` or `Y` token after, for `git status #`, `git push origin main #` and `ls /tmp #`.
+End to end: `git status #` was denied with the backslash-comment reason and `ls /tmp #` passed unjudged; now `git status #` and `ls /tmp #` pass as judged commands and `git push #` is denied as a push.
+The fix is `(.Text // "")`, as in `inject-rules.jq`; the case "reads a command followed by an empty comment" failed on the old line and holds it.
+
 ## The shell of the `commit` skill moves into tested scripts (framing approved on 2026-09-24)
 
 **Decision: the three shell computations the skill and its verifier carry as text move into `claude/.claude/skills/commit/scripts/`, called by their path, tested in bats in `_meta/tests/`, and the list of step 0.1.4 comes out of the same function as `commit-gate.sh`.** The three computations are the building of `WRITES` and the minting of the stamp (0.1.1), the list of the paths later than the stamp (0.1.4), and the two `rg | jq` pipelines of the section "5.

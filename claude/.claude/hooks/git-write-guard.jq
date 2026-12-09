@@ -108,7 +108,7 @@ def glued($b):
   | $i > 0 and ($b[$i - 1] | IN(32, 9, 10, 59, 38, 124, 40) | not);
 
 ($c | bytes) as $b
-| (if any(.. | objects | select(has("Hash")) | .Text; test("\\\\\n$")) then ["X"]
+| (if any(.. | objects | select(has("Hash")) | (.Text // ""); test("\\\\\n$")) then ["X"]
    elif any(.. | objects | select(has("Hash")); glued($b)) then ["Y"]
    else [] end)
 + [.Stmts[]? | stmt([])]
