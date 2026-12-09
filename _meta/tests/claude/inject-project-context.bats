@@ -110,6 +110,37 @@ run_hook() {
   [[ $output == *'root copy masks the other'* ]]
 }
 
+@test "leaves a root CLAUDE.md importing AGENTS.md out of the legacy list" {
+  printf '@AGENTS.md\n' >"$PROJECT/CLAUDE.md"
+  : >"$PROJECT/AGENTS.md"
+  : >"$PROJECT/PLAN.md"
+  run_hook '{"session_id": "s1", "source": "startup"}'
+  [[ $output == *'Legacy root-level Claude file(s): PLAN.md.'* ]]
+}
+
+@test "says nothing about a root CLAUDE.md importing AGENTS.md beside .claude/CLAUDE.md" {
+  mkdir -p "$PROJECT/.claude"
+  printf '@AGENTS.md\n' >"$PROJECT/CLAUDE.md"
+  : >"$PROJECT/AGENTS.md"
+  : >"$PROJECT/.claude/CLAUDE.md"
+  run_hook '{"session_id": "s1", "source": "startup"}'
+  [[ $output != *Legacy* ]]
+  [[ $output != *masks* ]]
+}
+
+@test "still flags a root CLAUDE.md that does not import AGENTS.md" {
+  printf '# Notes\nSee @AGENTS.md\n' >"$PROJECT/CLAUDE.md"
+  : >"$PROJECT/AGENTS.md"
+  run_hook '{"session_id": "s1", "source": "startup"}'
+  [[ $output == *'Legacy root-level Claude file(s): CLAUDE.md.'* ]]
+}
+
+@test "still flags a root CLAUDE.md importing an absent AGENTS.md" {
+  printf '@AGENTS.md\n' >"$PROJECT/CLAUDE.md"
+  run_hook '{"session_id": "s1", "source": "startup"}'
+  [[ $output == *'Legacy root-level Claude file(s): CLAUDE.md.'* ]]
+}
+
 @test "says nothing about legacy or masking files after a compaction" {
   mkdir -p "$PROJECT/.claude"
   : >"$PROJECT/CLAUDE.md"

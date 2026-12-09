@@ -51,14 +51,20 @@ if [ "$plan" != "" ]; then
 fi
 
 if [ "${source:-startup}" != compact ]; then
+  agents_import=false
+  if [ -f AGENTS.md ] && [ -f CLAUDE.md ] && grep -qx '@AGENTS.md' CLAUDE.md; then
+    agents_import=true
+  fi
   legacy=()
   for f in CLAUDE.md PLAN.md MEMORY.md DEFERRED.md; do
-    [ -f "$f" ] && legacy+=("$f")
+    [ -f "$f" ] || continue
+    [ "$f" = CLAUDE.md ] && [ "$agents_import" = true ] && continue
+    legacy+=("$f")
   done
   if [ ${#legacy[@]} -gt 0 ]; then
     echo "Legacy root-level Claude file(s): ${legacy[*]}. Read them in place; on your first edit of one, propose moving CLAUDE.md or MEMORY.md to .claude/ and PLAN.md or DEFERRED.md to the project's plan notes (.agents/plan/PLAN.md and PLAN-DEFERRED.md, or .claude/ where its notes still sit), and never create a new Claude file at the root."
   fi
-  if [ -f CLAUDE.md ] && [ -f .claude/CLAUDE.md ]; then
+  if [ "$agents_import" = false ] && [ -f CLAUDE.md ] && [ -f .claude/CLAUDE.md ]; then
     echo "./CLAUDE.md and ./.claude/CLAUDE.md both exist, and the root copy masks the other: propose relocating into .claude/ now, never keep both."
   fi
 fi
