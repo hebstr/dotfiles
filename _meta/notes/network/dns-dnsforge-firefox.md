@@ -80,7 +80,7 @@ Prefs ajoutées au `user.js` du profil :
 user_pref("network.trr.mode", 3);
 user_pref("network.trr.uri", "https://clean.dnsforge.de/dns-query");
 user_pref("network.trr.custom_uri", "https://clean.dnsforge.de/dns-query");
-user_pref("network.trr.excluded-domains", "annas-archive.org,r.nuage-sirh.fr,scholar.google.com");
+user_pref("network.trr.excluded-domains", "annas-archive.org,r.nuage-sirh.fr,scholar.google.com,reddit.com");
 ~~~
 
 Profil Clean depuis le 2026-09-12, Normal auparavant.
@@ -111,6 +111,8 @@ Les deux premières entrées sont antérieures et viennent d'`about:config`.
 Tant que Firefox résolvait le nom chez dnsforge, il obtenait d'autres IP de la bordure Google, qui repartaient dans le tunnel et recevaient le 403. Mesures dans `warp-state.md`.
 
 Conséquence : la pref passe de `prefs.js` à `user.js`, donc elle est désormais réappliquée à chaque démarrage et un ajout fait dans `about:config` ne tiendra plus (voir « Piège du user.js » plus bas).
+
+`reddit.com` was added on 2026-12-09 for the same reason as Scholar: dnsforge answers `146.75.121.140` for `www.reddit.com`, an address the `warp-cli` host exclusion does not cover.
 
 ### Pourquoi le mode 2 ne filtre rien
 

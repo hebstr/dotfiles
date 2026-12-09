@@ -131,7 +131,7 @@ sudo apt-get remove -y network-manager-pptp network-manager-pptp-gnome pptp-linu
 
 Observed: `dpkg -l` leaves `rc pptp-linux` (configuration files only), NetworkManager active, github.com answered 200.
 OpenVPN stays usable without `openvpn.service`: `network-manager-openvpn` is installed, `nmcli connection import type openvpn file <file.ovpn>` then `nmcli connection up`, or `sudo systemctl enable --now openvpn-client@<name>` for a `/etc/openvpn/client/<name>.conf`.
-A second VPN competes with WARP for the default route (`Mode: Warp`, table `65743`): untested, exclude the VPN server with `warp-cli add-excluded-host` or `add-excluded-route`, or `warp-cli disconnect` while it is up.
+A second VPN competes with WARP for the default route (`Mode: Warp`, table `65743`): untested, exclude the VPN server with `warp-cli add-excluded-host` or `add-excluded-route`, or `warp-cli disconnect` while it is up (which can leave names unresolved: `../network/warp-state.md`, "Diagnostic").
 WireGuard is in the kernel (6.8) and NetworkManager 1.46 creates its connections; only `wireguard-tools` (the `wg` command) is not installed.
 
 ## Verified and not verified

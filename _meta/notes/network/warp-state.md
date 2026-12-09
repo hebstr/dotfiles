@@ -30,7 +30,7 @@ Exclude mode, with hosts/ips:
   192.168.0.0/16
 ```
 
-Ce relevé est tronqué par `head -12` et date d'avant les exclusions d'hôte : le fichier d'état porte aussi les plages link-local et multicast que WARP ajoute lui-même, et `warp-cli --accept-tos settings` liste en plus les hôtes exclus à la main (voir « Google Scholar refuse la sortie WARP » et « Posit Connect Cloud refuses the WARP exit »).
+Ce relevé est tronqué par `head -12` et date d'avant les exclusions d'hôte : le fichier d'état porte aussi les plages link-local et multicast que WARP ajoute lui-même, et `warp-cli --accept-tos settings` liste en plus les hôtes exclus à la main (liste complète sous « What is versioned about the exclusions »).
 Le trafic local reste hors tunnel et tout le reste y passe, hors ces hôtes.
 
 Gotcha mesuré : le premier `warp-cli --accept-tos settings` d'une session peut dépasser 120 secondes avant de répondre, puis se comporter normalement ensuite.
@@ -133,10 +133,21 @@ An earlier deploy of the same day had passed through the same tunnel, so the ref
 Fix: `warp-cli --accept-tos add-excluded-host api.connect.posit.cloud`, after which the deploy went through.
 The two other hosts stayed in the tunnel and were not needed.
 
+## Reddit refuses the WARP exit
+
+*2026-12-09*
+
+Reddit showed "You've been blocked by network security" in every browser while its traffic left through the tunnel.
+With the exclusion in place and Firefox restarted, the user reported the site working: the refusal was tied to the tunnel exit.
+
+Applied: `warp-cli --accept-tos add-excluded-host` for `reddit.com`, `www.reddit.com` and `old.reddit.com`, plus the Firefox half in `dns-dnsforge-firefox.md`.
+Measured: the IPv4 addresses of the system resolver for the three names route through the Wi-Fi link, and other traffic stays in the tunnel.
+The AAAA records of `reddit.com` (the other two names publish none) leave the tunnel too and are unreachable on a link without IPv6.
+
 ## What is versioned about the exclusions
 
 The state lives in `/var/lib/cloudflare-warp/settings.json`, owned by root and rewritten by the `warp-svc` daemon, next to the private ranges WARP adds itself: it is state, not configuration, and outside `$HOME`, so it is not a stow target.
-What can be replayed is the commands, one per excluded host: `scholar.google.com` and `api.connect.posit.cloud`, both read in `excluded_hosts` of that file on 2026-11-13.
+What can be replayed is the commands, one per excluded host: `scholar.google.com`, `api.connect.posit.cloud`, `reddit.com`, `www.reddit.com` and `old.reddit.com`, as `warp-cli --accept-tos settings` listed them on 2026-12-09.
 The precedent for a root-side artefact is the warp-cake unit under `_meta/etc/`: versioned here, installed by hand with `sudo`, not stowed.
 No replay script is written, a reinstall being the only use.
 
@@ -151,6 +162,11 @@ ss -tnp | rg <processus>          # verifier vers quelles IP une application sor
 ~~~
 
 Bascule : `warp-cli --accept-tos disconnect` et `connect`, `warp-cli set-mode <mode>` pour changer de mode.
+
+**`disconnect` can leave the machine without name resolution** (2026-12-09).
+On disconnect, `warp-svc` logged `Reverting DNS settings` with, as the saved file, its own generated `/etc/resolv.conf` (`127.0.2.2`, `127.0.2.3`, `fd01:db8:1111::2` and `::3`), and the network appeared cut until `connect`.
+That nothing serves those addresses once disconnected is inferred, not measured, and why the backup holds WARP's own file is unknown.
+To test a site outside the tunnel, add a host exclusion rather than disconnecting.
 
 ## Voir aussi
 
