@@ -56,4 +56,4 @@ The fallback takes `@latest` rather than a number because `prek update` does not
 
 Recommended scope: `ruff`, `air` and `jarl` in the scaffold and `ruff` in `dotfiles`, then `pyrefly` and `sqlfluff` once their fallback is tested.
 Done when those hooks carry no `rev`, each fails on a faulty file, and the rules asking to align a `rev` say what replaces it.
-The `pyrefly` part is bounded by `.claude/DESIGN-PREK-HOOK-REPO.md` (approved 2026-12-03), which moves the local `pyrefly` hooks of the projects to the upstream `rev` hook.
+The `pyrefly` part is bounded by `.agents/design/DESIGN-PREK-HOOK-REPO.md` (approved 2026-12-03), which moves the local `pyrefly` hooks of the projects to the upstream `rev` hook.

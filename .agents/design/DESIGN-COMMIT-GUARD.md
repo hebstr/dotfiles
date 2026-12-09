@@ -8,11 +8,11 @@ The artefacts: `claude/.claude/hooks/write-journal.sh`, `commit-gate.sh`, `commi
 Current behaviour is in those files and their suites.
 What follows keeps the decisions, their rejected alternatives, the limits that still bind, and the fourteen walkthrough records.
 
-Four live `DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `unsealed` not telling a live peer session from an ended one (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), and an absent write journal that cannot be told from a lost one (2026-11-08).
+Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `unsealed` not telling a live peer session from an ended one (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), and an absent write journal that cannot be told from a lost one (2026-11-08).
 
 ## Verifier and stamp
 
-The prompt `claude/.claude/skills/commit/agents/verifier.md` has been in English like the skill since their translation of 2026-09-24, and so has the report since the fidelity review of the same day (`.claude/DESIGN-CADRER.md`).
+The prompt `claude/.claude/skills/commit/agents/verifier.md` has been in English like the skill since their translation of 2026-09-24, and so has the report since the fidelity review of the same day (`.agents/design/DESIGN-CADRER.md`).
 The content, the parameters and the mechanics of the stamp are in `verifier.md`, `SKILL.md` and the scripts; what follows keeps the rejected alternatives and the limits that still bind.
 
 - **Decision (2026-09-22): the verifier writes the stamp, not a `SubagentStop` hook.** The official doc (`code.claude.com/docs/en/hooks.md`, section SubagentStop, read on 2026-09-22) gives `SubagentStop` `agent_id`, `agent_type`, `agent_transcript_path` and `last_assistant_message`.
@@ -165,7 +165,7 @@ Each adapter is now in place, in `claude/.claude/settings.json`, `opencode.json`
 
 - **No `AskUserQuestion` step, in any agent** (developed under "Rejected" below).
 - **opencode's "always" answer is accepted and documented, not blocked**: it approves `git commit *` for the rest of the session, a deliberate click of the user's, whereas blocking it would take code on an undocumented plugin event (`permission.replied`).
-- Why opencode needs no hook: without a verifier there is no stamp to check, and the `permissions` rules of `opencode.json` carry the rerouted forms (`*git -* …*` at `ask`, `git*<verb>*` at `deny`), their limits being under "Open points" of `.claude/DESIGN-OPENCODE-HARNESS.md`, those of the anchored denies under "Residuals" of "The verbs that rewrite history or destroy the way back to it".
+- Why opencode needs no hook: without a verifier there is no stamp to check, and the `permissions` rules of `opencode.json` carry the rerouted forms (`*git -* …*` at `ask`, `git*<verb>*` at `deny`), their limits being under "Open points" of `.agents/design/DESIGN-OPENCODE-HARNESS.md`, those of the anchored denies under "Residuals" of "The verbs that rewrite history or destroy the way back to it".
   The `commit` skill stays at `ask` there, its closing procedure still needing Claude Code's journal, session id and Agent tool.
 
 **Why the native dialog carries the confirmation.** Verified on 2026-09-25 in `code.claude.com/docs/en/permissions`: "Rules are evaluated in order: deny, then ask, then allow", so an `ask` rule beats the bare `Bash` allow and any allow rule a "don't ask again" would save.
@@ -222,7 +222,7 @@ Closed on 2026-09-27 by point 12 of "Second walkthrough of `git-write-guard.sh`"
 - Open, not decided: `git apply` without `-R`, `git remote add` and the `git config` writes other than `core.hooksPath` are gated by nothing. `git update-ref` and the branch-creating forms of `git worktree add` were settled by finding 9 of "Second walkthrough of `git-write-guard.sh`", `git apply -R` and the `core.hooksPath` write by finding 5 of "Third walkthrough of `git-write-guard.sh`".
 
 **Implemented on 2026-09-25 in `4cfcd0b` and `1d81e36`**, since superseded in parts by "Second walkthrough of `commit-stale.sh`", "Second walkthrough of `git-write-guard.sh`" and "A session is refused only for content its commit takes unverified"; the current behaviour is in the scripts and their suites.
-The live check of the opencode git gate is owed under "Open points" of `.claude/DESIGN-OPENCODE-HARNESS.md`.
+The live check of the opencode git gate is owed under "Open points" of `.agents/design/DESIGN-OPENCODE-HARNESS.md`.
 
 **Walkthrough of `git-write-guard.sh` (2026-09-25, reviewer `posit-dev:critical-code-reviewer`, 10 findings: 8 accepted, 2 noted), fixes committed in `cb79698`.**
 - Finding 1, accepted: `git stage`, git's builtin synonym for `git add`, is refused in every form with a message naming `git add`, rather than admitted as a fifth verb, so the four-verb contract stays.
@@ -259,7 +259,7 @@ Not measured: the toy repository needs a `git add` and a commit, which the guard
 ## A session is refused only for content its commit takes unverified (design approved on 2026-09-27)
 
 **Decision: the guard and the gate judge the same thing with the same computation, the paths the commit takes, compared by content with the session's snapshot; a file the commit does not take never blocks, whoever wrote it and in whichever repository.** The requirement is the user's, on 2026-09-27: simultaneous sessions never block each other, in different repositories and, by the user's choice the same day, in the same repository.
-Amended on 2026-12-05: a write waits for a `prek` run in its repository to end, and the first write and the first `git commit` beside a peer are denied once, the retry passing (`.claude/DESIGN-PEER-NOTICE.md`). The decision on what a commit refusal judges is unchanged.
+Amended on 2026-12-05: a write waits for a `prek` run in its repository to end, and the first write and the first `git commit` beside a peer are denied once, the retry passing (`.agents/design/DESIGN-PEER-NOTICE.md`). The decision on what a commit refusal judges is unchanged.
 The decision of 2026-09-27 overturns four parts of the first form of the decision "the stale check compares content, on the paths the commit takes", no longer written out there: the `cd` and the `git mv` entries of its fallback list, its trade "a file another session creates still blocks a closing response that shows commit blocks, through `commit-gate.sh`", and its reason for keeping the whole `git status` in the gate ("it sees text, not the paths a block stages").
 The user approved, each by name:
 

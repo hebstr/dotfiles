@@ -61,7 +61,7 @@ Leaving the hook unchanged (51 s per matching commit) was the third option; para
 
 ## Open points
 
-- Test isolation under parallelism rests on two green runs (2026-09-18), on the twenty parallel passes recorded above, and against them on commit-time failures with no established cause, those below and the one the 2026-12-05 watch of `DEFERRED.md` holds.
+- Test isolation under parallelism rests on two green runs (2026-09-18), on the twenty parallel passes recorded above, and against them on commit-time failures with no established cause, those below and the one the 2026-12-05 watch of `PLAN-DEFERRED.md` holds.
   On 2026-09-30 the hook failed once at commit time, exit 1 on a suite of 1,483 tests, and four runs afterwards came back green at 1,483: serial, `bats --jobs 12`, `prek run bats-tests --all-files`, and the retried commit, which produced `0638496`.
   It happened a second time on 2026-11-06, exit 1 at commit time on the 1,830 tests of the staged state, and every run after it came back green: four `prek run bats-tests` in that same state, three parallel runs of the whole suite, and every commit since.
   Neither failing test was ever identified, the output being truncated before the `not ok` line, on the terminal the first time and at the harness's own storage the second, so nothing establishes whether it was an isolation defect under parallelism or something outside the suite.

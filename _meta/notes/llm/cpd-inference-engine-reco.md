@@ -8,7 +8,7 @@ A second CHU machine, `cpd000004`, carries a different configuration, so nothing
 The bare `cpd` of this note's filenames and identifiers is not the machine: `cpd-llama.sh` and the opencode provider `cpd` keep their names, which this precision deliberately leaves alone.
 
 The verdict rests on the b9286 help dump already committed in `_meta/cpd000001/probes/cpd-recon-20261104-151809.log`, on `docs/multi-gpu.md` fetched at both `b9286` and `master` and compared byte for byte, on the upstream issue and PR states read through `gh api`, and on two research passes whose every load-bearing claim was re-verified here before being written down.
-It reopens "llama.cpp is updated to b11065 beside b9286, through `llama-update`" and the "Open points" entry of `.claude/DESIGN-CPD.md` on a throughput motive rather than an option-support one.
+It reopens "llama.cpp is updated to b11065 beside b9286, through `llama-update`" and the "Open points" entry of `.agents/design/DESIGN-CPD.md` on a throughput motive rather than an option-support one.
 
 ## Restating the question
 
@@ -214,7 +214,7 @@ No KV quality measurement above 32K context exists from anyone, so the 196608 qu
 
 The repository is 62 stars, `subscribers_count` 1, zero issues and zero pull requests ever, discussions disabled, one contributor, and 99 of its last 100 commits carry an AI trailer.
 Its own footnotes mark both SGLang rows as unmeasured by the repository.
-The path `.claude/DESIGN-CPD.md` cites, `combinations/qwen/3.8/27b/ubuntu/24GB/llamacpp-opencode/config.sh`, no longer exists: the `24GB` tier was replaced by `nvidia3090/sglang-opencode` and `nvidia4090/llamacpp-pi`.
+The path `.agents/design/DESIGN-CPD.md` cites, `combinations/qwen/3.8/27b/ubuntu/24GB/llamacpp-opencode/config.sh`, no longer exists: the `24GB` tier was replaced by `nvidia3090/sglang-opencode` and `nvidia4090/llamacpp-pi`.
 That citation stays in the design note as a record of what was read on 2026-09-24, which was accurate then.
 
 The surviving llama.cpp row still floors the build at `MIN_LLAMA_COMMIT_DATE="2026-08-13"`, now justified as needing qwen3_5 hybrid plus draft-mtp rather than the chat template, and it measures its `coding` profile at 128k with q4_0 KV on one 24 GB card at 2309 tok/s prefill, with MTP speculative decoding taking generation from about 44 to about 92 tok/s.

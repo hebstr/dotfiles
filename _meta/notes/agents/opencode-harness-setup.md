@@ -4,7 +4,7 @@
 <!-- showboat-id: 0d0d568d-ec9e-4b4b-bb0d-964238ec741c -->
 
 How to rebuild, from this repository, the local coding agent set up on 2026-09-21: opencode runs on `ju-TP`, inference runs on `ju-TP2`'s GPU through an SSH forward, and opencode reads the Claude Code profile (`~/.claude`) through a harness.
-The title and that topology are the 2026-09-21 state: since 2026-11-04 the harness serves the `cpd000001` setup instead (`_meta/notes/agents/opencode-cpd-setup.md`), and the user suspended the `ju-TP2` route on 2026-11-05 until further notice, so everything below holds except which endpoint the configuration names. The why, the measurements and the rejected ways live in two design notes, `.claude/DESIGN-GPU-REMOTE.md` and `.claude/DESIGN-OPENCODE-HARNESS.md`. `.claude/DESIGN-GPU-REMOTE.md` is gitignored, so it exists only on the machines Syncthing reaches, and a fresh clone does not carry it.
+The title and that topology are the 2026-09-21 state: since 2026-11-04 the harness serves the `cpd000001` setup instead (`_meta/notes/agents/opencode-cpd-setup.md`), and the user suspended the `ju-TP2` route on 2026-11-05 until further notice, so everything below holds except which endpoint the configuration names. The why, the measurements and the rejected ways live in two design notes, `.agents/design/DESIGN-GPU-REMOTE.md` and `.agents/design/DESIGN-OPENCODE-HARNESS.md`. `.agents/design/DESIGN-GPU-REMOTE.md` is gitignored, so it exists only on the machines Syncthing reaches, and a fresh clone does not carry it.
 
 What the setup is made of, all tracked:
 
@@ -15,7 +15,7 @@ What the setup is made of, all tracked:
 - `opencode/.config/opencode/plugins/claude-hooks.ts`: refuses any `edit` or `write` resolving under `~/.claude` or `~/dotfiles/claude/.claude`, runs the Claude Code hooks `prose-lint-pretool.sh`, `unslop-comments-pretool.sh` and `format-on-edit.sh` around the others (refusing an `edit` of an existing `.md`, `.qmd` or `.Rmd` whose `oldString` is not verbatim, which the pre-hook could not replay), and strips the global profile from the system prompt when opencode runs inside `~/dotfiles/claude`, where the `instructions` walk finds the profile's stow source.
 Ported to the V2 plugin API on 2026-11-11 (`ctx.tool.hook`, `ctx.session.hook`, a default export, the `path` argument), which also narrowed that strip: V2 no longer climbs to `~` from a directory outside a git repository, which V1 did.
 The refusal is no longer the plugin's alone either, the `edit` deny entries of `opencode.json` taking the two profile roots since the same day, which is the layer that also covers the `patch` tool.
-Decisions and measurements in `.claude/DESIGN-OPENCODE-HARNESS.md` § "The harness migrates to opencode V2, decided 2026-11-11" and the sections that follow it.
+Decisions and measurements in `.agents/design/DESIGN-OPENCODE-HARNESS.md` § "The harness migrates to opencode V2, decided 2026-11-11" and the sections that follow it.
 - `bin-tools/.local/bin/opencode-skills-sync`: links every skill of the enabled Claude Code plugins into `~/.local/share/opencode-claude-skills/`; `claude-plugins-update` reruns it, so `sys-update claude-plugins` keeps it current for the updates it makes itself.
 
 ## GPU host, `ju-TP2`
@@ -54,7 +54,7 @@ plugins/claude-hooks.ts -> ../../../dotfiles/opencode/.config/opencode/plugins/c
 ~/.local/bin/opencode-skills-sync -> ../../dotfiles/bin-tools/.local/bin/opencode-skills-sync
 ~~~
 
-Build the plugin-skill link farm once. `claude-plugins-update` reruns it after the updates it makes, but on a fresh machine the farm does not exist until this first run, and opencode sees none of its skills while `skills.paths` does not name it, as since 2026-11-08. A plugin changed outside `claude-plugins-update` (Claude Code's auto-update, `/plugin enable`, `disable` or `update`) leaves the farm stale until the next `sys-update` or a manual run, a gap tracked in `.claude/DEFERRED.md`:
+Build the plugin-skill link farm once. `claude-plugins-update` reruns it after the updates it makes, but on a fresh machine the farm does not exist until this first run, and opencode sees none of its skills while `skills.paths` does not name it, as since 2026-11-08. A plugin changed outside `claude-plugins-update` (Claude Code's auto-update, `/plugin enable`, `disable` or `update`) leaves the farm stale until the next `sys-update` or a manual run, a gap tracked in `.agents/plan/PLAN-DEFERRED.md`:
 
 ~~~bash
 opencode-skills-sync
@@ -75,7 +75,7 @@ llama-session          # terminal 1: holds the session, Ctrl-C tears it down
 opencode               # terminal 2, from the project directory
 ~~~
 
-A command outside the `shell` allowlist asks for approval in the TUI, as does one carrying a redirection, a single trailing `2>/dev/null` on `ls`, `rg`, `cat` or `grep` and `2>&1` on `ls` or `rg` excepted; under `opencode run` such a request is rejected. The live checks of 2026-09-21 on the 9B (budget, skill filtering, plugin, permissions) are recorded in `.claude/DESIGN-GPU-REMOTE.md` step 10 and `.claude/DESIGN-OPENCODE-HARNESS.md`.
+A command outside the `shell` allowlist asks for approval in the TUI, as does one carrying a redirection, a single trailing `2>/dev/null` on `ls`, `rg`, `cat` or `grep` and `2>&1` on `ls` or `rg` excepted; under `opencode run` such a request is rejected. The live checks of 2026-09-21 on the 9B (budget, skill filtering, plugin, permissions) are recorded in `.agents/design/DESIGN-GPU-REMOTE.md` step 10 and `.agents/design/DESIGN-OPENCODE-HARNESS.md`.
 
 ## Checks
 
@@ -130,7 +130,7 @@ jq -c '{model, instructions, permissions: ([.permissions[].action] | unique), sk
 
 `model` names `cpd`, not `ju-TP2`, since 2026-11-04 (`71ff1ec`, `d7b04c8`): the setup built on `cpd` is the one that runs, and the user stated on 2026-11-05 that opencode will not be used against `ju-TP2` until further notice.
 So everything this trace describes still holds except the inference endpoint it points at, and `llama-session`, which forwards port 8080 while the active provider names 8090, is not part of a session until that changes.
-The `ju-tp2` provider stays declared and unused with its own 98304 limit, so the day it comes back only `model` changes; rationale in `.claude/DESIGN-CPD.md`, "The user's harness comes from a clone of the public dotfiles".
+The `ju-tp2` provider stays declared and unused with its own 98304 limit, so the day it comes back only `model` changes; rationale in `.agents/design/DESIGN-CPD.md`, "The user's harness comes from a clone of the public dotfiles".
 
 ```bash
 bats _meta/tests/bin-tools/opencode-skills-sync.bats _meta/tests/opencode/claude-hooks-plugin.bats _meta/tests/bin-tools/llama-session.bats _meta/tests/bin-update/claude-plugins-update.bats >/dev/null && echo "suites pass"
@@ -140,4 +140,4 @@ bats _meta/tests/bin-tools/opencode-skills-sync.bats _meta/tests/opencode/claude
 suites pass
 ```
 
-What each check proves, in order: the configuration and scripts resolve into this repository; the link farm builds and holds a known plugin skill, `opencode-skills-sync` still maintaining it although `skills.paths` stopped naming it on 2026-11-08; opencode discovers `design` from `~/.claude/skills` (named `cadrer` until 2026-09-24) and nothing else of the three probed, `cli` and `ooo` having gone with the farm entry, which is what the selection records rather than a defect; the `shell` rules open and close on `ask`; the configuration names the active model and keeps the other provider declared, loads each project's `.claude/` files, carries `edit` entries that deny the two profile roots (live under V2, inert under V1, see `.claude/DESIGN-OPENCODE-HARNESS.md` § "V2 enforces an `edit` deny on an absolute path, so the profile guard moves into the configuration, 2026-11-11") and points `skills.paths` at `~/.claude/skills` and at the two group directories of the skills clone, the farm having left the list; the four bats suites behind the setup pass, the plugin's covering the profile guard, the hooks and the removal of the global profile outside git.
+What each check proves, in order: the configuration and scripts resolve into this repository; the link farm builds and holds a known plugin skill, `opencode-skills-sync` still maintaining it although `skills.paths` stopped naming it on 2026-11-08; opencode discovers `design` from `~/.claude/skills` (named `cadrer` until 2026-09-24) and nothing else of the three probed, `cli` and `ooo` having gone with the farm entry, which is what the selection records rather than a defect; the `shell` rules open and close on `ask`; the configuration names the active model and keeps the other provider declared, loads each project's `.claude/` files, carries `edit` entries that deny the two profile roots (live under V2, inert under V1, see `.agents/design/DESIGN-OPENCODE-HARNESS.md` § "V2 enforces an `edit` deny on an absolute path, so the profile guard moves into the configuration, 2026-11-11") and points `skills.paths` at `~/.claude/skills` and at the two group directories of the skills clone, the farm having left the list; the four bats suites behind the setup pass, the plugin's covering the profile guard, the hooks and the removal of the global profile outside git.

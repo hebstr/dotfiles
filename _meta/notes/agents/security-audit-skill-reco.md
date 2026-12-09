@@ -56,7 +56,7 @@ The README states that a single run found roughly half of what repeated runs fou
 
 ### Harness collision: light but permanent
 
-No hook, no MCP server, no `settings.json` write. A 359-character description loaded in every session, whose triggers ("security questions, focused reviews") overlap the built-in `/security-review` and `posit-dev:critical-code-reviewer`. Install through the `skills` CLI would vendor the 20 files under the tracked `agents/.agents/skills/` and add a lock entry (`~/dotfiles/.claude/DESIGN-AGENT-SKILLS.md`, "A single target agent makes the CLI copy instead of symlink"). Telemetry of the CLI is on by default (`DISABLE_TELEMETRY=1`). A full audit writes to a new `~/security-audit-skill/` directory.
+No hook, no MCP server, no `settings.json` write. A 359-character description loaded in every session, whose triggers ("security questions, focused reviews") overlap the built-in `/security-review` and `posit-dev:critical-code-reviewer`. Install through the `skills` CLI would vendor the 20 files under the tracked `agents/.agents/skills/` and add a lock entry (`~/dotfiles/.agents/design/DESIGN-AGENT-SKILLS.md`, "A single target agent makes the CLI copy instead of symlink"). Telemetry of the CLI is on by default (`DISABLE_TELEMETRY=1`). A full audit writes to a new `~/security-audit-skill/` directory.
 
 ## Decision
 

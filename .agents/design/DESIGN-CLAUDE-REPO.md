@@ -30,7 +30,7 @@ The first clause of this section fell on 2026-11-04: see "The premise that chose
 The destination the criterion names is the commit message, so what writes that message decides whether the discipline works at all.
 
 - A hook or a cron committing on its own writes no message worth reading, and puts a git write outside the contract that `git-write-guard.sh` and the `ask` rules of `settings.json` enforce, where every git write is confirmed by the user.
-- The user committing by hand costs nothing to build, and makes the destination exist only when they think of it, while the criterion fires in every session. `PRUNE-OBSERVATIONS.md` records that over-firing has a backstop and under-firing has none.
+- The user committing by hand costs nothing to build, and makes the destination exist only when they think of it, while the criterion fires in every session. `PLAN-PRUNE-OBSERVATIONS.md` records that over-firing has a backstop and under-firing has none.
 - Narrowing the rule instead, so it stops naming a destination that does not exist, is the alternative that builds nothing. It reinstates the inflation the rule of 2026-09-30 was written against.
 
 ## `commit-stale.sh` checks every file of a nested `.claude` commit

@@ -33,7 +33,7 @@ The 14 commands are variants of that loop with a preset metric (`fix` on the err
 
 Every looping command requires "git repo exists, clean working tree", a commit per iteration and `git revert` as rollback.
 The machine's `settings.json` denied `git add`, `git commit`, `git reset`, `git checkout`, `git stash` and `git restore`, and the global `CLAUDE.md` says the user handles all git operations alone: the loop stops at the first iteration, at the commit phase.
-Since 2026-09-25 `git add` and `git commit` moved from `deny` to `ask`, running only through the `commit` skill with the user's confirmation at each call (`.claude/DESIGN-COMMIT-GUARD.md`): an unattended loop that commits is therefore still stopped at every iteration, and the verdict holds.
+Since 2026-09-25 `git add` and `git commit` moved from `deny` to `ask`, running only through the `commit` skill with the user's confirmation at each call (`.agents/design/DESIGN-COMMIT-GUARD.md`): an unattended loop that commits is therefore still stopped at every iteration, and the verdict holds.
 Without commits the rollback disappears too and `git log` stops being a memory; what remains is "change, measure, keep or undo by hand", the private skeleton of its engine.
 Lifting the guard would leave dozens of `experiment: ...` commits in the hand-kept history of `R-hebstr` or `R-edstr`.
 

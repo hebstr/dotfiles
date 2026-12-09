@@ -167,4 +167,4 @@
 - feedback_session_tool_residue.md: A killed Bash-tool process skips cleanup: a mktemp state dir with an EXIT trap
 - feedback_edit_tool_unicode_escape.md: A four-hex-digit `\u` escape in a tool parameter lands decoded; in R use `\u{a0}`
 - feedback_note_restructure_guards.md: Edit eats a newline or a trailing space (glued bats cases); verify a rewrite
-- feedback_review_severity_tracking_notes.md: No mechanical cap on a `.claude` note's growth; the prune pass covers it
+- feedback_review_severity_tracking_notes.md: No mechanical cap on a tracking note's growth; the prune pass covers it

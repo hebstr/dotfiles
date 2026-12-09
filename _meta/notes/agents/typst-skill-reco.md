@@ -9,13 +9,13 @@ The install came after the verdict, on the user's instruction the same day; its 
 
 Three questions whose answers can diverge:
 
-- Does the skill enter under the convention of `.claude/DESIGN-AGENT-SKILLS.md` § "Third-party skills go through the `agents` package and its lock"?
+- Does the skill enter under the convention of `.agents/design/DESIGN-AGENT-SKILLS.md` § "Third-party skills go through the `agents` package and its lock"?
 - Is there a Typst knowledge gap on this machine worth filling at all?
 - If there is, does this skill's content fill it?
 
 Done means one answer per question, a revisit trigger that can be recognised when it lands, and a revert path.
 
-Out of scope: the `typst-review` reviewer skill that would sit on top, which got its own `/design` pass the same day and whose decision is in `~/dotfiles/.claude/DESIGN-TYPST-REVIEW.md`; and any change to how Quarto renders Typst here.
+Out of scope: the `typst-review` reviewer skill that would sit on top, which got its own `/design` pass the same day and whose decision is in `~/dotfiles/.agents/design/DESIGN-TYPST-REVIEW.md`; and any change to how Quarto renders Typst here.
 
 ## The tool
 
@@ -143,7 +143,7 @@ The real hazard is not volume, it is that on four of those five `.qmd` the skill
 
 The pass first concluded against adoption on three grounds. The user overturned two as scope rulings on 2026-10-17, and the third was a claim this pass had asserted without checking it. Both states are recorded here because the reasoning is what a later session needs.
 
-**It enters, under the convention of `.claude/DESIGN-AGENT-SKILLS.md`.** What is left after the three are resolved is a one-line prek exclusion and about 1.4 MB of git objects, against a 0.15.1 API index matching the installed compiler exactly, a weekly-refreshed Typst Universe package index, and 97 KB of reference prose measured accurate on 11 of 12 sampled claims.
+**It enters, under the convention of `.agents/design/DESIGN-AGENT-SKILLS.md`.** What is left after the three are resolved is a one-line prek exclusion and about 1.4 MB of git objects, against a 0.15.1 API index matching the installed compiler exactly, a weekly-refreshed Typst Universe package index, and 97 KB of reference prose measured accurate on 11 of 12 sampled claims.
 
 The three grounds, and what became of each:
 
@@ -189,4 +189,4 @@ Claude Code discovered the skill without a restart, as the base-directory reason
 - The quality of the API index itself, as opposed to the prose, was not measured: no query was run through `search-api.py`, the pass having read the scripts rather than executed them. The first real lookups after the install are what will show whether the index answers better than `typst eval`.
 - Whether the model would have got those 11 verified facts right without the skill was not measured, so the gain the content represents over no skill at all is unquantified.
 - The two agent definitions, `agents/typst-verify.md` and `agents/typst-package-qa.md`, were read for size only.
-- `typst-review`, the reviewer skill the brief defers, is untouched by this verdict. What it would need, a Quarto-aware reading of a rendered artifact, is precisely what this candidate lacks. Designed on 2026-10-17 in `~/dotfiles/.claude/DESIGN-TYPST-REVIEW.md`, which keeps the two agent definitions out of its own scope for the reason recorded there: `agents/typst-verify.md` is not a `SKILL.md`, so no reviewer scan can select it.
+- `typst-review`, the reviewer skill the brief defers, is untouched by this verdict. What it would need, a Quarto-aware reading of a rendered artifact, is precisely what this candidate lacks. Designed on 2026-10-17 in `~/dotfiles/.agents/design/DESIGN-TYPST-REVIEW.md`, which keeps the two agent definitions out of its own scope for the reason recorded there: `agents/typst-verify.md` is not a `SKILL.md`, so no reviewer scan can select it.

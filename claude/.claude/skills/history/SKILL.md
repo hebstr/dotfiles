@@ -9,7 +9,7 @@ disable-model-invocation: true
 Conduct the conversation in the user's language, whatever the language of this text.
 
 Three outcomes: do nothing, tidy the commits that are not pushed, or rewrite published history.
-The design is `~/dotfiles/.claude/DESIGN-HISTORY.md`.
+The design is `~/dotfiles/.agents/design/DESIGN-HISTORY.md`.
 
 ## What Claude never does
 

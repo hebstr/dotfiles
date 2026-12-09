@@ -33,7 +33,7 @@ Decision (validated by the user on 2026-09-24, applied in the fidelity-review co
 **Decision.** The six notes then carrying French go to English one note per pass, rather than waiting for each one's next substantial rewrite.
 That withdraws the opportunistic rule above for the notes and leaves it in force for the skills: a note is read on demand and can go a year without a rewrite, and the prune campaign closed around this debt without moving it, the three French notes it pruned on 2026-10-14 coming out of that pass still French.
 
-All six were done on 2026-10-16: `PLAN-PYREFLY.md` (deleted since), `ANTI-SYCOPHANCY-PLAN.md`, `RECO-SESSION-DISCIPLINE.md`, `TRIAGE-MEMORY.md`, `PLAN-SESSION-DISCIPLINE.md` and `DESIGN-COMMIT-GUARD.md`.
+All six were done on 2026-10-16: `PLAN-PYREFLY.md` (deleted since), `RECO-ANTI-SYCOPHANCY.md`, `RECO-SESSION-DISCIPLINE.md`, `PLAN-TRIAGE-MEMORY.md`, `PLAN-SESSION-DISCIPLINE.md` and `DESIGN-COMMIT-GUARD.md`.
 The accented lines left in the five that remain quote French or name a French heading, none being unfinished migration (read 2026-12-08).
 
 Outside the campaign's scope and still open: the French of `_meta/notes/`, and every other project's `.claude/`.
@@ -51,7 +51,7 @@ No bundled command collides with any of them: the strings of the 2.1.284 binary 
 `triage` was argued against because the skill's own stage 2 is the triage, so the name would cover one stage out of three.
 
 Left open by the fidelity review of 2026-09-29, checked and deliberately not flagged: `startswith("non")` and `("ambigu")` couple the English summary to `locate()`'s French output, a coupling that predates the pass.
-`chantier` was weighed the same way and kept, already established in this repo's English notes (`DESIGN-SSH.md`, `DESIGN-WINDOWS.md`, `DEFERRED.md`).
+`chantier` was weighed the same way and kept, already established in this repo's English notes (`DESIGN-SSH.md`, `DESIGN-WINDOWS.md`, `PLAN-DEFERRED.md`).
 
 ## Four targeted corrections to the skill text, nothing else
 

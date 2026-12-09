@@ -78,7 +78,7 @@ Since the V2 conversion of 2026-11-11 these rules are the `permissions` entries 
   A user-level skill gated on explicit invocation needs its `ask` rule here: on opencode.ai/docs/skills, read 2026-11-05, "Unknown frontmatter fields are ignored", so the flag is inert and these rules are the only lever, `deny` hiding a skill from the agent and `ask` prompting before it loads.
   **This list drifts as skills are added, and nothing warns.** The audit is the intersection of the skill names opencode reports with the files carrying the flag; the run of 2026-11-05 found seven discoverable and unruled.
   Left unruled on purpose after that audit: `deep-research`, `docx`, `pdf`, `pptx` and `xlsx`, which name no `mcp__` tool and may work here; `google-workspace`, which needs connectors but names none in its body, so the test does not settle it; and `skill-creator`, for the duplicate-resolution reason of "What the first implementation settled, 2026-09-21".
-  `commit` lost the flag on 2026-09-22 (`.claude/PLAN-SESSION-DISCIPLINE.md`) and stays at `ask` for its own reason: its closing procedure needs the write journal, `CLAUDE_CODE_SESSION_ID`, the Agent tool and the Stop gate, none of which opencode has, and the `AGENTS.md` mirror carries the commit format on that side.
+  `commit` lost the flag on 2026-09-22 (`.agents/plan/PLAN-SESSION-DISCIPLINE.md`) and stays at `ask` for its own reason: its closing procedure needs the write journal, `CLAUDE_CODE_SESSION_ID`, the Agent tool and the Stop gate, none of which opencode has, and the `AGENTS.md` mirror carries the commit format on that side.
   Kept at `ask` rather than `deny`, decided by the user on 2026-09-22.
 
 ## Hooks run through one opencode plugin that calls the existing scripts
@@ -187,7 +187,7 @@ The model still reaches for the shell after a refusal, the `AGENTS.md` rule notw
 
 ## Git writes: `add`, `commit`, `rm` and `mv` ask, the other verbs are denied, 2026-09-25
 
-opencode is the second adapter of the contract decided in `.claude/DESIGN-COMMIT-GUARD.md`, section "Any agent runs `git add` and `git commit` at closure, each call confirmed in its native permission dialog": the agent shows the commit block, runs it as shown, and the permission prompt is the confirmation.
+opencode is the second adapter of the contract decided in `.agents/design/DESIGN-COMMIT-GUARD.md`, section "Any agent runs `git add` and `git commit` at closure, each call confirmed in its native permission dialog": the agent shows the commit block, runs it as shown, and the permission prompt is the confirmation.
 `permission.bash` ends on the four `ask` rules for `git add`, `git commit`, `git rm` and `git mv` (the last two by the decision "every git write verb is gated" in that section), placed last so that the last-match-wins evaluation keeps them, and written as substrings (`"*git add*"`) so that they still catch a compound command if opencode ever matches the whole command string, as its V2 core on `dev` does.
 Before them, `opencode.json` denies the other write verbs of Claude Code's `deny` list, placed after `"*>*": "ask"` so that a redirection cannot turn a deny back into a prompt.
 The hardening patterns of the third `git-write-guard.sh` walkthrough (`git config core.hooksPath`, `git apply -R`, `git checkout-index -f`, `git read-tree -u` and their long spellings) match a fixed word order where Claude Code's guard reads the parsed command: see "Open points".
@@ -441,7 +441,7 @@ The trial and the A/B are suspended with the `ju-TP2` route they run on, itself 
    Its results come back in a fresh conversation through the prompt at the end of that note.
 2. The adversarial review still pending: `/audit:blindspot claude/.claude/memory/project_opencode_agents_md_mirror.md`.
    A further walkthrough of `claude-hooks.ts` is owed only if the trial changes the plugin.
-3. Then, depending on what the trial shows: the farm freshness check deferred in `DEFERRED.md` (dormant while `skills.paths` does not name the farm), and the A/B against Gemma 4 12B set out in `DESIGN-GPU-REMOTE.md` § "The choice survives a second search, 2026-09-21".
+3. Then, depending on what the trial shows: the farm freshness check deferred in `PLAN-DEFERRED.md` (dormant while `skills.paths` does not name the farm), and the A/B against Gemma 4 12B set out in `DESIGN-GPU-REMOTE.md` § "The choice survives a second search, 2026-09-21".
 
 ## Open points
 
@@ -453,7 +453,7 @@ The trial and the A/B are suspended with the `ju-TP2` route they run on, itself 
   Kept by the user on 2026-12-07 for a possible use of opencode on `ju-TP`, which then needs the farm entry back in `skills.paths`.
   Every passage of this note describing the farm as read is history.
   Rejected that day: retiring `opencode-skills-sync` (applied, then rolled back), and declaring the farm again now, opencode being used on `cpd` only.
-  Its freshness gap is a row of `DEFERRED.md`, dormant until the farm is declared.
+  Its freshness gap is a row of `PLAN-DEFERRED.md`, dormant until the farm is declared.
 - No update module covers opencode since `npm uninstall -g opencode-ai` ran on 2026-11-11: the `npm` module of `sys-update` now updates nothing, `~/.npm-global/lib` being empty. `opencode upgrade` exists on 2.2.7 and is the candidate, which `rules/install.md` § "One entry point: `sys-update`" would take as an inline module or as a dedicated `opencode-update` script. Nothing keeps opencode current in the meantime.
 - Whether a V2 configuration can disable a tool by name, which would retire the `patch` hole instead of leaving it to the `edit` deny. To measure at step 5.
 - Whether `~/.claude/skills` leaves `skills` once V2 auto-discovers it. Dropping it is a choice rather than something the compatibility layer did: the normalized array still carried it verbatim on 2026-11-11, beside the two clone paths.

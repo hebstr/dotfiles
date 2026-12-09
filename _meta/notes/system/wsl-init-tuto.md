@@ -50,7 +50,7 @@ wsl --list --verbose
 - `wsl --list --verbose` doit afficher `VERSION 2`.
 - Le nom d'utilisateur créé au premier lancement est `<user>`.
 
-Pour que les autres appareils joignent Syncthing WSL en direct plutôt que par relais, et obligatoire pour l'accès SSH par le réseau local (`.claude/DESIGN-SSH.md`, traces `_meta/notes/network/ssh-lan-mdns.md` et `ssh-lan-wsl.md`) : `C:\Users\<user_windows>\.wslconfig`.
+Pour que les autres appareils joignent Syncthing WSL en direct plutôt que par relais, et obligatoire pour l'accès SSH par le réseau local (`.agents/design/DESIGN-SSH.md`, traces `_meta/notes/network/ssh-lan-mdns.md` et `ssh-lan-wsl.md`) : `C:\Users\<user_windows>\.wslconfig`.
 
 ```ini
 [wsl2]
@@ -594,7 +594,7 @@ Le fichier atterrit dans `~/dotfiles`, en réception seule : il apparaîtra en �
 ## 12. Accès SSH
 
 SSH par clé dans les deux sens entre la machine principale (`ju-TP`) et WSL (`ju-TP2`), avec des noms résolus par mDNS (`<hôte>.local`).
-Conception et alternatives écartées : `.claude/DESIGN-SSH.md`. Traces : `ssh-lan-server.md` (serveur de la machine principale), `ssh-lan-mdns.md` (noms), `ssh-lan-wsl.md` (serveur WSL et maintien).
+Conception et alternatives écartées : `.agents/design/DESIGN-SSH.md`. Traces : `ssh-lan-server.md` (serveur de la machine principale), `ssh-lan-mdns.md` (noms), `ssh-lan-wsl.md` (serveur WSL et maintien).
 Les étapes se suivent dans l'ordre et chacune dit sur quelle machine elle se lance. Chaque machine a sa propre clé `~/.ssh/id_ed25519_lan`, dont la ligne publique va dans `~/.ssh/authorized_keys` de l'autre. Aucune clé n'entre dans les dotfiles : le paquet `ssh` ne porte que `~/.ssh/config`.
 
 La première clé ne peut passer que par mot de passe : l'étape 1 laisse donc le mot de passe actif sur la machine principale, l'étape 2 y dépose la clé de WSL avec `ssh-copy-id`, et l'étape 3 coupe le mot de passe. La seconde clé passe ensuite par le lien déjà établi, sans copie à la main.

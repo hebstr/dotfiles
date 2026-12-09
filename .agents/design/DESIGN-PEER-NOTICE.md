@@ -2,7 +2,7 @@
 
 Coordination between concurrent Claude sessions of this machine, without the user asking for it.
 Design approved by the user on 2026-12-05, implemented and registered the same day; the smoke test with live sessions passed on 2026-12-06.
-The commit guard, which refuses a commit taking another session's work, is a separate mechanism: `.claude/DESIGN-COMMIT-GUARD.md`.
+The commit guard, which refuses a commit taking another session's work, is a separate mechanism: `.agents/design/DESIGN-COMMIT-GUARD.md`.
 
 ## Decision: one hook, `claude/.claude/hooks/peer-notice.sh`, has the model announce and makes a writer wait
 
@@ -14,13 +14,13 @@ Five points, approved together.
 2. **Wait.** Before an `Edit` or `Write`, when a `prek` process runs in the target's repository, the hook waits for it to end and then lets the write through. It needs no peer and no message, so it also covers a commit the user runs.
 3. Section "4. Execute" of the `commit` skill says that this refusal is retried after the message is sent and does not end the commit sequence.
 4. The "already notified" markers survive a compaction, so that a peer is not woken twice. This differs on purpose from the rules markers, which `inject-project-context.sh` removes on `compact` and `clear`.
-5. The `DEFERRED.md` row of 2026-09-30 (`unsealed` not telling a live peer from an ended one) stays separate: it changes a commit refusal, this note only notifies.
+5. The `PLAN-DEFERRED.md` row of 2026-09-30 (`unsealed` not telling a live peer from an ended one) stays separate: it changes a commit refusal, this note only notifies.
 
 Terms of the notice:
 
 - **Peer**: a live session of `claude agents --json` whose cwd is in the repository, or whose write journal (`claude-code-writes-<sessionId>.log`) has an entry there. The repository is that of the target file or of the commit, never that of the session's cwd. Memory writes count.
 - **Frequency**: once per (peer, repository, moment), the moment being the write or the commit. Keyed on `sessionId`; the name is resolved when the message is requested, a session name having changed across a restart.
-- **Refusal text**: the peers' names, their journaled files in the repository still modified, the instruction to load `SendMessage`, to ask for a reply only on overlap, then to retry. At the write it asks to announce the files this session expects to touch, the shared ones (`DEFERRED.md`, memory), and that each commit will be announced; at the commit, to announce its start and the files it takes, then its end. Nothing is resent to a peer that already has it, a reply to its own message included.
+- **Refusal text**: the peers' names, their journaled files in the repository still modified, the instruction to load `SendMessage`, to ask for a reply only on overlap, then to retry. At the write it asks to announce the files this session expects to touch, the shared ones (`PLAN-DEFERRED.md` or a legacy `DEFERRED.md`, memory), and that each commit will be announced; at the commit, to announce its start and the files it takes, then its end. Nothing is resent to a peer that already has it, a reply to its own message included.
 - **Left out**: subagent calls (their `SendMessage` goes out under the parent's address), files outside a git tree, opencode. A failing session listing lets the call through.
 - The instruction lives in the hook's message, so nothing enters the always-loaded instruction set (steps 1 and 3 of "Where a new instruction goes" in `rules/claude-files.md`).
 
@@ -84,4 +84,4 @@ Terms of the notice:
 - A message between sessions of different permission modes can be held, and a message wakes an idle peer.
 - Writes made through Bash are seen by neither mechanism.
 - The notice puts no cap on its file list and places the instruction after it: past 10,000 characters the `additionalContext` copy reaches the model as a 2,000-character preview, without the instruction. The largest write journal held 33 distinct paths on 2026-12-06.
-- A journaled file that git ignores (the dotfiles `.claude/DEFERRED.md`) is never in a peer's file list, git not telling whether it is modified; the peer is still named.
+- A journaled file that git ignores (the dotfiles `.agents/plan/PLAN-DEFERRED.md`) is never in a peer's file list, git not telling whether it is modified; the peer is still named.

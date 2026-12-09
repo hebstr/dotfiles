@@ -2,7 +2,7 @@
 
 Chantier note: the discipline of updating the tracking, the stability of recommendations, session closure.
 Opened by `/cadrer` on 2026-09-22.
-On 2026-10-15 the commit-guard core (write journal, stamp, gate, `PreToolUse` guard, the `commit` skill and its verifier) moved out into `.claude/DESIGN-COMMIT-GUARD.md`; what stays here is the measurement campaign, the two hooks that carry Communication rules (`ending-gate.sh`, `reco-relance.sh`, with `closure-check.sh`) and the pruning.
+On 2026-10-15 the commit-guard core (write journal, stamp, gate, `PreToolUse` guard, the `commit` skill and its verifier) moved out into `.agents/design/DESIGN-COMMIT-GUARD.md`; what stays here is the measurement campaign, the two hooks that carry Communication rules (`ending-gate.sh`, `reco-relance.sh`, with `closure-check.sh`) and the pruning.
 
 **Status: steps 1 to 3 done, step 4 closed on 2026-12-06 by the user, the remeasure abandoned.**
 What remains to be done lives in "Open points" and in the sections its bullets name, in the "Open" list of "Implementation (2026-09-28)" and in "The review threshold is still to be recalibrated".
@@ -17,7 +17,7 @@ Three axes, set by the user:
 2. Every recommendation is tested before being issued, during the session as at its end: it holds at the relance or it is revised beforehand.
    Adversarial review proposals (`/audit:walkthrough`, `/audit:blindspot`) obey the same discipline and stop being a systematic reflex.
 3. A session always closes in this order: tracking recorded and up to date, then a recommendation on what comes next or the explicit indication to close, then, when that indication is to close, the certification of the closure and its branch, then the commit proposal, which marks the closure.
-   The third element was added on 2026-11-08 by `.claude/DESIGN-HANDOFF.md`, which carries why it sits before the commit rather than after it.
+   The third element was added on 2026-11-08 by `.agents/design/DESIGN-HANDOFF.md`, which carries why it sits before the commit rather than after it.
 
 Two further strands attach to it: a methodical cleanup of the conventions that have become useless or counterproductive, and the articulation with `/workflow:sync`, which the user runs themselves in a fresh conversation after each session.
 
@@ -42,7 +42,7 @@ Two further strands attach to it: a methodical cleanup of the conventions that h
 
 - **The rules existed on 2026-09-22 and did not hold.** `CLAUDE.md` then carried "update all affected tracking files... Never wait for the user to ask", "A tracking-file write is not done when it lands, only when its claims are re-derived", and the objective reevaluation before any recommendation.
   Adding text changes nothing: the question is the mechanism that makes them hold.
-- **The strong lever is executable.** `.claude/ANTI-SYCOPHANCY-PLAN.md`, section "0. Anchoring on executable truth": an instruction is the weakest lever.
+- **The strong lever is executable.** `.agents/reco/RECO-ANTI-SYCOPHANCY.md`, section "0. Anchoring on executable truth": an instruction is the weakest lever.
   No hook carries the closure discipline at that point: the only `Stop` hook of `~/.claude/settings.json` moves an ouroboros artefact, removed on 2026-10-08 with the plugin, the two gates this plan delivered holding the place since.
 - **Axis 1 collides with the "fresh context" axis.** Verifying inside the build conversation is the self-critique that this same note and `CLAUDE.md` (Build discipline, a review "always in a fresh conversation") declare bound to fail; this is why `/workflow:sync` in a fresh conversation works better.
 - **Blind spot of `/workflow:sync`.** Its scope is "relative to uncommitted changes": when `.claude/` is gitignored, as in `md-nesrine` and, until 2026-11-07, here, stale tracking files are invisible to it.
@@ -122,7 +122,7 @@ Question for `/workflow:reco`:
 ## Steps
 
 1. `/workflow:reco` in a fresh conversation, on the question above, with this note as context.
-   Done on 2026-09-22: `.claude/RECO-SESSION-DISCIPLINE.md`.
+   Done on 2026-09-22: `.agents/reco/RECO-SESSION-DISCIPLINE.md`.
 2. `/cadrer` in a fresh conversation on the reco report.
    Done on 2026-09-22: section "Framing of step 3".
 3. Implementation following the framing, convention cleanup included, in the order of that section's decomposition.
@@ -212,9 +212,9 @@ A memory that serves a decision taken outside an edit (a Bash command) then gets
 
 - A sequential review in conversation, one file at a time: 114 round trips, all the content read in the main context, and a merge only shows once both its files have been read.
 - Sticking to the open leftovers (pruning the bodies of `feedback_audit_walkthrough.md`, `reference_claude_code_best_practices.md`, `reference_tool_update_routines.md`, `feedback_r_environment.md`, and the form of the index): leaves the hundred other files unread in full.
-- A guard against reaccumulation (a redundancy check in the `commit` verifier): no measurement of how fast duplicates reappear; belongs to the framing of the index injection (`.claude/DESIGN-INSTRUCTION-ROUTING.md`).
+- A guard against reaccumulation (a redundancy check in the `commit` verifier): no measurement of how fast duplicates reappear; belongs to the framing of the index injection (`.agents/design/DESIGN-INSTRUCTION-ROUTING.md`).
 
-**Table.** The commits carry the verdict rows of the sort; what is left of it lives in `.claude/TRIAGE-MEMORY.md`, the index-line ceiling being held there in "Index lines too long".
+**Table.** The commits carry the verdict rows of the sort; what is left of it lives in `.agents/plan/PLAN-TRIAGE-MEMORY.md`, the index-line ceiling being held there in "Index lines too long".
 
 ## A proposal ends on a recommendation, and closure is invoked without waiting (framing approved on 2026-09-23)
 
@@ -289,10 +289,10 @@ C's regex was checked against the measured forms only.
 
 ## Restructuring the global `CLAUDE.md` (opened on 2026-09-26)
 
-Reco, design and implementation all done on 2026-09-26: the research is in `.claude/RECO-CLAUDE-MD-ARCHITECTURE.md`, the decision and its implementation record in `.claude/DESIGN-INSTRUCTION-ROUTING.md`, and what stays open in the bullet "Restructuring the global `CLAUDE.md`" of "Open points".
+Reco, design and implementation all done on 2026-09-26: the research is in `.agents/reco/RECO-CLAUDE-MD-ARCHITECTURE.md`, the decision and its implementation record in `.agents/design/DESIGN-INSTRUCTION-ROUTING.md`, and what stays open in the bullet "Restructuring the global `CLAUDE.md`" of "Open points".
 
 **Not to redo.** `RECO-SESSION-DISCIPLINE.md` already covers file size against adherence, pruning, Matt Pocock, HumanLayer and the official documentation; `RECO-CLAUDE-MD-ARCHITECTURE.md` the architecture that report left open, and Pocock's work since; `~/dotfiles/_meta/notes/agents/agent-notes-discipline-reco.md` (2026-11-06) the whole agent-facing corpus rather than the root file.
-The `/design` that last one feeds ran on 2026-11-06: `.claude/DESIGN-INSTRUCTION-ROUTING.md` § "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form".
+The `/design` that last one feeds ran on 2026-11-06: `.agents/design/DESIGN-INSTRUCTION-ROUTING.md` § "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form".
 Two of that reco's three recommendations were overturned there on re-derivation, so its "Verdicts on the conventions in force" stays the record of what was recommended and that section the record of what was decided.
 
 ## The recommendation reminder fires on a question mark, not on a wording (design approved on 2026-09-28)
@@ -342,7 +342,7 @@ If that habit changes, the recall collapses with no net but the permanent rule o
 **Open.**
 
 - `closure-check.sh` keeps its regex: a question mark does not tell "je peux clore ici ?"
-  from any other question, and its reminder, which under `.claude/DESIGN-HANDOFF.md` now starts the `handoff` skill, is too expensive to carry on 35 % of prompts.
+  from any other question, and its reminder, which under `.agents/design/DESIGN-HANDOFF.md` now starts the `handoff` skill, is too expensive to carry on 35 % of prompts.
   A formal successor was named and not instructed: fire on a question mark **and** the existence, in this session, of a verifier report whose "Out of scope" has had no answer, which is a written file rather than a wording.
 
 - The "offer without a position" half of `ending-gate.sh` still carries its list.
@@ -387,11 +387,11 @@ Two rules went to `feedback_review_severity_bats_tests`: a surviving mutant that
 
 ## Open points
 
-- **The fourth memory pass, opened by the user on 2026-10-06, closed by the sweep of 2026-10-09.** The decision and its implementation record are in `.claude/DESIGN-INSTRUCTION-ROUTING.md`, section "The store admits a note only when no mechanism already produces the behaviour, and the guard counts index lines"; the sweep in `.claude/TRIAGE-MEMORY.md`, section "Fourth pass: the sweep under the admission criterion".
+- **The fourth memory pass, opened by the user on 2026-10-06, closed by the sweep of 2026-10-09.** The decision and its implementation record are in `.agents/design/DESIGN-INSTRUCTION-ROUTING.md`, section "The store admits a note only when no mechanism already produces the behaviour, and the guard counts index lines"; the sweep in `.agents/plan/PLAN-TRIAGE-MEMORY.md`, section "Fourth pass: the sweep under the admission criterion".
   **Open, a decision rather than a measurement:** whether to stop the count of unparsing memory frontmatters (19 on 2026-12-08) growing while that costs nothing, a `yaml.safe_load` at the commit gate being the cheap form.
-  The prose fix that "Body prunes of the third pass" of `TRIAGE-MEMORY.md` records did not hold; what the cost depends on and how to re-derive the count are in its section "A non-parsing frontmatter costs nothing while the native recall stays off".
+  The prose fix that "Body prunes of the third pass" of `PLAN-TRIAGE-MEMORY.md` records did not hold; what the cost depends on and how to re-derive the count are in its section "A non-parsing frontmatter costs nothing while the native recall stays off".
 
-- **Restructuring the global `CLAUDE.md`, opened and done on 2026-09-26.** Still open, in `.claude/DESIGN-INSTRUCTION-ROUTING.md`: under its "Open", whether user-level `paths:` globs match a file outside the project directory; under its section "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form", the unmeasured recall of the `[live-count]` rule and whether the 20,000-byte plan cap holds.
+- **Restructuring the global `CLAUDE.md`, opened and done on 2026-09-26.** Still open, in `.agents/design/DESIGN-INSTRUCTION-ROUTING.md`: under its "Open", whether user-level `paths:` globs match a file outside the project directory; under its section "The hook owns `claude-files.md`, a write-time cap replaces dropping the `PLAN.md` mandate, and the shape ban narrows to the copula form", the unmeasured recall of the `[live-count]` rule and whether the 20,000-byte plan cap holds.
 
 - **Closure discipline, design approved and implemented on 2026-09-26.** Section "A defect in a file the session wrote is a verifier finding, and "is everything up to date?" is answered from a check", subsection "Implementation (2026-09-26)".
   **Second observation on A's weakest assumption, 2026-10-17, not from the session that wrote the rule**: over four `/commit` passes of one session, 7 findings against 7 entries under "Out of scope", none of the latter naming a file of its own `WRITES`, all five defects that sat in a `WRITES` file filed as findings, three of them minor, and the other two findings naming files outside `WRITES`, which is stricter than the rule asks. The rule being carried by `agents/verifier.md` itself, what one session cannot settle is its breadth and not the mechanism: all four passes were on tracking prose and on the model the skill pins.

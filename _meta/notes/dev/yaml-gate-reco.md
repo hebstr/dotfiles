@@ -58,7 +58,7 @@ Exit codes: 1 on error; 2 on a warning alone, and only with `--strict`.
 ## Blocker to lift first: lifted
 
 On 2026-07-30, `/usr/local/bin/yamllint` was not `adrienverge/yamllint` but a symlink to the npm package `yaml-lint` 1.7.0, which only parses and has no style rule.
-Lifted 2026-09-25: that npm package was uninstalled and the path no longer exists (`.claude/PLAN-ORPHANS.md`, pass of 2026-09-24).
+Lifted 2026-09-25: that npm package was uninstalled and the path no longer exists (`.agents/plan/PLAN-ORPHANS.md`, pass of 2026-09-24).
 The real yamllint is not installed: noble's apt offers 1.33.0-1 against 1.38.0 upstream, so `uv tool install yamllint` is the right channel.
 Also absent from the machine: `yamlfmt`, `actionlint`, `go`, `yaml-language-server`.
 

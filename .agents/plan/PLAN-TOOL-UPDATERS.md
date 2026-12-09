@@ -5,7 +5,7 @@ A second script, `pandoc-update`, was written here and deleted on 2026-09-29 wit
 A third, `zotero-update`, was added 2026-09-23 under its own section "Design: `zotero-update`": implemented, and the snap-to-deb migration done the same day.
 
 **Remaining: step 9, unscheduled.**
-The step numbering is load-bearing: the cloudflared row of `DEFERRED.md` cites step 8 for the fixture miss below, so the executed steps keep their positions.
+The step numbering is load-bearing: the cloudflared row of `PLAN-DEFERRED.md` cites step 8 for the fixture miss below, so the executed steps keep their positions.
 
 A post-change grep recorded as "N/A vacuously" for test fixtures was wrong: `_meta/tests/bin-update/sys-update.bats` hardcodes two module-enumeration lists and a sudo-flag test, so adding a `sys-update` module always touches that suite.
 

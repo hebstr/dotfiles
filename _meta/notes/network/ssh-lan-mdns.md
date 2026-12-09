@@ -3,7 +3,7 @@
 *2026-09-18T23:22:32Z by Showboat 0.6.1*
 <!-- showboat-id: 797b8fa5-3c00-4eea-9626-08d418714f43 -->
 
-Step 3 of `.claude/DESIGN-SSH.md`, done 2026-09-19. Every change below ran on `ju-TP2` (WSL, Ubuntu 24.04) and is reported by that machine's session, since `~/dotfiles` is receive-only there; the commands are tilde fences so `verify` on `ju-TP` never runs them.
+Step 3 of `.agents/design/DESIGN-SSH.md`, done 2026-09-19. Every change below ran on `ju-TP2` (WSL, Ubuntu 24.04) and is reported by that machine's session, since `~/dotfiles` is receive-only there; the commands are tilde fences so `verify` on `ju-TP` never runs them.
 
 WSL networking switched from NAT to mirrored, so multicast reaches the Linux side. File `C:\Users\julien\.wslconfig` (Windows side, outside the dotfiles):
 

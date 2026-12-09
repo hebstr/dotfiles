@@ -146,10 +146,10 @@ The enforcement has a deterministic trigger and a judged verdict, which is the s
 A ceiling that waits for a dotfiles commit therefore arrives after the entries it exists to refuse, where the memory branch of `inject-rules.sh` is global, in the session and at the write, and needs only a line count on one file.
 
 **Why lines.** Measured on 2026-10-06 at `3dd113a`, the index stood at 61 % of the harness's byte limit and **68 % of its line limit**, so the lines governed rather than the bytes.
-At the 130-byte line cap ("Index lines too long" in `TRIAGE-MEMORY.md`), the line ceiling also bounds the bytes: 170 lines hold about 22,000 bytes at most, under the 25,000 at which the harness cuts, so `--index-bytes` stays on its default.
+At the 130-byte line cap ("Index lines too long" in `PLAN-TRIAGE-MEMORY.md`), the line ceiling also bounds the bytes: 170 lines hold about 22,000 bytes at most, under the 25,000 at which the harness cuts, so `--index-bytes` stays on its default.
 
 **The ceiling is 170, kept by the user on 2026-12-07**, as a margin below the 200 lines past which the harness cuts the loaded index.
-The design set 150 against the harness's near-cap nudge, which a write at the resolved path never draws ("Implementation (opened on 2026-09-27)"); the re-sets to 160 and 170 are in `TRIAGE-MEMORY.md`.
+The design set 150 against the harness's near-cap nudge, which a write at the resolved path never draws ("Implementation (opened on 2026-09-27)"); the re-sets to 160 and 170 are in `PLAN-TRIAGE-MEMORY.md`.
 
 **Why nothing guards the bodies.** No consumer reads a body per session, and the dimension is already falling.
 The store is versioned, so every figure of the 2026-10-06 reading is re-derivable from `3dd113a` (`git ls-tree -r` plus `git cat-file -s`, the index subtracted); what git cannot give back is the comparison it was read against, 593,617 bytes over 114 files on 2026-09-22, a triage snapshot taken mid-pass, against 546,743 over 127 files, mean file 5,207 bytes down to 4,305.
@@ -190,7 +190,7 @@ If a later version moves the cut, the figure loses its anchor; part 2 puts it in
 - The memory branch of `inject-rules.sh` denies, once the index is over the ceiling, the write whose target does not exist yet, which is the shape that adds an index line, and lets through every write to an existing memory and to `MEMORY.md` itself: the prune its reason asks for is therefore never blocked by the deny, which is the deadlock the entry-shaped antecedent avoids. A `wc` missing from `PATH` leaves the branch silent instead of failing the hook.
 - `agents/verifier.md` still has no suite of its own, where `inject-rules.bats` and `instructions-budget.bats` each pin their carrier's line-ceiling behaviour.
 
-The sweep of step two, with its refused cuts and its out-of-memory findings, is in `TRIAGE-MEMORY.md`, section "Fourth pass: the sweep under the admission criterion": it admitted every file and proposed no deletion, so the entry dimension yields no pruning dividend.
+The sweep of step two, with its refused cuts and its out-of-memory findings, is in `PLAN-TRIAGE-MEMORY.md`, section "Fourth pass: the sweep under the admission criterion": it admitted every file and proposed no deletion, so the entry dimension yields no pruning dividend.
 
 ## Moved rules are tested only where a violation leaves a mechanical trace
 
@@ -332,7 +332,7 @@ The criterion it confirms is not reopened: a figure enters a note only if a name
 
 **Decision.** Its `paths:` becomes the self-referential `**/.claude/rules/claude-files.md`, on the precedent of "The five files stay in `rules/`, scoped, and one hook injects them" above, so the `want claude-files` branch of `inject-rules.sh` is its only delivery.
 
-**Why the hook and not the shipped mechanism.** Every section of the file is write-time guidance (Language, Form, `.claude/HANDOFF.md`, Content, Where a new instruction goes), and nothing in it governs a read.
+**Why the hook and not the shipped mechanism.** Every section of the file is write-time guidance (Where the notes live, Language, Form, The handoff buffer, Content, Where a new instruction goes), and nothing in it governs a read.
 The hook's trigger is the superset: "A `paths:` rule loads on a native `Read` only (2026-09-26)" above measured that a `Write` of a new file loads no rule, which is the case where the Language and Form rules bind hardest.
 
 **Scope of the test, read from `instructions.log` on 2026-11-06.** A rule is delivered twice where one session logs both a `path_glob_match` and an `inject` for it.
@@ -357,7 +357,7 @@ A growth deny in `inject-rules.sh`, on the `index_line_cap` precedent of "The st
 
 **Why the mandate is not the defect.** Re-derive which projects the instruction reaches, and at what size, with
 `find ~ \( -path '*/.claude/PLAN.md' -o -path '*/PLAN.md' \) -not -path '*/.git/*' -not -path ~/.claude/'*' -exec wc -c {} +`.
-The cost is concentrated in one file rather than spread over the mechanism, and `~/dotfiles` is not even subject to the instruction: `inject-project-context.sh` tests `.claude/PLAN.md` then `PLAN.md`, and this repository's plans are all `PLAN-<TOPIC>.md`, so the chantier that produced the reco never saw its own recommendation fire.
+The cost is concentrated in one file rather than spread over the mechanism, and `~/dotfiles` is not even subject to the instruction: `inject-project-context.sh` tests `.agents/plan/PLAN.md`, then `.claude/PLAN.md`, then `PLAN.md`, and this repository's plans are all `PLAN-<TOPIC>.md`, so the chantier that produced the reco never saw its own recommendation fire.
 Leading the remedy with size is what the reco's own section "The size axis and the accuracy axis call for different moves" forbids, and its "Subtractive criterion" verdict asks for a gate rather than a deletion.
 
 **Measured 2026-11-06, kept as a dated figure because transcripts are pruned.** In `~/Documents/packages/quarto-hebstr-doc`, the only project whose transcripts still held the span, 8 of 9 sessions received the mandate and 7 of 9 read the plan. The mandate is followed.

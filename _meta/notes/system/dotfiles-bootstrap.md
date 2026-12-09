@@ -82,7 +82,7 @@ The link survives because `tauri-plugin-store` 2.4.2 saves with `fs::write` on t
 Editing the versioned copy therefore requires Handy closed, its in-memory cache otherwise overwrites the edit at the next save.
 Portable mode is no alternative: it keys on a `portable` marker beside the executable, which here means writing into `/usr/bin`.
 Its siblings under `com.pais.handy/` (`models/`, `recordings/`, `logs/`, `history.db`, `localstorage/`) are app state and stay out of the package, which `--no-folding` guarantees.
-The dictation settings it holds, and why each one, are in the memory `project_transcription_local_cpu`, with the reasoning behind the model, the language and the two shortcuts in `.claude/DESIGN-TRANSCRIPTION.md`.
+The dictation settings it holds, and why each one, are in the memory `project_transcription_local_cpu`, with the reasoning behind the model, the language and the two shortcuts in `.agents/design/DESIGN-TRANSCRIPTION.md`.
 
 `ssh` holds `.ssh/config` only, never a key, and that file stays `644`: `ssh` rejects a config others can write, and tolerates a group-writable one only because Ubuntu's build accepts a private user group.
 Setting up the servers and keys behind its LAN aliases, on both machines, is section 12 of `_meta/notes/system/wsl-init-tuto.md`, with the recovery table under its "Pièges".
@@ -137,7 +137,7 @@ The second command links the skills of the enabled Claude Code plugins into `~/.
 `sys-update claude-plugins` reruns it after the updates it makes; a plugin changed any other way (Claude Code's own auto-update, `/plugin enable`, `disable` or `update`) needs a manual `opencode-skills-sync`, or the links keep the old set until the next `sys-update`.
 To exercise the bench, run `llama-session` in one terminal and `opencode` in another.
 `_meta/notes/agents/opencode-harness-setup.md` holds the full procedure and the checks that `showboat verify` replays.
-The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes/agents/opencode-cpd-setup.md`: a shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user, and the harness without the Claude Code plugins; `llama-update` is not run there, `cpd000001` keeping its own llama.cpp build (`.claude/DESIGN-CPD.md`).
+The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes/agents/opencode-cpd-setup.md`: a shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user, and the harness without the Claude Code plugins; `llama-update` is not run there, `cpd000001` keeping its own llama.cpp build (`.agents/design/DESIGN-CPD.md`).
 
 ## Git content filter and diff driver
 

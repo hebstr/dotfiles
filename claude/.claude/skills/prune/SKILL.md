@@ -16,7 +16,7 @@ It carries the order of the pass and nothing else.
 Three things sit outside it and are never restated here.
 The criterion is a rule, in the "Plans and tracking" bullet of the global `CLAUDE.md` and in the "Content" section of `rules/claude-files.md`, both loaded every session.
 What the criterion protects is the reserve, in that same "Content" section.
-The motifs, at the completest grain thirty-six passes reached, are in `~/dotfiles/.claude/PRUNE-OBSERVATIONS.md` § "The motifs of the thirty-six passes": read that section before step 3 on a dense file, and never from recall.
+The motifs, at the completest grain thirty-six passes reached, are in `~/dotfiles/.agents/plan/PLAN-PRUNE-OBSERVATIONS.md` § "The motifs of the thirty-six passes": read that section before step 3 on a dense file, and never from recall.
 
 "Nothing left to cut here" is a first-class verdict.
 The campaign that produced this procedure ended with most of its rows reading "little left", and a pass that confirms one is a pass that delivered.
@@ -31,7 +31,7 @@ The record was priced in the corpus and it lost: it became the campaign's second
 A pass writes its commit message, which is what the repository tracking the notes exists to hold.
 
 Two exceptions, both narrow.
-A motif the list in `PRUNE-OBSERVATIONS.md` does not already hold is appended there, that file being the single central corpus whatever repository the pass ran in.
+A motif the list in `PLAN-PRUNE-OBSERVATIONS.md` does not already hold is appended there, that file being the single central corpus whatever repository the pass ran in.
 And a dotfiles pass updates the row it touched in that file's table, never the other rows: the `Lines` column is the reading taken when a row was last read and it moves with every session.
 
 The pass creates no per-project corpus, and where one already exists that corpus is the holder and governs the record's shape.
@@ -78,7 +78,7 @@ A `HANDOFF*.md` is a buffer and not a note, and its resting state is empty.
 The citation map is the first check and it decides the scope of everything after it.
 
 ```
-rg -n --hidden --no-ignore -g '!.git' -F -e '<heading or name>' <repo> ~/.claude/memory ~/dotfiles/.claude
+rg -n --hidden --no-ignore -g '!.git' -F -e '<heading or name>' <repo> ~/.claude/memory ~/dotfiles/.agents ~/dotfiles/.claude
 ```
 
 `--hidden --no-ignore` is load-bearing and the short form is a trap: `rg -u` reduces filtering one level and leaves hidden paths skipped, where `fd -u` is an alias for both, so a `-u` carried over from an `fdfind` call reports no citer while the citers sit under `.claude/` or `.agents/`.
@@ -157,7 +157,7 @@ refs-lint.py <note>
 ```
 
 After every cut, which is what `rules/claude-files.md` prescribes and what two references out of three cuts went through without.
-Its five kinds of false positive are catalogued in `PRUNE-OBSERVATIONS.md` § "The check after each cut", read in one glance rather than counted, and its one false negative matters here: a second holder anywhere in the corpus silences the check for a name, so never quote a dangling name outside the file that owns it, take a before and after on the file in place and never on a copy, and read a sudden drop to zero as a second holder rather than as a repair.
+Its five kinds of false positive are catalogued in `PLAN-PRUNE-OBSERVATIONS.md` § "The check after each cut", read in one glance rather than counted, and its one false negative matters here: a second holder anywhere in the corpus silences the check for a name, so never quote a dangling name outside the file that owns it, take a before and after on the file in place and never on a copy, and read a sudden drop to zero as a second holder rather than as a repair.
 A 0 on dangling says the names it tested resolve. It says nothing about a figure, a sha or a superlative.
 
 Then three guards the tool is silent on.

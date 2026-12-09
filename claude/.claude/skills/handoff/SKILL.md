@@ -12,7 +12,7 @@ What it certifies is the content no verifier pass has read: the writes that foll
 
 It runs no git command and writes no commit block.
 Called from section 0.2 of `commit`, it hands back to that skill's section 0.3 once section 5 below has reported; invoked on its own, it ends on that report.
-The design is `~/dotfiles/.claude/DESIGN-HANDOFF.md`.
+The design is `~/dotfiles/.agents/design/DESIGN-HANDOFF.md`.
 
 Order: the branch of section 2, then the brief of section 3, then the scope of section 1, then the pass of section 4.
 The brief is an input to the reread rather than its successor, two defects of 2026-11-08 having lived in a brief written after everything else.

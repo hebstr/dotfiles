@@ -3,7 +3,7 @@
 *2026-09-18T23:39:44Z by Showboat 0.6.1*
 <!-- showboat-id: bdc49780-7b47-4d64-a232-7dbb0817d207 -->
 
-Step 4 of `.claude/DESIGN-SSH.md`, 2026-09-19. The changes ran on `ju-TP2` (WSL and its Windows host) and are reported by that machine's session; the commands are tilde fences so `verify` on `ju-TP` never runs them.
+Step 4 of `.agents/design/DESIGN-SSH.md`, 2026-09-19. The changes ran on `ju-TP2` (WSL and its Windows host) and are reported by that machine's session; the commands are tilde fences so `verify` on `ju-TP` never runs them.
 
 Server in WSL. Mirrored networking shares the port space with Windows, hence port 2222. `/etc/ssh/sshd_config.d/10-key-only.conf`, the only file in that directory:
 

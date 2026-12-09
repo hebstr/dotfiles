@@ -344,8 +344,8 @@ field() {
 }
 
 @test "leaves a PLAN-<TOPIC>.md untouched over the cap" {
-  mk_plan "$WORK/dotfiles/.claude/PLAN-SESSION-DISCIPLINE.md" 20001
-  run_hook "$(edit_call "$WORK/dotfiles/.claude/PLAN-SESSION-DISCIPLINE.md" x xx)"
+  mk_plan "$WORK/dotfiles/.agents/plan/PLAN-SESSION-DISCIPLINE.md" 20001
+  run_hook "$(edit_call "$WORK/dotfiles/.agents/plan/PLAN-SESSION-DISCIPLINE.md" x xx)"
   [ -z "$(field permissionDecision)" ]
   [[ $(field additionalContext) == *BODY-claude-files* ]]
 }

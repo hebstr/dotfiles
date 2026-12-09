@@ -3,7 +3,7 @@
 *2026-09-18T22:34:57Z by Showboat 0.6.1*
 <!-- showboat-id: d14b2f12-28de-4baf-aeab-25929aead3e6 -->
 
-Step 1 of `.claude/DESIGN-SSH.md`, done 2026-09-19. The steps below need `sudo` and live outside stow (`/etc`), so they are recorded as tilde fences and never re-run by `verify`.
+Step 1 of `.agents/design/DESIGN-SSH.md`, done 2026-09-19. The steps below need `sudo` and live outside stow (`/etc`), so they are recorded as tilde fences and never re-run by `verify`.
 
 Install the server. Ubuntu 24.04 socket-activates it: `ssh.socket` is enabled and listening, `ssh.service` stays disabled and starts per connection.
 
@@ -72,7 +72,7 @@ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 
 Criterion met 2026-09-19: from `ju-TP2`, `ssh -i ~/.ssh/id_ed25519_lan -o IdentitiesOnly=yes -o BatchMode=yes julien@10.132.165.188 ...` runs non-interactively.
 
-Socket filter, 2026-09-19 (decision in `.claude/DESIGN-SSH.md`, section on `ssh.socket`). With `ufw` inactive, `sshd` answered on every network the laptop joins; a systemd drop-in on the socket drops packets from any address outside the private ranges and loopback before `sshd` is spawned. `sudo` steps, never re-run by `verify`:
+Socket filter, 2026-09-19 (decision in `.agents/design/DESIGN-SSH.md`, section on `ssh.socket`). With `ufw` inactive, `sshd` answered on every network the laptop joins; a systemd drop-in on the socket drops packets from any address outside the private ranges and loopback before `sshd` is spawned. `sudo` steps, never re-run by `verify`:
 
 ~~~text
 sudo install -d -m 0755 /etc/systemd/system/ssh.socket.d

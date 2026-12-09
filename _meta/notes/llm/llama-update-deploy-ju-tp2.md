@@ -3,7 +3,7 @@
 *2026-09-21T09:13:14Z by Showboat 0.6.1*
 <!-- showboat-id: f1b2bb96-085e-46e7-950c-afadb77bfaeb -->
 
-Step 6 of `.claude/DESIGN-GPU-REMOTE.md`, run 2026-09-21 from `ju-TP` over `ssh ju-TP2`. The first run of `llama-update` migrates the plain `~/.local/opt/llama.cpp` directory installed by `_meta/notes/llm/llama-cuda-install-ju-tp2.md` into `~/.local/opt/llama.cpp-b11065` behind a symlink, with no download since `b11065` is already the installed build.
+Step 6 of `.agents/design/DESIGN-GPU-REMOTE.md`, run 2026-09-21 from `ju-TP` over `ssh ju-TP2`. The first run of `llama-update` migrates the plain `~/.local/opt/llama.cpp` directory installed by `_meta/notes/llm/llama-cuda-install-ju-tp2.md` into `~/.local/opt/llama.cpp-b11065` behind a symlink, with no download since `b11065` is already the installed build.
 
 Syncthing was stopped on `ju-TP` at the time (`syncthing.service` disabled, last failure 2026-09-19 on a held lock), so the script had not reached the `ju-TP2` copy of the dotfiles and `stow` there had nothing to link. The script is self-contained, so it was sent over `bash -s` for this first run, and linking it with `stow` came after the sync.
 
@@ -92,7 +92,7 @@ absent
 
 ## First fresh install and rollback, 2026-09-21
 
-The deployment above only migrated a build already on disk, so the download path was exercised next, with no tag. A first run failed safely on a 404: `b10964`, the stable build, ships no Ubuntu CUDA archive, and upstream skips that build on about a quarter of tags. The script then gained the CUDA fallback and the archive preflight recorded in `.claude/DESIGN-GPU-REMOTE.md`, section "What the first live install showed", and was run again, detached so a cut of the SSH session could not stop it. Tilde fences: each run changes the active build.
+The deployment above only migrated a build already on disk, so the download path was exercised next, with no tag. A first run failed safely on a 404: `b10964`, the stable build, ships no Ubuntu CUDA archive, and upstream skips that build on about a quarter of tags. The script then gained the CUDA fallback and the archive preflight recorded in `.agents/design/DESIGN-GPU-REMOTE.md`, section "What the first live install showed", and was run again, detached so a cut of the SSH session could not stop it. Tilde fences: each run changes the active build.
 
 ~~~bash
 ssh ju-TP2 'setsid nohup .local/bin/llama-update >/tmp/llama-update.log 2>&1 </dev/null &'

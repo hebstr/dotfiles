@@ -1,8 +1,8 @@
-# TRIAGE-MEMORY.md
+# PLAN-TRIAGE-MEMORY.md
 
 What still binds from the memory passes, from the triage of 2026-09-22 over the 114 files of `~/.claude/memory/`, framed in `PLAN-SESSION-DISCIPLINE.md` § "Third pass", to the creation gate of 2026-11-14.
 The canonical store is versioned in `dotfiles`, its file count re-derived with `git ls-files claude/.claude/memory` rather than read here, so what the passes removed from it is read back in its history, `ee86678`, `1517137`, `653dc17` and `1464c2c` for 2026-09-22: that is what allows pruning their verdict tables. The legacy stores of 2026-10-13 were not versioned, so the verdicts on their deleted files are read in this note's own history.
-Five headings are cited from outside the note, so renaming one repoints its citers in the same edit, the map re-derived 2026-12-08: "A non-parsing frontmatter costs nothing while the native recall stays off" (the memory-pass bullet of `PLAN-SESSION-DISCIPLINE.md` § "Open points", and `rules/memory.md` § "One store" for the file rather than the heading), "Index lines too long" (`rules/memory.md` § "One store", `DESIGN-INSTRUCTION-ROUTING.md`, and the Table paragraph of `PLAN-SESSION-DISCIPLINE.md` § "Third pass"), "Body prunes of the third pass" (that memory-pass bullet), "Fourth pass: the sweep under the admission criterion" (`DESIGN-INSTRUCTION-ROUTING.md`, `PLAN-SESSION-DISCIPLINE.md` and `PRUNE-OBSERVATIONS.md`) and "Fifth pass: the legacy harness stores (2026-10-13)" (`claude-code-litrev/.claude/PROMPT.md`).
+Five headings are cited from outside the note, so renaming one repoints its citers in the same edit, the map re-derived 2026-12-08: "A non-parsing frontmatter costs nothing while the native recall stays off" (the memory-pass bullet of `PLAN-SESSION-DISCIPLINE.md` § "Open points", and `rules/memory.md` § "One store" for the file rather than the heading), "Index lines too long" (`rules/memory.md` § "One store", `DESIGN-INSTRUCTION-ROUTING.md`, and the Table paragraph of `PLAN-SESSION-DISCIPLINE.md` § "Third pass"), "Body prunes of the third pass" (that memory-pass bullet), "Fourth pass: the sweep under the admission criterion" (`DESIGN-INSTRUCTION-ROUTING.md`, `PLAN-SESSION-DISCIPLINE.md` and `PLAN-PRUNE-OBSERVATIONS.md`) and "Fifth pass: the legacy harness stores (2026-10-13)" (`claude-code-litrev/.claude/PROMPT.md`).
 
 ## Deletions: ten files go
 
@@ -188,7 +188,7 @@ Re-measure before asserting it, against the opposite finding for hooks in [[refe
 ## Step 2, applied the same day
 
 The harness path left the guard of `inject-rules.sh`: a `Write` under it draws no decision, which is the intended end state.
-The deny row of `### Where each block goes` in `.claude/DESIGN-INSTRUCTION-ROUTING.md` still names that path and stays as record.
+The deny row of `### Where each block goes` in `.agents/design/DESIGN-INSTRUCTION-ROUTING.md` still names that path and stays as record.
 
 **Lot C was handed over through two prompt buffers, and neither handover closed it.**
 The eds-avc one no longer exists on 2026-12-08 and none of its four items was applied, so the table above is their only holder.

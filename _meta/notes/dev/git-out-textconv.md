@@ -123,7 +123,7 @@ The `metadata-only` prek hook (`bin-gate/.local/bin/metadata-only`, declared in 
 ## The hook's failure message prints once and ends on a short command
 
 Decided and implemented 2026-09-16: the hook runs with `require_serial = true`, prints one header counting the files, the file list, and ends on `metadata-only --restore`, a mode that recomputes the noise set and applies the restore-or-unstage split when it runs.
-Where the `metadata-only` of the PATH is not the script that ran, the command carries that script's absolute path (`.claude/DESIGN-PREK-HOOK-REPO.md`).
+Where the `metadata-only` of the PATH is not the script that ran, the command carries that script's absolute path (`.agents/design/DESIGN-PREK-HOOK-REPO.md`).
 Plain text, no colour, no symbol.
 
 The trigger was a real commit on md-nesrine the same day: 14 files reported under 5 repeated headers, each followed by a `for` loop of at least 208 characters, its length with a single path.

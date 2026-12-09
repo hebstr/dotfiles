@@ -33,7 +33,7 @@ It is not a seventh step and it changes no step; its shape is the first exit of 
 ## The contained trial is a gate the skill proposes and the user runs
 
 Two reasons, the second of which binds where the gate may sit.
-`.claude/DEFERRED.md` assigns the PoC to the user in its cloudflared entry, which is the local precedent.
+`.agents/plan/PLAN-DEFERRED.md` assigns the PoC to the user in its cloudflared entry, which is the local precedent.
 And the gate comes after all the reading, so "never install in order to evaluate when reading settles it" is enforced by position rather than by a reminder the skill would have to repeat.
 
 ## The skill writes the note and leaves the memory to the baseline

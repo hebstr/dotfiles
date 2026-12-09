@@ -1,7 +1,7 @@
 # DESIGN-HANDOFF.md
 
 Design note for the `handoff` skill, approved by the user on 2026-11-08.
-It sits beside `.claude/PLAN-SESSION-DISCIPLINE.md`, whose axis 3, success criteria and framing assumptions are its premises, and it is the only holder of the measurements of 2026-11-08: they were taken for the brief that opened this design, `.claude/HANDOFF.md`, which is a buffer overwritten whole.
+It sits beside `.agents/plan/PLAN-SESSION-DISCIPLINE.md`, whose axis 3, success criteria and framing assumptions are its premises, and it is the only holder of the measurements of 2026-11-08: they were taken for the brief that opened this design, `.claude/HANDOFF.md`, which is a buffer overwritten whole.
 Scope: the dotfiles `claude` package (the hooks, the skills, `CLAUDE.md`, `rules/`) and `~/Documents/packages/skills`.
 
 ## The closure is certified before the commit blocks, by one skill named `handoff`
@@ -21,7 +21,7 @@ Scope: the dotfiles `claude` package (the hooks, the skills, `CLAUDE.md`, `rules
 6. Branch 2 holds when the next step is gated on a `/name` only the user can type, or belongs to another working directory, or needs a context this conversation has burned.
    Otherwise branch 1, an unfinished workstream whose plan carries the next step included.
 7. The brief's content contract is the seven points of section 3 of the skill, which carries it.
-   `rules/claude-files.md`, section "`.claude/HANDOFF.md`", keeps the buffer's lifecycle.
+   `rules/claude-files.md`, section "The handoff buffer", keeps the buffer's lifecycle.
 8. `ending-gate.sh` gains no clause.
 9. `closure-check.sh` stays and is reduced to a router, its procedure moving into the skill.
 
@@ -111,7 +111,7 @@ Two false positives of `closure-check.sh` were observed on 2026-11-08, on two co
 
 **Section 0.2 is the only point where the end of the session is known**, since it already demands, at every invocation, either a recommendation on what comes next or an explicit statement that nothing remains.
 That statement is the branch decision.
-Its lever is an instruction, the weakest by the ruling of `ANTI-SYCOPHANCY-PLAN.md`, with one difference that is measured here: an instruction in the body of a skill the model is executing holds, 94 of 105 transcripts carrying at least one `writes.sh` call at a median of 2 passes, where the rules of `CLAUDE.md` that this chantier replaced held at 31 % contestation.
+Its lever is an instruction, the weakest by the ruling of `RECO-ANTI-SYCOPHANCY.md`, with one difference that is measured here: an instruction in the body of a skill the model is executing holds, 94 of 105 transcripts carrying at least one `writes.sh` call at a median of 2 passes, where the rules of `CLAUDE.md` that this chantier replaced held at 31 % contestation.
 
 **Cost of making 0.2 the single decider.** `commit` is invoked mid-session, so 0.2 rules on "is the session over" about eight times a session and must route only on the "nothing remains" branch.
 A wrong "closable" costs one reread of one to eight files and a brief nobody consumes, both visible.
@@ -203,4 +203,4 @@ Cross-model split on the finding about that final line, raised by the audit of 2
 **A brief names no sha the commit about to run can rewrite.** The brief is composed before the blocks of `commit` section 0.4 and nothing re-checks it after, so point 2 of section 3 of the skill bounds what may be claimed rather than adding a step that does not exist.
 The brief that opened this audit carried both shapes, a claim the next commit falsifies and a HEAD sha, and the rebase of the same evening proved the second.
 
-**An unconsumed brief the user declines to overwrite goes to a topic-suffixed buffer**, the form `eds-prise` and `R-hebstr` already carry rather than a new one; the line of `rules/claude-files.md` it contradicts is filed in `DEFERRED.md`.
+**An unconsumed brief the user declines to overwrite goes to a topic-suffixed buffer**, the form `eds-prise` and `R-hebstr` already carry rather than a new one; the line of `rules/claude-files.md` it contradicts is filed in `PLAN-DEFERRED.md`.

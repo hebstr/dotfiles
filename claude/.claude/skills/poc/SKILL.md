@@ -141,7 +141,7 @@ State, and then stop:
 - the command, ready to paste.
 
 The user runs it.
-`.claude/DEFERRED.md` assigns the PoC to the user in its cloudflared entry of 2026-09-20 ("User's PoC on a trivial case; the chantier opens only if it validates the tool"), and that is the local precedent.
+`~/dotfiles/.agents/plan/PLAN-DEFERRED.md` assigns the PoC to the user in its cloudflared entry of 2026-09-20 ("User's PoC on a trivial case; the chantier opens only if it validates the tool"), and that is the local precedent.
 Never install in order to evaluate.
 
 A gate the same conversation does not resolve persists as a row in the project's deferred list, `.agents/plan/PLAN-DEFERRED.md` or the legacy `.claude/DEFERRED.md`, carrying the reading of steps 1 to 4, the trial's command and the condition that would reopen it, so a later invocation reads that row instead of re-running the reading.

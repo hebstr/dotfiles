@@ -222,8 +222,10 @@ assert_blocked() {
   assert_passed
 }
 
-# dotfiles carries two .claude trees: its own project notes at the root, exempt like
-# any project's, and the stowed global config under claude/, which stays linted.
+# dotfiles carried two .claude trees until 2026-12-09: its own project notes at the root,
+# exempt like any project's, and the stowed global config under claude/, which stays
+# linted. Its notes now sit under .agents/, covered by the four-types case below; this
+# case keeps the legacy shape, which a nested project still has.
 @test "drops them in the dotfiles project .claude tree" {
   f=$(fixture "dotfiles/.claude/DEFERRED.md")
 

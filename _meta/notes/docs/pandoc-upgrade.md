@@ -6,7 +6,7 @@
 Ubuntu 24.04 gèle pandoc à 3.1.3 : `apt-cache policy` donne candidate == installed, donc `apt upgrade` ne bouge pas.
 La seule voie est le `.deb` publié par jgm/pandoc.
 
-Motivation immédiate : le gate Lua de `.claude/PLAN-LUA.md`, qui dépend de `pandoc.utils.run_lua_filter`, absent de la 3.1.3.
+Motivation immédiate : le gate Lua de `.agents/plan/PLAN-LUA.md`, qui dépend de `pandoc.utils.run_lua_filter`, absent de la 3.1.3.
 
 État avant l'opération, mesuré le 2026-07-20 : `pandoc 3.1.3` (`Features: -server +lua`), paquets `pandoc` 3.1.3+ds-2 et `pandoc-data` 3.1.3-1, `apt-cache policy` candidate == installed == 3.1.3+ds-2.
 Ces valeurs ne sont pas rejouables une fois l'upgrade fait ; les blocs exécutables ci-dessous le sont.
