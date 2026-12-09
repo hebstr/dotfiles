@@ -78,7 +78,7 @@ What still binds from that change:
 - `end-of-file-fixer`, the one hook of the nested gate the parent did not already carry, is scoped to `files = '^\.claude/'` because repo-wide it would fight, at every commit, tracked files their own tools rewrite without a final newline (Positron profiles, `graph.json`, Handy's settings store, `.skill-lock.json`, `rstudio-prefs.json`);
 - `.claude/prek.toml` was deleted rather than tracked, nothing being able to run it: prek 0.5.10 does not discover it as a sub-project, tracked or not. The `_meta/profiles/` entry of `.prekignore` may be obsolete for the same reason and was left alone;
 - `excluded()` of `commit-stale.sh` exempts a `.claude/` path only while the repository ignores it, so the exemption follows the convention instead of the path;
-- section 5 of the `commit` skill is skipped for dotfiles, which `git -C <project>/.claude rev-parse --show-toplevel` tells apart from a project with a nested repository.
+- section 5 of the `commit` skill is skipped for dotfiles, by its test of a project with no `.claude/` and a note folder under `.agents/`, which since 2026-12-10 covers `site-alisp` too.
 
 What this costs from now on, stated once: the notes and every tracking commit message are public, and the two excluded notes, `DESIGN-SSH.md` and `DESIGN-GPU-REMOTE.md`, are versioned nowhere, their history living only in that bundle.
 
