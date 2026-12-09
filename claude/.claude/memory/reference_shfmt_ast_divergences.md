@@ -1,6 +1,6 @@
 ---
 name: shfmt syntax tree traps for a bash command parser
-description: shfmt 3.8.0 `--to-json` joins the line after a comment ending in a backslash (bash does not); what its tree leaves raw
+description: shfmt 3.8.0 `--to-json` misreads two comment shapes (a comment ending in a backslash, a `#` glued to a substitution or array literal), which bash reads otherwise; what its tree leaves raw
 metadata:
   type: reference
 ---
@@ -14,5 +14,8 @@ metadata:
 - Brace expansion is never a node: `{git,}` is a plain `Lit`.
 - Operator codes are numeric and undocumented; `hooks/git-write-guard.jq` is where the ones that matter are enumerated, in its redirection and heredoc tests.
 - On a syntax error it exits 1 with `line:col: message` on stderr; piped into jq without `pipefail`, the failure is lost.
+
+Measured 2026-12-09: a `#` glued to `$(…)`, `$((…))`, `$[…]`, backticks, `<(…)`, `>(…)`, `$'…'`, `@(…)` or `a=(x)` is read as a comment, while bash keeps it in the word and runs what follows a `;` on that line (`$x#`, `${x}#` and `"$(a)"#` are read correctly).
+The other traps of that date, command parsing included, are in `~/dotfiles/.claude/DESIGN-UNSLOP-COMMENTS.md`, section "`shfmt` reads the shell the bash grammar cannot".
 
 Related: [[reference_bash_tool_pitfalls]], [[feedback_shell_grep_pipefail]].
