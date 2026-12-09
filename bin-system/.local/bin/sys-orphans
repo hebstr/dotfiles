@@ -138,7 +138,6 @@ held_by_live_session() {
     IFS= read -r stat 2>/dev/null <"/proc/${pid}/stat" || continue
     json=$(<"$marker") || continue
     [[ "$json" =~ $pattern ]] || return 0
-    # procStart is field 22 of /proc/<pid>/stat, so a reused pid does not count as live
     read -r -a fields <<<"${stat##*) }"
     [[ "${fields[19]}" == "${BASH_REMATCH[1]}" ]] && return 0
   done

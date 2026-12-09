@@ -40,7 +40,6 @@ is_routed() {
 
 is_noise() {
   local patch
-  # errexit is off inside a condition, and a failing driver must not read as an empty patch
   patch="$(git -c diff.out-textconv.textconv="$driver_command" diff --cached --textconv --no-ext-diff --no-color -- "$1")" || exit
   [[ -z "$patch" ]]
 }

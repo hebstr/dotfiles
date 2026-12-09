@@ -20,8 +20,6 @@ ALL_MODULES=(
   component-store
 )
 
-# UAC cannot be cached the way sudo is, so these are queued and the whole batch
-# runs behind a single elevation prompt.
 ADMIN_MODULES=(windows-temp component-store)
 
 usage() {
@@ -102,8 +100,6 @@ purge() {
     if ((DRY_RUN)); then
       printf '  [dry-run] rm -rf %s\n' "$target"
     else
-      # Windows holds cache files open while their owner runs; a locked entry is
-      # expected churn, not a failure of the module.
       rm -rf -- "$target" 2>/dev/null || true
     fi
   done
@@ -126,8 +122,6 @@ purge_older_than() {
   done < <(find "$dir" -mindepth 1 -maxdepth 1 -mmin "+${age}" -print0 2>/dev/null)
 }
 
-# Resolved once in the main shell: callers read it through $(...), where a
-# lazily filled cache would be lost with the subshell.
 LOCALAPPDATA_DIR=""
 resolve_localappdata() {
   local raw
@@ -143,15 +137,11 @@ localappdata() {
 }
 
 process_running() {
-  # tasklist output is localized, so match the image name and never the
-  # "no task is running" message.
   tasklist.exe /FI "IMAGENAME eq $1" /NH 2>/dev/null | tr -d '\r' | grep -qiF "$1"
 }
 
 steam_roots() {
   local raw root vdf line path key
-  # The registry spells the install path in lower case and libraryfolders.vdf in
-  # title case, so the same library reaches here twice on a case-insensitive volume.
   local -A seen=()
   raw=$(reg.exe query 'HKCU\Software\Valve\Steam' /v SteamPath 2>/dev/null |
     tr -d '\r' | awk '/SteamPath/ {sub(/^.*REG_SZ[[:space:]]+/, ""); print}') || return 0
@@ -230,8 +220,6 @@ clean_steam_cache() {
       "${root}/steamapps/shadercache"
     )
   done
-  # depotcache stays: dropping its manifests only forces a re-download at the
-  # next integrity check, for about ten megabytes.
   targets+=("${roots[0]}/logs" "${roots[0]}/dumps")
   local before
   before=$(bytes_of "${targets[@]}")
@@ -424,14 +412,10 @@ main() {
     printf 'win-cleanup: not running under WSL, nothing to clean\n' >&2
     return 1
   fi
-  # A dead drvfs 9p link fails every read under /mnt/c with an I/O error, which
-  # would otherwise surface as the interop binaries missing from PATH.
   if ! ls "$WIN_C_MOUNT" >/dev/null 2>&1; then
     printf 'win-cleanup: %s unreadable (drvfs link down): run "wsl --shutdown" from Windows, then reopen the terminal\n' "$WIN_C_MOUNT" >&2
     return 1
   fi
-  # A login shell started through /bin/login -f (systemd=true) or ssh keeps the
-  # binfmt interop handler but loses WSL_DISTRO_NAME and the Windows PATH entries.
   command -v powershell.exe >/dev/null 2>&1 ||
     PATH="${PATH}:${WIN_SYSTEM32}:${WIN_SYSTEM32}/WindowsPowerShell/v1.0"
   local tool

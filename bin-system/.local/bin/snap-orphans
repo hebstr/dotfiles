@@ -127,8 +127,6 @@ detect_orphans() {
       [[ -z ${bases_used[$s]:-} ]] && orphans+=("$s")
       ;;
     *)
-      # Candidate iff snap exposes a content slot (= behaves like a platform provider)
-      # AND no slot of any interface has an external consumer.
       if awk -v s="$s" '$1 ~ /^content/ && $3 ~ "^"s":"' <<<"$conns" | grep -q .; then
         if ! awk -v s="$s" '$3 ~ "^"s":" && $2 != "-"' <<<"$conns" | grep -q .; then
           orphans+=("$s")

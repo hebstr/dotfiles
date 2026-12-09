@@ -19,8 +19,6 @@ for f in "$INSTALLED" "$SETTINGS"; do
   [ -f "$f" ] || die "${f} not found: cannot tell which plugin skills are enabled"
 done
 
-# Claude Code's plugin files are internal and undocumented, so any drift in
-# their shape stops the sync instead of yielding an empty skill set.
 if ! PLUGINS=$(jq -r '
   if (.plugins | type) != "object" then error("no .plugins object") else
     .plugins | to_entries[] |
@@ -37,10 +35,6 @@ if ! ENABLED=$(jq -r '
   die "Unexpected shape of ${SETTINGS}: ${ENABLED}"
 fi
 
-# Prints one skill directory per line for plugin $1 installed at $2. An entry
-# of the marketplace manifest carrying a skills array names them exactly, and
-# is the only record of ownership when several plugins share one repository;
-# otherwise the plugin's skills/ directory and any plugin.json skills paths.
 skill_dirs() {
   local name="$1" root="$2" market="$2/.claude-plugin/marketplace.json"
   local manifest="$2/.claude-plugin/plugin.json" listed="" extra="" d
@@ -103,8 +97,6 @@ while IFS=$'\t' read -r key root; do
   TOTAL=$((TOTAL + count))
 done <<<"$PLUGINS"
 
-# The previous farm is replaced only once the new one is complete, so a
-# failure above leaves opencode with the last good set.
 OLD=""
 if [ -e "$FARM" ]; then
   OLD="${FARM}.old.$$"

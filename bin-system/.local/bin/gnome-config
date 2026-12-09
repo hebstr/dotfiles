@@ -3,7 +3,6 @@ set -euo pipefail
 
 PROFILE_DIR="${HOME}/dotfiles/_meta/profiles/gnome"
 
-# Ordered domains and their dconf root paths (single source of truth).
 DOMAINS=(
   desktop-interface input-sources peripherals privacy screensaver
   session wm mutter nautilus settings-daemon shell shell-extensions
@@ -48,22 +47,18 @@ require() {
   }
 }
 
-# Drop keyfile groups whose header starts with a hardware/state-specific prefix.
 drop_groups() {
   awk -v pat="$1" 'BEGIN { re = "^\\[" pat } /^\[/ { skip = ($0 ~ re) } !skip'
 }
 
-# Per-domain curation applied to a raw `dconf dump`.
 domain_filter() {
   case "$1" in
-  peripherals) drop_groups 'tablets' ;;        # hardware-specific tablet blocks
-  shell-extensions) drop_groups 'gsconnect' ;; # device-pairing state (certs, IPs)
+  peripherals) drop_groups 'tablets' ;;
+  shell-extensions) drop_groups 'gsconnect' ;;
   *) cat ;;
   esac
 }
 
-# Canonical representation of a domain's live state, matching what is stored
-# on disk so `diff` is empty when in sync.
 live_dump() {
   local d="$1" p="${DPATH[$1]}"
   if [ "$d" = shell ]; then

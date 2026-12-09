@@ -23,9 +23,11 @@ Three parameters were settled with the user the same day, before the design was 
 ```
 
 The admin modules queue their commands into one elevated batch, and a marker file written by that batch is what reports it back, an elevated process returning no output to the originating pipe.
+Two reasons `win-cleanup` acts on, carried over from its code on 2026-12-09 and not re-measured since: `purge` ignores a failed `rm` because Windows holds a cache file open while its owner runs, so a locked entry is expected rather than a module failure; and `process_running` matches the image name in `tasklist.exe` output, never its "no task is running" message, because that output is localized.
 
 What each half leaves out, and why the code cannot say so.
 Steam's `downloading` is left alone: it holds the partial data of paused or queued updates, several gigabytes at times, which survives closing Steam, and emptying it restarts those downloads from zero.
+Steam's `depotcache` is left alone too: dropping its manifests only forces a re-download at the next integrity check, for about ten megabytes (carried over from the code on 2026-12-09, not re-measured).
 The telemetry level is out of scope: it lives under HKLM, while every domain `win-config` carries sits under HKCU, so reaching it would put elevation back into a tool that otherwise never needs it.
 Two HKCU roots that every debloating guide names were checked and dropped because this installation does not carry them, `HKCU\Software\Microsoft\Siuf\Rules` and `HKCU\...\Explorer\Serialize`.
 
