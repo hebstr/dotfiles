@@ -43,10 +43,6 @@ deb_arch() {
   esac
 }
 
-# rig installs from the release .deb: upstream publishes the apt repository
-# through a manual workflow, behind the release, and a rotated key left in
-# place fails the sys-update apt module. The source goes first, so a failed
-# removal never leaves a source without its key.
 remove_apt_repo() {
   if [[ -e "$RIG_APT_SOURCE_FILE" ]]; then
     printf 'Removing the retired rig apt source %s.\n' "$RIG_APT_SOURCE_FILE"
@@ -63,8 +59,6 @@ remove_apt_repo() {
   return 0
 }
 
-# No checksums are published, and the asset digest the API computes is not
-# checked here, so TLS to GitHub is the integrity boundary.
 do_upgrade() {
   local version="$1" arch="$2" debs=()
   RIG_TMP=$(mktemp -d)
@@ -83,17 +77,9 @@ do_upgrade() {
   sudo apt-get install -y "${debs[0]}"
 }
 
-# An R version installed by `rig add` gets no Rprofile.site, so `repos` stays
-# at @CRAN@ and every package is built from source instead of pulling a P3M
-# binary. The entry rig writes in etc/repositories only feeds
-# setRepositories(); it does not set the option. Relink here rather than in
-# the upgrade branch: the drift comes from installing R, not from upgrading
-# rig, so the repair has to run on every invocation.
 sync_rprofile() {
   local template dir link stale=0
   command -v stow-rprofile >/dev/null 2>&1 || return 0
-  # -e, not -f: -f canonicalises a path whose last component does not exist,
-  # so a missing template would still yield a non-empty string here.
   template=$(readlink -e "$RPROFILE_TEMPLATE" 2>/dev/null || true)
   [[ -n "$template" ]] || return 0
 
@@ -110,10 +96,6 @@ sync_rprofile() {
 
   ((stale)) || return 0
   printf '\nRprofile.site missing from at least one R install: relinking.\n'
-  # A failed relink must not abort the run: the rig upgrade is this script's
-  # job, the symlink repair is hygiene riding along. `stow-rprofile` exits 1
-  # whenever `rig list` reports nothing, which `set -e` would turn into a
-  # silent skip of the upgrade itself.
   stow-rprofile || {
     printf 'stow-rprofile failed: R installs keep their current Rprofile.site.\n' >&2
     return 0

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Overridable so the test suite can point them at a temp tree.
 OPT_ROOT=${LLAMA_OPT_ROOT:-${HOME}/.local/opt}
 BIN_DIR=${LLAMA_BIN_DIR:-${HOME}/.local/bin}
 STAGE=${LLAMA_STAGE:-${HOME}/.cache/llama-install}
@@ -66,7 +65,6 @@ gpu_answers() {
   grep -q 'CUDA0:' <<<"$out"
 }
 
-# The layout before llama-update was a plain directory at the link's path.
 migrate_legacy() {
   local tag
   [ -d "$LINK" ] && [ ! -L "$LINK" ] || return 0
@@ -106,8 +104,6 @@ archive_names() {
   printf 'cudart-llama-%s-bin-ubuntu-cuda-%s-x64.tar.gz\n' "$1" "$CUDA"
 }
 
-# One "<tag> <1|0>" line per b* release of the page, 1 when it ships both CUDA
-# archives.
 cuda_builds_page() {
   local filter
   # shellcheck disable=SC2016
@@ -117,8 +113,6 @@ cuda_builds_page() {
   gh api "repos/${REPO}/releases?per_page=100&page=$1" --jq "${filter//@CUDA@/$CUDA}"
 }
 
-# Upstream skips the CUDA build on some tags, the stable one included, so the
-# default is the first build at or after the stable tag that ships it.
 resolve_default_tag() {
   local stable floor lowest out tag ok n page
   local best=''
@@ -192,8 +186,6 @@ install_tree() {
   src=$(find "${EXTRACT}/main" -type f -name llama-server -print -quit)
   [ "$src" != "" ] || die "no llama-server in ${main}"
 
-  # Binaries and the CUDA runtime share one directory so the $ORIGIN RPATH
-  # resolves libcudart without a CUDA toolkit installed.
   PARTIAL="${OPT_ROOT}/.llama.cpp-${tag}.partial"
   rm -rf -- "$PARTIAL"
   mkdir -p "$PARTIAL"

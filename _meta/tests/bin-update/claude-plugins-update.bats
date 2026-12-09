@@ -109,6 +109,18 @@ EOF
   [[ "$output" == *"UPDATED:beta@mkt"* ]]
 }
 
+@test "plugin update leaves a changed marketplace-declared command to a person (no -y)" {
+  _stub_command claude '[ "$2" = update ] && echo "ARGS:$*"; exit 0'
+  _write_installed <<'EOF'
+{"plugins": {"alpha@mkt": {}}}
+EOF
+  _run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ARGS:plugin update alpha@mkt"* ]]
+  [[ "$output" != *"ARGS:"*" -y"* ]]
+  [[ "$output" != *"ARGS:"*"--yes"* ]]
+}
+
 # ─── plugin list read failure ───────────────────────────────────────────────
 
 @test "malformed installed_plugins.json: exits non-zero, does not claim success" {

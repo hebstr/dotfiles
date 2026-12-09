@@ -73,7 +73,6 @@ if ! "${TMP}/duckdb" --version >/dev/null 2>&1; then
 fi
 
 BACKUP=""
-# On first run the target may be a root-owned symlink left by the old duckdb.org installer.
 if [ -e "$DEST" ] || [ -L "$DEST" ]; then
   if [ -L "$DEST" ]; then
     echo "Removing symlink ${DEST} -> $(readlink "$DEST")"

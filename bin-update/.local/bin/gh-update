@@ -14,8 +14,6 @@ GH_REPO="cli/cli"
 GH_API_URL="https://api.github.com/repos/${GH_REPO}/releases/latest"
 GH_TMP=""
 
-# curl rather than gh itself: the updater has to work when gh is absent or
-# broken, which is exactly when it is needed most.
 fetch_latest_version() {
   local body tag
   body=$(curl -fsSL "$GH_API_URL") || body=""
@@ -46,10 +44,6 @@ deb_arch() {
   esac
 }
 
-# gh installs from the release .deb: the cli.github.com apt key rotated and
-# expired in place, which failed the sys-update apt module and left gh behind
-# with no updater owning the key. The source goes first, so a failed removal
-# never leaves a source without its key.
 remove_apt_repo() {
   if [[ -e "$GH_APT_SOURCE_FILE" ]]; then
     printf 'Removing the retired gh apt source %s.\n' "$GH_APT_SOURCE_FILE"
@@ -66,8 +60,6 @@ remove_apt_repo() {
   return 0
 }
 
-# The checksums file comes over the same TLS channel as the .deb, so it
-# catches a truncated or corrupted download, not a compromised release.
 do_upgrade() {
   local version="$1" arch="$2" deb sums line
   local base="https://github.com/${GH_REPO}/releases/download/v${version}"

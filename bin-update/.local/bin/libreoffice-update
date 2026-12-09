@@ -12,17 +12,11 @@ TDF_FPR=C2839ECAD9408FBE9531C3E9F434A1EFAFEEAEA3
 BASE=https://download.documentfoundation.org/libreoffice/stable
 LANGPACK_LANG=fr
 
-# Overridable so the test suite can point them at a temp tree; neither path is
-# reachable through PATH stubbing.
 OPT_ROOT=${LO_OPT_ROOT:-/opt}
 BIN_LINK=${LO_BIN_LINK:-/usr/local/bin/libreoffice}
 
 branch_of() { awk -F. 'NF>=2 {print $1"."$2}' <<<"$1"; }
 
-# TDF debs install one /opt tree per branch and ship only branch-versioned
-# launchers (libreoffice26.8, ...), never the unversioned one. Reading the
-# installed version through the unversioned launcher therefore reports whatever
-# branch it happens to point at, not the newest branch on disk.
 detect_installed() {
   local dir branch ver best=
   for dir in "$OPT_ROOT"/libreoffice[0-9]*; do
@@ -39,13 +33,9 @@ detect_installed() {
   printf '%s' "$best"
 }
 
-# The unversioned launcher is what every caller on this machine resolves, so it
-# has to follow the newest branch or an upgrade stays invisible system-wide.
 sync_bin_link() {
   local branch=$1
   local target
-  # Split from the line above: `local a=$1 b=$a` trips `set -u`, since local
-  # declares every name unset before running the assignments.
   target="${OPT_ROOT}/libreoffice${branch}/program/soffice"
   [ -x "$target" ] || return 0
   [ "$(readlink -f "$BIN_LINK" 2>/dev/null || true)" = "$target" ] && return 0
@@ -57,10 +47,6 @@ sync_bin_link() {
   sudo ln -sfn "$target" "$BIN_LINK"
 }
 
-# Branch trees accumulate otherwise: TDF debs are branch-namespaced, so dpkg
-# never treats a new branch as an upgrade of the old one. Runs only once the new
-# branch is installed and the launcher points at it, so a failed install never
-# leaves the machine without a LibreOffice.
 purge_old_branches() {
   local keep=$1
   local dir branch
@@ -70,8 +56,6 @@ purge_old_branches() {
     branch=${dir##*/libreoffice}
     [ "$branch" != "$keep" ] || continue
 
-    # Both patterns are branch-namespaced, so a distro libreoffice-* package
-    # (no branch digits in its name) can never match.
     mapfile -t pkgs < <(
       dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n' \
         "libobasis${branch}-*" "libreoffice${branch}*" 2>/dev/null |
@@ -146,10 +130,6 @@ fi
 
 if ! gpg --list-keys "$TDF_FPR" >/dev/null 2>&1; then
   echo "Importing TDF signing key ${TDF_FPR}..."
-  # keyserver.ubuntu.com first: keys.openpgp.org strips UIDs from keys whose
-  # owner has not verified their email there, which makes gpg silently skip
-  # the import ("new key but contains no user ID - skipped") while still
-  # exiting 0: so we must verify the key actually landed after import.
   gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys "$TDF_FPR" ||
     gpg --keyserver hkps://keys.openpgp.org --recv-keys "$TDF_FPR" ||
     {
@@ -204,11 +184,6 @@ fetch_and_verify "$TARBALL"
 fetch_and_verify "$LANGPACK"
 
 echo "Extracting tarballs..."
-# TDF tarballs are named by marketing version (e.g. 26.2.3) but extract to a
-# directory named by build version (e.g. LibreOffice_26.2.3.2_Linux_..._deb/).
-# Read the actual top-level directory from each tarball's index before
-# extracting, rather than reconstructing the path from ${VER}.
-# Capture the full listing (no `| head`: SIGPIPE on tar would trip pipefail).
 read_tarball_basedir() {
   local listing first
   listing=$(tar -tzf "$1")
@@ -263,8 +238,6 @@ echo "Installed version:"
 libreoffice --version
 echo
 echo "Previous version was: ${CURRENT}"
-# The hint covers a branch change too: the old tree is purged above, so
-# reinstalling from TDF is the only way back.
 if [ "$CURRENT" != "unknown" ]; then
   echo "To roll back: reinstall ${BASE}/${CURRENT_TRIPLE}/deb/${ARCH_PATH}/${TARBALL//${VER}/${CURRENT_TRIPLE}}"
 fi

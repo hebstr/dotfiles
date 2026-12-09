@@ -31,6 +31,9 @@ Extending `devtools-update` to absorb them means adding a per-entry install-meth
 The repo already rejected this: duckdb and quarto are GitHub-release tools with version checks, yet each got its own `<tool>-update` script rather than being folded into `devtools-update`.
 The precedent is one script per distribution shape, not one script per source host.
 
+`devtools-update` verifies no checksum of the installer it pipes into `sudo sh`: the checksums sit beside the installers, on the same release or the same host, so a compromised server defeats both, an accepted risk for a personal workstation fetching from known projects.
+Checked on 2026-12-09 for `posit-dev/air` alone, whose release ships a `.sha256` per archive and none for `air-installer.sh`.
+
 ## The shared skeleton (from `duckdb-update` / `quarto-update`)
 
 Every non-cargo-dist updater in `bin-update/.local/bin/` follows the same shape, and the scripts of this plan inherited it:
@@ -40,9 +43,9 @@ Every non-cargo-dist updater in `bin-update/.local/bin/` follows the same shape,
 3. Read installed version from the binary's `--version`, extract with a version regex, compare; exit early "already on X" if equal.
 4. Download to a `mktemp -d`, verify, execute the staged artifact once to confirm it runs before touching the live path.
    Verification reads a published checksum file where the project ships one (`gh-update`), else the `assets[].digest` GitHub itself computes, which `duckdb-update` uses since DuckDB publishes no checksums of its own (verified 2026-10-22 on `v2.0.0`).
-   The digest travels over the same TLS channel as the artifact, so it catches a truncated or corrupted download rather than a compromised release.
+   The checksum file and the digest both travel over the same TLS channel as the artifact, so either catches a truncated or corrupted download rather than a compromised release.
    `rig-update` and `lua-toolchain-update` are the two that verify nothing: measured 2026-10-23, `r-lib/rig`, `JohnnyMorganz/StyLua` and `LuaLS/lua-language-server` each expose a sha256 `assets[].digest` and none publishes a checksum file, so the check those two skip is available rather than absent.
-   Their comments now say that instead of citing `duckdb-update` as the same shape, which it stopped being at `f14f001`; taking the check is open and unscheduled.
+   Taking the check is open and unscheduled (step 9).
 5. Atomic-ish swap: back up the current install, move the new one into place, roll back on failure (`trap ... EXIT`).
 6. Report installed version and the backup path.
 

@@ -17,8 +17,6 @@ sudo -v
 key_tmp=$(mktemp)
 trap 'rm -f "$key_tmp"' EXIT
 
-# Compared on every run rather than on absence: the signing key rotates, and
-# an expired one makes apt keep a stale index.
 if curl -fsSL "$KEY_URL" -o "$key_tmp"; then
   if ! cmp -s "$key_tmp" "$KEYRING"; then
     echo "Installing Syncthing GPG key to ${KEYRING}..."
@@ -41,8 +39,6 @@ if [ ! -s "$PREFS_FILE" ]; then
     sudo install -m 0644 -o root -g root /dev/stdin "$PREFS_FILE"
 fi
 
-# Scoped to this source: a failure elsewhere is the sys-update apt module's to
-# report. List cleanup would erase every other repository's index.
 echo "Refreshing apt.syncthing.net..."
 sudo apt-get update -o Dir::Etc::SourceList="$SOURCES_LIST" -o Dir::Etc::SourceParts=- \
   --no-list-cleanup --error-on=any

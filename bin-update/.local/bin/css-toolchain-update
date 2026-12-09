@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Updates the pinned npm toolchain backing the CSS/SCSS gate (rules/css.md).
-# Versions are pinned exactly rather than by range, so an update is a deliberate
-# rewrite of package.json plus its lockfile, not a silent semver drift.
-
 GATE_DIR="${CSS_GATE_DIR:-${HOME}/.local/share/css-gate}"
 PACKAGES=(prettier stylelint stylelint-config-standard-scss)
 
@@ -27,9 +23,6 @@ Packages: ${PACKAGES[*]}
 EOF
 }
 
-# The pin in package.json is the comparison basis, never the installed tree:
-# node_modules is gitignored, so a fresh clone reads every package as absent and
-# comparing that against the registry would silently rewrite the pin to latest.
 pinned_version() {
   local pkg="$1"
   jq -r --arg p "$pkg" '.devDependencies[$p] // empty' "${GATE_DIR}/package.json"
@@ -115,8 +108,6 @@ main() {
     fi
   done
 
-  # `npm install <pkg>` reifies the whole tree from package.json, so the restore
-  # hint is only actionable on the paths that return without touching it.
   report_drift() {
     [[ ${#drifted[@]} -gt 0 ]] || return 0
     echo "css-toolchain-update: tree does not match the pin: ${drifted[*]}" >&2

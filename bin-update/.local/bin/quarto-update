@@ -6,8 +6,6 @@ command -v gh >/dev/null 2>&1 || {
   exit 1
 }
 
-# Overridable so the test suite can point them at a temp tree; neither path is
-# reachable through PATH stubbing.
 PREFIX=${QUARTO_PREFIX:-/opt/quarto}
 BIN_LINK=${QUARTO_BIN_LINK:-/usr/local/bin/quarto}
 PANDOC_LINK=${QUARTO_PANDOC_LINK:-/usr/local/bin/pandoc}
@@ -48,8 +46,6 @@ fi
 
 echo "Latest Quarto release: ${VER}"
 
-# Read through the prefix rather than PATH: Positron's integrated terminal puts
-# its own bundled quarto first, which would pass for this install.
 CURRENT=$("${PREFIX}/bin/quarto" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)
 [ "$CURRENT" != "" ] || CURRENT=unknown
 if [ "$CURRENT" = "$VER" ]; then

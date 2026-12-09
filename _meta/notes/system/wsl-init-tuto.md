@@ -467,6 +467,9 @@ Liste reprise de `_meta/notes/system/dotfiles-bootstrap.md`.
 ```
 
 - Polices référencées par le profil (Fira Code) : `fira-code-install` depuis WSL, qui installe `fonts-firacode` côté Linux et les polices par utilisateur côté Windows, avec leurs entrées de registre.
+  Seules les coupes statiques sont installées, la police variable déclarant une seconde fois la même famille.
+  Côté Windows, le script ne teste que la présence des fichiers et des entrées de registre, et ne recopie un fichier que s'il diffère, Windows gardant ouvert un fichier de police chargé : une nouvelle version n'atteint donc Windows qu'après suppression de ses polices et redémarrage de la session.
+  Ces trois raisons sont reprises du code le 2026-12-09, non re-mesurées.
 - Si Windows Terminal n'affiche pas Fira Code : les mainteneurs de Windows Terminal attribuent les polices par utilisateur invisibles à un bug du cache de polices de Windows, contourné en redémarrant le service `FontCache` ou en installant la police pour tous les utilisateurs.
 - Profil Windows Terminal de la distribution (couleurs, curseur, Fira Code) : `_meta/profiles/wsl-terminal-ubuntu.json` est un fragment JSON, qui modifie le profil existant sans toucher au `settings.json` de Windows Terminal. Le copier depuis WSL, après `fira-code-install`, dans le dossier des fragments de l'utilisateur Windows :
 

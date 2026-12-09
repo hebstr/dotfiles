@@ -20,8 +20,6 @@ fi
 
 AGENTS_REAL=$(readlink -e "$AGENTS_DIR")
 
-# The skills must only move where git tracks them: a receive-only Syncthing
-# copy of the dotfiles (WSL) has no .git, and writing there diverges silently.
 if ! git -C "$AGENTS_REAL" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "Skipped: ${AGENTS_REAL} is not inside a git working tree, update skills on the machine that commits them."
   exit 0
@@ -57,8 +55,6 @@ if [ "$ENTRIES" != "" ]; then
   done <<<"$ENTRIES"
 fi
 
-# The CLI can skip a skill it cannot resolve and still report everything up to
-# date with exit 0, so each lock hash is compared with the upstream tree SHA.
 echo "Checking skills are current upstream..."
 if ! UPSTREAM=$(jq -r '.skills | to_entries[] | [.key, .value.source, .value.sourceType // "", .value.skillPath // "", .value.skillFolderHash // "", .value.ref // ""] | join([31] | implode)' "$LOCK"); then
   echo "Could not read the skill list from ${LOCK}" >&2
