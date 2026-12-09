@@ -31,6 +31,8 @@
       "WebFetch(domain:pypi.org)",
       "WebFetch(domain:pola.rs)",
       "WebFetch(domain:docs.python.org)",
+      "WebFetch(domain:docs.astral.sh)",
+      "WebSearch",
       "Skill(posit-dev:critical-code-reviewer)"
     ],
     "deny": [
