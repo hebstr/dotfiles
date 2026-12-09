@@ -50,7 +50,7 @@ Read a file from it when a rule below points to it, and not before.
   The permission prompt is where the user confirms it, and their answer there is the only authorization; a "yes" in the conversation is not one.
   If they refuse, or the call fails (a prek hook rewriting a file included), stop and report; never retry it another way.
 - A project's `.claude/` is usually a repository of its own, ignored by the parent (`~/dotfiles/.agents/design/DESIGN-CLAUDE-REPO.md`).
-  Settle which shape you are in with `git -C <project>/.claude rev-parse --show-toplevel`: it answers `<project>/.claude` when that nested repository exists, and the project root when the parent tracks the notes.
+  Settle which shape you are in with `git -C <project>/.claude rev-parse --show-toplevel`: it answers `<project>/.claude` when that nested repository exists, the project root when the parent tracks the notes, and a failure when the project has no `.claude/` at all, as `~/dotfiles` since 2026-12-09.
   `~/dotfiles` is the second shape since 2026-11-07, so its notes, under `.agents/<type>/` since 2026-12-09, are staged in the parent's own block like any other path, and the notes `.agents/.gitignore` leaves out (`.agents/design/DESIGN-SSH.md`, `.agents/design/DESIGN-GPU-REMOTE.md` and the others `git status --ignored` lists) stay out of every staging command.
   In the first shape, when the session wrote notes there, add a second block, last, holding `cd <project>/.claude && git add <the notes this session wrote> && git commit -m "<header>"`, the header naming what the pass cut or decided rather than that a file was updated.
   Never `git add .` or `git add -u` there: it would sweep another session's notes.

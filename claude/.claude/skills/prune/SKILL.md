@@ -51,7 +51,7 @@ A `prune` in a recent subject means the row's cheap half is already gone.
 Cite that commit, say what it took, and ask whether the invocation wants a second pass: the `Next` column of the campaign's own table reads "little left" on twenty of its rows, so a second pass is worth starting and worth starting with a lower expectation.
 
 The project's `.claude/` is a repository of its own, ignored by the parent (`DESIGN-CLAUDE-REPO.md`), except `~/dotfiles` since 2026-11-07, where the parent tracks the notes and the history before the move lives in `~/archive/pro-dotfiles/claude-notes-2026-11-07.bundle` alone.
-`git -C <project>/.claude rev-parse --show-toplevel` tells the two apart: `<project>/.claude` for the nested shape, the project root for the tracked one.
+`git -C <project>/.claude rev-parse --show-toplevel` tells the two apart: `<project>/.claude` for the nested shape, the project root for the tracked one, or a failure where the project has no `.claude/` at all, as `~/dotfiles` since 2026-12-09, whose notes sit under `.agents/<type>/`.
 Where it has none, say so before cutting anything: a deletion is then unrecoverable, and the homing rule of step 4 becomes the only net.
 
 ## 1. Inventory, and the user validates it before any cut
@@ -78,7 +78,7 @@ A `HANDOFF*.md` is a buffer and not a note, and its resting state is empty.
 The citation map is the first check and it decides the scope of everything after it.
 
 ```
-rg -n --hidden --no-ignore -g '!.git' -F -e '<heading or name>' <repo> ~/.claude/memory ~/dotfiles/.agents ~/dotfiles/.claude
+rg -n --hidden --no-ignore -g '!.git' -F -e '<heading or name>' <repo> ~/.claude/memory ~/dotfiles/.agents
 ```
 
 `--hidden --no-ignore` is load-bearing and the short form is a trap: `rg -u` reduces filtering one level and leaves hidden paths skipped, where `fd -u` is an alias for both, so a `-u` carried over from an `fdfind` call reports no citer while the citers sit under `.claude/` or `.agents/`.
