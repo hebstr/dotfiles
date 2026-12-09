@@ -34,6 +34,15 @@ _expect() {
   }
 }
 
+_reads() {
+  _file case.sh
+  _lint case.sh
+  if [ "$status" -ne 1 ] || [ "$output" != "$1" ] || [[ $stderr == *unreliable* ]]; then
+    printf 'status %s\noutput:\n%s\nstderr:\n%s\n' "$status" "$output" "$stderr"
+    return 1
+  fi
+}
+
 # ─── trap corpus ────────────────────────────────────────────────────────────
 
 @test "bash: expansions, heredocs, substitutions and strings are not comments" {
@@ -82,14 +91,14 @@ hard.sh:29: candidate: # RC7 \
 OUT
 }
 
-@test "bash: an arithmetic base prefix is no comment, and the grammar failing on it is named" {
+@test "bash: an arithmetic base prefix is no comment" {
   _file base.sh <<'FIXTURE'
 ((10#$x > y)) && true
 FIXTURE
   _lint base.sh
-  [ "$status" -eq 2 ]
+  [ "$status" -eq 0 ]
   [ -z "$output" ]
-  [[ $stderr == *"unreliable: base.sh: parse error at line 1"* ]]
+  [[ $stderr != *"unreliable"* ]]
 }
 
 @test "python: strings, f-strings and raw strings are not comments" {
@@ -384,6 +393,158 @@ FIXTURE
 settings.json:2: candidate: // RC1
 settings.json:4: candidate: /* RC2 */
 OUT
+}
+
+# ─── shell the grammar cannot read ──────────────────────────────────────────
+
+@test "shfmt reads an arithmetic base prefix before an expansion" {
+  _reads 'case.sh:2: candidate: # RC' <<'FIXTURE'
+((10#$x > 10#$y))
+true # RC
+FIXTURE
+}
+
+@test "shfmt reads a regex match inside a parenthesised test" {
+  _reads 'case.sh:2: candidate: # RC' <<'FIXTURE'
+[[ ($a == x && $a =~ $re) ]]
+true # RC
+FIXTURE
+}
+
+@test "shfmt reads a parenthesis before an expansion in an alternate value" {
+  _reads 'case.sh:2: candidate: # RC' <<'FIXTURE'
+echo "${T:+ (type: $T)}"
+true # RC
+FIXTURE
+}
+
+@test "shfmt reads a case pattern of two quoted segments" {
+  _reads 'case.sh:3: candidate: # RC' <<'FIXTURE'
+case $c in
+*" a "*" b "*) ;;
+*) true ;; # RC
+esac
+FIXTURE
+}
+
+@test "shfmt reads a heredoc inside a substitution" {
+  _reads 'case.sh:6: candidate: # RC' <<'FIXTURE'
+s=$(
+  cat <<EOF
+\$s = x (New-TimeSpan -Minutes 15) -M y # NC
+EOF
+)
+true # RC
+FIXTURE
+}
+
+@test "shfmt fallback: comments are classified and positioned as the grammar would" {
+  _file f.sh <<'FIXTURE'
+#!/usr/bin/env bash
+# tool: does a thing.
+
+# shellcheck disable=SC2086
+echo "é ${T:+ (é: $T)}" # RC1
+x=`date # RC2`
+### Part ----
+((10#$x))
+FIXTURE
+  _lint f.sh
+  [ "$status" -eq 1 ]
+  _expect <<'OUT'
+f.sh:1: allowed (shebang): #!/usr/bin/env bash
+f.sh:2: allowed (file header): # tool: does a thing.
+f.sh:4: allowed (directive): # shellcheck disable=SC2086
+f.sh:5: candidate: # RC1
+f.sh:6: candidate: # RC2
+f.sh:7: allowed (section header): ### Part ----
+OUT
+}
+
+@test "shfmt fallback: a bats suite and a qmd chunk" {
+  printf '@%s "x" {\n  ((10#$a)) # RC1\n}\n' test >t.bats
+  _file c.qmd <<'FIXTURE'
+Text.
+
+```{bash}
+((10#$a)) # RC2
+```
+FIXTURE
+  _lint t.bats c.qmd
+  [ "$status" -eq 1 ]
+  [[ $stderr != *"unreliable"* ]]
+  _expect <<'OUT'
+t.bats:2: candidate: # RC1
+c.qmd:4: candidate: # RC2
+OUT
+}
+
+@test "shfmt fallback is refused on a comment ending in a backslash, a carriage return or a syntax error" {
+  printf '((10#$a))\n# c \\\ntrue\n' >back.sh
+  printf '((10#$a))\r\ntrue\r\n' >cr.sh
+  printf '((10#$a))\nif true; then\n' >open.sh
+  _lint back.sh cr.sh open.sh
+  [ "$status" -eq 2 ]
+  [[ $stderr == *"unreliable: back.sh: parse error"* ]]
+  [[ $stderr == *"unreliable: cr.sh: parse error"* ]]
+  [[ $stderr == *"unreliable: open.sh: parse error"* ]]
+}
+
+@test "shfmt fallback: without shfmt the grammar error stands" {
+  mkdir bin
+  ln -s "$(command -v uv)" bin/uv
+  printf '((10#$a))\n' >a.sh
+  run --separate-stderr env UV_CACHE_DIR="$(uv cache dir)" PATH="$PWD/bin" "$SCRIPT" a.sh
+  [ "$status" -eq 2 ]
+  [[ $stderr == *"unreliable: a.sh: parse error at line 1"* ]]
+}
+
+@test "verify: shell read by shfmt keeps the tree when only comments go" {
+  _pair sh '# a\n((10#$x)) # b\nf() { # c\n  echo "${T:+ (t: $T)}"\n}\n' '((10#$x))\nf() {\n  echo "${T:+ (t: $T)}"\n}\n'
+  [ "$status" -eq 0 ]
+  _pair sh '((10#$x)) # a\n' '((10#$x))\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: shell read by shfmt drops comments wherever its tree holds them" {
+  _pair sh '((10#$x))\nif a; # 1\nthen b\n# 2\nelif c\n# 3\nthen d\n# 4\nelse e\n# 5\nfi\n' '((10#$x))\nif a\nthen b\nelif c\nthen d\nelse e\nfi\n'
+  [ "$status" -eq 0 ]
+  _pair sh '((10#$x))\nwhile a\n# 1\ndo b\n# 2\ndone\nfor i in 1; do # 3\n  b\n# 4\ndone\n' '((10#$x))\nwhile a\ndo b\ndone\nfor i in 1; do\n  b\ndone\n'
+  [ "$status" -eq 0 ]
+  _pair sh '((10#$x))\ncase $a in # 1\n# 2\nb) c ;; # 3\n# 4\nesac\n' '((10#$x))\ncase $a in\nb) c ;;\nesac\n'
+  [ "$status" -eq 0 ]
+  _pair sh '((10#$x))\ny=( # 1\n  a # 2\n  # 3\n)\nz=$(\n  b # 4\n  # 5\n)\n(\n  c\n  # 6\n)\n{\n  d\n  # 7\n}\ne | # 8\n  f &&\n  # 9\n  g\n' '((10#$x))\ny=(\n  a\n)\nz=$(\n  b\n)\n(\n  c\n)\n{\n  d\n}\ne |\n  f &&\n  g\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: shell read by shfmt reports a code change" {
+  _pair sh '((10#$x > 1)) # a\n' '((10#$x > 2))\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: the code changed"* ]]
+  _pair sh "((10#\$x))\necho 'a b'\n" "((10#\$x))\necho 'a  b'\n"
+  [ "$status" -eq 1 ]
+  _pair sh '((10#$x))\ncat <<E\n# k\nE\n' '((10#$x))\ncat <<E\nE\n'
+  [ "$status" -eq 1 ]
+  _pair sh '((10#$x))\na &\nb\n' '((10#$x))\na\nb\n'
+  [ "$status" -eq 1 ]
+}
+
+@test "verify: one parser reads both versions when the grammar reads only one" {
+  _pair sh '[[ ($a == x && $a =~ $r) ]] # c\n' '[[ ( $a == x && $a =~ $r ) ]]\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: shell read by shfmt protects directives and the file header" {
+  _pair sh '# shellcheck disable=SC2086\n((10#$a))\n' '((10#$a))\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"removed or edited (1): # shellcheck disable=SC2086"* ]]
+  _pair sh '# shellcheck disable=SC2086\n((10#$a))\necho $b\n' '((10#$a))\n# shellcheck disable=SC2086\necho $b\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: moved (1): # shellcheck disable=SC2086"* ]]
+  _pair sh '# why\n# shellcheck disable=SC2086\n((10#$a)) # b\n' '# shellcheck disable=SC2086\n((10#$a))\n'
+  [ "$status" -eq 0 ]
+  _pair sh '#!/bin/sh\n# tool: does a thing.\n((10#$a))\n' '#!/bin/sh\n((10#$a))\n'
+  [ "$status" -eq 1 ]
 }
 
 # ─── qmd ────────────────────────────────────────────────────────────────────

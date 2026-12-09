@@ -35,7 +35,7 @@ Approved by the user on 2026-12-05.
 - The directive spellings were checked on 2026-12-05 against each tool's documentation, or against the installed Quarto, SQLFluff and TypeScript sources.
   `# fmt: table` (Air) and `yaml-language-server-disable` joined the ruled list as further forms of tools already in it.
 - Comments of a `.qmd` front matter count, an omission being silent.
-- `--verify` also requires every shebang, directive, API documentation and shell file header comment to stay in place: removing, moving or adding `#| echo: false` or `#' @export` leaves the tree identical and changes the behaviour. A place is the unit, the number of code tokens before the comment, and whether it stands on its own line. Removing comments changes none of these, except that a comment preceded on its line only by removed ones becomes own-line and reads `moved`, the safe side.
+- `--verify` also requires every shebang, directive, API documentation and shell file header comment to stay in place: removing, moving or adding `#| echo: false` or `#' @export` leaves the tree identical and changes the behaviour. A place is the unit, the number of code tokens before the comment (of non-blank bytes outside comments in a unit read by `shfmt`), and whether it stands on its own line. Removing comments changes none of these, except that a comment preceded on its line only by removed ones becomes own-line and reads `moved`, the safe side.
 A comment that becomes one of these forms because another was removed reads `added`: a `#|` line brought to the top of its chunk, which knitr then obeys, or a coding cookie brought into the first two lines. A JSDoc or LuaLS block that reaches its code that way reads `added` too, the safe side. When another difference is already reported, only the texts are compared.
 - `--verify` keeps whitespace verbatim in nodes whose type names a string-like thing, because grammars leave part of a string or of a YAML block scalar outside any child node.
 - The blank lines after a YAML keep scalar (`|+`, `>+`) belong to its value and sit outside its node, so they are compared separately; a comment ends that run.
@@ -56,7 +56,6 @@ A comment that becomes one of these forms because another was removed reads `add
 
 Observed on 2026-12-05 over `dotfiles` and the repositories under `~/Documents/{packages,services}`:
 
-- the bash grammar fails on scripts that `bash -n` accepts, among them `llama-session`, `word-render`, `commit-stale.sh`, `git-write-guard.sh`, `inject-project-context.sh` and the `handoff` skill's `tail.sh`, `((10#$x > y))` being one trigger;
 - the SCSS grammar fails on the `hebstr` themes;
 - the Typst grammar fails on files of `hebstr-template`;
 - the CSS grammar fails on the Obsidian `Minimal` theme and on the minified Bootstrap of `collab-comments`.
@@ -64,17 +63,41 @@ Observed on 2026-12-05 over `dotfiles` and the repositories under `~/Documents/{
 For such a file the inventory exits 2 and `--verify` answers unproven.
 The hook of step 3 lets such a file through (section "The hook lets through what it cannot judge").
 
+The bash grammar fails too, on scripts that `bash -n` accepts, and `shfmt` reads those (next section).
+
 `--verify` also answers `differs` on some files where only comments went, the safe direction: in a string-like node the whitespace around a removed comment is kept (Typst `content`, a bash heredoc line).
 Removing every candidate of each file of `dotfiles` and of the repositories under `~/Documents/{des,packages,services,m2}` (`.qmd` apart) on 2026-12-05 gave `differs` for 15 of 26 Typst files and 13 of 43 `.bats` suites, `identical` for every other file that parsed.
 The cause for the `.bats` suites was not isolated.
+
+## `shfmt` reads the shell the bash grammar cannot
+
+Route approved by the user on 2026-12-09.
+
+The grammar rejects constructs bash accepts, one minimal input each in the `@test "shfmt reads …"` cases of the suite.
+Those on a base prefix before an expansion, a regex match inside parentheses and a parenthesis before an expansion also fail under `tree-sitter-language-pack` 2.1.0 and under `tree-sitter-bash` 0.25.1, as do the scripts that held all of them, so an upgrade of the pin does not help.
+2.1.0 also drops `get_parser`, which the script imports.
+
+So a bash unit the grammar fails on goes to `shfmt`, a bash parser, for its comments and for its `--verify` tree.
+The grammar keeps every unit it reads.
+Measured on 2026-12-09 over the 145 tracked shell files of `dotfiles` outside `agents/`, with `shfmt` 3.8.0: both parsers give the same comment lines and texts on the 135 files the grammar reads, the 10 others stop being unreliable, and removing every comment of the 145 leaves each `shfmt` tree equal.
+
+The file stays unreliable when:
+
+- `shfmt` is absent or refuses it;
+- it holds a carriage return, `shfmt` dropping one that ends a word, which bash keeps;
+- one of its comments ends in a backslash, `shfmt` joining the next line to it where bash does not.
+
+`--verify` reads both versions with `shfmt` as soon as one needs it, the two kinds of tree not being comparable.
+The tree is `shfmt --to-json` without positions or comments, both recognised by their shape: comments sit under several keys (`Comments`, `Last`, `CondLast`, `ThenLast`, `DoLast`).
+Line continuations and the choice between `;` and a newline leave no trace in it.
 
 ## The hook lets through what it cannot judge
 
 Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
 
 - The hook blocks only when the detector exits 1 and names a candidate on a line the write adds.
-  Exit 2 (a grammar that fails on the file), any other code and an exit 1 with no candidate line all let the write through, without a word.
-  A block on a file the grammar cannot read has no remedy for the model, which cannot repair a grammar, while the skill catches the miss at its next pass.
+  Exit 2 (a file the detector cannot analyse reliably), any other code and an exit 1 with no candidate line all let the write through, without a word.
+  A block on such a file has no remedy for the model, which cannot repair a parser, while the skill catches the miss at its next pass.
 - An added line is a line `difflib` marks `insert` or `replace` between the file and the text the tool will write, as in `prose-lint-pretool.sh`.
   A multi-line comment blocks when one of its lines is added; an existing comment an edit leaves alone never blocks.
 - The hook inventories a mirror of the file under a temp root, so the detector sees the text as it will be written, under the same extension.
@@ -83,9 +106,9 @@ Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
   `.qmd` is not skipped.
   The mirror drifts from `vendored_tree` of `comment-lint.py` if one changes without the other, and the suite pins each class on the hook's side only.
 - The self-check of `rules/code.md` ("grep the lines just written for the language's comment marker") stays, ruled by the user on 2026-12-06 on the recommendation given that day.
-  The hook is silent on the files it cannot judge: measured that day with the detector over the 72 tracked files of `bin/.local/bin`, `claude/.claude/hooks`, the skills' scripts and `git/.config/git` (73 tracked, `git-write-guard.jq` left out, `jq` being no language of the detector), 10 exit 2, and 8 of those are code, among them four hook scripts (`commit-stale.sh`, `git-write-guard.sh`, `inject-project-context.sh`, `peer-notice.sh`) and the `handoff` skill's `tail.sh`.
+  The hook is silent on the files it cannot judge (sections "What the grammars cannot parse" and "`shfmt` reads the shell the bash grammar cannot").
   It also skips the configuration extensions.
-  Narrowing the check to those files would need the model to know in advance that a grammar fails; a hook notice on exit 2 would do that and is not built, for a saving of one grep.
+  Narrowing the check to those files would need the model to know in advance that a parser fails; a hook notice on exit 2 would do that and is not built, for a saving of one grep.
 - Running the real detector costs one `uv` start per write: measured on 2026-12-06 over five runs of the hook on a two-line Python file, 0.17 to 0.19 s each, with the grammar libraries cached.
 
 ## The name is `unslop-comments`
@@ -120,6 +143,11 @@ The trap corpus section of `_meta/tests/bin-gate/comment-lint.bats` was rebuilt 
 The dependency costs a download of compiled grammar libraries into `~/.cache/tree-sitter-language-pack` on first use, and about 0.1 s per call offline against 0.03 s for the system Pygments.
 
 ## Rejected routes
+
+### Rewriting the source before the grammar reads it
+
+One mask per failing construct, for at least five of them.
+It covers only the constructs already met, and a wrong mask can hide a comment without a word.
 
 ### A skill alone, the model reading each file
 

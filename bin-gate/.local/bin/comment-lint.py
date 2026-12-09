@@ -15,6 +15,9 @@ walked without its vendored trees, configuration files and `.bats` suites; each
 of those is scanned when named. Exit status is 0 with no candidate, 1 with
 candidates, 2 when a file could not be analysed reliably.
 
+Shell code the bash grammar cannot parse is read by `shfmt` when it is on the
+PATH and accepts it.
+
 `--verify` compares two versions of a file by their syntax trees without comments,
 and requires every shebang, directive, API documentation and shell file header
 comment to stay in place, none being removed, moved or added. Exit status is 0
@@ -22,6 +25,7 @@ when identical, 1 when they differ, 2 when unproven.
 """
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -201,6 +205,14 @@ class Unit:
 
 
 @dataclass
+class ShellTree:
+    """A shell unit read by shfmt: its code without positions, and its comment spans."""
+
+    code: Any
+    spans: list[tuple[int, int]]
+
+
+@dataclass
 class Comment:
     """A comment node, positioned within its unit."""
 
@@ -259,16 +271,59 @@ def comment_nodes(root: Any, lang: str) -> Iterator[Any]:
             stack.extend(reversed(node.children))
 
 
+def strip_shell(node: Any, spans: list[tuple[int, int]]) -> Any:
+    if isinstance(node, list):
+        items = (strip_shell(item, spans) for item in node)
+        return [item for item in items if item is not None]
+    if not isinstance(node, dict):
+        return node
+    if "Hash" in node:
+        spans.append((node["Hash"]["Offset"], node["End"]["Offset"]))
+        return None
+    if "Offset" in node:
+        return None
+    kept = {key: strip_shell(value, spans) for key, value in node.items()}
+    return {key: value for key, value in kept.items() if value is not None and value != []}
+
+
+def shell_tree(data: bytes) -> ShellTree | None:
+    if b"\r" in data:
+        return None
+    for dialect in ("bash", "bats"):
+        try:
+            res = subprocess.run(
+                ["shfmt", "-ln", dialect, "--to-json"], input=data, capture_output=True
+            )
+        except FileNotFoundError:
+            return None
+        if res.returncode == 0:
+            break
+    else:
+        return None
+    spans: list[tuple[int, int]] = []
+    tree = strip_shell(json.loads(res.stdout), spans)
+    if any(data[start:].split(b"\n", 1)[0].endswith(b"\\") for start, _ in spans):
+        return None
+    return ShellTree(tree.get("Stmts"), sorted(spans))
+
+
+def comment_spans(unit: Unit, root: Any) -> Iterator[tuple[int, int, int]]:
+    if isinstance(root, ShellTree):
+        for start, end in root.spans:
+            yield start, end, unit.data.count(b"\n", 0, start)
+    else:
+        for node in comment_nodes(root, unit.lang):
+            yield node.start_byte, node.end_byte, node.start_point.row
+
+
 def collect(unit: Unit, root: Any) -> list[Comment]:
     found = []
-    for node in comment_nodes(root, unit.lang):
-        start = node.start_byte
-        raw = unit.data[start : node.end_byte].rstrip()
+    for start, stop, row in comment_spans(unit, root):
+        raw = unit.data[start:stop].rstrip()
         end = start + len(raw)
         line_start = unit.data.rfind(b"\n", 0, start) + 1
         line_end = unit.data.find(b"\n", end)
         tail = unit.data[end : line_end if line_end >= 0 else len(unit.data)]
-        row = node.start_point.row
         found.append(
             Comment(
                 start=start,
@@ -474,19 +529,26 @@ def split(lang: str, data: bytes) -> tuple[list[Unit], list[str]]:
     return units, problems
 
 
-def parse_unit(unit: Unit) -> tuple[Any, str | None]:
+def parse_unit(unit: Unit, shell: bool) -> tuple[Any, str | None]:
     root = parse(unit.lang, unit.data)
-    if not root.has_error:
+    is_shell = unit.lang == "bash"
+    if not root.has_error and not (shell and is_shell):
         return root, None
+    if is_shell and (tree := shell_tree(unit.data)):
+        return tree, None
+    if not root.has_error:
+        return root, f"shfmt cannot read the unit at line {unit.row + 1}"
     bad = next((n for n in nodes(root) if n.is_error or n.is_missing), root)
     return root, f"parse error at line {unit.row + bad.start_point.row + 1}"
 
 
-def analyse(lang: str, data: bytes) -> tuple[list[tuple[Unit, Any, list[Comment]]], list[str]]:
+def analyse(
+    lang: str, data: bytes, shell: bool = False
+) -> tuple[list[tuple[Unit, Any, list[Comment]]], list[str]]:
     units, problems = split(lang, data)
     analysed = []
     for unit in units:
-        root, problem = parse_unit(unit)
+        root, problem = parse_unit(unit, shell)
         if problem:
             problems.append(problem)
         comments = collect(unit, root)
@@ -668,9 +730,11 @@ def signature(node: Any, unit: Unit) -> tuple[Any, ...] | None:
     return (node.type, tuple(items)) if items else None
 
 
-def tree_of(root: Any, unit: Unit) -> tuple[Any, ...] | None:
+def tree_of(root: Any, unit: Unit) -> Any:
     if not unit.data.strip():
         return None
+    if isinstance(root, ShellTree):
+        return root.code
     return signature(root, unit)
 
 
@@ -684,6 +748,11 @@ def skeleton(data: bytes, units: list[Unit]) -> bytes:
 
 
 def code_starts(unit: Unit, root: Any) -> list[int]:
+    if isinstance(root, ShellTree):
+        hidden = {at for start, end in root.spans for at in range(start, end)}
+        return [
+            at for at, byte in enumerate(unit.data) if byte not in b" \t\n" and at not in hidden
+        ]
     starts: list[int] = []
     stack = [root]
     while stack:
@@ -741,6 +810,9 @@ def verify(before: Path, after: Path) -> int:
             return 2
         old_units, old_problems = analyse(lang, old)
         new_units, new_problems = analyse(lang, new)
+        if any(isinstance(root, ShellTree) for _, root, _ in old_units + new_units):
+            old_units, old_problems = analyse(lang, old, shell=True)
+            new_units, new_problems = analyse(lang, new, shell=True)
         for path, problems in ((before, old_problems), (after, new_problems)):
             for problem in problems:
                 print(f"unproven: {path}: {problem}")
