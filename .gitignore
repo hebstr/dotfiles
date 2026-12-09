@@ -21,4 +21,7 @@
 /TODO.md
 /DRAFT.md
 
-/.claude/
+/.agents/screenshots/
+/.agents/handoff/
+/.agents/plan/PLAN-PRIVACY.md
+/.agents/design/DESIGN-SSH.md

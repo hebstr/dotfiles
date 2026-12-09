@@ -13,7 +13,7 @@ That reco left no report anywhere in the repository, so both recommendations sur
 
 Opened on 2026-09-30, once `.claude/` became a repository of its own (`DESIGN-CLAUDE-REPO.md`), the notes imported as `42fb9ab`.
 That nested repository is gone since 2026-11-07 and the parent tracks these notes, so every `42fb9ab`-based hash in this file, the sha bounds of the readings below included, resolves only in a clone of `~/archive/pro-dotfiles/claude-notes-2026-11-07.bundle`.
-A note `.agents/.gitignore` leaves out has no history from the move on, so what a pass cuts from one and nothing else holds is moved first to another holder.
+A note the repository ignores (`git check-ignore -v`) has no history from the move on, so what a pass cuts from one and nothing else holds is moved first to another holder.
 
 **Reading the table.** The `Lines` column is the reading taken when a row was last read for a pass: it drifts with the files being worked, and a pass updates the row it touches and no other, so a wrong count there is a dated reading and a note with no row is no defect (ruled 2026-12-08).
 A `Next` cell no later pass rewrote is the verdict of the corpus-grain inventory of 2026-10-13, a "migrate its N French lines" included, a row created since excepted; the migrations those cells ask for were done by the French campaign that followed, `DESIGN-CADRER.md` § "The six French `.claude/` notes are finished as a campaign".

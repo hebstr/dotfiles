@@ -1,0 +1,145 @@
+# PLAN-CLEANUP: cleanup campaign on the tracking notes of ~/dotfiles
+
+Working file of one chantier, opened 2026-12-07, deleted at its closure.
+`.txt` on purpose: `refs-lint.py` searches every `*.md`, `*.sh`, `*.py`, `*.bats` and `*.lua` under the repository, ignored files included, so an `.md` quoting section names would silence the dangling check for each of them.
+Tracked and public since 2026-12-09, when the notes of `.agents/` became public by default. It sat at `.claude/PLAN-CLEANUP.md` until 2026-12-09, where `refs-lint.py` read it as a citer despite this header; it took its `.txt` name when the notes moved to `.agents/<type>/`.
+A hit in this file is never a citer in a citation map.
+
+## Objective
+
+Delete, prune, compact and correct the tracking notes of `~/dotfiles`, under `.agents/<type>/` since 2026-12-09.
+
+## Success criteria
+
+- Every statement listed below as stale or false, whatever its label, is fixed or cut, or ruled a dated record by the user.
+- Every candidate below is applied, refused or found wrong.
+- `refs-lint.py` ran after each cut.
+
+## Scope
+
+In: the tracking notes of dotfiles (`.agents/<type>/`, formerly `.claude/`) and the "move first" writes into rules or memories that a cut requires.
+Out: `_meta/notes/` and the memory store as cleanup targets (the false statements found in them are listed at the end).
+
+## Decisions
+
+- No backup before cutting (user, 2026-12-07): an untracked note is untracked on purpose. A cut there is final, so what must survive gets another holder first.
+- Untracked since 2026-12-09: DESIGN-SSH and PLAN-PRIVACY alone, by their lines in the root `.gitignore`. Their content does not move into a tracked file without a confidentiality read. The other notes untracked until then (PLAN-DEFERRED, PLAN-ORPHANS, RECO-SESSION-DISCIPLINE, DESIGN-GPU-REMOTE, DESIGN-TRANSCRIPTION, DESIGN-WINDOWS, DESIGN-REVIEW-PROSE, DESIGN-POSITRON-THEME-FILTER) became public that day after a read found no credential.
+
+## How to read the inventory
+
+Produced by six read-only agents that read every note whole.
+`[checked]` marks what the main session re-verified by command; everything else is agent-reported and is re-verified before the cut.
+Citation maps were partial: retake them per hit (`prune` skill, step 2).
+No reduction share is promised.
+Walkthrough blocks, Rejected lists, weakest assumptions and measurements with no other copy are reserve: the user arbitrates.
+
+## Steps
+
+1. Defects outside the notes.
+2. Deletions.
+3. Passes by common cause.
+4. Note by note, `/prune <note>`, typed by the user.
+
+Blockers: none.
+
+## Step 1: defects outside the notes
+
+Done 2026-12-07: every item fixed, refused or found wrong.
+
+## Step 2: deletions
+
+Done 2026-12-07: every item applied.
+
+## Step 3: passes by common cause
+
+Done 2026-12-07: the four causes applied.
+Dated records were left.
+
+## Step 4: note by note, large targets first
+
+DESIGN-COMMIT-GUARD done 2026-12-07: every item applied, the injection open point dropped and the header-length check rejected by the user.
+
+DESIGN-OPENCODE-HARNESS done 2026-12-08: every item applied, the compound-reads bullets compacted into one rather than cut, and the trial of "Next" ruled suspended with the `ju-TP2` route by the user.
+
+DESIGN-CPD done 2026-12-08: every item applied, the dated quotes of the cut "plugin skills stay out" sentence left as record in `skills-repo-portability-reco.md` by the user.
+
+DESIGN-INSTRUCTION-ROUTING done 2026-12-08: every item applied or found already gone, except the "Steps 2 to 4" merge, refused by the user, and "The ignore list", compacted rather than cut because COMMIT-GUARD cites it; "Where each block goes" kept whole by the user, its deny row a dated record.
+
+PLAN-SESSION-DISCIPLINE done 2026-12-08: every item applied, the closed `skill-mention.sh` bullet, the leftovers bullet, the moot "Open" of "Third pass" and the index-pruning incident of "Pruning (substep 6)" deleted on the user's call.
+
+DEFERRED done 2026-12-08: every item applied, except the "Due says ju-TP" of the capture row, found wrong; the `scp` row kept in the backlog by the user.
+
+PRUNE-OBSERVATIONS done 2026-12-08: every item applied or found wrong (items 1 and 2 held reasons the skill lacks, which stayed; three "Open" bullets were overtaken, not two), the table's line counts and missing rows ruled a dated record by the user, the "no README" decision moved to `dotfiles-bootstrap.md`.
+
+TRIAGE-MEMORY done 2026-12-08: every item applied or gone with a cut (the pass count dropped rather than corrected), the head item settled, the two tables cut and the creation gate compacted in place on the user's call; lot C stays open, all five.
+
+PLAN-ORPHANS done 2026-12-08: every item applied, the scheduler item of "Open questions" kept because the protected section cites it, the npm re-measure closed and the never-launched memory review of step 10 dropped by the user.
+
+DESIGN-HANDOFF done 2026-12-08: every item applied, the cross-model splits, the rejections and the 28-of-31 drift measurement kept inside the compacted sections, and the "no mechanism" clause of the `/clear` bullet moved to "Rejected approaches".
+
+DESIGN-CLAUDE-REPO done 2026-12-08: every item applied, in "Open" one stale wording fixed, the unimported-history analysis kept as the rejected alternative.
+
+DESIGN-CADRER done 2026-12-08: every item applied or gone with a cut, B1 to B4 reduced to labels and the prompt-buffer measurement dropped on the user's call, the linter-count lesson moved to the motifs of PRUNE-OBSERVATIONS.
+
+PLAN-AGENT-AGNOSTIC done 2026-12-08: every item applied, the price paid kept as one pointer, the 2026-11-08 ordering ruling and the dated "plugin skills stay out" quote dropped on the user's call. Step 4 is complete.
+
+## Light touches
+
+Order (ranked 2026-12-08, none urgent): SSH, POC, UPDATER-HYGIENE, AGENT-SKILLS, PLAN-LUA, then TYPST-REVIEW, DIAGRAM-SKILL, BATS-HOOK, REVIEW-PROSE.
+
+- DESIGN-TRANSCRIPTION done 2026-12-08: the six items applied, three moved paths repointed (two recordings and the labelled json) and the llama.cpp build number dropped, all on the user's call.
+- DESIGN-GPU-REMOTE done 2026-12-08: re-addressing bullet cut (the parenthesis of DESIGN-SSH pointing at it dropped), link bullet corrected, amendment and step 4 compacted, the uv upkeep paragraph and two restatements cut, all on the user's call; the other executed steps, the first-install section and the shell pitfalls kept.
+- DESIGN-AGENT-SKILLS (18 KB): compact the `skills` CLI measurement, "four skills outside stow", updater paragraphs. claude-code issue 16345 closed as duplicate. Do not touch the placement section.
+- DESIGN-SSH (13 KB): merge the keep-alive material of "Open points"; trim the `sshd` section and executed steps. False: `ufw` under "Rejected", exposure "Trade".
+- PLAN-LUA (13 KB): steps 2 and 4 to one line, "Objective", "Success criteria". Move `stylua --respect-ignores` to `rules/lua.md` first; that file has no test gate.
+- DESIGN-DIAGRAM-SKILL (11 KB): executed material. Stale: pinned-version claim, "the traps below".
+- DESIGN-TYPST-REVIEW (11 KB): four sections held by the skill and its memory. Dead path `packages/claude-code-plugins`.
+- DESIGN-REVIEW-PROSE (9 KB, untracked): six method sections held by the skill.
+- PLAN-UPDATER-HYGIENE (8 KB): done steps, coverage lines. False: "`syncthing-update` is the only updater" (`zotero-update` too).
+- DESIGN-BATS-HOOK (8 KB): `pandoc-update` history (move the `set -e` lesson first). False: test counts.
+- DESIGN-POC (8 KB): "Open points" and adopt-branch premise false since 2026-10-17; compact four sections.
+
+## Leave, one fact at most
+
+Grouped (user, 2026-12-08): the notes of this list that name an edit are handled in one session, not one pass each.
+
+- DESIGN-UNSLOP-COMMENTS: "Triage passes" counts out, move its three unrepaired detector observations to "Open points".
+- PLAN-TOOL-UPDATERS: done steps to one line, keep numbers.
+- RECO-CLAUDE-MD-ARCHITECTURE: last sentence of "Final recommendation" superseded.
+- ANTI-SYCOPHANCY-PLAN: dead path `packages/claude-code-plugins`.
+- DESIGN-PEER-NOTICE, DESIGN-WINDOWS, DESIGN-PREK-HOOK-REPO, DESIGN-POSITRON-THEME-FILTER.
+
+No note merge is worth the repointing.
+
+## Found outside the scope
+
+- `project_qmd_format_hook` counts nine splitter shapes in PLAN-SESSION-DISCIPLINE, where its own `rg` pattern finds none (2026-12-08).
+- `eds-prise/.claude/DESIGN-PRUNE.md` says TRIAGE-MEMORY situates a `SEJ_SOURCE` dispatcher, which that note does not hold (2026-12-08).
+- DESIGN-COMMIT-GUARD cites "Framing assumptions" of PLAN-SESSION-DISCIPLINE for three statements that section does not hold (absence of evidence closes nothing, how an announcement is dated, each repository closing its own `.claude/`), read 2026-12-08.
+- DESIGN-COMMIT-GUARD "Weakest assumptions" says opencode "matches the whole command string" (a reading of the `dev` branch), while 2.2.7 submits each command of a compound on its own (measured 2026-12-08).
+- `skills-repo-portability-reco.md` counts "three other routes" rejected in the seven-skills section of the harness note, whose list has five bullets.
+- `dotfiles-bootstrap.md` "Local coding agent" still calls `ju-TP` the bench "where the harness is written and measured", against the 2026-11-11 narrowing to smoke tests recorded in DESIGN-OPENCODE-HARNESS.
+- `environment-archive.md`: `llama-update` row false.
+- `dotfiles-bootstrap.md`, the `cpd000001` paragraph, still describes the 2026-09-24 plan (shared `llama-server` under systemd, opencode in `/usr/local/bin` for every user), against `opencode-cpd-setup.md` "Current state" (2026-12-08).
+- `project_claude_dir_local_only_repo`: its body still puts the old dotfiles history "on exactly one disk", while the bundle sits in `~/archive`, a Syncthing folder. The next sentence there quotes "a deletion is recoverable from `42fb9ab` on", cut from PRUNE-OBSERVATIONS on 2026-12-08.
+- `dotfiles-bootstrap.md` "Local coding agent": check what is still false past the farm lines corrected on 2026-12-07; `cpd-inference-engine-reco.md` names a missing `cpd-llama.sh`; `llama-cuda-install-ju-tp2.md` keeps a superseded diagnosis.
+- `feedback_review_severity_shell_installers`, Bash-gap bullet: its re-raise condition (a Bash-only write a commit took past guard and gate) is met by design since 2026-09-30; re-wording it is the user's call.
+- The intro of the `commit` skill says the `ask` rules enforce its four git write verbs, and the `plainly` message of `git-write-guard.sh` says the user confirms `rm` and `mv`, while `permissions.ask` holds `git add` and `git commit` alone (2026-12-07): code, the user's call.
+- `feedback_review_severity_git_filters` says the finding on `cp:revision` and `cp:lastModifiedBy` waits in DEFERRED, while `cp:lastModifiedBy` has been pinned since 2026-10-28 (`git-out-textconv.md`).
+- Corrected 2026-12-09 (`c26b4f6`, `64e93ec`): `feedback_audit_walkthrough` called the `~/dotfiles` `.claude` tree a nested remote-less repository, and the `prune` skill named the nested `.claude/` repository as what holds a pass's commit message.
+- `wsl-init-tuto.md` "Couche uv" says its list is taken from `dotfiles-bootstrap.md`, but its loop leaves out `ggsql-jupyter` and `streamlink` without saying why: deliberate or not is the user's call.
+
+- The `prune` skill says the table of PRUNE-OBSERVATIONS reads "little left" on twenty of its rows; 24 rows hold the phrase, 22 of them opening their `Next` cell on it (2026-12-08).
+
+- The `handoff` skill says two defects of 2026-11-08 lived in a brief written after everything else, while DESIGN-HANDOFF puts one of the two in the brief (two wrong counts) and has them on two paths, an ignored `.claude/` note and the brief (read 2026-12-08): code side, the user's call.
+
+- `rules/claude-files.md` says one file per project holds the stored prompt, while the `handoff` skill writes a topic-suffixed `HANDOFF-<topic>.md` beside a full one (2026-12-08): code side, the user's call.
+- The `prune` skill puts a French note's migration "under the re-authoring constraint" of DESIGN-CADRER, which holds the migration case of `feedback_fr_to_en_translation`, the one that memory opposes to re-authoring (2026-12-08): code side, the user's call.
+
+- DESIGN-OPENCODE-HARNESS "What the model sees is filtered by `permission.skill`" calls `disable-model-invocation` inert in opencode (documentation read 2026-11-05, before V2), while `skills-repo-portability-reco.md` section 2 says opencode reads the key (2026-11-08): which holds on the installed version is unmeasured.
+
+- `project_transcription_local_cpu` says a global shortcut "cannot work" on the GNOME Wayland session, wider than the correction DESIGN-TRANSCRIPTION holds: four shortcut event lines show the key reaching Handy under Wayland on 2026-10-02 (read 2026-12-08).
+
+## Confidentiality, user's call
+
+Moved on 2026-12-08 to `PLAN-PRIVACY.md` (`.agents/plan/` since 2026-12-09), its only holder: not part of this campaign any more.
