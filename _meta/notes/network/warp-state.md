@@ -52,7 +52,8 @@ fd01:db8:1111::3
 resolv.conf mode: foreign
 ```
 
-`systemd-resolved` tourne et reste activé, mais ne sert à rien : WARP écrit `/etc/resolv.conf` lui-même, en fichier ordinaire et non en lien vers le stub, d'où le `resolv.conf mode: foreign`.
+While connected, WARP writes `/etc/resolv.conf` itself, as a regular file and not a link to the stub, hence `resolv.conf mode: foreign`.
+When `/etc/resolv.conf` is the stub link at connect time (as after the repair of 2026-12-09), its DNS proxy takes `127.0.0.53` as default fallback (`owner=SystemdResolved` in the journal), and `systemd-resolved` serves resolution once the tunnel is disconnected.
 Les deux adresses `fd01:db8:1111::2` et `::3` sont portées par `lo`.
 
 Les modes exposés par `warp-cli set-mode` sont `warp`, `doh`, `warp+doh`, `dot`, `warp+dot` et `proxy`.
@@ -163,10 +164,10 @@ ss -tnp | rg <processus>          # verifier vers quelles IP une application sor
 
 Bascule : `warp-cli --accept-tos disconnect` et `connect`, `warp-cli set-mode <mode>` pour changer de mode.
 
-**`disconnect` can leave the machine without name resolution** (2026-12-09).
-On disconnect, `warp-svc` logged `Reverting DNS settings` with, as the saved file, its own generated `/etc/resolv.conf` (`127.0.2.2`, `127.0.2.3`, `fd01:db8:1111::2` and `::3`), and the network appeared cut until `connect`.
-That nothing serves those addresses once disconnected is inferred, not measured, and why the backup holds WARP's own file is unknown.
-To test a site outside the tunnel, add a host exclusion rather than disconnecting.
+**A `disconnect` that leaves names unresolved means WARP saved its own DNS file** (repaired 2026-12-09, `warp-dns-backup-repair.md`).
+The `warp-svc` journal line `Reverting DNS settings old_dns=` tells which: `RestoreSymlink` is healthy, `OverwriteResolv` is suspect, and its payload, logged as byte values, restores a resolver that stops with the tunnel when it decodes to a file naming `127.0.2.2`.
+Why the backup came to hold WARP's own file is unknown.
+Not yet checked: that the first such line after a reboot still reads `RestoreSymlink`.
 
 ## Voir aussi
 

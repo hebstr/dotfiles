@@ -282,7 +282,7 @@ resolvectl status | head -12
 Points d'attention :
 
 - le `#dnsforge.de` après l'IP est le nom attendu dans le certificat TLS, il est obligatoire en DoT
-- `/etc/resolv.conf` est actuellement un fichier ordinaire écrit par WARP, pas un lien : le `ln -sf` le remplace, donc en garder une copie avant
+- after the repair of 2026-12-09 (`warp-dns-backup-repair.md`), `disconnect` restored `/etc/resolv.conf` as the stub link, not yet checked across a reboot: a regular file there before the `ln -sf` means the defect is back (`warp-state.md`, "Diagnostic")
 - retour arrière : supprimer le fichier `.conf`, `warp-cli --accept-tos connect`, redémarrer `systemd-resolved`
 - `resolvectl query` et `resolvectl statistics` servent au diagnostic
 
