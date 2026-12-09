@@ -90,7 +90,7 @@ RED="\033[38;2;205;49;49m"
 BLUE="\033[38;2;59;142;234m"
 MAGENTA="\033[38;2;214;112;214m"
 
-# Format seconds remaining as "4h23m" or "1d21h"
+# --- Segments ---
 format_reset() {
   local ts="$1"
   local now diff
@@ -112,7 +112,6 @@ format_reset() {
   fi
 }
 
-# Context %
 if [ "$ctx_pct" -ge 85 ] 2>/dev/null; then
   ctx_color="$RED"
 elif [ "$ctx_pct" -ge 70 ] 2>/dev/null; then
@@ -122,7 +121,6 @@ else
 fi
 context_part="${DIM}Context${RESET} ${ctx_color}${ctx_pct}%${RESET}"
 
-# Usage color
 usage_color() {
   local pct="$1"
   if [ "$pct" -ge 90 ] 2>/dev/null; then
@@ -134,7 +132,6 @@ usage_color() {
   fi
 }
 
-# 5h part
 if [ "$five_pct" != "" ]; then
   color=$(usage_color "$five_pct")
   reset_str=$(format_reset "$five_reset")
@@ -147,7 +144,6 @@ else
   five_part="${DIM}5h: --${RESET}"
 fi
 
-# 7d part
 if [ "$seven_pct" != "" ]; then
   color=$(usage_color "$seven_pct")
   reset_str=$(format_reset "$seven_reset")
