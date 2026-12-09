@@ -387,7 +387,8 @@ field() {
     'GGSQL_SKIP_GENERATE=1 cargo install x' 'DEBIAN_FRONTEND=noninteractive apt-get install -y jq' \
     'A="b c" stow x' 'bin-update/.local/bin/sys-update cargo' '~/.local/bin/sys-update' $'uv tool \\\n  install x' \
     $'echo a\\\\\nstow x' 'env stow x' 'echo `stow x`' 'T=$(mktemp -d) stow x' 'PATH="$HOME/bin":$PATH stow x' \
-    'timeout 5 stow x' '"$HOME/.local/bin/sys-update"' 'nohup sys-update'; do
+    'timeout 5 stow x' '"$HOME/.local/bin/sys-update"' 'nohup sys-update' 'env FOO=bar stow x' 'env -i FOO=1 ln -s a b' \
+    'exec stow x' 'nice stow x' 'stdbuf -oL stow x' '/usr/bin/bash -c "stow x"'; do
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(bash_call "$c")"
     [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* && $(field additionalContext) != *BODY-showboat* ]] || {
@@ -429,7 +430,7 @@ field() {
   # shellcheck disable=SC2016
   for c in 'ln a b' 'cargo build' 'npm install' 'uv sync' 'sudo -A ufw status' 'echo cargo install' 'command -v stow' \
     'shellcheck bin-update/.local/bin/sys-update' 'x=$(dirname stow)' 'x="$(ls stow)"' 'for f in stow; do cat "$f"; done' \
-    'command -v showboat' 'showboat-x --help'; do
+    'command -v showboat' 'showboat-x --help' 'apt' 'systemctl'; do
     run_hook "$(bash_call "$c")"
     [ -z "$output" ] || {
       echo "matched: $c"
@@ -500,7 +501,8 @@ field() {
     'timeout 5 sudo-askpass' 'true && sudo-askpass>out' 'DISPLAY=:0 sudo-askpass' 'DISPLAY=:0 "$SUDO_ASKPASS" test' \
     'bash -x bin-system/.local/bin/sudo-askpass' 'sh -x ~/.local/bin/sudo-askpass test' 'bash -c "sudo-askpass"' \
     'if sudo-askpass; then echo ok; fi' 'for i in 1; do sudo-askpass; done' '{ sudo-askpass; }' \
-    'time sudo-askpass' '! sudo-askpass' 'bash --posix sudo-askpass' '/bin/bash $SUDO_ASKPASS' 'env sudo-askpass'; do
+    'time sudo-askpass' '! sudo-askpass' 'bash --posix sudo-askpass' '/bin/bash $SUDO_ASKPASS' 'env sudo-askpass' \
+    'env X=1 sudo-askpass'; do
     for attempt in 1 2; do
       run_hook "$(bash_call "$c")"
       [[ $(field permissionDecision) == deny && $(field permissionDecisionReason) == *'sudo -A -v'* ]] || {
@@ -564,10 +566,21 @@ field() {
 @test "decides nothing on the shfmt divergences, where bash would run the command" {
   # shellcheck disable=SC2016
   for c in 'echo $(true)#; stow x' $'# note \\\nstow x' $'ls # note \\\nstow x' $'# note \\\nsudo-askpass' \
-    'echo $(true)#; sudo-askpass' $'sys-update\n# note \\\nstow x'; do
+    'echo $(true)#; sudo-askpass' $'sys-update\n# note \\\nstow x' 'stow x; echo $(true)#'; do
     run_hook "$(bash_call "$c")"
     [ -z "$output" ] || {
       echo "matched: $c"
+      return 1
+    }
+  done
+}
+
+@test "reads a command followed by an empty comment" {
+  for c in $'stow x \x23' $'\x23\nstow x'; do
+    rm -f "$RUNTIME"/claude-code-rules-*
+    run_hook "$(bash_call "$c")"
+    [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* ]] || {
+      echo "missed: $c"
       return 1
     }
   done
@@ -599,6 +612,9 @@ field() {
   run_hook "$(bash_call 'libreoffice --headless --convert-to pdf a.odt')"
   [[ $(field additionalContext) == *BODY-docx* ]]
   rm -f "$RUNTIME"/claude-code-rules-*
+  run_hook "$(bash_call 'soffice --headless --convert-to pdf a.odt')"
+  [[ $(field additionalContext) == *BODY-docx* ]]
+  rm -f "$RUNTIME"/claude-code-rules-*
   run_hook "$(read_call Read "$WORK/r.docx")"
   [[ $(field additionalContext) == *BODY-docx* ]]
 }
@@ -607,6 +623,14 @@ field() {
   # shellcheck disable=SC2016
   run_hook "$(bash_call 'P=$(mktemp -d); timeout 60 chromium --headless=new --screenshot a.html')"
   [[ $(field additionalContext) == *BODY-chromium* ]]
+  for c in '/snap/bin/chromium --headless=new a.html' 'chromium-browser --headless=new a.html' 'firefox --screenshot a.png a.html'; do
+    rm -f "$RUNTIME"/claude-code-rules-*
+    run_hook "$(bash_call "$c")"
+    [[ $(field additionalContext) == *BODY-chromium* ]] || {
+      echo "missed: $c"
+      return 1
+    }
+  done
 }
 
 @test "does not take a file or a search pattern naming a tool for the command" {

@@ -87,7 +87,7 @@ def hits:
     ($w | shell_code | "C" + .);
 
 ($c | bytes) as $b
-| if any(.. | objects | select(has("Hash")) | .Text; test("\\\\\n$")) or any(.. | objects | select(has("Hash")); glued($b))
+| if any(.. | objects | select(has("Hash")) | (.Text // ""); test("\\\\\n$")) or any(.. | objects | select(has("Hash")); glued($b))
   then ["U"]
   else [.. | objects | select(.Type? == "CallExpr") | [.Args[]? | render] | strip | select(length > 0) | hits]
   end
