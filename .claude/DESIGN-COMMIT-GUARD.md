@@ -349,7 +349,7 @@ The shfmt divergence found while implementing is in `reference_shfmt_ast_diverge
   Decision: `git-write-guard.jq` receives the command (`--rawfile c`) and refuses any comment node whose preceding byte, past `\<newline>` continuations, is not the start, a blank, a newline, `;`, `&`, `|` or `(`; `git-write-guard.sh` turns that into a deny naming the cause (token `Y`, beside `X` for the trailing-backslash comment).
   Chosen over a shell-side pre-scan because the AST offset (`Hash.Offset`, in bytes, so the filter widens each non-ASCII codepoint to its byte length) limits the rule to real comment nodes: a `)#` inside a quoted string never trips it.
   The allow-list form over a deny-list of `)`, backtick, `]` and `'` costs a false refusal on `(cd x)#c` and `}#c`, both rare, and cannot miss a glued shape not yet measured.
-  Pinned by the four `git-write-guard.bats` cases on a hash after a substitution, in a shell string, in a real comment and in a word shfmt reads correctly.
+  Pinned by the five `git-write-guard.bats` cases on a hash after a substitution, in a shell string, before a program name not spelled `git`, in a real comment and in a word shfmt reads correctly.
 Cost measured the same day, 400 git commands on battery, serial: median 56.2 to 67.5 ms (paired median +10 ms), p90 80.7 to 80.5 ms.
 Residuals, none measured in use: a command that spells neither `git` nor a gated word (`$(printf '\x67\x69\x74') $(printf '\x70\x75\x73\x68')`) never reaches the parser, the fast path's price; an expansion as the program a wrapper runs (`env $x`, `timeout 5 $x`); interpreters other than a shell; a `cd` inside a function body, which only matters once the function is called, an extra program the block-shape rule already refuses.
 
@@ -441,6 +441,17 @@ Current behaviour is in `git-write-guard.sh` and its suite, mirrored in the two 
 Each added case was run against the mutant it claims to catch, in a copied tree: an exemption of `-h` for the verbs of `left`, of `-h` or `--dry-run` for the writing `reflog` subcommands, and a `reflog_writes` regex losing an anchor all passed the suite before.
 The two cases that catch the lost anchor, `git reflog drop-cache` and `git reflog feat/write`, also pin the documented read `git reflog <ref>`, which no case exercised: a `reflog_writes` refusing every first argument but `show`, `list`, `exists` and an option passed too.
 Not covered: an exemption of `-n` alone for the writing `reflog` subcommands.
+
+**Walkthrough of `git-write-guard.sh` on `ef2601c` (2026-12-09, reviewer `posit-dev:critical-code-reviewer` on Sonnet, 2 findings: 1 accepted, 1 noted).** The fix of the glued hash.
+- Finding 1, accepted, L1 (Opus) and L2 (`openai/gpt-6.1-sol`) agreeing: after a misread (token `X` or `Y`) the two deny sites still tested the quote-stripped text for `git`, so a program name the guard normally decodes from tokens, here text shfmt read as a comment, ran: `echo $(true)#; $'\x67it' push`, `…; ${x:-gi}t push`, `…; g=gi; ${g}t push`, `…; $(echo gi)t push` and the `bash -c` form exited 0, where the same commands without the hash exit 2.
+A misread now denies on its own (`[[ -n $misread || … == *git* ]]`), the first gate having admitted the command.
+Cost: `echo $(true)#; ls push`, which passes the gate on `$` and the gated word `push`, is refused.
+Pinned by a fifth case.
+- Finding 2, noted: `echo x; g\<newline>it push` exits 0 without any hash, bash joining the continuation while the gate's `${cmd//[\"\'\\]/}` strips quotes and backslashes but not the newline.
+It is the price of the fast path, as for the printf-built names in the residuals above, and none of the retained transcripts holds a git word split by a continuation (measured 2026-12-09 over `~/.claude/projects/`).
+Re-raise only with one that is not a probe.
+The remedy belongs to the filter's word decoding (`unquoted`), not to a pre-strip of `\<newline>` from the command, which would also join a comment ending in a backslash and the inside of single quotes, where bash does not.
+- Measured by the reviewer, nothing to change: `$!` still names the outer process substitution with the nested `<(printf …)`, so a jq runtime failure (filter edited in a copy) denies a command naming git and passes one that does not, and a shfmt failure denies through `pipefail`; `$(true)\\<newline>#c` and `(cd x)#c` are refused although bash reads a comment there (false refusals accepted), `{ echo a; }#c` is a syntax error for bash too; about 110 glued-hash payloads (preceding bytes `\r`, form feed, `\<CR><LF>`, 2 to 4 byte characters, heredocs, `case`, `((…))`, `[[ ]]`, nested `bash -c` and `eval`) found no other pass.
 
 ## The shell of the `commit` skill moves into tested scripts (framing approved on 2026-09-24)
 

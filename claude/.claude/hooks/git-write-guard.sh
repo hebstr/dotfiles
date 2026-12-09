@@ -198,7 +198,7 @@ check_string() {
   ((depth <= 3)) ||
     deny "this command nests shell strings deeper than the guard reads." "$plainly"
   if ! parse "$1"; then
-    [[ ${1//[\"\'\\]/} == *git* ]] &&
+    [[ -n $misread || ${1//[\"\'\\]/} == *git* ]] &&
       deny "this command runs a shell string that shfmt cannot parse or misreads ($(misread_reason)), which hides its git calls from the guard." "$plainly"
     return 0
   fi
@@ -603,7 +603,7 @@ wf=()
 wv=()
 nw=0
 if ! parse "$cmd"; then
-  [[ ${cmd//[\"\'\\]/} == *git* ]] || unjudged
+  [[ -n $misread || ${cmd//[\"\'\\]/} == *git* ]] || unjudged
   deny "$(misread_reason)" \
     "Fix its syntax, put a space before the #, or drop the trailing backslash of the comment, or run the git part as a command of its own."
 fi

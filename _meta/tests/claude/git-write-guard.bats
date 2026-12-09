@@ -1173,6 +1173,20 @@ commit_file() {
   [ "$status" -eq 2 ]
 }
 
+@test "denies a glued hash that hides a git write whose program name is not spelled git" {
+  local c
+  # shellcheck disable=SC2016
+  for c in 'echo $(true)#; $'"'"'\x67it'"'"' push' 'echo $(true)#; ${x:-gi}t push' 'echo $(true)#; g=gi; ${g}t push' \
+    'echo $(true)#; $(echo gi)t push' "bash -c 'echo \$(true)#; \$'\"'\"'\\x67it'\"'\"' push'"; do
+    run_guard "$c"
+    [ "$status" -eq 2 ] || {
+      printf 'not denied: %s\n' "$c"
+      false
+    }
+    [[ $output == *"glued"* ]]
+  done
+}
+
 @test "passes a read command whose hash is a real comment or sits in a word shfmt reads correctly" {
   local c
   # shellcheck disable=SC2016
