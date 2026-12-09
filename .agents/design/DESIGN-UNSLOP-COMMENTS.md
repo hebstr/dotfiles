@@ -296,12 +296,12 @@ Left as they are:
 The remedy the reviewer measured for the second, counting the tokenizer's comments against the comment nodes, still missed every comment inside an interpolation, which the tokenizer never splits.
 The fix tests the node's fields instead, as section "`postcss-scss` reads the SCSS the scss grammar cannot" states; the cross-model checks moved it twice, to anchor `url(` against `myurl(` and to match strings and URLs in one pass.
 The inventory of the 46 corpus files came out byte-identical after the fixes, so they refuse nothing the corpus holds.
+Removing the 463 comments that are not directives still leaves all 46 `identical` under `--verify`, 43 of them read by `postcss-scss`, and a stripped copy with a blank added inside its code reads `differs` (2026-12-10).
 
 Left as they are:
 
 - `--verify` reads every bash unit of a document with `shfmt` once one SCSS unit needs `postcss-scss`, and the reverse, the flag being shared by both readers; that only refuses more, and no tracked document of the repositories holds an SCSS chunk;
-- the byte order mark refusal is redundant with the span check, every span shifting onto a character that fails it, so the suite's BOM fixture does not tell the two apart; the refusal stays, stating what postcss does;
-- `--verify` on the corpus with comments removed was not re-run after the fixes, which add refusals only, none of them reached by the corpus inventory.
+- the byte order mark refusal is redundant with the span check, every span shifting onto a character that fails it, so the suite's BOM fixture does not tell the two apart; the refusal stays, stating what postcss does.
 
 ## Open points
 
