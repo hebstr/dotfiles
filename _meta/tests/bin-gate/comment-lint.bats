@@ -282,6 +282,7 @@ c { color: red; // RC2
 /* RC3 */
 d { width: calc(100% / 2); } // RC4
 e { f: #{"// NC4"}; }
+g { h: url(a/*NC5*/b), url("http://NC6//x"); }
 FIXTURE
   _lint hard.scss
   [ "$status" -eq 1 ]
@@ -654,7 +655,10 @@ OUT
 @test "postcss-scss fallback is refused on a comment its tree folds into code, a BOM or a syntax error" {
   local fixture n=0
   for fixture in 'a { --x: a /* b */ c; }' 'a { --x: a // b\n; }' '$m: (a: 1, // b\n  c: 2);' \
-    '@include f(1px // b\n);' '@if $a == 1 // b\n{ c: d; }' 'a /* b */ .c { d: e; }' 'a {'; do
+    '@include f(1px // b\n);' '@if $a == 1 // b\n{ c: d; }' 'a /* b */ .c { d: e; }' 'a {' \
+    'a { b: red/*c*/blue; }' 'a/*b*/c { d: e; }' '@media screen/*b*/and (min-width: 1px) { a { c: d; } }' \
+    'a { b: #{1 /* c */ + 2}; }' '.a-#{/* b */1} { c: d; }' 'a { b: myurl(1/*c*/2); }' \
+    'a { b: url("x"/*c*/); }' 'a { b: url(x /* c */); }' 'a { b: url($y // c\n); }'; do
     n=$((n + 1))
     printf '$y: red !default;\n%b\n' "$fixture" >"r$n.scss"
     _lint "r$n.scss"
@@ -697,6 +701,15 @@ OUT
   _pair scss '$y: red !default;\n' 'a { --x: a /* b */ c; }\n'
   [ "$status" -eq 2 ]
   [[ $output == *"postcss-scss cannot read the unit at line 1"* ]]
+}
+
+@test "verify: postcss-scss refuses a loud comment holding an interpolation, which Sass does not end at its first */" {
+  _pair scss '$y: red !default;\na {\n  /* #{1 // */ x {\n  } color: red; /* */\n}\n' '$y: red !default;\na {\n   x {\n  } color: red; \n}\n'
+  [ "$status" -eq 2 ]
+  printf '$y: red !default;\n/* v#{$y} */\n' >i.scss
+  _lint i.scss
+  [ "$status" -eq 2 ]
+  [[ $stderr == *"unreliable: i.scss: parse error"* ]]
 }
 
 # ─── qmd ────────────────────────────────────────────────────────────────────

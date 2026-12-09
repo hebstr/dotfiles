@@ -201,6 +201,11 @@ const spans = [];
 let hidden = false;
 const at = (offset) => Buffer.byteLength(css.slice(0, offset));
 const keys = ["type", "prop", "value", "important", "selector", "name", "params"];
+const visible = (text) =>
+  text.replace(
+    /"(?:[^"\\#]|\\[\s\S]|#(?!\{))*"|'(?:[^'\\#]|\\[\s\S]|#(?!\{))*'|(?<![-\w}\\]|[^\x00-\x7f])url\(\s*(?:[!#%&*-~]|[^\x00-\x7f]|\\[\s\S])*\s*\)/gi,
+    (match) => (match.includes("#{") ? match : ""),
+  );
 const code = (node) => {
   if (node.type === "comment") {
     spans.push([at(node.source.start.offset), at(node.source.end.offset)]);
@@ -212,6 +217,9 @@ const code = (node) => {
   }
   const kept = {};
   for (const key of keys) if (node[key] !== undefined) kept[key] = node[key];
+  for (const key of ["prop", "value", "selector", "name", "params"]) {
+    if (typeof node[key] === "string" && /\/[*/]/.test(visible(node[key]))) hidden = true;
+  }
   if (node.nodes) kept.nodes = node.nodes.map(code).filter((child) => child !== null);
   return kept;
 };
@@ -361,7 +369,7 @@ def scss_tree(data: bytes) -> ForeignTree | None:
     for start, end in spans:
         text = data[start:end]
         if not text.startswith((b"//", b"/*")) or (
-            text.startswith(b"/*") and not text.endswith(b"*/")
+            text.startswith(b"/*") and (not text.endswith(b"*/") or b"#{" in text)
         ):
             return None
     if read["hidden"]:

@@ -120,14 +120,19 @@ Measured on 2026-12-09 over the 46 tracked SCSS files of the repositories under 
 
 The tree is the authority, not the tokenizer.
 Dart Sass 1.101.0 (Quarto 1.11.9) keeps `// b` and `/* d */` in a custom property value as text; the tree keeps them in the value, where the tokenizer calls them comments.
-A comment inside a selector, a value, parameters or the space between two parts of a node lands in the node's `raws`, never as a node of its own: tested on 2026-12-09 in a map, `@include` arguments, an `@if` condition, a custom property block and after an interpolation.
+A comment inside a selector, a value, parameters or the space between two parts of a node never becomes a node of its own.
+It lands in the node's `raws` when a blank borders it (tested on 2026-12-09 in a map, `@include` arguments, an `@if` condition, a custom property block and after an interpolation), and stays in the selector, value or parameters themselves when code touches it on both sides, inside an interpolation, or inside an unquoted `url(` postcss reads as one token.
+postcss loses no byte, so the source outside comment nodes is all in `raws` and in those fields.
 
 The file stays unreliable when:
 
 - Node, the css-gate install or `postcss-scss` is absent, or refuses the file;
 - it is not UTF-8, or starts with a byte order mark, which postcss drops before counting offsets;
 - a `//` or `/*` remains in a `raws` string of a node other than a comment, Sass keeping that text as code or not, the safe side;
-- a span it returns does not start with `//` or `/*`, or a `/*` span does not end with `*/`.
+- a `//` or `/*` remains in its property, value, selector, at-rule name or parameters once the quoted strings and the special URLs of Sass are set aside, both kept when they hold `#{`, Sass reading an interpolation as code.
+  A special URL is an unquoted `url(` that no name character precedes, holding only the characters Sass allows there: Dart Sass keeps `url(a/*b*/c)` and `url(//x.png)` as text, and reads `myurl(1/*c*/2)` and `url("x"/*c*/)` as a call holding a comment.
+  Strings and URLs are matched in one left-to-right pass, since removing the strings first turns `url("x"/*c*/)` into the special URL `url(/*c*/)`;
+- a span it returns does not start with `//` or `/*`, or a `/*` span does not end with `*/` or holds `#{`: Sass reads an interpolation inside a loud comment, so a `*/` within it does not end the comment where postcss ends it.
 
 `--verify` reads both versions with `postcss-scss` as soon as one needs it.
 It compares the tree (type, property, value, `!important`, selector, at-rule name and parameters, children) and, as for `shfmt`, the source outside comments, trailing blanks and empty lines apart.
@@ -280,6 +285,23 @@ Left as they are:
   So not every comment tree-sitter misses comes with one: the skill can recover by reading, but only in the files it reads, those with a candidate or reported unreliable, which bounded the "missed no comment" condition of step 3 too, and the hook cannot recover at all, hence that condition;
 - the `bats` dialect, tried on any bash unit the `bash` dialect refuses, also reads an `@test` block in a `.sh` file bash rejects, and no case pins what else it lets through;
 - no `shfmt` other than 3.8.0 was run.
+
+## Review of the `postcss-scss` fallback, 2026-12-09
+
+`posit-dev:critical-code-reviewer` reviewed the fallback of `fd17b52`, under the same setting aside of the stop rule as the `shfmt` review; its two correctness defects are fixed, each checked against Dart Sass 1.101.0:
+
+- a `*/` inside an interpolation inside a loud comment, which Sass does not take as the end of the comment, gave a false `identical`;
+- a comment that code touches on both sides, sits inside an interpolation or inside an unquoted `url(` was missed by the inventory, at exit 0, the hook letting it through.
+
+The remedy the reviewer measured for the second, counting the tokenizer's comments against the comment nodes, still missed every comment inside an interpolation, which the tokenizer never splits.
+The fix tests the node's fields instead, as section "`postcss-scss` reads the SCSS the scss grammar cannot" states; the cross-model checks moved it twice, to anchor `url(` against `myurl(` and to match strings and URLs in one pass.
+The inventory of the 46 corpus files came out byte-identical after the fixes, so they refuse nothing the corpus holds.
+
+Left as they are:
+
+- `--verify` reads every bash unit of a document with `shfmt` once one SCSS unit needs `postcss-scss`, and the reverse, the flag being shared by both readers; that only refuses more, and no tracked document of the repositories holds an SCSS chunk;
+- the byte order mark refusal is redundant with the span check, every span shifting onto a character that fails it, so the suite's BOM fixture does not tell the two apart; the refusal stays, stating what postcss does;
+- `--verify` on the corpus with comments removed was not re-run after the fixes, which add refusals only, none of them reached by the corpus inventory.
 
 ## Open points
 
