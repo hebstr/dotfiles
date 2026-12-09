@@ -16,13 +16,14 @@ of those is scanned when named. Exit status is 0 with no candidate, 1 with
 candidates, 2 when a file could not be analysed reliably.
 
 Shell code the bash grammar cannot parse is read by `shfmt` when it is on the
-PATH and accepts it.
+PATH and accepts it, and SCSS the scss grammar cannot parse by `postcss-scss`,
+run by Node from the css-gate toolchain.
 
 `--verify` compares two versions of a file by their syntax trees without comments,
 and requires every shebang, directive, API documentation and shell file header
-comment to stay in place, none being removed, moved or added. Shell code read by
-`shfmt` must also keep its source outside comments, trailing blanks and empty
-lines apart. Exit status is 0 when identical, 1 when they differ, 2 when unproven.
+comment to stay in place, none being removed, moved or added. Code read by
+`shfmt` or `postcss-scss` must also keep its source outside comments, trailing
+blanks and empty lines apart. Exit status is 0 when identical, 1 when they differ, 2 when unproven.
 """
 
 import argparse
@@ -192,6 +193,31 @@ ATTACHED_DOCS = {
 }
 RULE = r"[-=─]{3,}"
 CHUNK_OPENING = re.compile(rb"^[ \t>]*(`{3,}|~{3,})[ \t]*\{=?[A-Za-z]", re.MULTILINE)
+CSS_GATE = Path.home() / ".local/share/css-gate/node_modules"
+SCSS_READER = r"""
+const scss = require(require("path").join(process.argv[1], "postcss-scss"));
+const css = require("fs").readFileSync(0, "utf8");
+const spans = [];
+let hidden = false;
+const at = (offset) => Buffer.byteLength(css.slice(0, offset));
+const keys = ["type", "prop", "value", "important", "selector", "name", "params"];
+const code = (node) => {
+  if (node.type === "comment") {
+    spans.push([at(node.source.start.offset), at(node.source.end.offset)]);
+    return null;
+  }
+  for (const raw of Object.values(node.raws)) {
+    const text = typeof raw === "string" ? raw : raw && raw.raw;
+    if (typeof text === "string" && /\/[*/]/.test(text)) hidden = true;
+  }
+  const kept = {};
+  for (const key of keys) if (node[key] !== undefined) kept[key] = node[key];
+  if (node.nodes) kept.nodes = node.nodes.map(code).filter((child) => child !== null);
+  return kept;
+};
+const tree = code(scss.parse(css));
+process.stdout.write(JSON.stringify({ tree, spans, hidden }));
+"""
 
 
 @dataclass
@@ -206,8 +232,8 @@ class Unit:
 
 
 @dataclass
-class ShellTree:
-    """A shell unit read by shfmt: its code without positions, and its comment spans."""
+class ForeignTree:
+    """A unit read by shfmt or postcss-scss: its code without positions, and its comment spans."""
 
     code: Any
     spans: list[tuple[int, int]]
@@ -297,7 +323,7 @@ def misread_comment(data: bytes, start: int, end: int, text: str) -> bool:
     return start > 0 and data[start - 1] not in b" \t\n;&|("
 
 
-def shell_tree(data: bytes) -> ShellTree | None:
+def shell_tree(data: bytes) -> ForeignTree | None:
     if b"\r" in data or b"\0" in data:
         return None
     for dialect in ("bash", "bats"):
@@ -315,11 +341,39 @@ def shell_tree(data: bytes) -> ShellTree | None:
     tree = strip_shell(json.loads(res.stdout), comments)
     if any(misread_comment(data, *comment) for comment in comments):
         return None
-    return ShellTree(tree.get("Stmts"), sorted((start, end) for start, end, _ in comments))
+    return ForeignTree(tree.get("Stmts"), sorted((start, end) for start, end, _ in comments))
+
+
+def scss_tree(data: bytes) -> ForeignTree | None:
+    if data.startswith((b"\xef\xbb\xbf", b"\xef\xbf\xbe")):
+        return None
+    try:
+        data.decode()
+        res = subprocess.run(
+            ["node", "-e", SCSS_READER, str(CSS_GATE)], input=data, capture_output=True
+        )
+    except (UnicodeDecodeError, FileNotFoundError):
+        return None
+    if res.returncode != 0:
+        return None
+    read = json.loads(res.stdout)
+    spans = sorted((start, end) for start, end in read["spans"])
+    for start, end in spans:
+        text = data[start:end]
+        if not text.startswith((b"//", b"/*")) or (
+            text.startswith(b"/*") and not text.endswith(b"*/")
+        ):
+            return None
+    if read["hidden"]:
+        return None
+    return ForeignTree(read["tree"], spans)
+
+
+SECOND_READERS = {"bash": ("shfmt", shell_tree), "scss": ("postcss-scss", scss_tree)}
 
 
 def comment_spans(unit: Unit, root: Any) -> Iterator[tuple[int, int, int]]:
-    if isinstance(root, ShellTree):
+    if isinstance(root, ForeignTree):
         for start, end in root.spans:
             yield start, end, unit.data.count(b"\n", 0, start)
     else:
@@ -540,26 +594,26 @@ def split(lang: str, data: bytes) -> tuple[list[Unit], list[str]]:
     return units, problems
 
 
-def parse_unit(unit: Unit, shell: bool) -> tuple[Any, str | None]:
+def parse_unit(unit: Unit, foreign: bool) -> tuple[Any, str | None]:
     root = parse(unit.lang, unit.data)
-    is_shell = unit.lang == "bash"
-    if not root.has_error and not (shell and is_shell):
+    second = SECOND_READERS.get(unit.lang)
+    if not root.has_error and not (foreign and second):
         return root, None
-    if is_shell and (tree := shell_tree(unit.data)):
+    if second and (tree := second[1](unit.data)):
         return tree, None
-    if not root.has_error:
-        return root, f"shfmt cannot read the unit at line {unit.row + 1}"
+    if second and not root.has_error:
+        return root, f"{second[0]} cannot read the unit at line {unit.row + 1}"
     bad = next((n for n in nodes(root) if n.is_error or n.is_missing), root)
     return root, f"parse error at line {unit.row + bad.start_point.row + 1}"
 
 
 def analyse(
-    lang: str, data: bytes, shell: bool = False
+    lang: str, data: bytes, foreign: bool = False
 ) -> tuple[list[tuple[Unit, Any, list[Comment]]], list[str]]:
     units, problems = split(lang, data)
     analysed = []
     for unit in units:
-        root, problem = parse_unit(unit, shell)
+        root, problem = parse_unit(unit, foreign)
         if problem:
             problems.append(problem)
         comments = collect(unit, root)
@@ -751,7 +805,7 @@ def bare_lines(data: bytes, spans: list[tuple[int, int]]) -> list[bytes]:
 def tree_of(root: Any, unit: Unit) -> Any:
     if not unit.data.strip():
         return None
-    if isinstance(root, ShellTree):
+    if isinstance(root, ForeignTree):
         return root.code, bare_lines(unit.data, root.spans)
     return signature(root, unit)
 
@@ -766,7 +820,7 @@ def skeleton(data: bytes, units: list[Unit]) -> bytes:
 
 
 def code_starts(unit: Unit, root: Any) -> list[int]:
-    if isinstance(root, ShellTree):
+    if isinstance(root, ForeignTree):
         hidden = {at for start, end in root.spans for at in range(start, end)}
         return [
             at for at, byte in enumerate(unit.data) if byte not in b" \t\n" and at not in hidden
@@ -828,9 +882,9 @@ def verify(before: Path, after: Path) -> int:
             return 2
         old_units, old_problems = analyse(lang, old)
         new_units, new_problems = analyse(lang, new)
-        if any(isinstance(root, ShellTree) for _, root, _ in old_units + new_units):
-            old_units, old_problems = analyse(lang, old, shell=True)
-            new_units, new_problems = analyse(lang, new, shell=True)
+        if any(isinstance(root, ForeignTree) for _, root, _ in old_units + new_units):
+            old_units, old_problems = analyse(lang, old, foreign=True)
+            new_units, new_problems = analyse(lang, new, foreign=True)
         for path, problems in ((before, old_problems), (after, new_problems)):
             for problem in problems:
                 print(f"unproven: {path}: {problem}")

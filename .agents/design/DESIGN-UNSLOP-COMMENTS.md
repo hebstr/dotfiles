@@ -56,11 +56,11 @@ A comment that becomes one of these forms because another was removed reads `add
 
 Observed on 2026-12-05 over `dotfiles` and the repositories under `~/Documents/{packages,services}`:
 
-- the SCSS grammar fails on the `hebstr` themes;
+- the SCSS grammar fails on the `hebstr` themes, which `postcss-scss` reads (section "`postcss-scss` reads the SCSS the scss grammar cannot");
 - the Typst grammar fails on files of `hebstr-template`;
 - the CSS grammar fails on the Obsidian `Minimal` theme and on the minified Bootstrap of `collab-comments`.
 
-For such a file the inventory exits 2 and `--verify` answers unproven.
+For such a file, and for an SCSS file `postcss-scss` cannot read either, the inventory exits 2 and `--verify` answers unproven.
 The hook of step 3 lets such a file through (section "The hook lets through what it cannot judge").
 
 The bash grammar fails too, on scripts that `bash -n` accepts, and `shfmt` reads those (next section).
@@ -99,6 +99,41 @@ That tree does not hold what only a position tells (`for a in; do` against `for 
 So `--verify` also compares the source outside comments, trailing blanks and empty lines apart (ruled by the user on 2026-12-09, against keeping the raw bytes of subscripts and arrays only, which guards against no loss not yet found).
 The accepted cost is `differs` on any reformatting beyond trailing blanks and empty lines, line breaks and a formatter's included, which the skill settles by reading the diff.
 
+## `postcss-scss` reads the SCSS the scss grammar cannot
+
+Route approved by the user on 2026-12-09, after that day's premise test.
+The hook let through any comment written into an SCSS theme, and the self-check of `rules/code.md` let WHY comments into the theme of `quarto-hebstr-doc` in `65884ac`, `ef7a6bd` and `c975982` (November 2026).
+
+The grammar fails on `$y: red !default;`, `a { --x: #{$y}; }` and `a { width: calc(100vh / #{$z}); }`, which every Quarto theme carries.
+Its `grammar.js` has not changed since the initial commit of `tree-sitter-grammars/tree-sitter-scss` (2024-04-09), the tag v1.0.0 only regenerating the parser, and `tree-sitter-language-pack` 2.1.0 and `tree-sitter-scss` 1.0.0 fail on the same three inputs: no upgrade helps.
+
+So an SCSS unit the grammar fails on goes to `postcss-scss`, the parser stylelint reads SCSS with, run by `node -e` from `~/.local/share/css-gate/node_modules`, for its comments and its `--verify` tree.
+The grammar keeps every unit it reads.
+The script does not pin it: it comes with `stylelint-config-standard-scss` in the lockfile of the `css` stow package (4.0.9 on postcss 8.5.34 under Node 24.24.0, 2026-12-09), so a `css-toolchain-update` can move it.
+
+Measured on 2026-12-09 over the 46 tracked SCSS files of the repositories under `~/Documents/{des,packages,services,m2}` (none in `dotfiles`), 43 of them unreliable under the grammar:
+
+- none stays unreliable, and the 526 comments sit on the lines the grammar gives on 45 files;
+- on the slide theme of `quarto-hebstr-slide` the grammar missed the first line of a two-line comment, inside an error;
+- removing every comment but the directives leaves all 46 `identical`;
+- a run costs about 0.09 s of Node per file.
+
+The tree is the authority, not the tokenizer.
+Dart Sass 1.101.0 (Quarto 1.11.9) keeps `// b` and `/* d */` in a custom property value as text; the tree keeps them in the value, where the tokenizer calls them comments.
+A comment inside a selector, a value, parameters or the space between two parts of a node lands in the node's `raws`, never as a node of its own: tested on 2026-12-09 in a map, `@include` arguments, an `@if` condition, a custom property block and after an interpolation.
+
+The file stays unreliable when:
+
+- Node, the css-gate install or `postcss-scss` is absent, or refuses the file;
+- it is not UTF-8, or starts with a byte order mark, which postcss drops before counting offsets;
+- a `//` or `/*` remains in a `raws` string of a node other than a comment, Sass keeping that text as code or not, the safe side;
+- a span it returns does not start with `//` or `/*`, or a `/*` span does not end with `*/`.
+
+`--verify` reads both versions with `postcss-scss` as soon as one needs it.
+It compares the tree (type, property, value, `!important`, selector, at-rule name and parameters, children) and, as for `shfmt`, the source outside comments, trailing blanks and empty lines apart.
+
+A broken css-gate makes every theme unreliable again, and the hook falls silent on them without a word: the gap `PLAN-DEFERRED.md` records for the format hook, entry of 2026-11-04.
+
 ## The hook lets through what it cannot judge
 
 Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
@@ -114,7 +149,7 @@ Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
   `.qmd` is not skipped.
   The mirror drifts from `vendored_tree` of `comment-lint.py` if one changes without the other, and the suite pins each class on the hook's side only.
 - The self-check of `rules/code.md` ("grep the lines just written for the language's comment marker") stays, ruled by the user on 2026-12-06 on the recommendation given that day.
-  The hook is silent on the files it cannot judge (sections "What the grammars cannot parse" and "`shfmt` reads the shell the bash grammar cannot").
+  The hook is silent on the files it cannot judge (sections "What the grammars cannot parse", "`shfmt` reads the shell the bash grammar cannot" and "`postcss-scss` reads the SCSS the scss grammar cannot").
   It also skips the configuration extensions.
   Narrowing the check to those files would need the model to know in advance that a parser fails; a hook notice on exit 2 would do that and is not built, for a saving of one grep.
 - Running the real detector costs one `uv` start per write: measured on 2026-12-06 over five runs of the hook on a two-line Python file, 0.17 to 0.19 s each, with the grammar libraries cached.

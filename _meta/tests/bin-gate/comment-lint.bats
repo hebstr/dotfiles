@@ -271,7 +271,7 @@ hard.css:5: candidate: /* RC3 */
 OUT
 }
 
-@test "scss: every comment is found and the grammar error is named" {
+@test "scss: every comment is found, by postcss-scss where the grammar fails" {
   _file hard.scss <<'FIXTURE'
 a::after { content: "// NC1"; }
 b { background: url(http://host//NC2.png); }
@@ -284,8 +284,8 @@ d { width: calc(100% / 2); } // RC4
 e { f: #{"// NC4"}; }
 FIXTURE
   _lint hard.scss
-  [ "$status" -eq 2 ]
-  [[ $stderr == *"unreliable: hard.scss: parse error"* ]]
+  [ "$status" -eq 1 ]
+  [[ $stderr != *"unreliable"* ]]
   _expect <<'OUT'
 hard.scss:4: candidate: // RC1
 hard.scss:5: candidate: // RC2
@@ -630,6 +630,73 @@ FIXTURE
   [ "$status" -eq 0 ]
   _pair sh '#!/bin/sh\n# tool: does a thing.\n((10#$a))\n' '#!/bin/sh\n((10#$a))\n'
   [ "$status" -eq 1 ]
+}
+
+@test "postcss-scss reads the constructs the scss grammar rejects" {
+  _file p.scss <<'FIXTURE'
+/*-- scss:defaults --*/
+$y: red !default;
+// CODE -----------------------------------------------------
+a { --x: #{$y}; width: calc(100vh / #{$z}); } // RC1
+b { content: "é"; } /* RC2 */
+FIXTURE
+  _lint p.scss
+  [ "$status" -eq 1 ]
+  [[ $stderr != *"unreliable"* ]]
+  _expect <<'OUT'
+p.scss:1: allowed (directive): /*-- scss:defaults --*/
+p.scss:3: allowed (section header): // CODE -----------------------------------------------------
+p.scss:4: candidate: // RC1
+p.scss:5: candidate: /* RC2 */
+OUT
+}
+
+@test "postcss-scss fallback is refused on a comment its tree folds into code, a BOM or a syntax error" {
+  local fixture n=0
+  for fixture in 'a { --x: a /* b */ c; }' 'a { --x: a // b\n; }' '$m: (a: 1, // b\n  c: 2);' \
+    '@include f(1px // b\n);' '@if $a == 1 // b\n{ c: d; }' 'a /* b */ .c { d: e; }' 'a {'; do
+    n=$((n + 1))
+    printf '$y: red !default;\n%b\n' "$fixture" >"r$n.scss"
+    _lint "r$n.scss"
+    [ "$status" -eq 2 ] && [[ $stderr == *"unreliable: r$n.scss: parse error"* ]] || {
+      printf 'not refused: %s\n%s\n%s\n' "$fixture" "$output" "$stderr"
+      return 1
+    }
+  done
+  printf '\xef\xbb\xbf$y: red !default;\n// c\n' >bom.scss
+  _lint bom.scss
+  [ "$status" -eq 2 ]
+}
+
+@test "postcss-scss fallback: without node the grammar error stands" {
+  mkdir bin
+  ln -s "$(command -v uv)" bin/uv
+  printf '$y: red !default;\n' >a.scss
+  run --separate-stderr env UV_CACHE_DIR="$(uv cache dir)" PATH="$PWD/bin" "$SCRIPT" a.scss
+  [ "$status" -eq 2 ]
+  [[ $stderr == *"unreliable: a.scss: parse error at line 1"* ]]
+}
+
+@test "verify: scss read by postcss-scss keeps the tree when only comments go" {
+  _pair scss '/*-- scss:defaults --*/\n$y: red !default; // a\n/* b */\na { --x: #{$y}; } // c\n' '/*-- scss:defaults --*/\n$y: red !default;\na { --x: #{$y}; }\n'
+  [ "$status" -eq 0 ]
+}
+
+@test "verify: scss read by postcss-scss reports a code change and a removed directive" {
+  _pair scss '$y: red !default; // a\n' '$y: blue !default;\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"differs: the code changed"* ]]
+  _pair scss '$y: red !default;\na .b { c: d; }\n' '$y: red !default;\na.b { c: d; }\n'
+  [ "$status" -eq 1 ]
+  _pair scss '/*-- scss:defaults --*/\n$y: red !default;\n' '$y: red !default;\n'
+  [ "$status" -eq 1 ]
+  [[ $output == *"removed or edited (1): /*-- scss:defaults --*/"* ]]
+}
+
+@test "verify: postcss-scss reads both versions as soon as the grammar rejects one" {
+  _pair scss '$y: red !default;\n' 'a { --x: a /* b */ c; }\n'
+  [ "$status" -eq 2 ]
+  [[ $output == *"postcss-scss cannot read the unit at line 1"* ]]
 }
 
 # ─── qmd ────────────────────────────────────────────────────────────────────

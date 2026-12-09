@@ -430,3 +430,17 @@ assert_blocked() {
   assert_blocked "$f"
   [[ $stderr == *"# new"* && $stderr != *"# old"* ]]
 }
+
+@test "real detector: blocks a comment added to scss the grammar cannot read" {
+  use_real_lint
+  command -v node >/dev/null 2>&1 || skip "node is not installed"
+  ln -sf "$(command -v node)" "$STUB_DIR/node"
+  f=$(fixture "theme.scss" $'$y: red !default;\na { b: c; }')
+
+  run_hook "$(edit_payload "$f" "a { b: c; }" "a { b: d; }")"
+  assert_passed
+
+  run_hook "$(edit_payload "$f" "a { b: c; }" $'a { b: c; } // new')"
+  assert_blocked "$f"
+  [[ $stderr == *"// new"* ]]
+}
