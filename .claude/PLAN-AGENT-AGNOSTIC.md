@@ -9,7 +9,10 @@ This note exists so the direction is on paper before the decisions that would ig
 The design that followed moved `rules/claude-files.md` off the `paths:` layer onto a hook, a step against this direction priced in `DESIGN-INSTRUCTION-ROUTING.md` § "`claude-files.md` gives up its real globs, and no other rule changes".
 The chantier the user named, opening the plugins repository to any agent, is ruled on in `_meta/notes/agents/skills-repo-portability-reco.md`, whose decomposition is only partly executed.
 
+The project-level layout (notes to `.agents/<type>/`, a root `AGENTS.md` as the single source of project instructions, step 1 in `~/dotfiles` alone) is ruled in `DESIGN-AGENT-LAYOUT.md`, approved on 2026-12-09.
+
 ## What stays open
 
-Whether `AGENTS.md` moves from a hand-picked digest toward an aligned copy, which re-decides a rejection recorded in `DESIGN-OPENCODE-HARNESS.md` § "`AGENTS.md` keeps what any agent can apply, 2026-09-21"; the accepted drift risk is in memory `project_opencode_agents_md_mirror`.
+The global `~/.claude/CLAUDE.md` against `AGENTS.md`: whether the hand-picked digest of `DESIGN-OPENCODE-HARNESS.md` § "`AGENTS.md` keeps what any agent can apply, 2026-09-21" moves toward an aligned copy.
+The project-level half is decided in `DESIGN-AGENT-LAYOUT.md`; the accepted drift risk is in memory `project_opencode_agents_md_mirror`.
 What "the same quality" means operationally for an agent without subagents, without hooks and without a skill gate, which is the question underneath the whole direction and which nothing here answers.
