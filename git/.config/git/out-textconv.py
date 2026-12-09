@@ -80,7 +80,6 @@ def xml_text(blob: bytes) -> str:
     for element in VOLATILE_ELEMENTS:
         text = re.sub(rf"(<{element}[^>]*>)[^<]*(</{element}>)", r"\1\2", text)
 
-    # a line per tag, so a diff lands on the element that moved
     return FONT_KEY.sub('w:fontKey=""', text).replace(">", ">\n")
 
 

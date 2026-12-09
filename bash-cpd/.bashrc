@@ -134,13 +134,8 @@ fi
 
 ### EXPORT PATH ----------------------------------------------------------------
 
-# llama-server
 export PATH="/data2/llama_cpp_bin/llama.cpp/build/bin:$PATH"
-
-# opencode
 export PATH="$HOME/.opencode/bin:$PATH"
-
-# cargo
 export PATH="$HOME/.cargo/bin:$PATH"
 
 [[ ! ${BLE_VERSION-} ]] || ble-attach
