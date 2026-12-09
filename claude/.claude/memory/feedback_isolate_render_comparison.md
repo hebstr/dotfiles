@@ -15,7 +15,7 @@ git worktree add --detach <sibling-dir> HEAD     # then copy in only the files u
 git worktree remove --force <sibling-dir>
 ```
 
-Reconstruct each file under test from `HEAD` plus your own edits rather than copying the working-tree version, which carries the other session's work too. The worktree goes outside the project, a nested checkout confusing both repositories; binary evidence still goes to the project's own `.claude/screenshots/`, per `rules/chromium.md`.
+Reconstruct each file under test from `HEAD` plus your own edits rather than copying the working-tree version, which carries the other session's work too. The worktree goes outside the project, a nested checkout confusing both repositories; binary evidence still goes to the project's own captures folder, per `rules/chromium.md`.
 
 **Why:** measured in `quarto-hebstr-doc` on 2026-11-07. A CSS selector change was compared against a baseline captured minutes earlier, and the diff came back at 1 130 112 differing pixels of 25 200 000 instead of the few thousand the change could explain. The cause was a peer session landing a vendored Python syntax definition in the same tree between the two renders: `def` was tokenised `kw` in one capture and `im` in the other, and a dozen downstream blocks shifted by 51 px. Nothing about the comparison said so; it read as a catastrophic regression of the change under test. Redone in a worktree at `HEAD` carrying the two edited stylesheets alone, the same change measured 2 336 differing pixels, all inside the one element it touches.
 

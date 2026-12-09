@@ -44,7 +44,7 @@ Three routes are closed, so none is worth proposing again.
 **Approved by the user 2026-10-04**, which overturns the deferral of 2026-09-30 recorded in eds-prise's `PLAN.md` ("faute de Word sous la main"): `ju-TP2` carries Word, so the premise of that deferral is false.
 The three closed routes above stay closed, and this one does not reopen them, the renderer being Word itself.
 
-What is approved: a tool of this machine, on the pattern of `~/dotfiles/bin-tools/.local/bin/transcribe`, whose driver stages the `.docx` into a scratch directory on `ju-TP2`, has Word export it through `ExportAsFixedFormat`, brings the PDF back and rasterizes it here with `pdftoppm`, the captures landing in `<project>/.claude/screenshots/`.
+What is approved: a tool of this machine, on the pattern of `~/dotfiles/bin-tools/.local/bin/transcribe`, whose driver stages the `.docx` into a scratch directory on `ju-TP2`, has Word export it through `ExportAsFixedFormat`, brings the PDF back and rasterizes it here with `pdftoppm`, the captures landing in the project's captures folder of `rules/chromium.md`.
 `transcribe`'s refusal on an unreachable remote comes with it: the control is unavailable when `ju-TP2` is down and says so rather than falling back on LibreOffice, which stays the gross-breakage check beside it.
 Three gains over LibreOffice decide it: Word opening the file is itself the oracle that "The unopenable document" above approximates in Python, `Fields.Update()` fills the table of contents that a headless conversion leaves empty, and the line breaking is Word's own.
 

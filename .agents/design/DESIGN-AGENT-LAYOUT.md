@@ -17,7 +17,7 @@ Scope: the project-level `.claude/`; `~/.claude` is unchanged.
 ## Decision, six parts approved together
 
 1. **Step 1 is `~/dotfiles` alone, where the parent repository tracks the notes.** The projects whose `.claude/` is a nested repository keep their notes under `.claude/`, untouched, until the user decides to un-nest each one as `~/dotfiles` was on 2026-11-07. Their move to `.agents/` is then made once, together with the un-nesting, which keeps premise 1's single move.
-2. **A project's `.agents/` holds tracking notes only**: `plan/`, `design/`, `handoff/` and `reco/`. `skills/` stays reserved for the agent-skills convention and is never a note type. The global skills store `~/.agents` (`~/dotfiles/agents/.agents`, managed by `agent-skills-update`) holds `skills/` and `.skill-lock.json` and no note.
+2. **A project's `.agents/` holds tracking notes only**: `plan/`, `design/`, `handoff/` and `reco/`. Overturned in part by the user on 2026-12-09: it also holds the ignored `screenshots/` when the project keeps its notes there (section "Verification captures follow the notes"). `skills/` stays reserved for the agent-skills convention and is never a note type. The global skills store `~/.agents` (`~/dotfiles/agents/.agents`, managed by `agent-skills-update`) holds `skills/` and `.skill-lock.json` and no note.
 3. **No `.claude/skills` link to a shared `.agents/skills`.** No project has a `.claude/skills`, so nothing would consume it, and the link is untested at project level. Reopen at the first project-scoped skill.
 4. **The handoff buffer is `.agents/handoff/HANDOFF.md`, and a topic buffer is `.agents/handoff/HANDOFF-<TOPIC>.md`.** The global `CLAUDE.md`, `rules/claude-files.md` and the skills `handoff`, `commit`, `prune`, `history`, `design` and `poc` read the new path first and the legacy `.claude/` path as a fallback. The fallback has no end date: it stays until the last nested project is un-nested.
 5. **Every note of `.agents/` is published except what four paths name, and `.claude/` is gone (ruled by the user on 2026-12-09, after the move).** The deny-by-default `.agents/.gitignore` first approved was deleted by the user; the root `.gitignore` now names what stays out: `/.agents/screenshots/` (image artefacts), `/.agents/handoff/` (transient buffers), `/.agents/plan/PLAN-PRIVACY.md` (an index of the sensitive data the public repository holds) and `/.agents/design/DESIGN-SSH.md` (LAN topology and SSH posture). This lifts, for the other notes, the exclusion the confidentiality read of 2026-11-08 had ruled (`DESIGN-CLAUDE-REPO.md`); a review of those notes on 2026-12-09 found no credential. A new note is therefore publishable by default: whether it belongs in the list above is checked before the commit that adds it. `~/dotfiles/.claude/` holds no file the repository tracks, `settings.local.json` being ignored by the global `git/.config/git/ignore`.
@@ -48,8 +48,17 @@ Three forms exist for where the notes repository root goes when the notes leave 
 
 None is chosen here. The user's decision to un-nest a project is the trigger, and the choice belongs to it.
 
+## Verification captures follow the notes (ruled by the user on 2026-12-09)
+
+Once `.claude/` left `~/dotfiles`, `rules/chromium.md`, the skill `diagram` and `word-render` still wrote to `<project>/.claude/screenshots/`, which nothing ignored there, while the ignored `/.agents/screenshots/` had no writer.
+The ruling: captures go to `<project>/.agents/screenshots/` when the project has a note folder under `.agents/` (`plan/`, `design/`, `handoff/` or `reco/`), and to `<project>/.claude/screenshots/` otherwise, mirroring the dual-path reading of the notes in `rules/claude-files.md`. The nested projects stay on `.claude/screenshots/` and move with their notes at the un-nesting, which keeps part 1's single move.
+The test is a note folder, never `.agents/` alone: `~/.agents` is the global skills store, so a document sitting in `$HOME` itself, outside any repository, would otherwise send captures there.
+An ignore check on the folder itself queries it with a trailing slash (`git check-ignore -q <dir>/`): git matches a directory-only pattern such as `/.agents/screenshots/` against a bare path only once the directory exists, so the bare query refused `~/dotfiles`'s own ignored folder before its first capture (measured 2026-12-09).
+
 ## Rejected
 
+- **Keeping `.claude/screenshots/` everywhere and ignoring it again in `~/dotfiles`**: one line, but `.claude/` would reappear there on the first capture, against part 5.
+- **`.agents/screenshots/` in every project now**: it creates `.agents/` in the nested projects before their un-nesting, against part 1, and `word-render`'s ignore guard refuses there until each parent `.gitignore` gains a line.
 - **A shared `.agents/skills` that `.claude/skills` links to**: no consumer (part 3 of the decision).
 - **Two repositories for a nested project**: part of the section above.
 - **One glob on `.agents/*` in the hooks**: the section "Why `*/.agents/*` is the wrong glob".

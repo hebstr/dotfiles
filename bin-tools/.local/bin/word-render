@@ -41,7 +41,9 @@ Renders a .docx through the real Word on the remote Windows host and brings the
 pages back as PNGs, fields and tables of contents updated. By default Word
 exports its own PDF with ExportAsFixedFormat and pdftoppm rasterizes it here;
 --capture photographs Word's window instead. Both land in
-<project>/.claude/screenshots/.
+<project>/.agents/screenshots/ when the project keeps its notes in a type
+folder of .agents/ (plan, design, handoff, reco), in
+<project>/.claude/screenshots/ otherwise.
 
   --capture       photograph Word's own window page by page instead of
                   exporting a PDF, which is the only route an unlicensed
@@ -298,6 +300,17 @@ read_result() {
   [ "$PAGES" != "" ] || die "the payload reported no page count"
 }
 
+capture_dir() {
+  local root=$1 type
+  for type in plan design handoff reco; do
+    if [ -d "${root}/.agents/${type}" ]; then
+      printf '%s\n' "${root}/.agents/screenshots"
+      return 0
+    fi
+  done
+  printf '%s\n' "${root}/.claude/screenshots"
+}
+
 resolve_out_dir() {
   local anchor root
   anchor=$(cd -- "$(dirname -- "$DOCX")" && pwd)
@@ -306,7 +319,7 @@ resolve_out_dir() {
     if command -v git >/dev/null 2>&1; then
       root=$(git -C "$anchor" rev-parse --show-toplevel 2>/dev/null) || root=$anchor
     fi
-    OUT_DIR="${root}/.claude/screenshots"
+    OUT_DIR=$(capture_dir "$root")
   fi
   case $OUT_DIR in
   /*) ;;
@@ -325,7 +338,7 @@ guard_ignored() {
     [ "$base" != "" ] || base=/
   done
   root=$(git -C "$base" rev-parse --show-toplevel 2>/dev/null) || return 0
-  git -C "$root" check-ignore -q "$target" ||
+  git -C "$root" check-ignore -q "${target%/}/" ||
     die "${target} is not ignored in ${root}; ignore it before writing captures there"
 }
 

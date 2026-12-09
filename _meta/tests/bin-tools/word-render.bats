@@ -589,6 +589,35 @@ _run() {
   [ ! -e "${STATE}/rapports/2026/.claude/screenshots/note-word.pdf" ]
 }
 
+@test "a project keeping its notes under .agents takes the captures there" {
+  git -C "$STATE" init -q
+  printf '/.agents/screenshots/\n' >"${STATE}/.gitignore"
+  mkdir -p "${STATE}/.agents/design"
+  _run "$DOCX"
+  [ "$status" -eq 0 ]
+  [ -f "${STATE}/.agents/screenshots/report-word.pdf" ]
+  [ -f "${STATE}/.agents/screenshots/report-word-01.png" ]
+  [ ! -e "${STATE}/.claude" ]
+}
+
+@test "refusal: an ignored .claude does not cover captures bound for .agents" {
+  git -C "$STATE" init -q
+  printf '.claude/\n' >"${STATE}/.gitignore"
+  mkdir -p "${STATE}/.agents/plan"
+  _run "$DOCX"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"/.agents/screenshots is not ignored in"* ]]
+  [ ! -e "$SSH_LOG" ]
+}
+
+@test "an .agents without a note folder leaves the captures under .claude" {
+  mkdir -p "${STATE}/.agents/skills"
+  _run "$DOCX"
+  [ "$status" -eq 0 ]
+  [ -f "${STATE}/.claude/screenshots/report-word.pdf" ]
+  [ ! -e "${STATE}/.agents/screenshots" ]
+}
+
 @test "--out-dir takes the outputs instead of the project directory" {
   _run --out-dir "${STATE}/elsewhere" "$DOCX"
   [ "$status" -eq 0 ]
