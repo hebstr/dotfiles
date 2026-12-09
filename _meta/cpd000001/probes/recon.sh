@@ -18,14 +18,14 @@ probe() {
   fi
 }
 
-# Context
+# Context ----
 
 printf '# cpd recon, %s\n' "$(date -Is)"
 probe 'identity' 'id; hostname'
 probe 'kernel and resources' 'uname -a; nproc; free -g | head -2'
 probe 'nvidia driver' 'nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv'
 
-# The llama.cpp binary and its options
+# The llama.cpp binary and its options ----
 
 probe 'binary presence' "ls -l '$BIN'; test -x '$BIN' && echo executable || echo 'NOT executable by this user'"
 probe 'ownership of the build tree' "stat -c '%U:%G %a %n' '$(dirname "$(dirname "$(dirname "$BIN")")")' '$(dirname "$BIN")' '$BIN'"
@@ -61,7 +61,7 @@ probe 'what the binary is' "file '$BIN'; ldd '$BIN' 2>&1 | head -20"
 probe 'the build bin directory' "ls -l '$(dirname "$BIN")' | head -20"
 probe 'shared libraries beside it' "ls -l '$(dirname "$(dirname "$BIN")")' | head -20"
 
-# Who runs the server, on which port
+# Who runs the server, on which port ----
 
 probe 'llama-server processes' 'ps -o user=,pid=,etime=,args= -C llama-server | cut -c1-400'
 probe 'any llama process' 'pgrep -af llama | cut -c1-400'
@@ -82,20 +82,20 @@ for p in 8080 8090 8181 8282 8380 8480 8686 8787 8888 9080 9090 11435 18080; do
   fi
 done
 
-# What the server serves
+# What the server serves ----
 
 probe 'health' "curl -s --max-time 10 'http://127.0.0.1:${PORT}/health'"
 probe 'props' "curl -s --max-time 10 'http://127.0.0.1:${PORT}/props' | head -c 4000"
 probe 'models' "curl -s --max-time 10 'http://127.0.0.1:${PORT}/v1/models' | head -c 2000"
 probe 'vram now' 'nvidia-smi --query-gpu=index,memory.used --format=csv,noheader'
 
-# The model cache
+# The model cache ----
 
 probe 'cache root' "stat -c '%U:%G %a %n' '$CACHE' 2>&1; ls -l '$CACHE' | head -20"
 probe 'cached Qwen3.8 files' "ls -lL '$CACHE/$MODEL_DIR'/snapshots/*/ 2>&1 | head -30"
 probe 'cache readable by others' "getfacl -p '$CACHE' 2>&1 | head -20"
 
-# The dotfiles clone and the harness
+# The dotfiles clone and the harness ----
 
 probe 'clone state' 'git -C ~/dotfiles log -1 --format="%h %ad %s" --date=short; git -C ~/dotfiles status -sb | head -5'
 probe 'clone remote' 'git -C ~/dotfiles remote -v'
@@ -117,7 +117,7 @@ for c in opencode node npm stow jq curl tar git setfacl getfacl prose-lint panac
   fi
 done
 
-# Reachability the install steps need
+# Reachability the install steps need ----
 
 probe 'github' "curl -sI --max-time 15 https://github.com | head -1"
 probe 'github release asset head' "curl -sI --max-time 15 -L https://github.com/anomalyco/opencode/releases/latest | head -1"

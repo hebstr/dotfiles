@@ -33,7 +33,7 @@ ask() {
 PLAIN='{"messages":[{"role":"user","content":"Reply with exactly: ok"}]}'
 TOOL='{"messages":[{"role":"user","content":"Quel temps fait-il a Lille ?"}],"tools":[{"type":"function","function":{"name":"get_weather","description":"Meteo d une ville","parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]}'
 
-# Loaded
+# Loaded ----
 
 printf '# cpd trial checks, %s, port %s\n' "$(date -Is)" "$PORT"
 probe 'health' "curl -s --max-time 30 '${BASE}/health'"
@@ -46,13 +46,13 @@ probe 'vram while loaded, read after that request' 'nvidia-smi --query-gpu=index
 ask 'tool call, finish_reason must be tool_calls' "$TOOL" \
   '.choices[0] | {finish_reason, call: .message.tool_calls[0].function}'
 
-# Sleep on idle
+# Sleep on idle ----
 
 probe "waiting ${IDLE_WAIT}s without a request" "sleep ${IDLE_WAIT}"
 probe 'is_sleeping' "curl -s --max-time 30 '${BASE}/props' | jq .is_sleeping"
 probe 'vram while asleep' 'nvidia-smi --query-gpu=index,memory.used --format=csv,noheader'
 
-# Wake
+# Wake ----
 
 ask 'reply after wake' "$PLAIN" '{content: .choices[0].message.content}'
 probe 'vram after wake' 'nvidia-smi --query-gpu=index,memory.used --format=csv,noheader'
