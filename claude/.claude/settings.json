@@ -4,6 +4,10 @@
   "env": {
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "75"
   },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "allow": [
       "Read",
@@ -94,7 +98,7 @@
     ],
     "defaultMode": "default"
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -306,10 +310,6 @@
     }
   },
   "awaySummaryEnabled": false,
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  },
   "tui": "fullscreen",
   "autoMemoryDirectory": "~/.claude/memory",
   "autoDreamEnabled": false,
