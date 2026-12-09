@@ -1,5 +1,6 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
+bats_require_minimum_version 1.5.0
 
 # Pins format-on-edit.sh's routing: which command each path class invokes and with
 # which flags, never what that command does to the file. Two traps drive the harness:
@@ -70,6 +71,27 @@ run_hook() {
   # shellcheck disable=SC2016 # intentional: $1/$2/$3 expand inside the inner shell
   run env PATH="$STUB_DIR" \
     /bin/bash -c 'cd "$3" || exit 99; printf "%s" "$1" | /bin/bash "$2"' _ "$payload" "$SCRIPT" "$cwd"
+}
+
+run_hook_split() {
+  local path=$1 payload
+  payload=$(jq -nc --arg p "$path" '{tool_input: {file_path: $p}}')
+  # shellcheck disable=SC2016 # intentional: $1/$2/$3 expand inside the inner shell
+  run --separate-stderr env PATH="$STUB_DIR" \
+    /bin/bash -c 'cd "$3" || exit 99; printf "%s" "$1" | /bin/bash "$2"' _ "$payload" "$SCRIPT" "$WORK"
+}
+
+# A stylelint whose --fix pass exits 0 and whose final pass prints a marker on
+# stderr and exits with the given status: only that final status is the verdict.
+stylelint_final_exits() {
+  cat >"$STUB_DIR/stylelint" <<STUB
+#!/bin/bash
+printf '%s\n' "\$*" >>"$CAPTURE_DIR/stylelint"
+[[ "\$*" == *--fix* ]] && exit 0
+printf 'final-pass-output\n' >&2
+exit $1
+STUB
+  chmod +x "$STUB_DIR/stylelint"
 }
 
 run_hook_raw() {
@@ -449,6 +471,7 @@ STUB
   [[ $(sed -n 1p "$CAPTURE_DIR/stylelint") == *"--fix $f" ]]
   [[ $(sed -n 2p "$CAPTURE_DIR/stylelint") == *" $f" ]]
   [[ $(sed -n 2p "$CAPTURE_DIR/stylelint") != *--fix* ]]
+  [[ $(sed -n 2p "$CAPTURE_DIR/stylelint") == *--allow-empty-input* ]]
   [[ $(cat "$CAPTURE_DIR/prettier") == "--write --log-level warn $f" ]]
   assert_not_ran panache
   assert_not_ran prose-lint
@@ -503,6 +526,34 @@ STUB
 
   assert_ran prettier
   [ "$(wc -l <"$CAPTURE_DIR/stylelint")" -eq 2 ]
+}
+
+@test "keeps stylelint findings advisory: exit 0 and a silent stderr when the final pass exits 2" {
+  stylelint_final_exits 2
+  f=$(fixture "theme.scss")
+
+  run_hook_split "$f"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  [[ $output == *final-pass-output* ]]
+}
+
+@test "reports a broken css-gate on stderr and exits 2 when the final stylelint cannot run" {
+  f=$(fixture "theme.scss")
+  for rc in 1 78 127; do
+    rm -f "$CAPTURE_DIR"/*
+    stylelint_final_exits "$rc"
+
+    run_hook_split "$f"
+
+    if [ "$status" -ne 2 ] || [ -n "$output" ] ||
+      [[ $stderr != "css-gate cannot run: stylelint exit $rc"$'\n'*final-pass-output* ]]; then
+      printf 'rc %s: status %s\nstdout:\n%s\nstderr:\n%s\n' "$rc" "$status" "$output" "$stderr" >&2
+      return 1
+    fi
+    assert_ran prettier
+  done
 }
 
 @test "fixes then lints a .sql when the project root carries a .sqlfluff" {

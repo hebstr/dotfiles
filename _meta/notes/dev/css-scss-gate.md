@@ -116,3 +116,20 @@ Two points the code does not carry:
 
 Rejected: `--force` and `--legacy-peer-deps`, which go the opposite way from the chosen flag, and a range pin in `package.json`, which would make drift silent where the whole package rests on exact pinning.
 Also rejected, reading the registry's `peerDependencies` directly (a lead noted on 2026-11-04): `--strict-peer-deps` has npm's semver evaluate the same constraints, transitive peers included, without adding a dependency or a range engine to the script.
+
+## The edit-time verdict: findings advisory, a gate that cannot run reported
+
+Decided on 2026-12-10 on the recommendation given that day, the user agreeing.
+The CSS and SCSS arm of `format-on-edit.sh` captures its three passes and their status in that arm alone, the hook setting no `pipefail`, and only the final `stylelint`, the one without `--fix`, decides.
+
+Stylelint's statuses, from `lib/constants.mjs` of 18.2.0 (the package ships no `docs/`): 0 success, 1 fatal error, 2 lint problem, 64 invalid usage, 78 invalid config; 127 is the shell's command not found.
+Measured on 2026-12-10: a clean file exits 0, findings 2, a missing config 1, an invalid `extends` 78, an absent binary 127, and an unclosed block in the edited SCSS 2, so a syntax error stays advisory like any finding.
+
+- The behaviour is pinned by `format-on-edit.bats`, `@test` "keeps stylelint findings advisory: exit 0 and a silent stderr when the final pass exits 2" and "reports a broken css-gate on stderr and exits 2 when the final stylelint cannot run".
+  Stderr and exit 2 because Claude Code shows a `PostToolUse` hook's stderr to Claude on exit 2 and never on exit 0 (`code.claude.com/docs/en/hooks.md`, sections "Exit code 0" and "Exit code 2 behavior per event", read on 2026-12-10); opencode's `claude-hooks.ts` appends stdout and stderr to the tool result whatever the status.
+- The `unslop-comments` hook fires on the same SCSS write and lets it through when `comment-lint.py`'s `postcss-scss` fallback cannot load the same toolchain: this one signal covers that silence too.
+- The final pass carries `--allow-empty-input`: without it, a file a `.stylelintignore` excludes exits 1 on `AllFilesIgnoredError` and would report a working gate as broken on every edit of that file. With it that case exits 0 and a missing config still exits 1 (measured on 2026-12-10, when no `.stylelintignore` existed under `~`).
+- `prettier` stays out of the verdict: its exit 2 also marks a syntax error in the edited file, and it ships in the same stow package as `stylelint`.
+
+Residual limit: a toolchain broken so that every call exits 2, the outage of 2026-11-04 (`Unknown rule`, section above), stays silent, the status alone telling it from findings in no way.
+The bump script's `--strict-peer-deps` probe is what keeps that cause out; matching `Unknown rule` in the output was rejected.

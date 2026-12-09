@@ -21,12 +21,25 @@ case "$FILE" in
 *.css | *.scss)
   case "$REAL" in
   */_site/* | */_freeze/* | *_files/libs/*) ;;
-  *) {
+  *)
     CSS_CONFIG="$HOME/.local/share/css-gate/stylelint.config.mjs"
-    stylelint --config "$CSS_CONFIG" --fix "$FILE"
-    prettier --write --log-level warn "$FILE"
-    stylelint --config "$CSS_CONFIG" "$FILE"
-  } 2>&1 | tail -30 ;;
+    CSS_OUT=$({
+      stylelint --config "$CSS_CONFIG" --fix "$FILE"
+      prettier --write --log-level warn "$FILE"
+      stylelint --config "$CSS_CONFIG" --allow-empty-input "$FILE"
+    } 2>&1)
+    CSS_RC=$?
+    case "$CSS_RC" in
+    0 | 2) [[ -z "$CSS_OUT" ]] || printf '%s\n' "$CSS_OUT" | tail -30 ;;
+    *)
+      {
+        printf 'css-gate cannot run: stylelint exit %s\n' "$CSS_RC"
+        [[ -z "$CSS_OUT" ]] || printf '%s\n' "$CSS_OUT" | tail -30
+      } >&2
+      exit 2
+      ;;
+    esac
+    ;;
   esac
   ;;
 *.typ)

@@ -137,7 +137,7 @@ The file stays unreliable when:
 `--verify` reads both versions with `postcss-scss` as soon as one needs it.
 It compares the tree (type, property, value, `!important`, selector, at-rule name and parameters, children) and, as for `shfmt`, the source outside comments, trailing blanks and empty lines apart.
 
-A broken css-gate makes every theme unreliable again, and the hook falls silent on them without a word: the gap `PLAN-DEFERRED.md` records for the format hook, entry of 2026-11-04.
+A broken css-gate makes every theme unreliable again, and this hook falls silent on them: `format-on-edit.sh`, which fires on the same SCSS write, reports a final `stylelint` exiting with anything but 0 or 2 on stderr with exit 2, which Claude sees (`_meta/notes/dev/css-scss-gate.md`, section "The edit-time verdict: findings advisory, a gate that cannot run reported").
 
 ## The hook lets through what it cannot judge
 
