@@ -47,9 +47,26 @@ command -v shfmt >/dev/null 2>&1 ||
 [[ -r $jq_file ]] ||
   deny "could not read git-write-guard.jq beside the guard, so it cannot read this command: leave the git command to the user."
 
+misread=""
+
 parse() {
-  mapfile -d '' -t tok < <(printf '%s' "$1" | shfmt -ln bash --to-json 2>/dev/null | jq -j -f "$jq_file" 2>/dev/null)
-  wait "$!" && [[ ${tok[0]-} != X ]]
+  misread=""
+  mapfile -d '' -t tok < <(printf '%s' "$1" | shfmt -ln bash --to-json 2>/dev/null | jq -j --rawfile c <(printf '%s' "$1") -f "$jq_file" 2>/dev/null)
+  wait "$!" || return 1
+  case ${tok[0]-} in
+  X | Y)
+    misread=${tok[0]}
+    return 1
+    ;;
+  esac
+}
+
+misread_reason() {
+  if [[ $misread == Y ]]; then
+    printf '%s' "shfmt reads a # glued to a substitution, an array literal or a \$'...' string as a comment up to the end of the line, where bash keeps it in the word and runs what follows a ;, so the guard cannot see the git calls that follow."
+  else
+    printf '%s' "shfmt cannot parse this command, or reads a comment ending in a backslash as joined to the next line where bash does not, so the guard cannot see its git calls."
+  fi
 }
 
 declare -A known=()
@@ -182,7 +199,7 @@ check_string() {
     deny "this command nests shell strings deeper than the guard reads." "$plainly"
   if ! parse "$1"; then
     [[ ${1//[\"\'\\]/} == *git* ]] &&
-      deny "this command runs a shell string that shfmt cannot parse, which hides its git calls from the guard." "$plainly"
+      deny "this command runs a shell string that shfmt cannot parse or misreads ($(misread_reason)), which hides its git calls from the guard." "$plainly"
     return 0
   fi
   while ((t < ${#tok[@]})); do
@@ -587,8 +604,8 @@ wv=()
 nw=0
 if ! parse "$cmd"; then
   [[ ${cmd//[\"\'\\]/} == *git* ]] || unjudged
-  deny "shfmt cannot parse this command, or reads a comment ending in a backslash as joined to the next line where bash does not, so the guard cannot see its git calls." \
-    "Fix its syntax or drop that backslash, or run the git part as a command of its own."
+  deny "$(misread_reason)" \
+    "Fix its syntax, put a space before the #, or drop the trailing backslash of the comment, or run the git part as a command of its own."
 fi
 t=0
 while ((t < ${#tok[@]})); do

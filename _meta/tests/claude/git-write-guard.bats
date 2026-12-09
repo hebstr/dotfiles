@@ -1151,6 +1151,52 @@ commit_file() {
   [[ $output == *"leave it to the user"* ]]
 }
 
+@test "denies a git write hidden after a hash glued to a substitution or a literal" {
+  local c
+  # shellcheck disable=SC2016
+  for c in 'echo $(true)#; git push' 'echo $((1))#; git push' 'echo $[1]#; git push' 'echo `true`#; git push' \
+    'cat <(true)#; git push' 'echo >(true)#; git push' "echo \$'a'#; git push" 'a=(x)#; git push' \
+    'echo @(a)#; git push' 'echo é$(true)#; git push' $'echo $(true)\\\n#; git push' $'echo $(true)\\\n\\\n#; git push'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ] || {
+      printf 'not denied: %s\n' "$c"
+      false
+    }
+    [[ $output == *"glued"* ]]
+  done
+}
+
+@test "denies a git write hidden after a glued hash inside a shell string" {
+  run_guard "bash -c 'echo \$(true)#; git push'"
+  [ "$status" -eq 2 ]
+  run_guard "eval 'echo \$(true)#; git push'"
+  [ "$status" -eq 2 ]
+}
+
+@test "passes a read command whose hash is a real comment or sits in a word shfmt reads correctly" {
+  local c
+  # shellcheck disable=SC2016
+  for c in 'echo $x#; git status' 'echo "$(a)"#; git status' 'echo ${x}#; git status' "echo 'x'#; git status" \
+    'echo $(true) # note; git status' 'echo x;# note' 'git status # note' $'git status\n# note\ngit log' \
+    $'echo $(true)\n#; git status' $'echo $(true) \\\n# note' '# note' $'echo a && # note\ngit status' 'echo é # note; git status'; do
+    run_guard "$c"
+    [ "$status" -eq 0 ] || {
+      printf 'denied: %s\n' "$c"
+      false
+    }
+  done
+}
+
+@test "keeps denying a git write that follows a glued hash read as part of a word" {
+  run_guard $'echo $x#\ngit push'
+  [ "$status" -eq 2 ]
+  # shellcheck disable=SC2016
+  run_guard 'echo $x#; git push'
+  [ "$status" -eq 2 ]
+  run_guard 'echo x; git push'
+  [ "$status" -eq 2 ]
+}
+
 @test "denies a forced add, whose ignored file git status leaves out of the tracking check" {
   printf 'secret.txt\n' >"$WORK/.gitignore"
   git -C "$WORK" add -- .gitignore

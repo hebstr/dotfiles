@@ -97,6 +97,19 @@ def stmt($pre):
         else (if ($pre | length) > 0 then ["K", $pre[0]] else empty end), structural end),
     (if .Background then ["E"] else empty end);
 
-(if any(.. | objects | select(has("Hash")) | .Text; test("\\\\\n$")) then ["X"] else [] end)
+def bytes:
+  [explode[] | if . < 128 then . else (range(0; if . < 2048 then 2 elif . < 65536 then 3 else 4 end) | 128) end];
+
+def before_continuations($b; $i):
+  if $i >= 2 and $b[$i - 1] == 10 and $b[$i - 2] == 92 then before_continuations($b; $i - 2) else $i end;
+
+def glued($b):
+  before_continuations($b; .Hash.Offset) as $i
+  | $i > 0 and ($b[$i - 1] | IN(32, 9, 10, 59, 38, 124, 40) | not);
+
+($c | bytes) as $b
+| (if any(.. | objects | select(has("Hash")) | .Text; test("\\\\\n$")) then ["X"]
+   elif any(.. | objects | select(has("Hash")); glued($b)) then ["Y"]
+   else [] end)
 + [.Stmts[]? | stmt([])]
 | flatten | map(. + "\u0000") | add // ""
