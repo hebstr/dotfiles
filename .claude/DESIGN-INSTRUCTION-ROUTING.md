@@ -446,29 +446,24 @@ Transcripts of 2026-11-30 to 2026-12-07, read on 2026-12-07, show that the added
 The refusal also rests on `additionalContext` surviving a `deny`, measured on 2026-12-05 on Claude Code 2.1.337, the version installed on 2026-12-07 (`reference_claude_code_best_practices.md`).
 
 **Command position.**
-A backslash-newline is removed before matching, so that a continued line opens no segment.
-It stays after a `#` that opens the line or follows a blank, `;`, `&`, `|` or `(`, and after a second backslash: bash joins neither a comment nor an escaped backslash, and removing it there would hide the command on the next line.
-The askpass guard also skips the single-dash options of `bash` and `sh`, except one holding `n`, a syntax check running nothing.
-Its path excludes `=`, so that `SUDO_ASKPASS=<path> sudo -A -v`, the test `_meta/notes/system/sudo-askpass-setup.md` prescribes, passes.
-The assignment and keyword prefixes include `VAR=`, `time` and `then`, which "Walkthrough of `inject-rules.sh` (2026-09-26)" kept out for matching nothing: a missed prefix now lets an install run before `install.md` is read.
-`rules/install.md` requires `GGSQL_SKIP_GENERATE=1` for `cargo install ggsql-cli`, and `do` has a documented use in `_meta/notes/system/wsl-init-tuto.md`; `then` and `time` have none and come with the keyword list.
+Read from the shfmt tree since 2026-12-09, in `inject-rules.jq` beside the hook, with no regex fallback: `DESIGN-INSTRUCTION-GATE-TREE.md` holds the decision and its measurement, and this section's regex reading is gone.
+The filter walks the `CallExpr` nodes, strips `sudo`, `env`, `nohup`, `nice`, `exec`, `stdbuf`, `time` and `timeout`, and compares the program and its first words, so an assignment prefix, a keyword, a continued line and a quoted pattern need no rule of their own.
+The askpass guard takes the helper by basename or as `$SUDO_ASKPASS`, and `bash` or `sh` given it as their script, skipping their options except `-n`, a syntax check running nothing.
+An assignment is no part of the call, so `SUDO_ASKPASS=<path> sudo -A -v`, the test `_meta/notes/system/sudo-askpass-setup.md` prescribes, passes.
+The code of `bash|sh -c` and of `showboat [--workdir <dir>] exec <doc> bash|sh` is parsed again to a depth of three, each expansion replaced by `$name`.
+A `#` glued to a substitution and a comment ending in a backslash are read by shfmt as comments where bash runs a command: the filter detects them from the `Hash` node and the command decides nothing, as it does when shfmt is missing or cannot parse it.
+A bash-side prefilter on the trigger words keeps shfmt off the commands that name none.
 
 **Residuals of the hook as built.**
 
-- The askpass guard reads command position as the other triggers do, so a quoted alternation such as `'a|sudo-askpass'`, or a quoted text holding a line that opens on the name, is refused every time.
-- A run of the helper behind `env`, `xargs`, `command`, `exec` or `source`, inside backticks, behind a `timeout` carrying an option, or through `bash -o <name>`, is not seen.
-  Backticks stay out because the closing one would have to end the name, which refuses every quoted text that opens a segment on it.
-- A run of the helper through `bash --posix`, `bash --` or `/bin/bash` is not seen either.
-- `sys-update` run by a quoted path (`"$HOME/.local/bin/sys-update"`) or through `bash` is not seen.
-- A trigger behind an assignment whose unquoted value holds a parenthesis (`T=$(mktemp -d) stow x`) is not seen: the value excludes `(` so that `x=$(dirname stow)` stays silent. Nor is one behind a value that is only partly quoted (`PATH="$HOME/bin":$PATH stow x`).
-- A `#` inside quotes that follows a blank, `;`, `&`, `|` or `(` keeps the backslash-newline of its line: the continued line counts as command position (at worst a refusal), but a trigger split across that break is not seen.
-- A comment opened right after `)` and ending in a backslash (`(true)# note \`) swallows the command on the next line, which bash still runs.
-- An install behind `env`, or run through `systemd-run` as `_meta/notes/system/wsl-init-tuto.md` does for `ggsql-cli`, is not seen.
+- A run of the helper or an install behind `xargs`, `command`, `source`, `eval`, `ssh host '…'`, `systemd-run` (as `_meta/notes/system/wsl-init-tuto.md` does for `ggsql-cli`), an interpreter other than `bash` or `sh`, or a wrapper carrying an option that takes a value (`timeout -k 5 10`, `sudo -u root`, `nice -n 5`), is not seen. `command` stays out because `command -v stow` is no install; `ssh` stays out because the install is remote.
+- The helper run through `bash -o <name>`, and `sys-update` run through `bash`, are not seen.
+- A command substitution inside a re-read string is a placeholder, so an install written in `showboat exec … bash "$(…)"` is not seen, and a string nested more than three levels deep is not read.
+- A command holding a `#` glued to a substitution, or a comment ending in a backslash, decides nothing, an install earlier in it included; so does one shfmt cannot parse, and every command when `shfmt` is absent. The gate protects against mistakes, not an adversary, and a miss costs one late read of `install.md`.
 - Of two matching calls in one assistant message, only the first is refused, the marker being written by that first run. That the second then runs before `install.md` is read is inferred from how a batch is emitted, not observed.
-- `npm install <pkg> -g`, `npm -g install`, `npm update -g`, `python -m pip install`, a path-qualified `pip`, `ln -t <dir> -s`, `cargo +<toolchain> install`, `claude plugins install`, `sudo -n` before an install verb and `sudo -A sh -c` are not seen. None occurred in command position in the transcripts read on 2026-12-07, and one gets a trigger only on a real miss.
+- `npm install <pkg> -g`, `npm -g install`, `npm update -g`, `python -m pip install`, a path-qualified `pip`, `ln -t <dir> -s`, `cargo +<toolchain> install`, and `claude plugins install` are not seen. None occurred in command position in the transcripts read on 2026-12-07, and one gets a trigger only on a real miss.
 - A session marker that cannot be written refuses every install command, as it already does the native `Read` of a PDF.
-- The quoted code of a `showboat exec` counts as command position, for every trigger and for the askpass guard, that being the traced route `install.md` asks for. Unquoted code, and a document path holding a space, are not seen.
-- `stow`, `ln -s`, `sys-update` and `showboat` also end on a quote or a shell operator, so a quoted search pattern holding `|stow` before a quote, a blank or a shell operator, `)` included, is refused once. The office and browser names still end on whitespace or end of line alone, because a quoted pattern such as `"libreoffice|firefox"` must stay silent, which the case "does not take a file or a search pattern naming a tool for the command" holds.
+- The code of a `showboat exec` counts as command position, for every trigger and for the askpass guard, that being the traced route `install.md` asks for. No trigger word is read as text: a quoted pattern, an `echo`, a `showboat note` or a `for` list naming one fires nothing, which the cases "does not take a quoted pattern or a text argument naming a trigger for the command" and "does not take a file or a search pattern naming a tool for the command" hold.
 
 **Open.**
 

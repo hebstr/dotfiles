@@ -11,7 +11,7 @@ setup() {
   export WORK STUB_DIR RULES RUNTIME STATE
 
   mkdir -p "$STUB_DIR" "$RULES" "$RUNTIME" "$STATE"
-  for cmd in cat jq awk grep date mkdir wc python3; do
+  for cmd in cat jq awk grep date mkdir wc python3 shfmt; do
     ln -sf "$(command -v "$cmd")" "$STUB_DIR/$cmd"
   done
   for name in pdf docx secrets showboat install chromium agents memory claude-files; do
@@ -386,7 +386,8 @@ field() {
     'for t in a b; do uv tool install "$t"; done' 'if true; then sys-update; fi' 'if false; then :; else stow x; fi' \
     'GGSQL_SKIP_GENERATE=1 cargo install x' 'DEBIAN_FRONTEND=noninteractive apt-get install -y jq' \
     'A="b c" stow x' 'bin-update/.local/bin/sys-update cargo' '~/.local/bin/sys-update' $'uv tool \\\n  install x' \
-    $'# note \\\nstow x' $'ls # note \\\nstow x' $'echo a\\\\\nstow x'; do
+    $'echo a\\\\\nstow x' 'env stow x' 'echo `stow x`' 'T=$(mktemp -d) stow x' 'PATH="$HOME/bin":$PATH stow x' \
+    'timeout 5 stow x' '"$HOME/.local/bin/sys-update"' 'nohup sys-update'; do
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(bash_call "$c")"
     [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* && $(field additionalContext) != *BODY-showboat* ]] || {
@@ -499,7 +500,7 @@ field() {
     'timeout 5 sudo-askpass' 'true && sudo-askpass>out' 'DISPLAY=:0 sudo-askpass' 'DISPLAY=:0 "$SUDO_ASKPASS" test' \
     'bash -x bin-system/.local/bin/sudo-askpass' 'sh -x ~/.local/bin/sudo-askpass test' 'bash -c "sudo-askpass"' \
     'if sudo-askpass; then echo ok; fi' 'for i in 1; do sudo-askpass; done' '{ sudo-askpass; }' \
-    'time sudo-askpass' '! sudo-askpass' $'# note \\\nsudo-askpass'; do
+    'time sudo-askpass' '! sudo-askpass' 'bash --posix sudo-askpass' '/bin/bash $SUDO_ASKPASS' 'env sudo-askpass'; do
     for attempt in 1 2; do
       run_hook "$(bash_call "$c")"
       [[ $(field permissionDecision) == deny && $(field permissionDecisionReason) == *'sudo -A -v'* ]] || {
@@ -523,6 +524,63 @@ field() {
       return 1
     }
   done
+}
+
+@test "does not take a quoted pattern or a text argument naming a trigger for the command" {
+  # shellcheck disable=SC2016
+  for c in "rg -n 'a|sudo-askpass|b' f" "rg 'x|stow' f" 'echo "sudo-askpass"' 'showboat note d.md "sudo -A apt install x"' \
+    'for t in stow apt; do echo "$t"; done' 'cargo install-update -l' 'command -v stow' 'cat sudo-askpass' \
+    'showboat exec n.md bash "echo stow"' 'ls "$SUDO_ASKPASS"'; do
+    rm -f "$RUNTIME"/claude-code-rules-*
+    run_hook "$(bash_call "$c")"
+    [[ $(field permissionDecision) != deny && $(field additionalContext) != *BODY-install* ]] || {
+      echo "matched: $c"
+      return 1
+    }
+  done
+}
+
+@test "reads a double-quoted showboat exec code holding an expansion" {
+  # shellcheck disable=SC2016
+  for c in 'showboat exec n.md bash "sudo -A apt install -y $S/x"' 'showboat exec n.md bash "stow $PKG"' \
+    'showboat exec n.md bash "cd $(pwd) && stow x"' 'bash -c "sudo -A bash -c \"apt-get update\""'; do
+    rm -f "$RUNTIME"/claude-code-rules-*
+    run_hook "$(bash_call "$c")"
+    [[ $(field permissionDecision) == deny && $(field additionalContext) == *BODY-install* ]] || {
+      echo "missed: $c"
+      return 1
+    }
+  done
+}
+
+@test "re-reads a shell string to a depth of three and no further" {
+  run_hook "$(bash_call "bash -c 'bash -c \"bash -c \\\"stow x\\\"\"'")"
+  [[ $(field additionalContext) == *BODY-install* ]]
+  rm -f "$RUNTIME"/claude-code-rules-*
+  run_hook "$(bash_call "bash -c 'bash -c \"bash -c \\\"bash -c \\\\\\\"stow x\\\\\\\"\\\"\"'")"
+  [ -z "$output" ]
+}
+
+@test "decides nothing on the shfmt divergences, where bash would run the command" {
+  # shellcheck disable=SC2016
+  for c in 'echo $(true)#; stow x' $'# note \\\nstow x' $'ls # note \\\nstow x' $'# note \\\nsudo-askpass' \
+    'echo $(true)#; sudo-askpass' $'sys-update\n# note \\\nstow x'; do
+    run_hook "$(bash_call "$c")"
+    [ -z "$output" ] || {
+      echo "matched: $c"
+      return 1
+    }
+  done
+}
+
+@test "decides nothing on a command shfmt cannot parse, or when shfmt is absent" {
+  run_hook "$(bash_call 'stow "x')"
+  [ -z "$output" ]
+  rm "$STUB_DIR/shfmt"
+  run_hook "$(bash_call 'stow x')"
+  [ -z "$output" ]
+  run_hook "$(bash_call 'sudo-askpass')"
+  [ -z "$output" ]
 }
 
 @test "takes a command on a later line of a multi-line command" {
