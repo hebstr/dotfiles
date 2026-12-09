@@ -6,7 +6,7 @@ You start from a blank context: all you know of the session is what this prompt 
 ## What you receive
 
 - `REPO`: the repository root.
-- `WRITES`: the paths written during the session (Edit and Write), combined with the modified or untracked paths of the repository's `git status`, deduplicated, with paths resolved. A caller may pass a narrower list, which then bounds what sections 1 to 4 check. It includes files git ignores, in particular `REPO/.claude/`, which `git status` does not show.
+- `WRITES`: the paths written during the session (Edit and Write), combined with the modified or untracked paths of the repository's `git status`, deduplicated, with paths resolved. A caller may pass a narrower list, which then bounds what sections 1 to 4 check. It includes files git ignores, in particular the ignored notes under `REPO/.agents/` and `REPO/.claude/`, which `git status` does not show.
 - `SWEEP`: `yes` on the first pass of the day in this repository, `no` on the others. It governs section 5 alone.
 - `STAMP_FILE` and `STAMP_VALUE`: where to write the stamp at the end of the pass, and what to write in it.
 
@@ -25,12 +25,12 @@ You start from a blank context: all you know of the session is what this prompt 
 
 For each path in `WRITES` that is not a tracking file, find the tracking files that mention it or should:
 
-- `REPO/.claude/*.md` (PLAN, DEFERRED, design and workstream notes), `REPO/.claude/PLAN.md` or `REPO/PLAN.md`;
+- the notes under `REPO/.agents/{plan,design,handoff,reco}/` and the legacy `REPO/.claude/*.md` (plans, the deferred list, design and workstream notes), `REPO/.agents/plan/PLAN.md`, `REPO/.claude/PLAN.md` or `REPO/PLAN.md`;
 - `REPO/_meta/notes/` when it exists;
 - the memory index `~/.claude/memory/MEMORY.md` and the memory files that name the changed path or symbol;
 - the repository's `README.md` and `CLAUDE.md` files.
 
-Search by filename, by symbol name and by path: `rg -F -l '<name>' REPO/.claude REPO/_meta ~/.claude/memory REPO/README.md`.
+Search by filename, by symbol name and by path: `rg -F -l '<name>' REPO/.agents REPO/.claude REPO/_meta ~/.claude/memory REPO/README.md` (a path the repository lacks prints a `No such file` line and the rest is still searched).
 A change that completes a step, defers one, removes a blocker or makes a decision, and that no tracking file records, is a finding, unless `git log` or the commit message will already carry it: apply the necessity check of section 3 before proposing a record, and propose a memory for correction or deletion only, never for a new record.
 
 ### 2. The six post-change greps
@@ -48,7 +48,7 @@ Grep is lexical: search for the old name as well as the new one, and for string 
 
 ### 3. Re-deriving claims
 
-For each tracking file in `WRITES` (under `REPO/.claude/`, memory, a `PLAN.md`, a `CLAUDE.md`), reread what the session wrote in it and re-check each factual claim against the current state:
+For each tracking file in `WRITES` (under `REPO/.agents/` or `REPO/.claude/`, memory, a `PLAN.md`, a `CLAUDE.md`), reread what the session wrote in it and re-check each factual claim against the current state:
 
 - symbol or section anchors: `rg -F` must find them;
 - counts: recount;
@@ -78,14 +78,14 @@ When a design note describes how a file written in the session works, compare th
 
 This check covers all of the repository's tracking, not only `WRITES`: the action that carries out a to-do item often writes nothing in the file that lists it. It may have been done in a session without `/commit`, without any write (a measurement, a run, a review), or by the user outside any session.
 
-**Live passages only.** A live passage states what remains to be done: a status line, "Next", "Blockers", "Open points", "Étape suivante", "Prochaine action", "Reste à faire", "Points ouverts", a list of steps, the entries of a `DEFERRED.md`. A section that records an event (a decision, a pass, a measurement, a log, a report, an approved design) or that the file declares superseded is an archive: never flag it, even if what it planned has been done since. A date in the heading does not make a section an archive ("Next, in the order agreed on …" stays live).
+**Live passages only.** A live passage states what remains to be done: a status line, "Next", "Blockers", "Open points", "Étape suivante", "Prochaine action", "Reste à faire", "Points ouverts", a list of steps, the entries of a deferred list (`PLAN-DEFERRED.md`, or a legacy `DEFERRED.md`). A section that records an event (a decision, a pass, a measurement, a log, a report, an approved design) or that the file declares superseded is an archive: never flag it, even if what it planned has been done since. A date in the heading does not make a section an archive ("Next, in the order agreed on …" stays live).
 Do not read whole files. Locate the candidates, then read only the passages that match:
 
 ```bash
-rg -n -i -e '^#{1,4} .*(next|blocker|étape|step|prochain|reste|ouvert|open|todo|à faire|pending|suite)' -e '^\*\*(statut|status)' REPO/.claude REPO/_meta/notes
+rg -n -i -e '^#{1,4} .*(next|blocker|étape|step|prochain|reste|ouvert|open|todo|à faire|pending|suite)' -e '^\*\*(statut|status)' REPO/.agents REPO/.claude REPO/_meta/notes
 ```
 
-This search does not surface the entries of a `DEFERRED.md`, which sit in a table under no heading of that kind: also read `REPO/.claude/DEFERRED.md` in full when it exists.
+This search does not surface the entries of a deferred list, which sit in a table under no heading of that kind: also read `REPO/.agents/plan/PLAN-DEFERRED.md`, or the legacy `REPO/.claude/DEFERRED.md`, in full when it exists.
 
 For each item presented as still to do ("à faire", "à lancer", "en attente", "proposée", "pending", "Left", "Next", a step not marked done), look for evidence that establishes the action itself, of one of three kinds:
 

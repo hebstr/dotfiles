@@ -298,7 +298,7 @@ field() {
 }
 
 @test "denies a write that grows an over-cap plan file, at both path shapes" {
-  for p in project/.claude/PLAN.md project/PLAN.md; do
+  for p in project/.claude/PLAN.md project/PLAN.md project/.agents/plan/PLAN.md; do
     mk_plan "$WORK/$p" 20001
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(edit_call "$WORK/$p" x xx)"
@@ -351,7 +351,8 @@ field() {
 }
 
 @test "injects claude-files.md on a write to a file meant for Claude" {
-  for p in project/.claude/PLAN.md project/.claude/notes/DESIGN-X.md project/CLAUDE.md opencode/AGENTS.md dotfiles/_meta/notes/some-reco.md; do
+  for p in project/.claude/PLAN.md project/.claude/notes/DESIGN-X.md project/CLAUDE.md opencode/AGENTS.md dotfiles/_meta/notes/some-reco.md \
+    project/.agents/plan/PLAN.md project/.agents/design/DESIGN-X.md project/.agents/handoff/HANDOFF.md project/.agents/reco/RECO-X.md; do
     rm -f "$RUNTIME"/claude-code-rules-*
     run_hook "$(read_call Edit "$WORK/$p")"
     [[ $(field additionalContext) == *BODY-claude-files* ]] || {
@@ -362,6 +363,17 @@ field() {
   rm -f "$RUNTIME"/claude-code-rules-*
   run_hook "$(read_call Edit "$WORK/project/README.md")"
   [ -z "$output" ]
+}
+
+@test "leaves a .agents path outside the four note folders without claude-files.md" {
+  for p in home/.agents/skills/some-skill/README.md project/.agents/notes.md; do
+    rm -f "$RUNTIME"/claude-code-rules-*
+    run_hook "$(read_call Edit "$WORK/$p")"
+    [[ $(field additionalContext) != *BODY-claude-files* ]] || {
+      echo "injected on: $p"
+      return 1
+    }
+  done
 }
 
 @test "injects memory.md and claude-files.md together on a memory write" {

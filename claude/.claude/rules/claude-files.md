@@ -5,28 +5,34 @@ paths:
 
 # Files written for Claude
 
-Injected by `inject-rules.sh` on the session's first write to a file meant for Claude or another agent (`CLAUDE.md`, `AGENTS.md`, rules, skills, memory, the `.claude/` notes: plans, design notes, handoffs, `DEFERRED.md`, and the decision notes of `_meta/notes/`).
+Injected by `inject-rules.sh` on the session's first write to a file meant for Claude or another agent (`CLAUDE.md`, `AGENTS.md`, rules, skills, memory, the tracking notes: plans, design notes, handoffs, recos, the deferred list, and the decision notes of `_meta/notes/`).
+
+## Where the notes live
+
+- A project's tracking notes are typed by prefix and live in the folder of their type: `.agents/plan/PLAN*.md` (the deferred list is `PLAN-DEFERRED.md`), `.agents/design/DESIGN-*.md`, `.agents/handoff/HANDOFF*.md`, `.agents/reco/RECO-*.md`.
+- The legacy layout keeps them flat under `.claude/` (`.claude/PLAN.md`, `.claude/DEFERRED.md`, `.claude/HANDOFF.md`), and a project whose `.claude/` is a nested repository stays on it until the user un-nests it. Read the new path first and the legacy one next; write where the project's notes already are.
+- What Claude Code reads itself stays under `.claude/` (`settings*.json`, `CLAUDE.md`, `rules/`, `skills/`, `agents/`), and `.agents/skills/` belongs to the agent-skills convention, never to a note.
 
 ## Language
 
-- Everything meant for Claude or agents is written in English, French only when the user explicitly asks for it: memory files, skills with their agents and prompts, rules files, `CLAUDE.md`, the `.claude/` notes, and the decision notes of `_meta/notes/`. The conversation itself still mirrors the user's language.
-- A stored prompt (`.claude/HANDOFF.md`, a handoff, a continuation prompt) is Claude-facing whoever pastes it, so it is English too: what decides is the reader, never the writer. A French one already in the tree is the deferred debt of the line below, never the precedent to follow.
+- Everything meant for Claude or agents is written in English, French only when the user explicitly asks for it: memory files, skills with their agents and prompts, rules files, `CLAUDE.md`, the tracking notes, and the decision notes of `_meta/notes/`. The conversation itself still mirrors the user's language.
+- A stored prompt (the handoff buffer, a continuation prompt) is Claude-facing whoever pastes it, so it is English too: what decides is the reader, never the writer. A French one already in the tree is the deferred debt of the line below, never the precedent to follow.
 - Existing French content of that kind moves to English at its next substantial rewrite, skills one per conversation.
 
 ## Form
 
-- In a `.claude/` markdown file, every table and every display equation goes inside a ``` fence: fenced content is the only thing a `panache` reformat leaves byte-identical, and these files are read by Claude rather than rendered. Never do this in a rendered document (`.qmd`, README, docs), where the table is the point. Rationale in `rules/quarto.md`.
+- In a tracking note, every table and every display equation goes inside a ``` fence: fenced content is the only thing a `panache` reformat leaves byte-identical, and these files are read by Claude rather than rendered. Never do this in a rendered document (`.qmd`, README, docs), where the table is the point. Rationale in `rules/quarto.md`.
 - Cite by name, never by line number: code by its symbol (a function, a branch named by its guard), a test by its `test_that()`, `def test_` or `@test` title, prose by its section heading or a verbatim quote. A line number rots silently on any insertion above it, while a name either resolves under `rg -F` or fails loudly.
 - A drifted line reference is never renumbered: in live text, convert it to a name in the same edit; in a dated or superseded section, leave it as record. A shift in line numbers alone is therefore never staleness for a sync or audit pass. Carve-out: a project `CLAUDE.md` that deliberately keeps `file:line` pointers in a named section owns their upkeep, and no new ones are added elsewhere. Detail and incidents in `feedback_line_number_cross_refs.md`.
 
-## `.claude/HANDOFF.md`
+## The handoff buffer
 
-- One file per project holds the prompt Claude writes for the user to run, and it is a buffer rather than a document: Claude fills it at a session boundary, the user cuts it into a fresh conversation, and it sits empty the rest of the time. Empty is its resting state, so finding content there means a previous session's prompt was never consumed: say so and ask before overwriting it.
+- One file per project, `.agents/handoff/HANDOFF.md` or the legacy `.claude/HANDOFF.md`, holds the prompt Claude writes for the user to run, and it is a buffer rather than a document: Claude fills it at a session boundary, the user cuts it into a fresh conversation, and it sits empty the rest of the time. Empty is its resting state, so finding content there means a previous session's prompt was never consumed: say so and ask before overwriting it.
 - The fresh conversation is the point, not a preference. A skill gated on explicit invocation only fires on a `/name` the user types, so a prompt Claude prints in its own conversation can never reach one.
 - A buffer that routes to such a skill opens on that `/name`, the rest of the file being its argument. The harness parses the command at the start of the pasted message only, and a skill carrying `disable-model-invocation: true` is absent from the model's own skill list, so a command line sitting under a title fires nothing and the fresh session improvises the procedure instead of loading it. Verified 2026-10-17 on `prune`: every invocation in `~/.claude/projects` opens on `<command-message>`, none follows prose.
 - Claude writes it, never runs what it holds, and never proposes running it: a prompt in that file is the user's to send.
 - It is overwritten whole rather than appended to, and it carries one prompt at a time. A prompt worth keeping is not kept here: the decision it serves goes to the note that owns it.
-- The file was named `PROMPT.md` until 2026-11-08. A `PROMPT*.md` still in a project is the same buffer under the old name: rename it to `HANDOFF*.md` when the project is next touched, and update that project's `.claude/.gitignore`, which lists the old pattern wherever it predates the rename.
+- The file was named `PROMPT.md` until 2026-11-08. A `PROMPT*.md` still in a project is the same buffer under the old name: rename it to `HANDOFF*.md` when the project is next touched, and update the `.gitignore` beside it, which lists the old pattern wherever it predates the rename.
 
 ## Content
 

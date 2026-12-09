@@ -277,7 +277,7 @@ _fixture() {
 
 @test "working/backlog basenames: em dash unflagged, exit 0" {
   local name f
-  for name in PLAN.md DEFERRED.md CONTEXT.md MEMORY.md TODO.md CALENDRIER.md; do
+  for name in PLAN.md DEFERRED.md PLAN-DEFERRED.md CONTEXT.md MEMORY.md TODO.md CALENDRIER.md; do
     f=$(_fixture "$name" "Has an em dash — and stays unflagged.")
     run "$SCRIPT" "$f"
     [ "$status" -eq 0 ] || {
@@ -323,7 +323,8 @@ _fixture() {
 @test "live count in every other agent-facing shape: flagged, exit 1" {
   local rel f
   for rel in .claude/memory/mem.md _meta/notes/x-reco.md CLAUDE.md AGENTS.md \
-    PLAN.md DEFERRED.md CONTEXT.md MEMORY.md; do
+    PLAN.md DEFERRED.md CONTEXT.md MEMORY.md \
+    .agents/plan/PLAN-X.md .agents/design/DESIGN-X.md .agents/handoff/HANDOFF.md .agents/reco/RECO-X.md; do
     mkdir -p "${BATS_TEST_TMPDIR}/$(dirname "$rel")"
     f="${BATS_TEST_TMPDIR}/${rel}"
     printf '%s' "The corpus carries 1,105 lines." >"$f"
@@ -334,6 +335,20 @@ _fixture() {
     }
     [[ "$output" == *"[live-count]"* ]] || {
       echo "expected a live-count flag for $rel" >&2
+      return 1
+    }
+  done
+}
+
+@test "live count in a .agents path outside the four note folders: not in scope, exit 0" {
+  local rel f
+  for rel in .agents/skills/some-skill/SKILL.md .agents/notes.md; do
+    mkdir -p "${BATS_TEST_TMPDIR}/$(dirname "$rel")"
+    f="${BATS_TEST_TMPDIR}/${rel}"
+    printf '%s' "The corpus carries 1,105 lines." >"$f"
+    run "$SCRIPT" "$f"
+    [ "$status" -eq 0 ] || {
+      echo "expected exit 0 for $rel, got $status" >&2
       return 1
     }
   done

@@ -139,7 +139,11 @@ in_work_tree_unignored() {
 excluded() {
   local base
   for base in "$root" "$top"; do
-    [[ -n $base && $1 == "$base/.claude/"* ]] || continue
+    [[ -n $base ]] || continue
+    case $1 in
+    "$base/.claude/"* | "$base/.agents/plan/"* | "$base/.agents/design/"* | "$base/.agents/handoff/"* | "$base/.agents/reco/"*) ;;
+    *) continue ;;
+    esac
     git -C "$base" check-ignore -q -- "$1" 2>/dev/null && return 0
     return 1
   done

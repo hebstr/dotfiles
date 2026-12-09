@@ -70,6 +70,17 @@ run_hook() {
   [[ $output == *'re-read .claude/PLAN.md'* ]]
 }
 
+@test "points at .agents/plan/PLAN.md before a legacy .claude/PLAN.md" {
+  mkdir -p "$PROJECT/.agents/plan" "$PROJECT/.claude"
+  : >"$PROJECT/.agents/plan/PLAN.md"
+  : >"$PROJECT/.claude/PLAN.md"
+  run_hook '{"session_id": "s1", "source": "startup"}'
+  [[ $output == *'This project has .agents/plan/PLAN.md: read it'* ]]
+  [[ $output != *'.claude/PLAN.md'* ]]
+  run_hook '{"session_id": "s1", "source": "compact"}'
+  [[ $output == *'re-read .agents/plan/PLAN.md'* ]]
+}
+
 @test "falls back to a root PLAN.md and flags it as legacy" {
   : >"$PROJECT/PLAN.md"
   run_hook '{"session_id": "s1", "source": "startup"}'

@@ -7,7 +7,7 @@ description: 'Use at the end of a session, as soon as section 0.2 of the commit 
 
 Conduct the conversation in the user's language, whatever the language of this text.
 
-This skill establishes that the session can be closed, then records that closure in one of two branches: nothing written when the work is finished, or a brief in `.claude/HANDOFF.md` when the next step needs a conversation this one cannot be.
+This skill establishes that the session can be closed, then records that closure in one of two branches: nothing written when the work is finished, or a brief in the project's handoff buffer when the next step needs a conversation this one cannot be.
 What it certifies is the content no verifier pass has read: the writes that followed the last pass of the `commit` verifier, which reach no other mechanism.
 
 It runs no git command and writes no commit block.
@@ -42,17 +42,17 @@ No stamp file means no verifier pass ran in this session, and the whole journal 
 On exit 3, and on the three shapes of exit 1 that print nothing, say which failure it was, then take as the scope the files you know the session wrote after the last pass, naming that the list is yours rather than the journal's; a malformed line is said in the same way and keeps the journal's list, by the paragraph above.
 
 Do not use `commit-stale.sh` for this list.
-Its `excluded()` drops the `.claude/` paths each project ignores and the memory store, and its journal branch drops them again through `in_work_tree_unignored`, which is 117 of the 150 post-pass paths measured on 2026-11-08: the paths this pass exists to read are exactly the ones it filters.
+Its `excluded()` drops the note paths each project ignores (`.claude/` and the four type folders of `.agents/`) and the memory store, and its journal branch drops them again through `in_work_tree_unignored`, which is 117 of the 150 post-pass paths measured on 2026-11-08: the paths this pass exists to read are exactly the ones it filters.
 
 A `--restamp` run earlier in this session moved the stamp to the moment it ran: `writes.sh` mints a fresh `date +%s%N` in that mode and writes it to the stamp file, carrying every other seal over unchanged.
 The tail therefore starts after that reseal rather than after the verifier's own pass, so add to the scope the paths it named and whatever else was written between the pass and it, which step 0.1.4 of `commit` leaves reported rather than read, and say that this part of the list is yours rather than the journal's.
 The paths at stake are the ones `commit-stale.sh` also filters, so neither mechanism reaches them.
 
 A `/clear` earlier in the session left its writes in another journal, the session id changing with it, so the file `tail.sh` opens holds nothing from before that point.
-Step 0.1.1 of `commit` unions `git status` for exactly that case where this pass does not, and the ignored `.claude/` paths escape that union too, so those writes reach no pass and no list: say so rather than reporting the tail as the whole delta.
+Step 0.1.1 of `commit` unions `git status` for exactly that case where this pass does not, and the ignored note paths escape that union too, so those writes reach no pass and no list: say so rather than reporting the tail as the whole delta.
 
 A write made through Bash or by hand is in no journal, and no step of this pass reads `git status`, so it is in no list computed here either.
-`CLAUDE.md` forbids shell writes, which leaves the file the user edited themselves, and an ignored `.claude/` note edited that way reaches no mechanism at all: name that residual in section 5 rather than reporting the tail as the whole delta.
+`CLAUDE.md` forbids shell writes, which leaves the file the user edited themselves, and an ignored note edited that way reaches no mechanism at all: name that residual in section 5 rather than reporting the tail as the whole delta.
 
 ## 2. The branch
 
@@ -72,7 +72,7 @@ State the branch and the reason in one line before acting on it.
 
 ## 3. The brief, branch 2 only
 
-The file is the project's `.claude/HANDOFF.md`, whose lifecycle is in `rules/claude-files.md`, section "`.claude/HANDOFF.md`": it is overwritten whole, carries one prompt, and is never run or proposed for running by you.
+The file is the project's `.agents/handoff/HANDOFF.md`, or `.claude/HANDOFF.md` where the project's notes still sit under `.claude/` (`rules/claude-files.md`, section "Where the notes live"); its lifecycle is in the section "The handoff buffer" of the same file: it is overwritten whole, carries one prompt, and is never run or proposed for running by you.
 Content already there means a previous brief was never consumed: say so and ask before overwriting.
 Declining, write it to a topic-suffixed `HANDOFF-<topic>.md` beside the full one, the form `eds-prise` and `R-hebstr` already carry, and report that path as the branch's.
 

@@ -3,7 +3,7 @@ name: prune
 description: >
   User-invocable ONLY via `/prune [<note or project>]`.
   Does not auto-trigger on mentions of "clean up the notes", "this plan is too long", "the tracking is stale", "prune", "élaguer les notes", "nettoyer le suivi", "ce plan est trop long", and never on a session closing a step, which the criterion of `rules/claude-files.md` already covers.
-  The pass that cuts a project's `.claude/` notes and the decision notes of `_meta/notes/` down to what still binds future work.
+  The pass that cuts a project's tracking notes (`.agents/<type>/`, or the legacy `.claude/`) and the decision notes of `_meta/notes/` down to what still binds future work.
   Not for: the memory store, whose admission test and index ceiling are in `rules/memory.md`; `CLAUDE.md` and the unscoped rules files, governed by the routing test and the `instructions-budget` check; `NOTES.md`, `TODO.md` and `CALENDRIER.md`, which are the user's, whose premises this criterion is not calibrated for, and which this pass never cuts even when invoked on one; choosing between ways of implementing something (use `/design`).
 disable-model-invocation: true
 ---
@@ -28,7 +28,7 @@ A note keeps its own language: a French row owes a prune and then a migration, t
 
 No per-pass record.
 The record was priced in the corpus and it lost: it became the campaign's second-largest grower, at one reading 2.64 times what the passes had removed from every other note, and the reading that closed the register found a further pass adding about 27 lines of record there to remove 8 to 47 from a smaller row.
-A pass writes its commit message, which is what the nested `.claude/` repository exists to hold.
+A pass writes its commit message, which is what the repository tracking the notes exists to hold.
 
 Two exceptions, both narrow.
 A motif the list in `PRUNE-OBSERVATIONS.md` does not already hold is appended there, that file being the single central corpus whatever repository the pass ran in.
@@ -42,8 +42,10 @@ Where no such corpus exists, `git log` answers whether a note has been passed an
 ## Before step 1: check the note was not just passed
 
 ```
-git -C <repo>/.claude log --format='%h %ad %s' --date=short -5 -- <note>
+git -C "$(dirname <note>)" log --format='%h %ad %s' --date=short -5 -- "$(basename <note>)"
 ```
+
+Run from the note's own folder, it reads whichever repository tracks the note, nested or parent.
 
 A `prune` in a recent subject means the row's cheap half is already gone.
 Cite that commit, say what it took, and ask whether the invocation wants a second pass: the `Next` column of the campaign's own table reads "little left" on twenty of its rows, so a second pass is worth starting and worth starting with a lower expectation.
@@ -68,7 +70,7 @@ Three holders an inventory read file by file cannot see, each of which has inver
 
 So the inventory names, per note, which of the three it did not open, and the pass opens them in step 2.
 
-The scope is the note families `rules/claude-files.md` governs: `<repo>/.claude/*.md` and `<repo>/_meta/notes/**/*.md`.
+The scope is the note families `rules/claude-files.md` governs: `<repo>/.agents/{plan,design,handoff,reco}/*.md`, the legacy `<repo>/.claude/*.md`, and `<repo>/_meta/notes/**/*.md`.
 A `HANDOFF*.md` is a buffer and not a note, and its resting state is empty.
 
 ## 2. Take the citation map, per hit
@@ -79,7 +81,7 @@ The citation map is the first check and it decides the scope of everything after
 rg -n --hidden --no-ignore -g '!.git' -F -e '<heading or name>' <repo> ~/.claude/memory ~/dotfiles/.claude
 ```
 
-`--hidden --no-ignore` is load-bearing and the short form is a trap: `rg -u` reduces filtering one level and leaves hidden paths skipped, where `fd -u` is an alias for both, so a `-u` carried over from an `fdfind` call reports no citer while the citers sit under `.claude/`.
+`--hidden --no-ignore` is load-bearing and the short form is a trap: `rg -u` reduces filtering one level and leaves hidden paths skipped, where `fd -u` is an alias for both, so a `-u` carried over from an `fdfind` call reports no citer while the citers sit under `.claude/` or `.agents/`.
 Measured in `feedback_rg_misses_gitignored_trackers`, which holds the incidents.
 
 Three rules the campaign paid for.

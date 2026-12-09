@@ -37,15 +37,15 @@
 #
 # Dash scope: every .md / .qmd except any `.claude/memory/` path and the
 # working/backlog basenames (case-sensitive, any depth) PLAN.md, DEFERRED.md,
-# CONTEXT.md, MEMORY.md (Claude operational state), TODO.md and CALENDRIER.md
+# PLAN-DEFERRED.md, CONTEXT.md, MEMORY.md (Claude operational state), TODO.md and CALENDRIER.md
 # (the user's own scratchpads, which Claude may read but never write). Those are
 # Claude-facing instructions, not user-facing prose. Other `.claude/` files
 # (CLAUDE.md, rules/) are still checked. Case-sensitivity matters: `CONTEXT.md`
 # is skipped but `context.md` (skill documentation) is still checked.
 #
 # Live-count scope, the agent-facing corpus: any `.claude/` path, any
-# `_meta/notes/` path, a CLAUDE.md or AGENTS.md anywhere, and the PLAN.md,
-# DEFERRED.md, CONTEXT.md, MEMORY.md basenames anywhere. TODO.md and
+# `.agents/{plan,design,handoff,reco}/` path, any `_meta/notes/` path, a CLAUDE.md or AGENTS.md anywhere, and the PLAN.md,
+# DEFERRED.md, PLAN-DEFERRED.md, CONTEXT.md, MEMORY.md basenames anywhere. TODO.md and
 # CALENDRIER.md stay out of both: no fix the rule asks for may be written there.
 
 set -Eeuo pipefail
@@ -62,13 +62,15 @@ rule_flags() {
   count=0
   case "$1" in
   */.claude/* | .claude/* | */_meta/notes/* | _meta/notes/*) count=1 ;;
+  */.agents/plan/* | */.agents/design/* | */.agents/handoff/* | */.agents/reco/*) count=1 ;;
+  .agents/plan/* | .agents/design/* | .agents/handoff/* | .agents/reco/*) count=1 ;;
   esac
   case "$1" in
   */.claude/memory/* | .claude/memory/*) dash=0 ;;
   esac
   case "${1##*/}" in
   CLAUDE.md | AGENTS.md) count=1 ;;
-  PLAN.md | DEFERRED.md | CONTEXT.md | MEMORY.md)
+  PLAN.md | DEFERRED.md | PLAN-DEFERRED.md | CONTEXT.md | MEMORY.md)
     dash=0
     count=1
     ;;

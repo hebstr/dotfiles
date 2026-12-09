@@ -7,6 +7,10 @@ extend-exclude = [
   "_extensions/**",
   "tests/testthat/_snaps/",
   "**/.claude/**",
+  "**/.agents/plan/**",
+  "**/.agents/design/**",
+  "**/.agents/handoff/**",
+  "**/.agents/reco/**",
   "**/_meta/notes/**",
 ]
 

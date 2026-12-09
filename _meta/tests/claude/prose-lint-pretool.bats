@@ -232,6 +232,34 @@ assert_blocked() {
   assert_passed
 }
 
+@test "drops them in a .agents note of each of the four types" {
+  for rel in projet/.agents/plan/PLAN-X.md projet/.agents/design/DESIGN-X.md \
+    projet/.agents/handoff/HANDOFF.md projet/.agents/reco/RECO-X.md dotfiles/.agents/plan/PLAN-DEFERRED.md; do
+    f=$(fixture "$rel")
+
+    run_write "$f"
+
+    assert_passed || {
+      printf 'non-zero exit on: %s\n' "$rel" >&2
+      return 1
+    }
+  done
+}
+
+@test "lints a .agents path outside the four note folders" {
+  for rel in home/.agents/skills/some-skill/SKILL.md projet/.agents/notes.md; do
+    rm -f "$CAPTURE_DIR/args"
+    f=$(fixture "$rel")
+
+    run_write "$f"
+
+    [ "$status" -eq 2 ] || {
+      printf 'expected exit 2 on: %s, got %s\n' "$rel" "$status" >&2
+      return 1
+    }
+  done
+}
+
 @test "drops them in a -context.md wherever it sits" {
   for rel in sweep-context.md projet/docs/audit-context.md; do
     f=$(fixture "$rel")

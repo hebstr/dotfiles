@@ -33,7 +33,7 @@ Check at the same time whether the capability already exists, as an internal hel
 
 When the repository has no precedent for this kind of artifact, the convention most likely lives in a sibling project rather than nowhere: say so, name the candidate you found or ask which project to follow, and do not invent a local one.
 
-Also read in full the notes of the workstream at hand (its `PLAN*.md` plan file, its `.claude/DESIGN-*.md` or `_meta/notes/` notes) and its plan entry: earlier decisions are not recorded in the scripts, and step 5 needs them to tell whether this decision overturns one.
+Also read in full the notes of the workstream at hand (its `PLAN*.md` plan file, its `DESIGN-*.md` notes under `.agents/design/` or the legacy `.claude/`, its `_meta/notes/` notes) and its plan entry: earlier decisions are not recorded in the scripts, and step 5 needs them to tell whether this decision overturns one.
 
 ## 3. Open several approaches
 
@@ -65,7 +65,7 @@ Write the note only after the user approves, never before.
 Write one when at least one of three conditions holds: the decision constrains later sessions, it overturns an earlier decision, or anyone who missed this conversation would propose the rejected approaches again.
 Say in one line which condition holds; if none does, the decision stays in the conversation, and say that too, with the reason, instead of leaving it unsaid.
 
-Location: the workstream's existing note when there is one, `.claude/DESIGN-<TOPIC>.md` when nothing covers the subject.
+Location: the workstream's existing note when there is one, `.agents/design/DESIGN-<TOPIC>.md` when nothing covers the subject, or `.claude/DESIGN-<TOPIC>.md` in a project whose notes still sit there (`rules/claude-files.md`, section "Where the notes live").
 Write the note in English.
 
 The note holds the decision first, then the reason, the rejected approaches each with what disqualified it, and the open points marked as open, none decided by default.
@@ -89,7 +89,7 @@ The design weighs several ways of implementing a suggestion. A request that call
 
 ### Exit before step 1
 
-Three cases, detected on entry from the invocation, the conversation and a targeted grep for the subject in the project's `.claude/*.md` files and `_meta/notes/`:
+Three cases, detected on entry from the invocation, the conversation and a targeted grep for the subject in the project's notes (`.agents/`, `.claude/*.md`) and `_meta/notes/`:
 
 - the decision already exists, in a note, a plan entry or earlier in the conversation: cite it by name and ask whether the invocation reopens it. If the user confirms, run the full design, and step 5 then keeps the note because the decision overturns an earlier one;
 - no suggestion can be drawn from the invocation or the conversation: ask which one to design, without making one up;

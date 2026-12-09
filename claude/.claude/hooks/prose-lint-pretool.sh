@@ -20,6 +20,7 @@ DASH=1
 case "$REAL" in
 */dotfiles/claude/.claude/*) ;;
 */.claude/* | *-context.md) DASH=0 ;;
+*/.agents/plan/*.md | */.agents/design/*.md | */.agents/handoff/*.md | */.agents/reco/*.md) DASH=0 ;;
 esac
 
 TMPROOT=$(mktemp -d)

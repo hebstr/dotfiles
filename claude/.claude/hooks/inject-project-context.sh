@@ -34,7 +34,9 @@ elif [ -f uv.lock ]; then
   echo "uv environment detected."
 fi
 
-if [ -f .claude/PLAN.md ]; then
+if [ -f .agents/plan/PLAN.md ]; then
+  plan=.agents/plan/PLAN.md
+elif [ -f .claude/PLAN.md ]; then
   plan=.claude/PLAN.md
 elif [ -f PLAN.md ]; then
   plan=PLAN.md
@@ -54,7 +56,7 @@ if [ "${source:-startup}" != compact ]; then
     [ -f "$f" ] && legacy+=("$f")
   done
   if [ ${#legacy[@]} -gt 0 ]; then
-    echo "Legacy root-level Claude file(s): ${legacy[*]}. Read them in place; on your first edit of one, propose moving it to .claude/, and never create a new Claude file at the root."
+    echo "Legacy root-level Claude file(s): ${legacy[*]}. Read them in place; on your first edit of one, propose moving CLAUDE.md or MEMORY.md to .claude/ and PLAN.md or DEFERRED.md to the project's plan notes (.agents/plan/PLAN.md and PLAN-DEFERRED.md, or .claude/ where its notes still sit), and never create a new Claude file at the root."
   fi
   if [ -f CLAUDE.md ] && [ -f .claude/CLAUDE.md ]; then
     echo "./CLAUDE.md and ./.claude/CLAUDE.md both exist, and the root copy masks the other: propose relocating into .claude/ now, never keep both."

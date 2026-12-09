@@ -46,6 +46,7 @@ case "$FILE" in
   case "$REAL" in
   */_snaps/* | */_meta/notes/*) ;;
   */.claude/* | */memory/* | */PLAN.md | */DEFERRED.md | *-context.md | */CLAUDE.md | */rules/*.md) ;;
+  */.agents/plan/*.md | */.agents/design/*.md | */.agents/handoff/*.md | */.agents/reco/*.md) ;;
   *.md) [[ -f "${REAL%.md}.Rmd" || -f "${REAL%.md}.qmd" ]] ||
     { command -v panache >/dev/null 2>&1 && panache format --force-exclude "$FILE"; } ;;
   *) command -v panache >/dev/null 2>&1 && panache format --force-exclude "$FILE" ;;
@@ -54,6 +55,7 @@ case "$FILE" in
   */_snaps/*) ;;
   */dotfiles/claude/.claude/*) prose-lint "$FILE" 2>&1 | tail -30 ;;
   */.claude/* | *-context.md) ;;
+  */.agents/plan/*.md | */.agents/design/*.md | */.agents/handoff/*.md | */.agents/reco/*.md) ;;
   *) prose-lint "$FILE" 2>&1 | tail -30 ;;
   esac
   ;;

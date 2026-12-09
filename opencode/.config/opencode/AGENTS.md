@@ -29,7 +29,7 @@ Read a file from it when a rule below points to it, and not before.
   Never end on a bare offer such as "si tu veux", "dis-moi si" or "let me know if".
   An action these rules already require, such as updating the project's plan, is done, not offered.
 - Never write a prompt in the conversation.
-  A prompt for the user to run goes into the project's `.claude/HANDOFF.md`, whose only writer is the `handoff` skill: invoke it unasked at closure and at a session boundary, the context limit or a task moving to a different working directory.
+  A prompt for the user to run goes into the project's `.agents/handoff/HANDOFF.md`, or `.claude/HANDOFF.md` where the project's notes still sit under `.claude/`, whose only writer is the `handoff` skill: invoke it unasked at closure and at a session boundary, the context limit or a task moving to a different working directory.
   That file is a buffer whose resting state is empty: the user cuts it into a fresh conversation, so say so and ask before overwriting one that still holds a prompt.
 - Never write a URL into a file without fetching it first.
   If you cannot fetch it, leave it out and say so.
@@ -71,7 +71,7 @@ Read a file from it when a rule below points to it, and not before.
 
 ## Work
 
-- At the start of a session, if the project has `.claude/PLAN.md` (or a legacy `PLAN.md` at its root), read it and state the current objective, the current step and any blockers before anything else.
+- At the start of a session, if the project has `.agents/plan/PLAN.md` (or a legacy `.claude/PLAN.md`, or a `PLAN.md` at its root), read it and state the current objective, the current step and any blockers before anything else.
 
 - Change files with the `edit` and `write` tools, never with `sed`, `awk` or a heredoc: a shell edit can half-match and leave a broken file with exit code 0.
   A secret file is the one exception, where the secret rule above prescribes `sed -i` instead.
@@ -140,4 +140,4 @@ After editing a `.md` or `.qmd` meant for readers, run `prose-lint <file>`.
 - Anything not covered here: `~/.claude/CLAUDE.md`.
   It is written for Claude Code, so ignore what names tools you do not have (Skill, Agent, AskUserQuestion, hooks, plugins).
 - A project's `.claude/CLAUDE.md` and `.claude/memory/MEMORY.md` are already in your instructions when they exist, and they bind as much as this file.
-  Its other `.claude/` notes (`DESIGN-*.md`, `DEFERRED.md` and the like) are read when the task touches what they cover.
+  Its tracking notes, under `.agents/plan/`, `.agents/design/`, `.agents/handoff/` and `.agents/reco/`, or flat under the legacy `.claude/` (`DESIGN-*.md`, `PLAN-DEFERRED.md` or `DEFERRED.md` and the like), are read when the task touches what they cover.

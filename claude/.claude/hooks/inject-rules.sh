@@ -208,6 +208,7 @@ Edit | Write | MultiEdit)
   esac
   case $file in
   */.claude/*.md | */CLAUDE.md | */AGENTS.md | */_meta/notes/*.md) want claude-files ;;
+  */.agents/plan/*.md | */.agents/design/*.md | */.agents/handoff/*.md | */.agents/reco/*.md) want claude-files ;;
   esac
   case $file in
   *.bats)

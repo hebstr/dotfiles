@@ -198,7 +198,7 @@ notice() {
   ) 2>/dev/null || return 0
 
   if [[ $moment == write ]]; then
-    ask="send each session named above one message giving the files you expect to touch in this repository, the shared ones included (.claude/DEFERRED.md, memory), asking for a reply only if that overlaps with its work, and saying that you will announce the start and the end of each commit."
+    ask="send each session named above one message giving the files you expect to touch in this repository, the shared ones included (.agents/plan/PLAN-DEFERRED.md or a legacy .claude/DEFERRED.md, memory), asking for a reply only if that overlaps with its work, and saying that you will announce the start and the end of each commit."
   else
     ask="send each session named above a message saying that your commit starts and which files it takes, asking for a reply only if that overlaps with its work; send another one when the commit has ended."
   fi

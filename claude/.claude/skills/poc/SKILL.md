@@ -25,14 +25,14 @@ Step 2's stop condition measures the candidate against it, the entry check needs
 
 ## Before step 1: check the verdict does not already exist
 
-Grep the candidate's name across `~/dotfiles/_meta/notes/`, the project's `.claude/*.md`, and the memory index `~/.claude/memory/MEMORY.md`.
+Grep the candidate's name across `~/dotfiles/_meta/notes/`, the project's notes (`.agents/` and the legacy `.claude/*.md`), and the memory index `~/.claude/memory/MEMORY.md`.
 
 ```
-rg -il --hidden '<candidate>' ~/dotfiles/_meta/notes/ .claude/ ~/.claude/memory/MEMORY.md
+rg -il --hidden '<candidate>' ~/dotfiles/_meta/notes/ .agents/ .claude/ ~/.claude/memory/MEMORY.md
 ```
 
-`--hidden` is load-bearing: without it `rg` skips `.claude/` entirely and the check reports no earlier verdict while one sits there.
-A `*-reco.md` note, a `project_<tool>_evaluation.md` memory or a `DEFERRED.md` row means the pass already ran: cite it by name, give its verdict and its revisit trigger, and ask whether the invocation reopens it.
+`--hidden` is load-bearing: without it `rg` skips `.agents/` and `.claude/` entirely and the check reports no earlier verdict while one sits there. A project holding only one of the two gets a `No such file` line for the other, and the search still runs on the rest.
+A `*-reco.md` or `RECO-*.md` note, a `project_<tool>_evaluation.md` memory or a row of the deferred list (`PLAN-DEFERRED.md`, or a legacy `DEFERRED.md`) means the pass already ran: cite it by name, give its verdict and its revisit trigger, and ask whether the invocation reopens it.
 Reopen only on a fact the earlier pass did not have, which is normally the revisit trigger having fired.
 The recorded rejections say in their **Why** line that re-running them costs a full session for the same answer.
 
@@ -144,7 +144,7 @@ The user runs it.
 `.claude/DEFERRED.md` assigns the PoC to the user in its cloudflared entry of 2026-09-20 ("User's PoC on a trivial case; the chantier opens only if it validates the tool"), and that is the local precedent.
 Never install in order to evaluate.
 
-A gate the same conversation does not resolve persists as a row in the project's `.claude/DEFERRED.md`, carrying the reading of steps 1 to 4, the trial's command and the condition that would reopen it, so a later invocation reads that row instead of re-running the reading.
+A gate the same conversation does not resolve persists as a row in the project's deferred list, `.agents/plan/PLAN-DEFERRED.md` or the legacy `.claude/DEFERRED.md`, carrying the reading of steps 1 to 4, the trial's command and the condition that would reopen it, so a later invocation reads that row instead of re-running the reading.
 The cloudflared entry cited above is that shape.
 
 ## 5. Decide

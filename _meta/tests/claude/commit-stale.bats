@@ -61,6 +61,10 @@ ignore_claude() {
   printf '%s\n' .claude/ >>"$WORK/.git/info/exclude"
 }
 
+ignore_agents() {
+  printf '%s\n' .agents/ >>"$WORK/.git/info/exclude"
+}
+
 seal_only() {
   local value=$1
   shift
@@ -167,6 +171,47 @@ commit_file() {
   run_stale
   [ "$status" -eq 0 ]
   [ "$output" = "changed	$PROJECT/.claude/PLAN.md" ]
+}
+
+@test "leaves out the project's ignored .agents note folders and the memory directory" {
+  ignore_agents
+  mkdir -p "$PROJECT/.agents/design"
+  stamp 100
+  write_at 200 "$PROJECT/.agents/plan/PLAN.md"
+  write_at 200 "$FAKE_HOME/.claude/memory/x.md"
+  printf 'x\n' >"$PROJECT/.agents/design/NOTE.md"
+  run_stale
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "counts a .agents note the repository does not ignore, the memory directory staying out" {
+  stamp 100
+  write_at 200 "$PROJECT/.agents/plan/PLAN.md"
+  write_at 200 "$FAKE_HOME/.claude/memory/x.md"
+  run_stale
+  [ "$status" -eq 0 ]
+  [ "$output" = "changed	$PROJECT/.agents/plan/PLAN.md" ]
+}
+
+@test "--only leaves out an ignored .agents note, the gate's sole filter in that mode" {
+  ignore_agents
+  mkdir -p "$PROJECT/.agents/plan"
+  stamp 100
+  printf 'x\n' >"$PROJECT/.agents/plan/PLAN-X.md"
+  run_only "$PROJECT/.agents/plan/PLAN-X.md"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "--only keeps an ignored .agents path outside the four note folders" {
+  ignore_agents
+  mkdir -p "$PROJECT/.agents/skills"
+  stamp 100
+  printf 'x\n' >"$PROJECT/.agents/skills/SKILL.md"
+  run_only "$PROJECT/.agents/skills/SKILL.md"
+  [ "$status" -eq 0 ]
+  [ "$output" = "changed"$'\t'"$PROJECT/.agents/skills/SKILL.md" ]
 }
 
 @test "leaves out a journalled path git ignores" {

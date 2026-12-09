@@ -275,6 +275,34 @@ assert_not_ran() {
   assert_not_ran prose-lint
 }
 
+@test "exempts a .agents note of each of the four types from both tools" {
+  for rel in projet/.agents/plan/PLAN-LUA.md projet/.agents/design/DESIGN-X.md \
+    projet/.agents/handoff/HANDOFF.md projet/.agents/reco/RECO-X.md; do
+    rm -f "$CAPTURE_DIR/panache" "$CAPTURE_DIR/prose-lint"
+    f=$(fixture "$rel")
+
+    run_hook "$f"
+
+    assert_not_ran panache || {
+      printf 'panache ran on: %s\n' "$rel" >&2
+      return 1
+    }
+    assert_not_ran prose-lint || {
+      printf 'prose-lint ran on: %s\n' "$rel" >&2
+      return 1
+    }
+  done
+}
+
+@test "formats and lints a .agents path outside the four note folders" {
+  f=$(fixture "home/.agents/skills/some-skill/SKILL.md")
+
+  run_hook "$f"
+
+  assert_ran panache
+  assert_ran prose-lint
+}
+
 @test "formats a project note outside any .claude tree" {
   f=$(fixture "projet/docs/design.md")
 
