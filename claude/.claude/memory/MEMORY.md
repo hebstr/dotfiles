@@ -98,7 +98,7 @@
 - reference_pandoc_smart_abbreviations_nbsp.md: Pandoc `smart` puts U+00A0 after "et al."; an empty `abbreviations:` file stops it
 - reference_quarto_r_env_var.md: `QUARTO_R`/`QUARTO_PYTHON` from the Positron extension: stale values, two failure modes
 - reference_revealjs_pdf_export.md: revealjs PDF is a browser print: `E`, the `@page` formula, the post-render recipe
-- reference_shfmt_ast_divergences.md: shfmt 3.8.0 `--to-json`: comment ending in `\`, `#` after `$(…)`; what stays raw
+- reference_shfmt_ast_divergences.md: shfmt 3.8.0 `--to-json`: backslash comment, `#` after `$(…)`, empty comment is `Text` null
 - reference_bash_tool_pitfalls.md: Traps: bfs `find`, `pkill -f`, `rg -h`, `pgrep -q`, `wc` order, sudo, `ssh|head`, `gh watch`
 - reference_fs_path_null_collapse.md: `fs::path()` with a NULL argument returns character(0); use `fs::path_join()`
 - reference_streamlit_config_cwd.md: `.streamlit/config.toml` is read from the launch dir only; a subdir copy is dead
