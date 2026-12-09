@@ -94,11 +94,60 @@ cat "$f"'
 
 _run() {
   run env PATH="$STUBS" HOME="$FAKE_HOME" NPX_LOG="$NPX_LOG" NPX_EXIT="${NPX_EXIT:-0}" \
-    GH_FIXTURES="$GH_FIXTURES" "$BASH" "$SCRIPT"
+    GH_FIXTURES="$GH_FIXTURES" "$BASH" "$SCRIPT" "$@"
+}
+
+_make_healthy() {
+  _init_git
+  _add_skill alpha
+  _write_lock alpha
+  _commit_all
 }
 
 teardown() {
   rm -rf "$STUBS" "$FAKE_HOME" "$REPO" "$GH_FIXTURES"
+}
+
+# ─── arguments ──────────────────────────────────────────────────────────────
+
+@test "--help prints usage, exits 0 and never runs the update" {
+  _make_healthy
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage: agent-skills-update"* ]]
+  [ ! -f "$NPX_LOG" ]
+}
+
+@test "-h is an alias for --help" {
+  _make_healthy
+  _run -h
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage: agent-skills-update"* ]]
+  [ ! -f "$NPX_LOG" ]
+}
+
+@test "--help needs none of the required commands" {
+  rm "${STUBS}/npx" "${STUBS}/gh"
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage: agent-skills-update"* ]]
+}
+
+@test "an unknown option exits 2 with usage and never runs the update" {
+  _make_healthy
+  _run --dry-run
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"unexpected argument '--dry-run'"* ]]
+  [[ "$output" == *"Usage: agent-skills-update"* ]]
+  [ ! -f "$NPX_LOG" ]
+}
+
+@test "a positional argument exits 2 and never runs the update" {
+  _make_healthy
+  _run alpha
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"unexpected argument 'alpha'"* ]]
+  [ ! -f "$NPX_LOG" ]
 }
 
 # ─── dependency guards ──────────────────────────────────────────────────────

@@ -1,6 +1,33 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+usage() {
+  cat <<'EOF'
+Usage: agent-skills-update [-h | --help]
+
+Updates the agent skills of ~/.agents/.skill-lock.json at user scope
+(npx skills update -g), then checks that each one is linked into
+~/.claude/skills and current with its upstream folder. Skips when
+~/.agents is outside a git working tree.
+
+  -h, --help  show this help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    printf "agent-skills-update: unexpected argument '%s'\n" "$1" >&2
+    usage >&2
+    exit 2
+    ;;
+  esac
+done
+
 for cmd in npx jq git gh; do
   command -v "$cmd" >/dev/null 2>&1 || {
     printf '%s is required\n' "$cmd" >&2
