@@ -472,6 +472,12 @@ A bash-side prefilter on the trigger words keeps shfmt off the commands that nam
 - The `pdf.md` and `docx.md` pair stays over the cap when one command fires both, covered by the existing pointer line.
 - A `showboat exec` of an install wants `install.md` and `showboat.md`, also a pair over the cap: the refused call delivers `install.md` and the pointer for `showboat.md`, which arrives on the retry with no decision.
 
+## A subagent gets the project-type lines through `SubagentStart` (decided by the user on 2026-12-10)
+
+**Decision.** `inject-project-context.sh` also runs on `SubagentStart`, with no matcher, so every agent type gets it, `Explore` and `Plan` included. On that event it emits only the project-type lines (R package or rv project, Quarto type, extensions and Typst, uv project), as `hookSpecificOutput.additionalContext`, and exits before the `PLAN.md` pointer, the legacy-file warnings and the project memory index. A project with no type marker gets nothing.
+
+**Why.** Measured on 2026-12-10 in `~/Documents/sandbox/rag-test` against 2.1.341: `SessionStart` output never reaches a subagent, while a native `paths:` rule does load inside one on a `Read`. So `rules/r.md` reached a subagent only once it read an `.R` file, and the Quarto, Typst and uv lines never reached it at all. The hooks reference says plain stdout on exit 0 reaches Claude only on `UserPromptSubmit`, `UserPromptExpansion`, `SessionStart` and `PostModelSwitch`, which is why the branch prints JSON. The other lines stay with the main thread. The `PLAN.md` pointer asks for a restatement "before any other work", which would derail a subagent's task. The legacy warnings ask for a proposal outside that task. The memory index was never measured as missing. A `SubagentStart` payload carries `hook_event_name` and no `source`, so the marker-clearing arm, keyed on `compact` and `clear`, does not fire, and the early exit stops the default `*)` and `!= compact` arms from being reached. Without `jq` the event cannot be read: the script falls back to its plain output, which the reference says reaches no one on that event.
+
 ## Open
 
 - Whether user-level `paths:` globs match files outside the project directory (`~/.claude/memory/*.md` read from another project).

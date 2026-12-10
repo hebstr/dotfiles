@@ -325,3 +325,48 @@ startup() {
   startup
   [[ $output == *'R package: hebstr'*'Quarto project'*'uv project: pyapp'* ]]
 }
+
+# ─── SubagentStart ──────────────────────────────────────────────────────────
+
+subagent() {
+  run_hook '{"session_id": "s1", "hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "general-purpose"}'
+}
+
+@test "hands a subagent the project-type lines as additionalContext" {
+  : >"$PROJECT/rproject.toml"
+  printf '[project]\nname = "pyapp"\nrequires-python = ">=3.13"\n' >"$PROJECT/pyproject.toml"
+  : >"$PROJECT/uv.lock"
+  subagent
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.hookSpecificOutput.hookEventName' <<<"$output")" = SubagentStart ]
+  context=$(jq -r '.hookSpecificOutput.additionalContext' <<<"$output")
+  [[ $context == 'R project (rv-managed).'*$'\n''uv project: pyapp (Python >=3.13).' ]]
+}
+
+@test "keeps the plan, legacy and memory lines away from a subagent" {
+  : >"$PROJECT/rv.lock"
+  mkdir -p "$PROJECT/.agents/plan" "$PROJECT/.claude/memory"
+  : >"$PROJECT/.agents/plan/PLAN.md"
+  : >"$PROJECT/PLAN.md"
+  printf -- '- b.md: project entry\n' >"$PROJECT/.claude/memory/MEMORY.md"
+  subagent
+  context=$(jq -r '.hookSpecificOutput.additionalContext' <<<"$output")
+  [[ $context == *'rv-managed'* ]]
+  [[ $output != *PLAN* ]]
+  [[ $output != *Legacy* ]]
+  [[ $output != *'project entry'* ]]
+}
+
+@test "prints nothing to a subagent in a project without type markers" {
+  mkdir -p "$PROJECT/.agents/plan"
+  : >"$PROJECT/.agents/plan/PLAN.md"
+  subagent
+  [ "$status" -eq 0 ]
+  [ "$output" = "" ]
+}
+
+@test "leaves the session's marker alone on a subagent start" {
+  printf 'pdf\n' >"$RUNTIME/claude-code-rules-s1"
+  subagent
+  [ -e "$RUNTIME/claude-code-rules-s1" ]
+}

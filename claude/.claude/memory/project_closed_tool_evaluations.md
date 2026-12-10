@@ -120,7 +120,7 @@ What its own benchmarks show, and why that does not transfer here:
 
 Conflicts that would remain: its `shortcut:` comments and "comment the why" contradict the no-comments rule; its hooks inject the prompt on SessionStart and into every subagent, write flag files under `~/.claude/`, and keep a per-project cost ledger on by default (`~/.config/ponytail/band/`); the only network call is a webhook, empty by default.
 
-Borrowed: the test-writing threshold in `rules/code.md` § Tests (a project with an existing suite writes the test for new branching logic, no proposal). Its claim that `SessionStart` context never reaches subagents is an open check on this harness's own hook, tracked in `.agents/plan/PLAN-DEFERRED.md`.
+Borrowed: the test-writing threshold in `rules/code.md` § Tests (a project with an existing suite writes the test for new branching logic, no proposal). Its claim that `SessionStart` context never reaches subagents was measured true here on 2026-12-10, and `inject-project-context.sh` gained a `SubagentStart` branch for it (`DESIGN-INSTRUCTION-ROUTING.md`, "A subagent gets the project-type lines through `SubagentStart`").
 
 **Why:** the headline numbers (-53% code, -26% cost) read as a harness upgrade, and they shrink to one rule once scoped to a configured harness, Opus 5.5 and an R, Quarto and shell stack; token cost is no criterion on this plan ([[user_profile]]).
 **How to apply:** do not propose installing ponytail or porting its ladder. Reopening triggers: a benchmark of it against a configured `CLAUDE.md` rather than a bare agent, or frontend work becoming a real share of the projects here.
