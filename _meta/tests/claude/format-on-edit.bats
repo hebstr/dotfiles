@@ -539,6 +539,23 @@ STUB
   [[ $output == *final-pass-output* ]]
 }
 
+@test "ignores the status of the --fix pass: exit 0 and a silent stderr when only that pass fails" {
+  cat >"$STUB_DIR/stylelint" <<STUB
+#!/bin/bash
+printf '%s\n' "\$*" >>"$CAPTURE_DIR/stylelint"
+[[ "\$*" == *--fix* ]] && exit 1
+exit 0
+STUB
+  chmod +x "$STUB_DIR/stylelint"
+  f=$(fixture "theme.scss")
+
+  run_hook_split "$f"
+
+  [ "$status" -eq 0 ]
+  [ -z "$stderr" ]
+  assert_ran prettier
+}
+
 @test "reports a broken css-gate on stderr and exits 2 when the final stylelint cannot run" {
   f=$(fixture "theme.scss")
   for rc in 1 78 127; do

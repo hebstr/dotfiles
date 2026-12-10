@@ -49,7 +49,7 @@ The `css-lint` wrapper first planned was dropped: with the shared config beside 
 Delivered:
 
 - `css/.local/bin/{stylelint,prettier}`, stow symlinks to the pinned toolchain, so both tools are on the PATH;
-- a `*.css | *.scss` arm in `claude/.claude/hooks/format-on-edit.sh`, modelled on the R, Python and shell arms and covered by five tests of `_meta/tests/claude/format-on-edit.bats` (including the order of the passes, formatting continuing when `stylelint --fix` exits 2, and the exclusion of generated CSS);
+- a `*.css | *.scss` arm in `claude/.claude/hooks/format-on-edit.sh`, modelled on the R, Python and shell arms and covered by the CSS and SCSS tests of `_meta/tests/claude/format-on-edit.bats` (including the order of the passes, formatting continuing when `stylelint --fix` exits 2, and the exclusion of generated CSS);
 - `claude/.claude/rules/css.md`, the auto-loaded gate rule on `**/*.{css,scss}`;
 - `bin-update/.local/bin/css-toolchain-update`, wired as the `css-toolchain` module of `sys-update` (the existing `npm` module covers global packages only, not this pinned directory);
 - `css` in the stow package list, `stylelint` and `prettier` in the CLI inventory.
@@ -125,7 +125,7 @@ The CSS and SCSS arm of `format-on-edit.sh` captures its three passes and their 
 Stylelint's statuses, from `lib/constants.mjs` of 18.2.0 (the package ships no `docs/`): 0 success, 1 fatal error, 2 lint problem, 64 invalid usage, 78 invalid config; 127 is the shell's command not found.
 Measured on 2026-12-10: a clean file exits 0, findings 2, a missing config 1, an invalid `extends` 78, an absent binary 127, and an unclosed block in the edited SCSS 2, so a syntax error stays advisory like any finding.
 
-- The behaviour is pinned by `format-on-edit.bats`, `@test` "keeps stylelint findings advisory: exit 0 and a silent stderr when the final pass exits 2" and "reports a broken css-gate on stderr and exits 2 when the final stylelint cannot run".
+- The behaviour is pinned by `format-on-edit.bats`, `@test` "keeps stylelint findings advisory: exit 0 and a silent stderr when the final pass exits 2", "ignores the status of the --fix pass: exit 0 and a silent stderr when only that pass fails" and "reports a broken css-gate on stderr and exits 2 when the final stylelint cannot run".
   Stderr and exit 2 because Claude Code shows a `PostToolUse` hook's stderr to Claude on exit 2 and never on exit 0 (`code.claude.com/docs/en/hooks.md`, sections "Exit code 0" and "Exit code 2 behavior per event", read on 2026-12-10); opencode's `claude-hooks.ts` appends stdout and stderr to the tool result whatever the status.
 - The `unslop-comments` hook fires on the same SCSS write and lets it through when `comment-lint.py`'s `postcss-scss` fallback cannot load the same toolchain: this one signal covers that silence too.
 - The final pass carries `--allow-empty-input`: without it, a file a `.stylelintignore` excludes exits 1 on `AllFilesIgnoredError` and would report a working gate as broken on every edit of that file. With it that case exits 0 and a missing config still exits 1 (measured on 2026-12-10, when no `.stylelintignore` existed under `~`).
