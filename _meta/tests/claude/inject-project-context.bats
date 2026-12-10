@@ -64,7 +64,7 @@ run_hook() {
 @test "points at .claude/PLAN.md on startup and after compaction" {
   mkdir -p "$PROJECT/.claude"
   : >"$PROJECT/.claude/PLAN.md"
-  run_hook '{"session_id": "s1", "source": "startup"}'
+  run_hook '{"session_id": "s1", "source": "startup", "hook_event_name": "SessionStart"}'
   [[ $output == *'This project has .claude/PLAN.md: read it'* ]]
   run_hook '{"session_id": "s1", "source": "compact"}'
   [[ $output == *'re-read .claude/PLAN.md'* ]]
@@ -329,7 +329,7 @@ startup() {
 # ─── SubagentStart ──────────────────────────────────────────────────────────
 
 subagent() {
-  run_hook '{"session_id": "s1", "hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "general-purpose"}'
+  run_hook '{"session_id": "s1", "hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "general-purpose"}' "$@"
 }
 
 @test "hands a subagent the project-type lines as additionalContext" {
@@ -359,11 +359,13 @@ subagent() {
 
 @test "reads a subagent's type markers from the project root after the main thread moved into a subdirectory" {
   : >"$PROJECT/rv.lock"
-  mkdir -p "$PROJECT/R"
-  run_hook '{"session_id": "s1", "hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "general-purpose"}' "$PROJECT/R"
+  mkdir -p "$PROJECT/docs"
+  printf 'project:\n  type: website\n' >"$PROJECT/docs/_quarto.yml"
+  subagent "$PROJECT/docs"
   [ "$status" -eq 0 ]
   context=$(jq -r '.hookSpecificOutput.additionalContext' <<<"$output")
   [[ $context == *'rv-managed'* ]]
+  [[ $context != *Quarto* ]]
 }
 
 @test "prints nothing to a subagent in a project without type markers" {
