@@ -21,7 +21,7 @@ A rendered HTML output carries ids that change on every render: `gt` draws a ran
 
 The same per-repo file routes `*.docx`, `*.pptx`, `*.xlsx` and `*.png` to a `diff=out-textconv` driver since 2026-09-13.
 
-**What tells you the filter is armed, and what does not.** `git check-attr filter -- <file>` and `git config --get filter.html-id.clean` say the filter is wired and which one it is; neither says whether the content differs. For that, and for the trap where `git status` reports the gt outputs modified after a render while the filtered content is identical, see the project's own `CLAUDE.md`, section « Les filtres `clean` du dépôt », subsection « Les identifiants HTML », which carries the oracle and the count.
+**What tells you the filter is armed, and what does not.** `git check-attr filter -- <file>` and `git config --get filter.html-id.clean` say the filter is wired and which one it is; neither says whether the content differs. For that, and for the trap where `git status` reports the gt outputs modified after a render while the filtered content is identical, see the project's own `.claude/CLAUDE.md`, section « Git clean filters », which carries the `git diff --numstat` oracle over its seven output trees; the control that depends on neither `git status` nor `git diff` is `git hash-object -w --path <f> <f>` against `git rev-parse HEAD:<f>`.
 
 **A render leaves the tree in a state prek cannot commit from** (measured 2026-10-03, eds-prise, prek with a `prose-lint` hook).
 After a render, the filtered HTML outputs sit as unstaged changes, and prek stashes unstaged changes into a patch before running its hooks.
