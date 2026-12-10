@@ -1,11 +1,11 @@
 ---
 name: Closed tool evaluations, their verdicts and what reopens each
-description: "Seven closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, and the dotfiles YAML gate; each analysis is already done, so read the verdict rather than redo it"
+description: "Eight closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, and the DietrichGebert/ponytail lazy-senior-dev plugin; each analysis is already done, so read the verdict rather than redo it"
 metadata:
   type: project
 ---
 
-Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all seven cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Four entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace; the three that do not (gortex, pnpm, the git guard's scope) carry their measurements here, no better copy existing.
+Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all eight cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Four entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
 
 ## arity, rejected as the air + jarl replacement, 2026-09-10
 
@@ -104,3 +104,23 @@ Conclusions that survive without reopening the research:
 
 **Why:** the research cost two parallel web agents and a round of URL verification, and the note captures the reasoning that overturned the obvious choice (yamlfmt), which is not recoverable from the tool docs alone.
 **How to apply:** if the YAML gate comes back up, read the note first and start at its "Proposed next step" section (install yamllint, measure violations on existing files, only then write `rules/yaml.md`). Do not re-run `/workflow:reco` on this topic. Full write-up: `~/dotfiles/_meta/notes/dev/yaml-gate-reco.md`.
+
+## ponytail, not installed, one rule borrowed, 2026-12-10
+
+`DietrichGebert/ponytail` (v5.3.3, 208k stars in six months), a "lazy senior dev" plugin, was read in full through `gh api` (skills, `AGENTS.md`, the ten benchmark reports, the Claude Code hooks; the band UI, tests, examples and other-agent adapters only grepped for network, exec and writes) and not installed. Its substance is one 52-line prompt, a decision ladder (does it need to exist, already in the codebase, stdlib or platform, installed dependency, one line, minimum); the rest is packaging for twenty agents, a cost band and a board.
+
+What its own benchmarks show, and why that does not transfer here:
+
+- **The baseline is a bare agent.** The 2026-10-07 run (Opus 5.5, 39 tasks, 5 runs) switches off `CLAUDE.md` and auto memory, so the marginal gain over this harness is unmeasured. Correctness is level across arms (hidden checks 86/90, 86/90, 87/90).
+- **The large code cuts are frontend**, a native input replacing a hand-built component (date picker 335 to 10 lines); on irreducible code the arms converge. The codebase-map hook's source regex has no `.R`, `.qmd`, `.sh` or `.lua`.
+- **Reply quality:** a blind judge prefers the no-skill replies, 82 to 106 (p = 0.09); the closing "skipped / not checked" line only wins against ponytail's own previous version.
+- **Root-cause fixing:** the "grep every caller, fix the shared function" directive moved Sonnet 4.6 and Opus 4.8 from 1/6 to 6/6 on `trace-transfer` (2026-06-22), and prose wording did not, but on Opus 5.5 the no-skill arm passes that task 5/5.
+- **Reuse rung:** the duplication failure never reproduced, even without the skill. `rules/code.md` already covers it more strictly.
+- **The one gain that holds on Opus 5.5 is test writing:** a test where the logic needs one in 98% of cases against 68%, injected bugs caught 66% against 46% over all cells, at the price of more unneeded tests (45% against 36%) and slightly weaker ones (69% against 77% caught where a test exists).
+
+Conflicts that would remain: its `shortcut:` comments and "comment the why" contradict the no-comments rule; its hooks inject the prompt on SessionStart and into every subagent, write flag files under `~/.claude/`, and keep a per-project cost ledger on by default (`~/.config/ponytail/band/`); the only network call is a webhook, empty by default.
+
+Borrowed: the test-writing threshold in `rules/code.md` § Tests (a project with an existing suite writes the test for new branching logic, no proposal). Its claim that `SessionStart` context never reaches subagents is an open check on this harness's own hook, tracked in `.agents/plan/PLAN-DEFERRED.md`.
+
+**Why:** the headline numbers (-53% code, -26% cost) read as a harness upgrade, and they shrink to one rule once scoped to a configured harness, Opus 5.5 and an R, Quarto and shell stack; token cost is no criterion on this plan ([[user_profile]]).
+**How to apply:** do not propose installing ponytail or porting its ladder. Reopening triggers: a benchmark of it against a configured `CLAUDE.md` rather than a bare agent, or frontend work becoming a real share of the projects here.
