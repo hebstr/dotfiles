@@ -14,6 +14,6 @@ The `v` prefix is mandatory: `'1.5.6'` raises `Invalid Input Error`, and the err
 
 The split that motivated this note is closed: the CLI (`~/.local/bin/duckdb`, kept current by `duckdb-update`), PyPI and now the CRAN all ship 2.0.0, published 2026-10-23, so the compat setting is no longer the bridge it was while the R client sat at 1.5.6.
 What the monoculture costs is a one-way door: a project whose lockfile moves to duckdb 2.0.0 cannot move back once a cache has been written under it.
-That door is what forced a fix rather than a rollback in `eds-prise`, `.claude/DESIGN-COLLECT.md`, section « La collecte du 2026-10-28 », where duckdb 2.0.0 also broke `tbl(con, I("name"))` by letting `dbExistsTable()` raise where it used to return `FALSE`.
+That door is what forced a fix rather than a rollback in `eds-prise`, `1940d83:DESIGN-COLLECT.md` of its notes bundle (read per its `AGENTS.md`, section « Notes »), section « La collecte du 2026-10-28 », where duckdb 2.0.0 also broke `tbl(con, I("name"))` by letting `dbExistsTable()` raise where it used to return `FALSE`.
 
 Related: [[reference_dbplyr_in_vs_semi_join]], [[reference_dbplyr_null_semantics]].

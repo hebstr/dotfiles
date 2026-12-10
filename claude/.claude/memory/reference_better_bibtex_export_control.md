@@ -42,4 +42,4 @@ new Function("target", "source", "Translator", "Zotero", "extra", body)
 
 Related: [[reference_citeproc_bib_vs_csl]] for why a CSL route is chosen over `.bib` in the first place, [[project_zotero_agent_access]] for the read-access decision and the JSON-RPC rule.
 
-The `/workflow:reco` pass on restricting emitted fields ran 2026-09-28 and is closed; its outcome is folded in above, and the project-side decision (which fields eds-prise drops and why) is in that repo's `.claude/DESIGN-BIB.md`, section "L'élagage des champs exportés".
+The `/workflow:reco` pass on restricting emitted fields ran 2026-09-28 and is closed; its outcome is folded in above, and the project-side decision (which fields eds-prise drops and why) is in that repo's `.agents/design/DESIGN-SOURCES.md`, section "Bibliography", with the full reasoning in `1940d83:DESIGN-BIB.md` of its notes bundle (read per its `AGENTS.md`, section « Notes »), section "L'élagage des champs exportés".

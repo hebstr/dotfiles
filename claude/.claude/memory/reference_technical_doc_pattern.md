@@ -6,7 +6,7 @@ metadata:
 ---
 
 Pattern established in `eds-prise` on 2026-08-23, when 271 lines of comment left 13 R scripts for a single document. Its perimeter has since grown past R: 37 files as of 2026-08-25, including nine Python modules, a Streamlit entry point and a shell launcher.
-The project record, with its measurements and its scope decisions, stays in that project's `.claude/DESIGN-TECHNIQUE.md`.
+The project record, with its measurements and its scope decisions, stays in `1940d83:DESIGN-TECHNIQUE.md` of that project's notes bundle (read per its `AGENTS.md`, section « Notes »), summarised in its `.agents/design/DESIGN-SOCLE.md`.
 
 **Do not propose it to a project without naming its dormancy first.** `eds-prise` put it en veille on 2026-09-08 by user decision, "le document devenait trop long et trop détaillé, et le plan systématique décrit ici montrait ses limites": `technique.qmd` moved to `.claude/archive/technique.qmd`, deleted on 2026-12-10 and read since by `git -C .claude show 669dcb5:archive/technique.qmd`, renders no more there, and the archive had drifted by 2026-09-09, its `export_docx()` section asserting two facts the single-source change reversed. What the pattern teaches about callouts, separators and the CSS still holds; what it no longer carries is the recommendation to adopt it.
 Where the prose of one script or one subsystem is at stake rather than a whole pipeline's, the cheaper shape is a note in the project's own `.claude/`: `eds-avc` took that route on 2026-10-19 for its Streamlit entrypoint, one section per symbol in `.claude/NOTE-ANNOT-APP.md` beside its two other `NOTE-*.md`, and the drift guard is a `rg` checking that every section name still resolves in the file, `refs-lint.py` testing none of them (it wants a cue word before the quoted span).
@@ -91,6 +91,6 @@ The filter warns on any `paths` key matching nothing rendered: that is the only 
 
 ## Upkeep
 
-Nothing links a section to its script. **Any edit to a script updates its section in the same response**, a rule that belongs in the project's `.claude/CLAUDE.md`, which carries only the delta from the global one.
+Nothing links a section to its script. **Any edit to a script updates its section in the same response**, a rule that belongs in the project's instructions (`.claude/CLAUDE.md`, or a root `AGENTS.md` where the project has one), which carry only the delta from the global one.
 
 See [[feedback_verify_quarto_theming]] for measuring computed styles before iterating on CSS, and [[reference_quarto_lua_shortcodes]] for the shortcode internals.

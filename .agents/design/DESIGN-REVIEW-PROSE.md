@@ -12,7 +12,7 @@ It is the sibling of `review-comments` and inverts that skill's invariant, state
 This skill names its sibling, which does not name it back, and the two stay separate, comments belonging to `review-comments` and text edits to this pass.
 
 The register question is settled by what the record already holds rather than by symmetry with `review-comments`.
-The `Relecture externe` row of the `eds-prise` plan, kept in `~/Documents/des/eds/eds-prise/.claude/archive/2026-11-10_plan-avant-condensation.md`, carried the entire 2026-10-23 pass: the eleven edits, their content, the method, the route rejected below, both residue classes and the unresolved `comptent` arbitrage.
+The `Relecture externe` row of the `eds-prise` plan, kept as `e7818c0:archive/2026-11-10_plan-avant-condensation.md` of eds-prise's notes bundle (read per its `AGENTS.md`, section « Notes »), carried the entire 2026-10-23 pass: the eleven edits, their content, the method, the route rejected below, both residue classes and the unresolved `comptent` arbitrage.
 A register file would have held a copy of that, next to a diff git already holds.
 `review-comments` needs one because its output is a set of replies owed to a human, with numbering that must stay stable across passes; an applied edit owes nothing to anyone and is readable in `git diff`.
 

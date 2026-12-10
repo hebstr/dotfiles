@@ -95,4 +95,4 @@ Rejected at the same audit, each on the one deliberate guard of decision 3: vali
 
 ## What stays open
 
-Owed elsewhere, not folded in: the limits in the roxygen of `easy_diagram()`; a width factor for non-generic fonts in the Pele measurer (`eds-prise/.claude/DEFERRED.md`, row "A pele diagram overflows its boxes in Luciole…"); the sankey script of the flowchart, paused; the open points of `eds-prise/.claude/DESIGN-DIAGRAM.md`, section "What stays open".
+Owed elsewhere, not folded in: the limits in the roxygen of `easy_diagram()`; a width factor for non-generic fonts in the Pele measurer (`eds-prise/.agents/plan/PLAN-DEFERRED.md`, row "The pele flowchart overflows its boxes in Luciole"); the sankey script of the flowchart, paused; the open dues of `eds-prise/.agents/design/DESIGN-RENDU.md`, section "Diagrams".
