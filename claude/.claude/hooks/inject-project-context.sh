@@ -37,7 +37,7 @@ project_type_lines() {
 }
 
 if [ "${event:-}" = SubagentStart ]; then
-  context=$(project_type_lines)
+  context=$(cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null && project_type_lines)
   if [ "$context" != "" ]; then
     jq -n --arg c "$context" '{hookSpecificOutput: {hookEventName: "SubagentStart", additionalContext: $c}}'
   fi

@@ -17,10 +17,10 @@ teardown() {
 }
 
 run_hook() {
-  local payload=$1
+  local payload=$1 dir=${2:-$PROJECT}
   # shellcheck disable=SC2016
-  run env HOME="$WORK" XDG_RUNTIME_DIR="$RUNTIME" \
-    /bin/bash -c 'cd "$3" && printf "%s" "$1" | /bin/bash "$2"' _ "$payload" "$SCRIPT" "$PROJECT"
+  run env HOME="$WORK" XDG_RUNTIME_DIR="$RUNTIME" CLAUDE_PROJECT_DIR="$PROJECT" \
+    /bin/bash -c 'cd "$3" && printf "%s" "$1" | /bin/bash "$2"' _ "$payload" "$SCRIPT" "$dir"
 }
 
 @test "clears the session's injection marker on compact" {
@@ -355,6 +355,15 @@ subagent() {
   [[ $output != *PLAN* ]]
   [[ $output != *Legacy* ]]
   [[ $output != *'project entry'* ]]
+}
+
+@test "reads a subagent's type markers from the project root after the main thread moved into a subdirectory" {
+  : >"$PROJECT/rv.lock"
+  mkdir -p "$PROJECT/R"
+  run_hook '{"session_id": "s1", "hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "general-purpose"}' "$PROJECT/R"
+  [ "$status" -eq 0 ]
+  context=$(jq -r '.hookSpecificOutput.additionalContext' <<<"$output")
+  [[ $context == *'rv-managed'* ]]
 }
 
 @test "prints nothing to a subagent in a project without type markers" {
