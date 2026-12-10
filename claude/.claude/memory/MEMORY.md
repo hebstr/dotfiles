@@ -63,7 +63,7 @@
 - reference_cli_markup_dot_names.md: A `{.obj}` in a cli message reads as markup; `\\` keeps the indentation
 - reference_git_html_id_filter.md: `html-id`, `comment-hash`, `out-meta`, regex traps, silent loss, prek's stash, status noise
 - reference_git_askpass_positron.md: Positron's GIT_ASKPASS sends an empty Basic auth: "Access denied" instead of a prompt
-- reference_git_history_redaction.md: Redaction before a push: blob in the introducing commit, fixup+autosquash, rm --cached trap
+- reference_git_history_redaction.md: Redaction before a push: introducing commit, fixup, rm --cached; --sensitive eats commits
 - reference_regex_engine_accented_text.md: Regex alternations over accented text: re2 vs ICU, ASCII-only `\b`, offset maps
 - reference_technical_doc_pattern.md: Per-script technical doc with hebstr-doc: the plan, and why it is dormant since 2026-09-08
 - reference_llama_server_gpu_serving.md: llama-server: OOM flags, split-mode, KV quant pairs, greedy, thinking, SWA, `--hf-repo`
