@@ -100,6 +100,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
   Between two notes holding the same content, the deciding question was which disk it sat on.
 - **A measurement window freezes writing, not reading**, so a mechanism inside it still reads as a holder; when the window stops freezing a tree it deletes passages rather than unblocking moves.
 - **A WHY the text itself routes to a memory file is safe to cut, and the citation is the proof.**
+- **A private memory is no holder for a note bound for a public repository**: the published reader sees the note alone, so a measurement the memory duplicates stays in the note, the reverse of a published copy counting as the better one.
 
 ### What the reserve protects, and where it inverts
 
