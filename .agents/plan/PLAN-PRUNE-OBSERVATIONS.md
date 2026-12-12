@@ -150,6 +150,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 - **An irreproducible measurement attached to a closed point is moved, not kept in place**; attached to a point still open, it stays.
 - **A measured cost stays when it prices the design and no other copy exists**, however long since implemented.
 - **A decayed measurement is dated, not cut, and the decay is the finding.**
+- **A refuted measurement is cut, not dated, even inside a dated table**: a row the same note refutes in prose sections away reads as a live observation to anyone who meets the table alone, and only a cross-read of the note's own measurement tables against its corrections finds it.
 - **A measurement table reduces to its distribution once its consumers hold the figures they cite**, and in a dated section it keeps its drifted rows while the lines reading it go.
 - **A design-time estimate superseded by an as-built measurement goes**, and a superseded value goes with the estimate that carried it.
 - **A red-then-green count is not a verification passed**: what a test proves is a finding, where the suite totals are not.
