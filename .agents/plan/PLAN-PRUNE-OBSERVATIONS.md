@@ -204,6 +204,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 - **Rename, deletion and rewrite are the same operation as far as references are concerned**, a verbatim quote broken by a rewrite and a block renamed rather than cut each breaking a citation.
 - **A reference broken by a deletion is inlined, repointed or left as record**, and which of the three is the arbitration.
 - **A cut orphans a deixis, a determiner, a bare flag, a bare cardinal, a title, a count or a figure's home**, each visible only in the prose the cut left behind.
+- **A positional pointer drifts before any cut**: "the next section", "the previous section" or "the last item of « Open »" goes wrong on every later insertion, three having drifted unseen in one note written over two days, and no check on names sees one, so the pass reads each "next", "previous", "above" and "below" against the outline and repairs it to a heading name.
 - **Cutting a numbered list to some of its sub-bullets orphans all of them**, and cutting a headline orphans the bullet that criticised it.
 - **A cut takes the definition of a term the surviving frame still uses.**
 - **Two references to a cut heading can resolve against each other, so nothing ever dangles.**
