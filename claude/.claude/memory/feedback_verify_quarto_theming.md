@@ -12,7 +12,7 @@ For any theming change in a Quarto project or extension (SCSS, CSS, `_brand.yml`
 **How to apply:**
 0. Passing the CSS/SCSS gate says nothing about whether a rule takes effect, so the render check below stays mandatory.
 1. Render the relevant target (e.g. `quarto render example.qmd --to <format>`).
-2. Locate the compiled CSS. Quarto often inlines it as a `<link href="data:text/css,...">` data URI (URL-encoded, not base64). A plain `<style>` tag search will miss it. Decode with `urllib.parse.unquote` (or base64) before grepping.
+2. Locate the compiled CSS. Quarto often inlines it as a `<link href="data:text/css,...">` data URI (URL-encoded, not base64). A plain `<style>` tag search will miss it. Decode with `urllib.parse.unquote` (or base64) before grepping. A plain `css:` file of the format (an extension's `icons/code-icons.css`) is the exception: it lands near-verbatim in a `<style>` block, undecoded (quarto-hebstr-doc, 2026-11-07).
 3. Verify both: (a) the rule is present in the compiled CSS, (b) no Quarto/Bootstrap default with higher or equal-and-later specificity overrides it.
 4. Quarto title-block defaults use selectors like `#title-block-header.quarto-title-block.default …` : match that structure when overriding nested theme rules. Bootstrap defaults often need `:root` or component-scoped selectors.
 5. If the rule is overridden, fix specificity. Never reach for `!important` as the first lever.
