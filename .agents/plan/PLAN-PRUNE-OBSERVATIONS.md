@@ -132,6 +132,7 @@ No motif here is dated and none claims an occurrence count: a motif a later pass
 - **An "Open points" section is where executed verifications go to hide**, and a bullet headed "Closed <date>" is the criterion's target wearing a label; one of them hid a retraction rather than a verification.
 - **An open point keeps its question and loses its inventory**, and a section whose decision cannot be re-proposed folds into `Open` as its residual.
 - **An open item can be closed by the world rather than by a decision**, and checking cost one command.
+- **A closure by decision is not a closure while the mechanism it routes to is not in service**: a struck-through "Closed" bullet moving a guard to a fork whose install the user had deferred read as done while nothing caught the failure, so the cut keeps the residual and states the condition that puts it in force.
 - **A residual named in a plan is checked against the code before it is carried forward**, one verification having overturned a residual rather than a measurement.
 - **An arbitration's reason can expire while its conclusion holds.**
 - **A section whose heading announces a decision and whose body states a constraint is retitled rather than halved**, and a dated heading that makes a claim holds its own decision line.
