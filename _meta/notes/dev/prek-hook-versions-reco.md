@@ -42,7 +42,6 @@ The fallback takes `@latest` rather than a number because `prek update` does not
 ## Costs
 
 - Every machine needs `bash`, and `uv` where the binary is absent.
-- `R-edstr`, `skills` and `quarto-hebstr-doc` run prek in CI: their workflows likely need `uv` before the prek step (unverified). The `ci.yml` of `skills` already runs `setup-uv`, but after it.
 - `entry`, file types and options are copied from the upstream manifest and no longer follow it.
 - Alignment holds per machine: two machines updated unevenly give different results.
 

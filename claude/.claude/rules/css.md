@@ -138,7 +138,7 @@ The alternative, an `extends` pointing at an absolute path into `~/.local/share/
 
 This does not belong in `_meta/profiles/prek.toml`: unlike `typstyle` or `stylua`, whose hooks come from pinned upstream repos that provision the binary themselves, a CSS hook seeded into a new project would depend on a config and an npm install that project does not have.
 The only CSS the `~/dotfiles` repo tracks is a vendored Obsidian theme, never hand-authored, so its own `prek.toml` carries no such hook either.
-Wired so far: `quarto-hebstr-doc` (repo-local install, `npm ci` step in `render.yml`).
+Wired so far: `quarto-hebstr-doc` (repo-local install, no CI step).
 
 A wired repo pins its own copies and tracks upstream on its own schedule, so it and the gate routinely sit on different versions: `css-toolchain-update` bumps the gate on demand, while `quarto-hebstr-doc` is bumped by a monthly Dependabot `npm` group with a seven-day cooldown (`.github/dependabot.yml`, group `css-gate`).
 A lag of up to a month is that schedule working rather than a defect, and no check is missing.

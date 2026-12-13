@@ -287,7 +287,12 @@ O5   lighten       drop the "no comments" half of the CLAUDE.md bullet and the c
                    2026-12-13, opencode's AGENTS.md copy dropped too, commit
                    "docs(claude): let the comment hook carry the no-comments rule"
 O6   remove        the prek job or step in all three CI (R-edstr, quarto-hebstr-doc, skills); R CMD
-                   check, render, pages, release stay
+                   check, render, pages, release stay; executed 2026-12-13, with hebstr-doc's setup-node
+                   and npm ci steps, which only fed prek; commits R-edstr
+                   "ci(prek): drop the CI job, the local hook gates alone", R-edstr/.claude
+                   "docs(ci): drop the CI prek job from the notes", quarto-hebstr-doc
+                   "ci(prek): drop the CI step and the node toolchain it needed", skills
+                   "ci(prek): drop the CI step, the local hook gates alone"; pushes and runs the user's
 O7   lighten       keep the verifier; revisit the « unsealed » refusal class; let the read forms of the
                    history verbs through, in the guard and in the settings.json deny entries;
                    read-forms half executed 2026-12-13 (stash, tag), commit
@@ -305,7 +310,6 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes two conversations: O3, O6.
-The next conversation is the user's pick among them, O6 running in R-edstr, quarto-hebstr-doc and skills rather than in dotfiles.
-Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
+Step 4 owes one conversation: O3.
+It starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 against the outcome of `PLAN-SESSION-DISCIPLINE.md`, weighed 2026-12-13: both halves leave the verifier, the gate's blocking logic and the closure order untouched, and the « unsealed » half removes a refusal that handed the commit to the user, so neither adds a relance that plan set out to remove.

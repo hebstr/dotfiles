@@ -16,7 +16,7 @@ In `eds-prise` and `umb-rmi` the fixer matching an uncommitted file (`panache-fo
 3. `panache-format` and `pyrefly-check` come from the upstream hooks `jolars/panache-pre-commit` and `facebook/pyrefly-pre-commit`, each project carrying the tool config it needs.
 4. `shellharden` stays a local hook with `language = "rust"` and `additional_dependencies = ["cli:shellharden:4.3.2"]`, bumped by hand (user, 2026-12-04).
    `stylelint`, `prettier` and the hooks of the `dotfiles` config stay as they are.
-5. The CI workflows skip no hook that prek can build.
+5. The CI workflows skip no hook that prek can build: moot since 2026-12-13, no workflow running prek (`PLAN-OVERKILL.md`, O6).
 
 The goal (user, 2026-12-03): the hooks work where `dotfiles` is absent, typically on another user's machine, for every repository using them, private ones included.
 No project needs to freeze its version of the rules.
