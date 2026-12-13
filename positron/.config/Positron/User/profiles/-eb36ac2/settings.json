@@ -94,6 +94,7 @@
     "**/.ruff_cache": true,
     "**/.pytest_cache": true,
     "**/__pycache__": true,
+    "**/node_modules": true,
   },
 
   "files.watcherExclude": {
@@ -112,6 +113,8 @@
     "**/.ruff_cache": true,
     "**/.pytest_cache": true,
     "**/__pycache__": true,
+    "**/node_modules": true,
+    "**/.agents/screenshots": true,
   },
 
   "search.exclude": {
@@ -132,6 +135,9 @@
     "**/__pycache__": true,
     "**/rv.lock": true,
     "**/uv.lock": true,
+    "**/package-lock.json": true,
+    "**/.luals": true,
+    "**/luaunit.lua": true,
   },
 
   "search.quickOpen.includeSymbols": true,
