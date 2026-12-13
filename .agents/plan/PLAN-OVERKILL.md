@@ -300,3 +300,4 @@ O15  keep
 Step 4 owes six conversations: O2, O3, O5, O6, O7, O8.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 and O8 touch the outcome of `PLAN-SESSION-DISCIPLINE.md`: their conversations weigh a change against the relances that plan set out to remove.
+O8 goes next (the user, 2026-12-13): the largest recurring cost for the smallest change, 46 « offer » continuations a week against a 42-line hook; O3 was set back, `rules/sql.md` loading only on a `*.sql` Read, of which there were 0 in the window.
