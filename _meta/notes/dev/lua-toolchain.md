@@ -16,5 +16,3 @@ Both come from upstream GitHub releases (apt lags), linux x86_64/x64, into `~/.l
 
 LuaLS self-reports `3.18.2-dev` for the `3.18.2` release tag: that is the upstream build string of the release, not a nightly.
 A version check that parses the self-reported string has to tolerate the `-dev` suffix (`installed_semver` in `lua-toolchain-update` does).
-
-Next: wire `.luarc.json` + vendored LuaCATS stubs in quarto-hebstr-doc (PLAN-LUA step 2).

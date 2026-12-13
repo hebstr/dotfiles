@@ -24,21 +24,21 @@ Editing a `.qmd` itself never triggers this gate; that path is `rules/quarto.md`
 There is no fixer stage before the formatter for Lua: StyLua is the only mutation, and `lua-language-server --check` is report-only.
 This makes the gate shorter than shell's or Python's, closer to `rules/typst.md`.
 
-## Per-project prerequisite: `.luarc.json` + vendored stubs
+## Per-project prerequisite: `.luarc.json`
 
 `lua-language-server --check` is useless against Pandoc or Quarto code without the API type stubs, and it is workspace-scoped: it reads a `.luarc.json` at the workspace root and resolves every relative path against that root.
-A project of filters therefore needs, committed at its root:
+The stubs ship with Quarto: `<share>/lua-types/` (the `pandoc/` and `quarto/` LuaCATS stubs) and `<share>/lua-plugin/plugin.lua` (the runtime plugin that types filter-callback parameters), `<share>` being the second line of `quarto --paths` (`/opt/quarto/share` here), which is how Quarto's editor extension finds it.
+A project of filters commits `stylua.toml` pinning `indent_type = "Spaces"` and `indent_width = 2` (see Formatter settings below), and neither the stubs nor `.luarc.json`, as `mcanouil/quarto-code-window` does (it gitignores `/.luarc.json` and runs no type check in CI).
 
-- `stylua.toml` pinning `indent_type = "Spaces"` and `indent_width = 2` (see Formatter settings below).
-- `.luarc.json` (manually managed, no `Generator` key, so Quarto does not overwrite it) pointing `Lua.workspace.library` and `Lua.runtime.plugin` at a vendored copy of the stubs by relative path.
-- `.luals/` holding that vendored copy: `.luals/types/` (the `pandoc/` and `quarto/` LuaCATS stubs) and `.luals/plugin.lua` (the runtime plugin that types filter-callback parameters). Source them from `/opt/quarto/share/lua-types/` and `/opt/quarto/share/lua-plugin/plugin.lua`; both are MIT, so committing them is fine. Record the source and a re-sync command in the file so it can be refreshed when Quarto updates.
-- `Lua.workspace.ignoreDir` listing `.luals` (do not diagnose the stubs themselves) and any third-party extension vendored inside this one (for example `_extensions/<name>/_extensions`, which holds installed dependencies that are not this project's code).
+- **Local: the generated file, corrected.** Quarto's editor extension generates `.luarc.json` when the workspace holds `_extensions/*/*.lua`, or else when a workspace `.lua` file is first opened, with a `Generator` key, `Lua.workspace.library` and `Lua.runtime.plugin` at the absolute stub paths, and adds `/.luarc.json` to `.gitignore`. While `Generator` is present it rewrites only those two keys to follow the Quarto install and keeps every other key (read in its source, quarto.quarto 1.141.0), so keep `Generator` and correct the rest:
+  - `Lua.runtime.version` to `Lua 5.4`, the runtime `quarto pandoc lua` reports, where the template writes `Lua 5.3`;
+  - `Lua.workspace.ignoreDir` listing any third-party extension vendored inside this one (`_extensions/<name>/_extensions`) and any vendored Lua such as a test framework;
+  - `lowercase-global` out of `Lua.diagnostics.disable`, where the template puts it: it hides a global created by a missing `local`;
+  - `Lua.workspace.checkThirdParty` to `"Disable"`, the documented string form of the template's `false`.
+- **CI: written by the workflow.** The type-check step writes its own `.luarc.json` before `--check`, after the Quarto setup step, building the two stub paths from `quarto --paths` (`jq` ships on the GitHub Ubuntu runner) and carrying the same corrected keys. A key changed locally is changed in that step too.
 
-Put `.luarc.json` and `.luals/` at the repo root, outside `_extensions/`, so `quarto add` does not ship the dev tooling to consumers.
-Un-gitignore `.luarc.json`: Quarto's editor extension generates one with absolute paths and adds it to `.gitignore`; the committed relative-path version replaces it and must be tracked.
-
-The absolute-path `.luarc.json` that Quarto generates is machine-specific and gitignored, so it gives CI and collaborators nothing.
-The vendored relative-path setup is the one that works for the author, CI, and a collaborator at once.
+Do not vendor the stubs: the copy lags the installed Quarto with nothing to flag it.
+Keep the keys `Lua.`-prefixed, the form the generator reads and writes; this is also why a `$schema` key buys nothing, the LuaLS schema listing only unprefixed keys.
 
 ## Mandatory pipeline after every create/edit of a `.lua`
 
@@ -90,7 +90,7 @@ For a no-mutation CI gate, run `stylua --check` plus the `lua-language-server --
 LuaLS with the Quarto stubs catches undefined globals, `need-check-nil`, type mismatches on assignment, wrong argument and return arity, and misspelled fields on `@class`-typed values (an AST node like a misspelled `doc.blockss`, since the plugin types the filter-callback parameter).
 
 It does not catch a misspelled function on the `pandoc.*` or `quarto.*` module tables (`pandoc.system.list_directoy` for `list_directory`), because the upstream stubs declare those modules as open tables rather than classes.
-This is a stub-authoring limit, not a config one; do not patch the vendored stubs to close it.
+This is a stub-authoring limit, not a config one; do not patch the stubs to close it.
 The Quarto stubs also lag the bundled pandoc (they are pinned to an older commit), so an occasional false diagnostic on a newer API is expected; note it rather than disabling the check.
 
 ## Formatter settings
@@ -108,7 +108,7 @@ It formats in place and reads the project `stylua.toml`, so it takes no width or
 Do not copy the hook `rev` into this file (it drifts; the scaffold is the source of truth).
 The dotfiles repo's own root `prek.toml` carries no Lua hook: that repo contains no `.lua` files, following the precedent set for typstyle.
 
-There is no prek hook for `lua-language-server --check`: it needs the per-project `.luarc.json` and vendored stubs to mean anything, so it stays a local and CI gate step, not a commit hook.
+There is no prek hook for `lua-language-server --check`: it needs the local `.luarc.json` and Quarto's stubs to mean anything, so it stays a local and CI gate step, not a commit hook.
 
 ## Editor tooling
 
@@ -119,7 +119,7 @@ Positron uses Open VSX; install two extensions, since no single one covers both 
 
 LuaLS ships its own formatter, which would fight StyLua.
 In the active Positron profile, set the `[lua]` `editor.defaultFormatter` to `JohnnyMorganz.stylua`, leave LuaLS's `Lua.format.enable` off, and add `formatOnSave`.
-The LuaLS extension reads the project `.luarc.json`, so completion and diagnostics in-editor match the `--check` gate exactly.
+The LuaLS extension reads the project `.luarc.json`, so diagnostics in-editor match the `--check` gate as long as its corrected keys match the CI step's.
 
 ## References
 

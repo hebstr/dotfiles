@@ -6,7 +6,7 @@ Authored in `~/dotfiles` because the deliverable is `rules/lua.md` plus the shar
 
 **Status (2026-07-20): complete, all 8 steps done.** The gate exists, auto-loads on `**/*.lua`, and is wired into CI, the prek scaffold and Positron. The one follow-up left is in Blockers and open questions.
 
-Two ordinal surfaces are frozen by an external citer, so a later pass reduces an item without renumbering either list: the steps, `_meta/notes/dev/lua-toolchain.md` citing "PLAN-LUA step 2", and the two load-bearing constraints under Verified facts, the « Fichiers de suivi mis à jour dans la foulée » paragraph of `_meta/notes/docs/pandoc-upgrade.md` citing « la justification du point load-bearing n°1 ».
+One ordinal surface is frozen by an external citer, so a later pass reduces an item without renumbering the list: the two load-bearing constraints under Verified facts, the « Fichiers de suivi mis à jour dans la foulée » paragraph of `_meta/notes/docs/pandoc-upgrade.md` citing « la justification du point load-bearing n°1 ».
 
 **prek deployed to `quarto-hebstr-doc` (2026-07-20).** The consumer repo took an adapted subset of the `_meta/profiles/prek.toml` scaffold and dropped the Python hooks, absent from that repo; its own `prek.toml` is the authority for the current set, which has moved since (typstyle out, stylelint and prettier in).
 The one adaptation no config file explains: **`.styluaignore` is honored in traversal but not for explicit file paths**, which is exactly what prek passes, so the `stylua-github` hook carries `args = ["--respect-ignores"]`. Without it the ignore file governs CI (`stylua --check .`) and not the commit hook, and the two disagree on vendored Lua and on `tests/fixtures/**`; `.styluaignore` carries the reason per path, and the `air-format` and `jarl-check` excludes are the same fixtures case.
@@ -39,10 +39,11 @@ Two load-bearing constraints, both easy to get wrong:
 
 ## Locked decisions
 
-Recorded 2026-07-20, closing the indent question and the `.luarc.json` distribution question; do not re-litigate.
+Recorded 2026-07-20, closing the indent question and the `.luarc.json` distribution question; the user reversed the second on 2026-12-13.
 
 - **Decision: StyLua indent is 2 spaces** (`indent_type = "Spaces"`, `indent_width = 2`), set in all three places (editor, gate, hook) from the start. Reason: matches Quarto's own Lua sources and reads compactly in short, already-nested filter code; avoids retrofitting the tabs default later.
-- **Decision: ship `.luarc.json` with a repo-relative library path plus a vendored (sparse) copy of the MIT LuaCATS stubs.** Reason: the only option that satisfies author, CI, and collaborator at once, which is a stated success criterion. Cost accepted: ~44 vendored files under the repo. This makes step 2 a build task (vendor + wire relative path), not a three-way spike.
+- **Decision (2026-12-13, the user, aligning on `mcanouil/quarto-code-window`): neither `.luarc.json` nor the stubs are committed.** Locally the file is the one Quarto's editor extension generates, corrected; CI writes its own copy in the type-check step from `quarto --paths`; `rules/lua.md` carries the setup.
+  - Rejected, the decision of 2026-07-20 it replaces: a repo-relative `.luarc.json` with a vendored copy of the stubs. The copy lagged the installed Quarto with nothing to flag it (stubs of 1.9.38 under 1.11.9 in quarto-hebstr-doc, measured 2026-12-13).
 
 ## Design decisions
 
@@ -72,15 +73,15 @@ Community baseline for calibration: of 120 extensions sampled from the community
 
 ### The `.luarc.json` distribution problem
 
-What makes the vendoring of Locked decisions worth its cost, on top of the absolute paths and the `.gitignore` entry that `rules/lua.md` records: the glob Quarto's editor extension generates targets `_extensions/*/*.lua`, whereas `quarto-hebstr-doc` keeps its filters one level deeper, at `_extensions/hebstr-doc/filters/*.lua`.
-
-Rejected: an absolute machine-specific path; resolving the Quarto share directory at gate time and passing `--configpath` to a generated temporary config.
+The 2026-07-20 vendoring rested on the extension's generation glob, `_extensions/*/*.lua`, missing `quarto-hebstr-doc`'s filters at `_extensions/hebstr-doc/filters/*.lua`.
+Its source (quarto.quarto 1.141.0, read 2026-12-13) falls back to generating the file when a workspace `.lua` file is first opened, so the glob is no obstacle.
+Rejected then, resolving the Quarto share directory at gate time is what CI now does, writing `.luarc.json` into the workspace rather than passing `--configpath`.
 
 ## Steps
 
 1. **Install and record the toolchain.** ✅ Done 2026-07-20. Trace at `_meta/notes/dev/lua-toolchain.md`; the two rows now live in `_meta/notes/system/environment-archive.md`, `rules/environment.md` having been deleted in `daa2729`.
 
-2. **Resolve the `.luarc.json` distribution question.** ✅ Done 2026-07-20 in `quarto-hebstr-doc`, as Locked decisions prescribes; `rules/lua.md` carries the resulting setup, down to the two placement constraints (the vendored `.luals/` at the repo root outside `_extensions/`, and `ignoreDir` covering it and any third-party extension vendored inside this one).
+2. **Resolve the `.luarc.json` distribution question.** ✅ Done 2026-07-20 in `quarto-hebstr-doc`, reversed on 2026-12-13 (Locked decisions); `rules/lua.md` carries the current setup.
 
 3. **Write `rules/lua.md`.** ✅ Done 2026-07-20, `paths: ["**/*.lua"]`, structured after `rules/typst.md`.
 
@@ -102,7 +103,7 @@ Rejected: an absolute machine-specific path; resolving the Quarto share director
 
 ## Blockers and open questions
 
-Resolved items removed, and the stubs-lag constraint is held elsewhere: `rules/lua.md` states it in its own words with the `undefined-field` limitation, the pin sits in the vendored `.luals/types/pandoc/README.md` and the re-sync command in `.luarc.json`, both in the consumer repo. What remains is the one open follow-up:
+Resolved items removed, and the stubs-lag constraint is held elsewhere: `rules/lua.md` states it in its own words with the `undefined-field` limitation, and the stubs follow the installed Quarto since 2026-12-13, so no pin or re-sync remains. What remains is the one open follow-up:
 
 - **Adversarial pass on `rules/lua.md` still pending** (step 8 follow-up). No prior art to copy for the AI-assistance angle (`awesome-claude-code`, `anthropics/skills`, the Posit skills repo have zero Lua/Pandoc-filter content), so `rules/lua.md` was written from scratch: run `/audit:blindspot ~/dotfiles/claude/.claude/rules/lua.md` in a fresh conversation.
 
