@@ -298,6 +298,7 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes five conversations: O2, O3, O5, O6, O7, the user picking the next.
+Step 4 owes five conversations: O2, O3, O5, O6, O7.
+O7's read-forms half goes next (the user, 2026-12-13), its « unsealed » half split into a later conversation: 44 of the 47 history-verb refusals of the window were read forms, against 46 « offer » continuations a week for O8.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 touches the outcome of `PLAN-SESSION-DISCIPLINE.md`: its conversation weighs a change against the relances that plan set out to remove.
