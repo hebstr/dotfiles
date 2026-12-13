@@ -63,7 +63,7 @@ The linter is unusable as is on this stack: `undefined-symbol` is turned off or 
 
 What looked usable without touching the formatter, `arity lint --select` restricted to the packaging and documentation rules for the roxygen and the DESCRIPTION of `R-hebstr` and `R-edstr`, returned nothing on 2026-12-13: see the re-measure below.
 
-The binary stays in `~/.local/bin/arity` to follow the project; `rm ~/.local/bin/arity && rm -rf ~/.cache/arity` reverts the trial.
+The trial is reverted: the 0.23.0 binary and `~/.cache/arity` were removed on 2026-12-13 at the user's request, and the project is watched through `gh api` reads.
 Reopening triggers: an upstream equivalent of `persistent-line-breaks`, or an rlang exception in `comparison-negation`. Neither is announced.
 
 ## Re-measure of 2026-12-13: arity 0.32.0, verdict unchanged
