@@ -945,7 +945,7 @@ commit_file() {
 }
 
 @test "denies each verb left to the user, in its canonical form" {
-  for verb in push reset checkout switch restore stash merge rebase tag cherry-pick revert clean pull am; do
+  for verb in push reset checkout switch restore merge rebase cherry-pick revert clean pull am; do
     run_guard "git $verb"
     [ "$status" -eq 2 ]
     [[ $output == *"leave it to the user"* ]]
@@ -1303,6 +1303,46 @@ commit_file() {
 @test "passes the branch listing forms" {
   for args in '' '-a' '-vv' '-av' '--show-current' '--list "feat*"' '-l feat' '--contains HEAD' '--merged main -a' '--sort=-committerdate' '--sort -committerdate' '--points-at HEAD -a'; do
     run_guard "git branch $args"
+    [ "$status" -eq 0 ]
+  done
+}
+
+@test "denies every stash form but list and show" {
+  local c
+  # shellcheck disable=SC2016
+  for c in 'git stash' 'git stash push' 'git stash push -m x a.sh' 'git stash -q' 'git stash -p' 'git stash -- a.sh' 'git stash -h' 'git stash pop' 'git stash pop -q' 'git stash apply stash@{1}' 'git stash drop' 'git stash clear' 'git stash store -m x abc123' 'git stash branch b' 'git stash create' 'git stash save x' 'git stash export --print' 'git stash export --to-ref refs/x' 'git stash import abc123' 'git stash -q list' 'git stash $x' 'git stash {list,drop}' 'git -C . stash pop -q' 'env git stash drop' "env 'git' stash drop" 'x=$(printf gi)t; $x stash drop'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ]
+  done
+  run_guard "bash -c 'git stash list'"
+  [ "$status" -eq 2 ]
+  [[ $output == *"shell string"* ]]
+}
+
+@test "passes the stash list and show forms" {
+  local c
+  for c in 'git stash list' 'git stash list --format=%gd' 'git stash list 2>/dev/null' 'git stash list >/dev/null' 'git stash show' 'git stash show --include-untracked' 'git stash show -p stash@{1}' 'git -C . stash list' 'env git stash list'; do
+    run_guard "$c"
+    [ "$status" -eq 0 ]
+  done
+}
+
+@test "denies creating, deleting, signing or forcing a tag" {
+  local c
+  # shellcheck disable=SC2016
+  for c in 'git tag v1' 'git tag v1 HEAD~1' 'git tag -d v1' 'git tag --delete v1' 'git tag -a v1 -m x' 'git tag -s v1' 'git tag -u key v1' 'git tag -f v1' 'git tag -m x v1' 'git tag -F msg.txt v1' 'git tag -e v1' 'git tag --create-reflog v1' 'git tag -i v1' 'git tag -- v1' 'git tag -h' 'git tag -ld v1' 'git tag -l -d v1' 'git tag --contains -d v1' 'git tag --sort -d v1' 'git tag --sort=refname v1' 'git tag -l $x' 'git tag -l "$x"' 'git tag -l {-d,v1}' 'git tag -l v*' 'git tag $x' 'git -C . tag v1' 'env git tag v1' "env 'git' tag v1" 'x=$(printf gi)t; $x tag v1'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ]
+  done
+  run_guard "bash -c 'git tag -l'"
+  [ "$status" -eq 2 ]
+  [[ $output == *"shell string"* ]]
+}
+
+@test "passes the tag listing and verifying forms" {
+  local c
+  for c in 'git tag' 'git tag 2>/dev/null' 'git tag -l' "git tag --list 'v*'" 'git tag -l v1 v2' 'git tag -l -n1' 'git tag -ln3' 'git tag -n' 'git tag -n5 v1' 'git tag --sort=-v:refname' 'git tag --sort -creatordate' 'git tag --contains e153ca8' 'git tag --no-contains HEAD v1' 'git tag --contains' 'git tag --points-at HEAD' 'git tag --merged main' 'git tag --no-merged=main' 'git tag -v v1' 'git tag --verify v1 v2' "git tag --format='%(refname)' -l" 'git tag -i -l V1' 'git tag --column --sort=refname' 'git -C . tag -l' 'git --git-dir=.git tag -l' 'env git tag -l'; do
+    run_guard "$c"
     [ "$status" -eq 0 ]
   done
 }

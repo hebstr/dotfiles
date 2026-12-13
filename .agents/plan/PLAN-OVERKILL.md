@@ -199,7 +199,7 @@ O15  skill typst-review                                 1 weak  241 lines + desi
 - The trigger session (quarto-hebstr-doc `582fd645`, 2026-12-13): 7 passes before this chantier, 484 s of verifier wall for all 8; the one-line memory edit `838bb0f` took about 50 s end to end, its refusal being a block-shape refusal (`git diff --stat &&` in the commit block, against the skill), not a stale verdict.
 - Benefit: 114 of 166 passes reported findings (lexical); 12 of 12 sampled named a specific false or stale tracking claim; one changed a commit (`0ea8d2a` gained `git rm -r --cached`). The share of findings the main thread applied is not measured.
 - Objective proxy: `closure-check.sh` fired in 22 of the 59 sessions with at least 5 typed prompts, all genuine closure questions; not comparable with the 2026-09-22 baseline (34/79), the pattern having changed.
-- Guard refusals on read forms: 44 of 47 history-verb refusals were `git stash list`, `git tag -l` and the like; `settings.json` `permissions.deny` holds `Bash(git stash*)` and `Bash(git tag*)`, which refuse the same read forms.
+- Guard refusals on read forms: 44 of 47 history-verb refusals were `git stash list`, `git tag -l` and the like (inventory count; 46 of 47 on the re-measure of 2026-12-13 in `DESIGN-COMMIT-GUARD.md`); `settings.json` `permissions.deny` held `Bash(git stash*)` and `Bash(git tag*)`, which refused the same read forms, until their replacement by the write forms on 2026-12-13.
 
 ### O8. `claude/.claude/hooks/ending-gate.sh`
 
@@ -286,7 +286,9 @@ O5   lighten       drop the "no comments" half of the CLAUDE.md bullet and the c
 O6   remove        the prek job or step in all three CI (R-edstr, quarto-hebstr-doc, skills); R CMD
                    check, render, pages, release stay
 O7   lighten       keep the verifier; revisit the « unsealed » refusal class; let the read forms of the
-                   history verbs through, in the guard and in the settings.json deny entries
+                   history verbs through, in the guard and in the settings.json deny entries;
+                   read-forms half executed 2026-12-13 (stash, tag), commit
+                   "chore(claude): let the read forms of git stash and git tag through"
 O8   lighten       drop the « offer » half of ending-gate.sh, keep the « close » half; executed 2026-12-13,
                    commit "chore(claude): drop the offer family of the ending gate"
 O9   keep          the 2026-12-03 deferral of rev alignment stands
@@ -299,6 +301,6 @@ O15  keep
 ```
 
 Step 4 owes five conversations: O2, O3, O5, O6, O7.
-O7's read-forms half goes next (the user, 2026-12-13), its « unsealed » half split into a later conversation: 44 of the 47 history-verb refusals of the window were read forms, against 46 « offer » continuations a week for O8.
+O7 owes its « unsealed » half; the next conversation is the user's pick among it, O2, O3, O5 and O6, the last running in R-edstr, quarto-hebstr-doc and skills rather than in dotfiles.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 touches the outcome of `PLAN-SESSION-DISCIPLINE.md`: its conversation weighs a change against the relances that plan set out to remove.

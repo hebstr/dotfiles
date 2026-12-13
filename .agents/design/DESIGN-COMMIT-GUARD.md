@@ -458,6 +458,23 @@ Probe `printf '%s' 'git status #' | shfmt -ln bash --to-json | jq -j --rawfile c
 End to end: `git status #` was denied with the backslash-comment reason and `ls /tmp #` passed unjudged; now `git status #` and `ls /tmp #` pass as judged commands and `git push #` is denied as a push.
 The fix is `(.Text // "")`, as in `inject-rules.jq`; the case "reads a command followed by an empty comment" failed on the old line and holds it.
 
+## The read forms of `git stash` and `git tag` pass (2026-12-13)
+
+**Decision (user, the read-forms half of O7 in `PLAN-OVERKILL.md`): `git stash list`, `git stash show` and the listing and verifying forms of `git tag` pass; every other form of both verbs stays refused.**
+Measured over the transcripts kept on 2026-12-13 (641 files, 2026-12-05 to 2026-12-13): 47 guard refusals named `stash` (27) or `tag` (20), 46 of them read forms (`git stash list` and `show`, bare `git tag`, `-l`, `-n`, `--sort`, `--contains`) and 1 a write (`git stash -q` then `git stash pop -q`).
+None of them reached `permissions.deny`, the PreToolUse hook answering first: narrowing the guard alone changes nothing while a deny entry holds the whole verb.
+Replayed through the new guard, the 46 reads pass and the write is refused.
+
+- Both verbs leave `left` and stay in `gated` beside `branch`, rather than joining `mixed`: a verb of `mixed` loses the refusal behind a quoted `git` after a wrapper (`env 'git' reflog expire --all` exits 0) and in a command that does not name git (`x=$(printf gi)t; $x reflog expire`), where a verb of `gated` keeps both. Every form stays refused inside a shell string.
+- `stash_writes` passes a first argument `list` or `show` and nothing else, read from `git help stash` on git 2.56.1: `create` and `export --print` write objects, `export --to-ref` a ref, and an option before the subcommand (`git stash -q list`) is refused rather than parsed.
+- `tag_writes` follows `branch_writes`. `-l`, `-v`, `-n<num>`, `--list`, `--verify`, `--contains`, `--no-contains` and `--points-at` set the listing mode (`-n` and the last three "imply --list" in `git help tag`); `--merged`, `--no-merged`, `--sort` and `--format` take their value as in `branch_writes`; a positional outside the listing mode, or any other option, is a write. Long options are matched whole, so an abbreviation git accepts (`--li`) is refused.
+- `tag_writes` also refuses any argument built by an expansion, a brace expansion or a glob (word flags `d`, `b`, `g`), which word splitting could turn into an option: `git tag -l {-d,v1}` would otherwise read as a listing. An unquoted `git tag -l v*` is refused with them; `git tag -l 'v*'` passes.
+- `settings.json` replaces `Bash(git stash*)` and `Bash(git tag*)` by the write forms a prefix can express, as for `branch` and `reflog` (decision of the user): `git stash` as an exact rule, `git stash -*`, the eleven writing subcommands, and the write options of `git tag` in short and long form. A rule with no `*` matches one exact command (Claude Code permissions page, read 2026-12-13). `git tag <name>` is refused by the guard alone, as `git branch <name>` already was.
+- `opencode.json` keeps `git*stash*` and `git*tag*` (decision of the user): opencode has no guard, so its substring denies are its only layer, as `git*branch*` already refuses the branch reads there.
+- Each new branch of `tag_writes` was run against a mutant in a copied tree: without the expansion test, with `d` admitted into the short cluster, and with `--contains` not setting the listing mode, the suite fails.
+
+**Residual.** `git branch -l $x` passes (measured 2026-12-13): `branch_writes` has no expansion test, unlike `tag_writes`. Outside the scope of this change.
+
 ## The shell of the `commit` skill moves into tested scripts (framing approved on 2026-09-24)
 
 **Decision: the three shell computations the skill and its verifier carry as text move into `claude/.claude/skills/commit/scripts/`, called by their path, tested in bats in `_meta/tests/`, and the list of step 0.1.4 comes out of the same function as `commit-gate.sh`.** The three computations are the building of `WRITES` and the minting of the stamp (0.1.1), the list of the paths later than the stamp (0.1.4), and the two `rg | jq` pipelines of the section "5.

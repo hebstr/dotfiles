@@ -12,8 +12,8 @@ session=$(printf '%s' "$payload" | jq -r '.session_id // ""' 2>/dev/null) || exi
 cwd=$(printf '%s' "$payload" | jq -r '.cwd // ""' 2>/dev/null) || exit 0
 
 confirmed='add|commit|rm|mv'
-left='push|reset|checkout|switch|restore|stash|merge|rebase|tag|cherry-pick|revert|clean|pull|am|update-ref|fast-import|replay|filter-branch|bisect|send-pack|history|gc|prune|repack|maintenance'
-gated="$confirmed|stage|$left|branch"
+left='push|reset|checkout|switch|restore|merge|rebase|cherry-pick|revert|clean|pull|am|update-ref|fast-import|replay|filter-branch|bisect|send-pack|history|gc|prune|repack|maintenance'
+gated="$confirmed|stage|$left|branch|stash|tag"
 mixed='symbolic-ref|worktree|fetch|config|apply|checkout-index|read-tree|reflog'
 gated_word="(^|[^[:alnum:]_-])($gated)([^[:alnum:]_-]|\$)"
 hide=$'\x1e'
@@ -438,6 +438,40 @@ branch_writes() {
   ((positional && ! listing))
 }
 
+stash_writes() {
+  [[ ! ${1-} =~ ^(list|show)$ ]]
+}
+
+tag_writes() {
+  local tok value listing=0 positional=0 skip=0
+  [[ ${aflags[*]-} == *[dbg]* ]] && return 0
+  for tok in "$@"; do
+    if ((skip)); then
+      value=$((skip == 2))
+      skip=0
+      ((value)) || [[ $tok != -* ]] && continue
+    fi
+    if [[ $tok != - && $tok =~ ^-[liv]*(n[0-9]*)?$ ]]; then
+      [[ $tok == *[lvn]* ]] && listing=1
+      continue
+    fi
+    case $tok in
+    --list | --verify) listing=1 ;;
+    --contains | --no-contains | --points-at)
+      listing=1
+      skip=1
+      ;;
+    --merged | --no-merged) skip=1 ;;
+    --sort | --format) skip=2 ;;
+    --contains=* | --no-contains=* | --points-at=*) listing=1 ;;
+    --merged=* | --no-merged=* | --sort=* | --format=* | --ignore-case | --omit-empty | --no-column | --column | --column=* | --color | --color=*) ;;
+    -*) return 0 ;;
+    *) positional=1 ;;
+    esac
+  done
+  ((positional && ! listing))
+}
+
 tracked=0
 fallback=0
 committed_specs=0
@@ -764,6 +798,12 @@ while ((t < ${#tok[@]})); do
     branch_writes "${args[@]}" && leave "git branch with a branch name or a write option (create, rename, copy, delete, upstream)"
     [[ -n $other ]] || other="git branch"
     continue
+  fi
+  if [[ $sub == stash ]] && stash_writes "${args[@]}"; then
+    leave "git stash other than list or show"
+  fi
+  if [[ $sub == tag ]] && tag_writes "${args[@]}"; then
+    leave "git tag with a tag name, a write option (create, delete, sign, force) or an argument the guard cannot read"
   fi
   if [[ $sub == symbolic-ref ]] && symref_writes "${args[@]}"; then
     leave "git symbolic-ref with a ref to point at, or -d"
