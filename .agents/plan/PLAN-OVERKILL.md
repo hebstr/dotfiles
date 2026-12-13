@@ -274,7 +274,8 @@ D      R-edstr R-CMD-check, coverage,      1 real catch (R-devel, 2026-10-19); d
 
 ```
 id   ruling        scope of the reversal
-O1   remove        the hook, its settings.json wiring, its bats suite
+O1   remove        the hook, its settings.json wiring, its bats suite; executed 2026-12-13, commit
+                   "chore(claude): remove the stale consolidate-lock sweeper hook"
 O2   lighten       point the section at word-render; name a decider for the three locked routes or drop
                    the lock; regain room under the 9,000-character cap
 O3   lighten       settle the DuckDB formatter watch item (adopt or set aside), re-anchor the smoke test
@@ -296,6 +297,6 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes seven conversations: O1, O2, O3, O5, O6, O7, O8.
+Step 4 owes six conversations: O2, O3, O5, O6, O7, O8.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 and O8 touch the outcome of `PLAN-SESSION-DISCIPLINE.md`: their conversations weigh a change against the relances that plan set out to remove.

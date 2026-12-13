@@ -86,7 +86,7 @@ Since the V2 conversion of 2026-11-11 these rules are the `permissions` entries 
 `opencode/.config/opencode/plugins/claude-hooks.ts` runs the Claude Code hook scripts unchanged, by translating opencode's arguments into the payload they read on stdin, and refuses ahead of them any edit resolving under the Claude Code profile (see "The first live run on the 9B, 2026-09-21").
 
 The plugin runs three of them, `prose-lint-pretool.sh` and `unslop-comments-pretool.sh` before an `edit` or a `write` and `format-on-edit.sh` after it; no other hook is ported.
-`sweep-stale-consolidate-locks.sh` stays out as Claude Code internals, and the global memory index is read on demand rather than injected, Claude Code itself having loaded it through `autoMemoryDirectory` since 2026-09-27; a project's own `.claude/memory/MEMORY.md` comes through `instructions`, see "A project's `.claude/` is loaded like Claude Code loads it, 2026-09-21".
+The global memory index is read on demand rather than injected, Claude Code itself having loaded it through `autoMemoryDirectory` since 2026-09-27; a project's own `.claude/memory/MEMORY.md` comes through `instructions`, see "A project's `.claude/` is loaded like Claude Code loads it, 2026-09-21".
 The Stop hook's re-activation cannot be done from a plugin (anomalyco/opencode#12472).
 
 ## Permissions allow reading `~/.claude` and forbid writing it

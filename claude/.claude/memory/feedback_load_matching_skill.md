@@ -18,7 +18,7 @@ A test suite that does not assert the status lets the exact regression it was wr
 
 The user asked whether the skill had been invoked. Loading it afterwards surfaced the gap through its "test both success and failure paths" point, which added two cases: no `skipped` in the file layout, and a single-version directory where there is nothing to remove and `OK` is still correct.
 
-The same pass over the other 20 suites found one more uncovered branch, in the `sweep-stale-consolidate-locks` hook, and a mutation test proved the six pre-existing cases all survived a broken guard.
+The same pass over the other 20 suites found one more uncovered branch, in a SessionStart hook since removed, and a mutation test proved the six pre-existing cases all survived a broken guard.
 
 It recurred on 2026-10-29, same repository and same skill, on the six prune tests of `_meta/tests/sys-update.bats`: written, gated and committed before the skill was loaded, and surfaced again by the user asking whether it had been.
 The prek `shellcheck` hook caught the one defect the skill states outright (`run !` for a negative assertion, with its `bats_require_minimum_version 1.5.0`), which is why the first commit failed; loading the skill afterwards added the failure-path test the hook could not see.

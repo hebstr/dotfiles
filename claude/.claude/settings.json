@@ -111,15 +111,6 @@
             "command": "bash ~/.claude/hooks/inject-project-context.sh"
           }
         ]
-      },
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.claude/hooks/sweep-stale-consolidate-locks.sh"
-          }
-        ]
       }
     ],
     "SubagentStart": [
