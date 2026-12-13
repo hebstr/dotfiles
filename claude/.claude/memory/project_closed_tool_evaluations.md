@@ -1,11 +1,11 @@
 ---
 name: Closed tool evaluations, their verdicts and what reopens each
-description: "Eight closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, and the DietrichGebert/ponytail lazy-senior-dev plugin; each analysis is already done, so read the verdict rather than redo it"
+description: "Nine closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, and the graphlab-fr/cosma graph viewer for the bibliography; each analysis is already done, so read the verdict rather than redo it"
 metadata:
   type: project
 ---
 
-Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all eight cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Four entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
+Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all nine cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Five entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
 
 ## arity, rejected as the air + jarl replacement, 2026-09-10
 
@@ -126,3 +126,14 @@ Borrowed: the test-writing threshold in `rules/code.md` § Tests (a project with
 
 **Why:** the headline numbers (-53% code, -26% cost) read as a harness upgrade, and they shrink to one rule once scoped to a configured harness, Opus 5.5 and an R, Quarto and shell stack; token cost is no criterion on this plan ([[user_profile]]).
 **How to apply:** do not propose installing ponytail or porting its ladder. Reopening triggers: a benchmark of it against a configured `CLAUDE.md` rather than a bare agent, or frontend work becoming a real share of the projects here.
+
+## cosma, rejected for the eds-prise bibliography, 2026-12-07
+
+`graphlab-fr/cosma` 2.6.1, a Markdown graph viewer, was rejected on 2026-12-07, with the `eds-prise` bibliography as use case.
+It graphs `.md` records (or CSV tables) only: no `.qmd`, and a CSL-JSON library alone gives no node.
+Detail in `~/dotfiles/_meta/notes/docs/cosma-reco.md`.
+
+Revisit trigger: a directory of `.md` reading notes with `id: <citekey>`, linked by `[[...]]`, that the user wants published as one standalone HTML file.
+
+**Why:** the machine held no such corpus (Zotero 1 note, 0 annotations; Obsidian vault without wikilinks), so there was nothing to graph.
+**How to apply:** do not re-run the pass for the bibliography alone; Obsidian's graph covers browsing notes.

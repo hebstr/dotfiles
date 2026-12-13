@@ -17,11 +17,11 @@
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
 - project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
 - project_security_audit_skill_evaluation.md: cloudflare/security-audit-skill rejected 2026-11-29; reviewer trial passed
-- project_closed_tool_evaluations.md: Closed verdicts: arity, autoresearch, gortex, pnpm, SAS, git guard, YAML gate, ponytail
+- project_closed_tool_evaluations.md: Closed: arity, autoresearch, gortex, pnpm, SAS, git guard, YAML gate, ponytail, cosma
 - project_processx_deferred.md: R driving external programs: processx kept for later 2026-12-04
 - project_salsa_evaluation.md: Long-running Rust program (LSP, watch mode): salsa kept in mind 2026-12-03
 - project_diplodocus_evaluation.md: diplodocus rejected 2026-12-04; eds-avc successor docs live in README
-- project_cosma_evaluation.md: Bibliography or note graph viewer: cosma rejected 2026-12-07, no linked reading notes
+- project_overkill_pass.md: Pass on mechanisms costing more than their use: run it from ~/dotfiles PLAN-OVERKILL.md
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
 - project_md_nesrine_render_pitfalls.md: md-nesrine render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
 - project_edscrib_annotation_package.md: edscrib dormant 2026-10-19; eds-avc rebuilt annot/ on a local core/
