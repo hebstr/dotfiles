@@ -84,12 +84,12 @@ A lighter guard has to keep that outcome.
 
 ## Steps
 
-Steps 1 to 3 done on 2026-12-13.
+Steps 1 to 4 done on 2026-12-13, every retained reversal executed; O4 waits in `PLAN-DEFERRED.md`.
 
 1. This plan, validated by the user before any inventory.
 2. Inventory in parallel, one agent per facet below, the split validated by the user first. Each agent returns candidates with both measures and the command behind each figure, never a verdict.
 3. Triage with the user, item by item; rulings recorded under « Rulings ».
-4. Open: one conversation per retained reversal: its rationale goes to the note of the mechanism it touches, its execution to the commit message.
+4. One conversation per retained reversal: its rationale goes to the note of the mechanism it touches, its execution to the commit message.
 
 ### Proposed split for step 2
 
@@ -280,7 +280,9 @@ O2   lighten       point the section at word-render; name a decider for the thre
                    the lock; regain room under the 9,000-character cap; executed 2026-12-13, lock
                    dropped, commit "docs(claude): point the docx Word check at word-render"
 O3   lighten       settle the DuckDB formatter watch item (adopt or set aside), re-anchor the smoke test
-                   on the installed sqlfluff, trim what serves nothing
+                   on the installed sqlfluff, trim what serves nothing; executed 2026-12-13, formatter
+                   set aside (exits 0 on invalid SQL, no check mode), commit
+                   "docs(sql): set the DuckDB formatter aside, re-anchor on sqlfluff 4.6.0"
 O4   deferred      to a rework of the skill, possibly folded into a reco skill (PLAN-DEFERRED.md row)
 O5   lighten       drop the "no comments" half of the CLAUDE.md bullet and the comment-grep step of
                    rules/code.md; keep "run the gate"; the hook carries the rule alone; executed
@@ -310,6 +312,4 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes one conversation: O3.
-It starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 against the outcome of `PLAN-SESSION-DISCIPLINE.md`, weighed 2026-12-13: both halves leave the verifier, the gate's blocking logic and the closure order untouched, and the « unsealed » half removes a refusal that handed the commit to the user, so neither adds a relance that plan set out to remove.

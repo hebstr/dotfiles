@@ -188,3 +188,8 @@ Suites :
 - DuckDB a mergé son propre formateur SQL (PR duckdb/duckdb#21725, 2026-03-31) : `duckdb -format-file`, `-format` sur stdin, `.auto_format on`, et une fonction `duckdb_format_sql()`. Absent de la 1.5.5 installée, la branche ayant divergé avant le merge. Quand il sortira, il sera exact sur le dialecte là où SQLFluff devine, et vaudra une réévaluation de l'étape de formatage sur les fichiers DuckDB.
 
 Le gate est documenté dans `rules/sql.md`.
+
+## Re-run on 2026-12-13 (superseding the 4.3.0 results above)
+
+The 19-case script above, run unchanged against sqlfluff 4.6.0: all 19 parse, and the three `ATTACH` forms of the follow-up loop parse too, so the 4.3.0 gap is closed.
+The DuckDB formatter of the last follow-up shipped in DuckDB 2.0.1 (`-format`, `-format-file`) and was set aside: `printf 'selec from where;\n' | duckdb -no-agent -format` exits 0, there is no check mode, and its output has defects; the full verdict is the `duckdb -format` row of the rejected-alternatives table in `rules/sql.md`.
