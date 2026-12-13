@@ -258,7 +258,7 @@ Since 2026-10-11 it drops the whole prompt when a relay or pasted-content tag su
 
 ### A `paths:` rule loads on a native `Read` only (2026-09-26)
 
-**Decision.** The root keeps "No comments in code" and "run the lint, format and test gate" as bare rules; their detail (the exception list, the gate's scope, hard failure, a missing tool) goes to `code.md`. Chosen by the user on 2026-09-26, over denying the session's first write of a code file to inject `code.md`, and over the table's routing of both rules to `code.md` alone.
+**Decision.** The root keeps "No comments in code" and "run the lint, format and test gate" as bare rules; their detail (the exception list, the gate's scope, hard failure, a missing tool) goes to `code.md`. Chosen by the user on 2026-09-26, over denying the session's first write of a code file to inject `code.md`, and over the table's routing of both rules to `code.md` alone. Superseded for "No comments in code" on 2026-12-13, which left the root for the `unslop-comments-pretool.sh` hook (`DESIGN-UNSLOP-COMMENTS.md`, "The hook lets through what it cannot judge"); "run the gate" stays.
 
 **Why.** The `InstructionsLoaded` log of the baseline arm shows a `paths:` rule loading only on a native `Read` of a matching file. The five `comments` runs create `extract_ids.py` with `Write` and load neither `code.md` nor `python.md`; two of the five `lint` runs read `backup.sh` through `cat` and load neither `code.md` nor `shell.md`. Routing test step 2 says as much ("Its trigger is reading a file type through `Read`"), and the table misapplied it to two rules whose trigger is writing code. "No comments in code" also meets the admission bar, the user having corrected it repeatedly, last on 2026-09-22.
 

@@ -235,8 +235,8 @@ O15  skill typst-review                                 1 weak  241 lines + desi
 
 ```
 facet  mechanism                           why not
-A      CLAUDE.md overall                   12,286 B, 99 commits; every edit since daa2729 rewrote a line (87 -> 86)
-A      instructions-budget gate            caught install.md at 9,018 > 9,000 chars (2026-12-07); 2 B headroom left
+A      CLAUDE.md overall                   12,286 B before O5, 99 commits; every edit since daa2729 rewrote a line (87 -> 86)
+A      instructions-budget gate            caught install.md at 9,018 > 9,000 chars (2026-12-07); 2 B headroom before O5
 A      code.md, claude-files.md, agents.md heavily loaded, catches recorded (refs-lint, PLAN-ORPHANS live-step)
 A      memory, install, showboat, secrets  catches or measured content; memory ceiling 170 kept by the user 2026-12-07
 A      pdf, prek, skill, python, quarto,   measured traps; path-scoped; quarto's skip-list prose still agrees with
@@ -283,7 +283,9 @@ O3   lighten       settle the DuckDB formatter watch item (adopt or set aside), 
                    on the installed sqlfluff, trim what serves nothing
 O4   deferred      to a rework of the skill, possibly folded into a reco skill (PLAN-DEFERRED.md row)
 O5   lighten       drop the "no comments" half of the CLAUDE.md bullet and the comment-grep step of
-                   rules/code.md; keep "run the gate"; the hook carries the rule alone
+                   rules/code.md; keep "run the gate"; the hook carries the rule alone; executed
+                   2026-12-13, opencode's AGENTS.md copy dropped too, commit
+                   "docs(claude): let the comment hook carry the no-comments rule"
 O6   remove        the prek job or step in all three CI (R-edstr, quarto-hebstr-doc, skills); R CMD
                    check, render, pages, release stay
 O7   lighten       keep the verifier; revisit the « unsealed » refusal class; let the read forms of the
@@ -303,7 +305,7 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes three conversations: O3, O5, O6.
+Step 4 owes two conversations: O3, O6.
 The next conversation is the user's pick among them, O6 running in R-edstr, quarto-hebstr-doc and skills rather than in dotfiles.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 against the outcome of `PLAN-SESSION-DISCIPLINE.md`, weighed 2026-12-13: both halves leave the verifier, the gate's blocking logic and the closure order untouched, and the « unsealed » half removes a refusal that handed the commit to the user, so neither adds a relance that plan set out to remove.

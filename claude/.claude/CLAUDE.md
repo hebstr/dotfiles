@@ -20,7 +20,6 @@
 
 ## Coding
 
-- **No comments in code.** Only section headers, API documentation (roxygen, docstrings) and lines a tool reads stay; a WHY goes to the tracking note that covers the code. Exceptions and procedure in `rules/code.md`.
 - **After writing or modifying code, run the lint, format and test gate** of its `rules/<lang>.md` before reporting the task done, never waiting to be asked. Scope and failure handling in `rules/code.md`.
 - Never use deprecated config keys, syntax, APIs or CLI flags: use the current recommended form. When unsure, verify against current docs; when verification is impossible, use the form you believe current and flag the assumption.
 - No manual soft wraps in `.md` and `.qmd` files: one sentence or logical unit per line.

@@ -91,9 +91,6 @@ Read a file from it when a rule below points to it, and not before.
 
 ## Code
 
-- No comments in code, with no exception.
-  Only section headers, API documentation (roxygen, docstrings) and lines a tool reads (shebang, `# shellcheck`, `# noqa`, `#|` chunk options) stay.
-  A reason a reader would need goes into the project note that covers the code, never into a comment; before saying the edit is done, search the lines you wrote for comment markers and move any hit there.
 - Only change code the task needs.
   Report unrelated problems instead of fixing them.
 - Before writing a helper, search the project and its installed dependencies for one that already exists.

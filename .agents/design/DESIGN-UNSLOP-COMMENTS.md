@@ -153,10 +153,9 @@ Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
   The hook mirrors that walk by path, because the detector scans any file it is named: the list is the path tests of `unslop-comments-pretool.sh`, its `case` block and the `_extensions` test after it.
   `.qmd` is not skipped.
   The mirror drifts from `vendored_tree` of `comment-lint.py` if one changes without the other, and the suite pins each class on the hook's side only.
-- The self-check of `rules/code.md` ("grep the lines just written for the language's comment marker") stays, ruled by the user on 2026-12-06 on the recommendation given that day.
-  The hook is silent on the files it cannot judge (sections "What the grammars cannot parse", "`shfmt` reads the shell the bash grammar cannot" and "`postcss-scss` reads the SCSS the scss grammar cannot").
-  It also skips the configuration extensions.
-  Narrowing the check to those files would need the model to know in advance that a parser fails; a hook notice on exit 2 would do that and is not built, for a saving of one grep.
+- The hook carries the rule alone since 2026-12-13, ruling O5 of `.agents/plan/PLAN-OVERKILL.md`: the "No comments in code" bullet of `CLAUDE.md`, the comment-grep self-check of `rules/code.md` and their copy in opencode's `AGENTS.md` are gone, by routing step 1 of `rules/claude-files.md`.
+  The self-check had been kept on 2026-12-06 for the files the hook is silent on, and that gap is now accepted, the skill's pass being what catches a miss: the files it cannot judge (sections "What the grammars cannot parse", "`shfmt` reads the shell the bash grammar cannot" and "`postcss-scss` reads the SCSS the scss grammar cannot"), the configuration extensions it skips, and every write on a machine without `comment-lint.py` or `python3`, where it exits 0.
+  A hook notice on exit 2, telling the model a parser failed, would narrow that gap and is not built.
 - Running the real detector costs one `uv` start per write: measured on 2026-12-06 over five runs of the hook on a two-line Python file, 0.17 to 0.19 s each, with the grammar libraries cached.
 
 ## The name is `unslop-comments`
@@ -246,7 +245,7 @@ It closed on 2026-12-06 with the hook built, and the skill no longer writes here
 
 `posit-dev:critical-code-reviewer` reviewed `unslop-comments-pretool.sh`, and each finding was reproduced by hand before a verdict.
 Eleven findings, none above Minor, all noted and none fixed: each is real on a synthetic input and has no producer in the tracked corpus, which is the stop rule of `feedback_review_severity_heuristic_code.md`.
-The self-check of `rules/code.md` backs every silent pass below, as it does the files the detector cannot read.
+The self-check of `rules/code.md` backed every silent pass below until 2026-12-13, when it went (section "The hook lets through what it cannot judge"); the skill's pass backs them since.
 A finding reopens on one real file that triggers it.
 
 What the hook does on each shape, from worst to harmless:
@@ -308,5 +307,4 @@ Left as they are:
 - Measured on 2026-12-06 and closed in "Review of the hook, 2026-12-06": the hook with no network and an empty grammar cache.
 - Perl POD is reported as a candidate, no ruling covering it.
 - Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.
-- Whether the "No comments in code" line of `CLAUDE.md` goes once the hook exists is not decided.
 - A `prek` hook over whole repositories is out of scope: the existing stock would block commits.
