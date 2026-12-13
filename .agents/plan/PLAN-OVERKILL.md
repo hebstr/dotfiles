@@ -277,7 +277,8 @@ id   ruling        scope of the reversal
 O1   remove        the hook, its settings.json wiring, its bats suite; executed 2026-12-13, commit
                    "chore(claude): remove the stale consolidate-lock sweeper hook"
 O2   lighten       point the section at word-render; name a decider for the three locked routes or drop
-                   the lock; regain room under the 9,000-character cap
+                   the lock; regain room under the 9,000-character cap; executed 2026-12-13, lock
+                   dropped, commit "docs(claude): point the docx Word check at word-render"
 O3   lighten       settle the DuckDB formatter watch item (adopt or set aside), re-anchor the smoke test
                    on the installed sqlfluff, trim what serves nothing
 O4   deferred      to a rework of the skill, possibly folded into a reco skill (PLAN-DEFERRED.md row)
@@ -302,7 +303,7 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes four conversations: O2, O3, O5, O6.
+Step 4 owes three conversations: O3, O5, O6.
 The next conversation is the user's pick among them, O6 running in R-edstr, quarto-hebstr-doc and skills rather than in dotfiles.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
 O7 against the outcome of `PLAN-SESSION-DISCIPLINE.md`, weighed 2026-12-13: both halves leave the verifier, the gate's blocking logic and the closure order untouched, and the « unsealed » half removes a refusal that handed the commit to the user, so neither adds a relance that plan set out to remove.

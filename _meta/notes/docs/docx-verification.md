@@ -39,6 +39,10 @@ Three routes are closed, so none is worth proposing again.
 - **Pandoc to PDF captures no layout.** `pandoc <file>.docx --pdf-engine=typst -o <file>.pdf` keeps the content and loses the page: measured 2026-10-01 with pandoc 3.10 and typst 0.15.1 on a 9-page docx, 1.5 s, 1414 words against the docx's 1447, images carried straight out of the zip with no `--extract-media`, tables still tables, Libertinus Serif embedded and subset. It renders from the pandoc AST, so the reference doc's fonts, margins, headers, caption styles and field numbering are gone and the page size defaults to letter (`-V papersize=a4` fixes that one). It answers "give me something readable", never "show me the layout".
 - **Word for the web and Graph `?format=pdf` render from the server's own font set**, which multi-tenant Office offers no way to extend, while this machine has the genuine Aptos family and Luciole: the local render uses the declared metrics and the cloud one substitutes, so for a `hebstr-doc` output the cloud route is worse, not better. Corrected by the user 2026-09-30 against an overclaim of mine reading the "looks the same as Print Layout view" sentence as certification; the same support page says "Many kinds of objects are displayed as placeholders" and nothing of fonts. Microsoft's font-substitution wording is published on a Publisher page and its Office Online Server custom-font page is retired, so this rests on the user's correction rather than on a citation.
 
+**`rules/docx.md` stopped locking these three routes on 2026-12-13**, by the user's ruling on O2 of `~/dotfiles/.agents/plan/PLAN-OVERKILL.md`, chosen over naming a decider for the lock.
+The lock, « propose none of them, and no trial to compare them » (`17a1fd9`), dated from 2026-10-01, when no Word was reachable and a substitute was the only way to see a layout; the rule now names `word-render --capture` as that way and, when `ju-TP2` is unavailable, has Claude say a Word pass is owed, so a substitute has no remaining motive.
+The measurements above stay the answer to anyone who re-asks.
+
 ### A fourth route is open and it is the real Word on `ju-TP2`, driven over SSH
 
 **Approved by the user 2026-10-04**, which overturns the deferral of 2026-09-30 recorded in eds-prise's `PLAN.md` ("faute de Word sous la main"): `ju-TP2` carries Word, so the premise of that deferral is false.
@@ -178,6 +182,6 @@ The bats test "the execution-state flags never reach the call as a signed litera
 
 Open:
 
-- **`rules/docx.md`, section "What nothing on this machine settles", stands.** Its sentence is about fidelity to Word, and a screen capture of Word is not the PDF the rewrite was made conditional on; the capture closes the gross-layout question, not the print one.
+- **`rules/docx.md`, section "What nothing on this machine settles", names `word-render --capture` since 2026-12-13** (O2 of `PLAN-OVERKILL.md`) and keeps the print rendering open: a screen capture of Word is not the PDF, so it closes the layout question, not the print one.
 - Whether the control is worth running on the full report (44 pages) rather than on the assembled tables and figures is still untested.
 - Office activation would reopen the PDF route with no change to the tool, the `pdf` mode being the default and the licence guard firing only there.
