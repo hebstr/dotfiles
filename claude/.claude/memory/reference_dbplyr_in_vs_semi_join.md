@@ -18,7 +18,7 @@ sej_type <- df_init$sej |>
 
 The `collect()` goes last, after the restriction, so only the reduced result crosses back into R.
 
-**Why:** measured 2026-09-01 in `eds-prise`, deriving the stay type for the stays carrying a declared code. `filter(id_sej %in% .ids)` with 98 901 identifiers against a 15.8 M-row duckdb table was killed at 2 minutes, then again at 500 seconds. The `semi_join` form returned the 98 901 rows as part of a run whose whole cost was the ordinary session setup.
+**Why:** measured 2026-09-01 in `eds-prise`, deriving the stay type for the stays carrying a declared code. `filter(id_sej %in% .ids)` with about a hundred thousand identifiers against the warehouse's stay table in duckdb, over ten million rows, was killed at 2 minutes, then again at 500 seconds. The `semi_join` form returned the same rows as part of a run whose whole cost was the ordinary session setup.
 
 `df_init` in that project is a list of `tbl_duckdb_connection` objects built by `read_collect()`, so every element is lazy and joins between them stay in the database. The same holds for any dbplyr backend.
 

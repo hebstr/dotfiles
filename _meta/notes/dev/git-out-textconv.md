@@ -1,13 +1,13 @@
 # Read a rendered docx, xlsx, pptx or PNG in a git diff
 
 A render rewrites its binary outputs with no content change, and git reports each one as `Bin X -> Y bytes` with nothing to inspect.
-On md-nesrine, 16 files churned after a re-render on already committed content, 4,1 Mo of them, and the only way to tell noise from a real change was to unzip both versions and diff them member by member.
+On md-N, 16 files churned after a re-render on already committed content, 4,1 Mo of them, and the only way to tell noise from a real change was to unzip both versions and diff them member by member.
 
 The remedy is a `textconv` diff driver, `out-textconv`, which renders the file as stable text for `git diff`, `git show` and `git log -p`.
 It reads only: stored bytes are untouched, unlike the `html-id` clean filter beside it (`git-html-id-filter.md`), which is what makes it safe on a deliverable Word refuses at the slightest OOXML breach.
 An empty diff then means the content did not move, and that is the whole signal.
 
-Applied to md-nesrine on 2026-09-12.
+Applied to md-N on 2026-09-12.
 `_meta/profiles/gitattributes` carries the four lines a next project needs.
 
 ## What moves on every write, and what the driver does with it
@@ -42,7 +42,7 @@ Bounded negative: the two shapes above, not a zip64 member nor a `stored` one.
 ## Why a script rather than pandoc
 
 `gitattributes(5)` prefers an existing program as the filter, and pandoc reads `docx`, `pptx` and `xlsx` as input, so `textconv = pandoc -t plain` is the shorter and more idiomatic route.
-Measured 2026-09-12 on md-nesrine, it also works as a noise filter: 0 line on the three churning pairs, docx per table, report docx and xlsx.
+Measured 2026-09-12 on md-N, it also works as a noise filter: 0 line on the three churning pairs, docx per table, report docx and xlsx.
 
 What it cannot do is see anything outside the prose.
 On the real v4.2.5 to v4.2.6 change it reports nothing of the figure extents (0 line against 24) and nothing of the template reference moving from `chazard_modele_these_medecine_2022.dotx` to `template.dotx` (0 against 2), since `-t plain` emits no geometry.
@@ -85,7 +85,7 @@ Broad extension globs are deliberate, where `html-id` is scoped narrowly: a clea
 ## Verification
 
 `git check-attr diff -- <file>` and `git config --get diff.out-textconv.textconv` settle whether the driver is actually wired.
-Then the diff itself, on md-nesrine, 2026-09-12:
+Then the diff itself, on md-N, 2026-09-12:
 
 - the 16 files churning after a re-render of committed content: 0 lines of patch, 1,6 s for the set.
 - the same driver on the real v4.2.5 to v4.2.6 change: 439 lines, all in `docs/<date>_rapport-stat.docx`, the template moving from `chazard_modele_these_medecine_2022.dotx` to `template.dotx`, hebstr from 0.18.1 to 0.18.2, and every figure extent widening.
@@ -126,7 +126,7 @@ Decided and implemented 2026-09-16: the hook runs with `require_serial = true`, 
 Where the `metadata-only` of the PATH is not the script that ran, the command carries that script's absolute path (`.agents/design/DESIGN-PREK-HOOK-REPO.md`).
 Plain text, no colour, no symbol.
 
-The trigger was a real commit on md-nesrine the same day: 14 files reported under 5 repeated headers, each followed by a `for` loop of at least 208 characters, its length with a single path.
+The trigger was a real commit on md-N the same day: 14 files reported under 5 repeated headers, each followed by a `for` loop of at least 208 characters, its length with a single path.
 The repetition is prek's, not the script's: without `require_serial`, prek 0.5.3 splits filenames into batches of `max(4, ceil(n / CPU count))` (`Partitions::split` in `crates/prek/src/run.rs`) and runs the script once per batch, each invocation printing its own header and command.
 With `require_serial` the whole list goes to one invocation, ARG_MAX permitting, which is also how ruff-pre-commit declares its hooks.
 The flag belongs in `.pre-commit-hooks.yaml`, which the scaffold and the projects consume by `rev`.
@@ -173,9 +173,9 @@ Without the driver of its own clone it refuses with the hook's message, having n
 A file staged between the message and the command is in scope when it is noise, and two bats tests pin both sides: a noise file staged late is restored, a file with a real content change staged late is untouched.
 The second is the load-bearing one, since it guarantees drift never destroys content.
 
-The 3, 3, 3, 4, 1 grouping, which does not match batches of 4 on 12 CPUs, is closed without investigation: `require_serial` leaves one invocation and makes the discrepancy moot, and a `prek run -vvv` on md-nesrine would cost an index manipulation on a live project to explain a behaviour about to disappear.
-The check after implementation is a single header on md-nesrine's next metadata-only commit.
-The grouping explained itself on the first run of the new message, 2026-09-16, before md-nesrine's `prek.toml` carried the flag: 17 matching staged files, 16 modified and 1 added, split 4, 4, 4, 4, 1, and the three files that pass (two content changes and the added one) fell one in each of the first, second and third batches, hence 3, 3, 3, 4, 1 listed.
+The 3, 3, 3, 4, 1 grouping, which does not match batches of 4 on 12 CPUs, is closed without investigation: `require_serial` leaves one invocation and makes the discrepancy moot, and a `prek run -vvv` on md-N would cost an index manipulation on a live project to explain a behaviour about to disappear.
+The check after implementation is a single header on md-N's next metadata-only commit.
+The grouping explained itself on the first run of the new message, 2026-09-16, before md-N's `prek.toml` carried the flag: 17 matching staged files, 16 modified and 1 added, split 4, 4, 4, 4, 1, and the three files that pass (two content changes and the added one) fell one in each of the first, second and third batches, hence 3, 3, 3, 4, 1 listed.
 
 ## A clean filter keeps the noise out of the index
 
@@ -185,9 +185,9 @@ That reopens the manual decision of "What it does not do" above, and reinstates 
 The decision is `[filter "out-meta"]` in `git/.gitconfig`, whose program is `git/.config/git/clean-out-meta.py`, attached per project by anchored patterns in that project's `.gitattributes`.
 Git normalises the package on its way into the index, so a re-render that moved nothing else produces a blob identical to the stored one: no hunk, nothing staged, no command to type.
 The precedent is `[filter "html-id"]` and the three-step shape `comment-hash` and `positron-theme` both follow (`git-html-id-filter.md`, "Step 2: the driver"), down to declaring no `smudge` and no `required`.
-The second half is taken in two projects: eds-prise declared the four lines on 2026-10-25, md-nesrine on 2026-10-30 with a fifth for the deliverables of its `docs/`, so the filter runs there and nowhere else, and every count below that speaks of what the pattern would reach counts files no filter runs on outside those two (`rg -uu -l --glob '.gitattributes' 'filter=out-meta' ~/Documents ~/admin ~/dotfiles` answers those two `.gitattributes` and no other, 2026-10-30; the glob is what keeps the condition checkable, every note quoting the string being a hit without it).
+The second half is taken in two projects: eds-prise declared the four lines on 2026-10-25, md-N on 2026-10-30 with a fifth for the deliverables of its `docs/`, so the filter runs there and nowhere else, and every count below that speaks of what the pattern would reach counts files no filter runs on outside those two (`rg -uu -l --glob '.gitattributes' 'filter=out-meta' ~/Documents ~/admin ~/dotfiles` answers those two `.gitattributes` and no other, 2026-10-30; the glob is what keeps the condition checkable, every note quoting the string being a hit without it).
 
-Measured the same day over every tracked binary of eds-prise, md-nesrine and eds-avc, each paired with a simulated re-render that moves every field the writers were measured to move: 112 of 112 pairs collapse to the same bytes, 0 differ, the three `.pptx` of eds-avc among them at 111, 71 and 147 members preserved.
+Measured the same day over every tracked binary of eds-prise, md-N and eds-avc, each paired with a simulated re-render that moves every field the writers were measured to move: 112 of 112 pairs collapse to the same bytes, 0 differ, the three `.pptx` of eds-avc among them at 111, 71 and 147 members preserved.
 A pass costs 79 ms per file on battery, so about 4,4 s over eds-prise's 56 tracked binaries, of which the anchored attribute reaches the 43 that sit under an `output/` tree.
 `_meta/tests/git/clean-out-meta.bats` pins the contract in 27 tests, and six mutations of the program each fail between one and four of them, measured on the 23 the suite carried before 2026-10-24.
 Three of those tests came out of the `/audit:walkthrough` pass of 2026-10-24, which then measured every class of the handler's exception tuple to be pinned by exactly one test, dropping `NotImplementedError` excepted: that mutation fails nothing, `RuntimeError` already covering it by inheritance.
@@ -210,15 +210,15 @@ Stability is the whole requirement and any fixed value gives it, so those three 
 That pin was measured on a patched copy of the program before it landed: two copies of eds-prise's `docs/csi/output/tbl-source/tbl-source.docx` differing by that field and by the write timestamps came out on one sha256, where the program as shipped left them distinct.
 The `out-textconv` driver empties the same four, which costs it nothing: it renders text and stores no bytes.
 
-`dc:creator` stays out of both tuples, decided on a measurement rather than by symmetry with the author field (2026-10-28, over the tracked `docx`, `xlsx` and `pptx` of eds-prise, md-nesrine and eds-avc).
+`dc:creator` stays out of both tuples, decided on a measurement rather than by symmetry with the author field (2026-10-28, over the tracked `docx`, `xlsx` and `pptx` of eds-prise, md-N and eds-avc).
 All 27 files the filter reaches carry an empty one, so the filter would pin nothing.
-The driver's broad globs do reach 13 non-empty ones, and 6 of those are a person's name or Word's `Author` placeholder rather than an account a writer stamped, `GAUTHIER Victoria` on eds-prise's timeline workbook and on an eds-avc deck, `Elices-Diez J, Geay C., Ficheur G., Theis D.` on an eds-avc abstract: blanking it would hide content on exactly the hand-authored files the filter was anchored away from.
+The driver's broad globs do reach 13 non-empty ones, and 6 of those are a person's name or Word's `Author` placeholder rather than an account a writer stamped, a reviewer's full name on eds-prise's timeline workbook and on an eds-avc deck, the four-author list of an eds-avc abstract: blanking it would hide content on exactly the hand-authored files the filter was anchored away from.
 The churn case is openxlsx2, which stamps the account into `dc:creator` as well as into `cp:lastModifiedBy`; none of the files it wrote is routed to the filter, so the remedy there is a `creator` argument at write time rather than a blind spot in the driver.
 
 ### The filter normalises strictly less than the driver beside it
 
 The `w:fontKey` GUID and the 32-byte ODTTF obfuscation header are left alone, since blanking the key without re-keying the payload it XORs produces a file Word refuses.
-PNG payloads are never re-encoded either: a PNG loses its `tIME` chunk and keeps every other one byte for byte, verified on `word/media/rId36.png` of md-nesrine's report, whose three IDAT chunks come through identical at 74 352 bytes.
+PNG payloads are never re-encoded either: a PNG loses its `tIME` chunk and keeps every other one byte for byte, verified on `word/media/rId36.png` of md-N's report, whose three IDAT chunks come through identical at 74 352 bytes.
 So no rendering engine can read the cleaned package differently from the raw one: on that report the only members that move are `docProps/core.xml`, `docProps/app.xml` and that one dropped chunk.
 The standalone `*.png` route normalises nothing on the current corpus: none of the 139 PNG sitting under an `output/` tree the pattern would match carries a `tIME` chunk or a byte past `IEND`, so a `git add --renormalize` that touches no PNG blob is the expected reading rather than a sign the filter failed (measured 2026-10-24).
 
@@ -254,8 +254,8 @@ The archive comment and each member's `compress_type`, `external_attr`, `interna
 
 A clean filter rewrites bytes and earns its narrow scope, as "Setup" above already says of the contrast with `html-id`.
 `_meta/profiles/gitattributes` carries four `**/output/**/*` lines, which reach a render tree at any depth and leave hand-authored sources out by construction.
-Verified 2026-10-24 against the real layouts: `output/tbl-a/t.docx`, `docs/snds/output/tbl-b/t.png` and `docs/timeline/output/timeline.docx` route through the filter, while eds-prise's three hand-edited workbooks (`collect/`, `docs/snds/dict-snds-source.xlsx`, `docs/timeline/2026-09-29_prise_timeline.xlsx`), its `.streamlit/shots/` captures and md-nesrine's dated deliverable in `docs/` stay out.
-A deliverable outside a render tree takes its own line in that project: md-nesrine added `docs/*.docx filter=out-meta` on 2026-10-30, safe there because its `output-dir` carries the rendered deliverables and nothing else, its post-render script deleting whatever else Quarto copies in.
+Verified 2026-10-24 against the real layouts: `output/tbl-a/t.docx`, `docs/snds/output/tbl-b/t.png` and `docs/timeline/output/timeline.docx` route through the filter, while eds-prise's three hand-edited workbooks (`collect/`, `docs/snds/dict-snds-source.xlsx`, `docs/timeline/2026-09-29_prise_timeline.xlsx`), its `.streamlit/shots/` captures and md-N's dated deliverable in `docs/` stay out.
+A deliverable outside a render tree takes its own line in that project: md-N added `docs/*.docx filter=out-meta` on 2026-10-30, safe there because its `output-dir` carries the rendered deliverables and nothing else, its post-render script deleting whatever else Quarto copies in.
 
 ### The hook stays the backstop for what the filter cannot reach
 
@@ -267,7 +267,7 @@ Four cases, and the hook's behaviour is unchanged on all of them:
 - a stamped element present in one of the two lists and missing from the other.
 
 The last case is what makes the two programs safe to keep separate: they share only the volatile element names and the `tIME` chunk, and the hook fails the commit precisely when they disagree.
-Cases one and two are dormant guards rather than current needs: measured 2026-10-24, no tracked docx of eds-prise or md-nesrine embeds a font subset (0 of 16 and 0 of 14), so nothing exercises the font branch today.
+Cases one and two are dormant guards rather than current needs: measured 2026-10-24, no tracked docx of eds-prise or md-N embeds a font subset (0 of 16 and 0 of 14), so nothing exercises the font branch today.
 The `.pptx` line of the template is not dormant: eds-avc tracks three decks, and they sit under `docs/slides/` rather than in a render tree, so the anchored patterns do not reach them and that project owes a line of its own.
 
 ### Open: each adopting project owes its attribute lines

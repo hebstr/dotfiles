@@ -23,7 +23,7 @@
 - project_diplodocus_evaluation.md: diplodocus rejected 2026-12-04; eds-avc successor docs live in README
 - project_overkill_pass.md: Pass on mechanisms costing more than their use: run it from ~/dotfiles PLAN-OVERKILL.md
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
-- project_md_nesrine_render_pitfalls.md: md-nesrine render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
+- project_md_n_render_pitfalls.md: md-N render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
 - project_edscrib_annotation_package.md: edscrib dormant 2026-10-19; eds-avc rebuilt annot/ on a local core/
 - project_hebstr_add_note_migration.md: hebstr `add_note()` is gtsummary-only, before `tbl_format()`; one call site in ipl-sca
 - project_ordo_typst_template.md: `~/admin/pro-ordo` Typst prescription letterhead: blank and filled modes, open print check
@@ -122,7 +122,7 @@
 - feedback_slash_command_in_pasted_prompt.md: A `/name` in a paste fires nothing; one absent from the list exists
 - feedback_reviewer_review_testing_scope.md: review-testing only sees test files changed on the branch; pass a scope override
 - feedback_review_severity_personal.md: Personal packages and solo repos: missing-infra and already-compromised-host rejections
-- feedback_review_severity_stat_reports_fr.md: Calibrating reviews of French statistical reports and md-nesrine's render journal
+- feedback_review_severity_stat_reports_fr.md: Calibrating reviews of French statistical reports and md-N's render journal
 - feedback_review_severity_shell_installers.md: Calibrating reviews of personal shell installers, hooks and commit-skill scripts
 - feedback_review_severity_hebstr_doc.md: Reviews of quarto-hebstr-doc, and its no-public-API rule: one dev, no compat argument
 - feedback_review_severity_hebstr_slide.md: Reviews of quarto-hebstr-slide: revealjs cascade facts and measured non-defects

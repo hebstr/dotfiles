@@ -106,10 +106,11 @@ The author e-mail addresses did not sit in the deleted article conversions only:
 Five passages were ruled unpublishable and are redacted inside the commits that introduced them, never in a commit on top: the warehouse schema with the study table name, the three e-mail addresses, the three LAN values, the named reviewer's graded work, and the whole-table reproductions of the deleted corpus.
 Two findings are already public and no remedy reaches them.
 The warehouse schema pair shipped in a memory since deleted, reachable from `2520b65`, an ancestor of `origin/main`.
-The `cpd` machine identity, its account names, its hardware and its free-port census ship in the tracked `_meta/cpd000001/probes/cpd-recon-*.log` and in four `_meta/notes/` files.
+The `cpd` machine identity, its account names, its hardware and its free-port census shipped in a `cpd-recon-*.log` under `_meta/cpd000001/probes/`, deleted 2026-12-13, and in four `_meta/notes/` files.
 Removing either means rewriting published history on a public remote, weighed and refused: the exposure predates the push, and a force-push breaks the one replication channel `cpd` depends on.
+Lifted by the user on 2026-12-13: the published history is to be rewritten once and the repository recreated, `cpd` re-cloned; the recon logs and the warehouse memory leave the history, while the machine identity and hardware stay.
 
-`.claude/.gitignore` became deny-by-default the same day, `*` followed by one exception per tracked file, superseding the two named exclusions recorded above.
+`.claude/.gitignore` became deny-by-default on 2026-11-08, `*` followed by one exception per tracked file, superseding the two named exclusions recorded above.
 Seven tracked notes are left out deliberately, four because the read found a passage in them and three because no opencode session on `cpd` could act on their subject.
 The form was chosen over a longer exclusion list because a note written next month is then private until someone lists it, where allow-by-default made every future note public and owed a fresh read each time.
 The cost is that an unlisted note stops reaching `cpd`, which for these seven is nothing.

@@ -51,7 +51,7 @@ It returns a French found/ambiguous/not-found string and no line number, where `
 ## The opening count names what the route cannot see
 
 The pass opens by counting the tracked runs and the distinct authors off `word/document.xml` and reporting them, so the user sees the route's blind spots before the first edit.
-On the artifact: 19 `w:ins`, 13 `w:del`, 14 `w:rPrChange`, and 46 `w:author` attributes all reading `GAUTHIER Victoria`, all dated 2026-09-14.
+On the artifact: 19 `w:ins`, 13 `w:del`, 14 `w:rPrChange`, and 46 `w:author` attributes all reading the one reviewer's name, all dated 2026-09-14.
 
 The 14 formatting-only revisions produced zero diff lines, so the route is blind to `w:rPrChange` by construction rather than by omission.
 An untracked overwrite is invisible for the same structural reason: accept and reject agree on text no revision mark covers.

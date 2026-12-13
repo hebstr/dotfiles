@@ -2,7 +2,7 @@
 
 2026-10-23. Decision asked: can `docx-comments: true` put the 24 points of a reviewed `.docx` back into the render of `docs/csi/csi.qmd`, so the reviewer gets an up-to-date Word in which her remarks are still answerable?
 
-Supersedes the dormant recommendation of `~/Documents/services/md-nesrine/.claude/archive/NOTE-COLLAB-COMMENTS.md` (bench of 2026-09-07) without replacing that note, which stays the reference on the three filter modes, the store schema and the bench protocol.
+Supersedes the dormant recommendation of `~/Documents/services/md-N/.claude/archive/NOTE-COLLAB-COMMENTS.md` (bench of 2026-09-07) without replacing that note, which stays the reference on the three filter modes, the store schema and the bench protocol.
 The rejection of 2026-09-14 in `eds-prise/.claude/DESIGN-INDEX.md`, section "La relecture externe du 2026-09-14 se dépouille dans un registre", stands for what it decided: the register pass, not the return trip.
 
 ## Restating the question
@@ -58,7 +58,7 @@ Read at source: `_extensions/collab-comments/collab-comments.lua`, `src/wordComm
 
 `Pandoc()` keys the branch on `quarto.doc.is_format('docx')`, and quarto's own `_format.lua` reduces that to `FORMAT == "docx"`, pandoc's writer name, with no pattern tolerance.
 Probe rendered in the session scratchpad on a chunk-free document declaring `format: hebstr-doc-docx`, with the project's `_extensions/` copied beside it and a one-function filter of my own: `FORMAT=docx is_docx=true is_html=false`.
-The md-nesrine bench had verified the HTML sibling; this is the docx one, on the same mechanism, and it closes the bound the brief asked to verify.
+The md-N bench had verified the HTML sibling; this is the docx one, on the same mechanism, and it closes the bound the brief asked to verify.
 
 ### Pandoc 3.10 writes real Word comment parts, and writes them flat
 
@@ -160,11 +160,11 @@ The six survivors are `135470a6` (line 54), `5ab9605e` (line 67), `048af7ed` (li
 
 **None of the seven is repairable by resizing its selection**, and that is the finding that bears on the `/design` pass. `rewrite_block()` refuses the block, not the span, so a citation anywhere in the paragraph, a list item at any depth and a wholly bold paragraph are each fatal to every selection inside them. The ten points the pass called relocatable were sorted on uniqueness and line containment alone; each now has to clear block shape as well, and where it cannot, the point moves to a neighbouring supported block or leaves the docx, as comment 1 already does.
 
-**Structural pass, `rules/docx.md`, on `docs/csi/2026-10-03_prise_csi.docx`**: zero cells failing to end on `w:p`, 21 `w:tbl`, 5 media parts, one `w:footerReference`, zero unresolved `?@`. `word/comments.xml` is present, declared in `[Content_Types].xml` and related from `word/_rels/document.xml.rels`; it holds 6 `w:comment`, and the id sets of `commentRangeStart`, `commentRangeEnd` and `commentReference` are equal to each other and to those six. No `word/commentsExtended.xml`, as predicted. Author `GAUTHIER Victoria` on all six, with her original timestamps. `git diff --numstat` over `output/`, `docs/snds/output/` and `docs/timeline/output/` returns no HTML line.
+**Structural pass, `rules/docx.md`, on `docs/csi/2026-10-03_prise_csi.docx`**: zero cells failing to end on `w:p`, 21 `w:tbl`, 5 media parts, one `w:footerReference`, zero unresolved `?@`. `word/comments.xml` is present, declared in `[Content_Types].xml` and related from `word/_rels/document.xml.rels`; it holds 6 `w:comment`, and the id sets of `commentRangeStart`, `commentRangeEnd` and `commentReference` are equal to each other and to those six. No `word/commentsExtended.xml`, as predicted. The reviewer is the author on all six, with her original timestamps. `git diff --numstat` over `output/`, `docs/snds/output/` and `docs/timeline/output/` returns no HTML line.
 
 **Word opens the package and anchors every comment, so the adoption stands.** `word-render --capture` on `ju-TP2`, Word 16.0.20430, 39 pages all brought back, every declared family installed. No repair prompt, and the table of contents field updated, so Word parsed the document fully rather than degrading it. The six balloons sit on pages 5, 5, 12, 14, 23 and 24, each connected to its exact stored span, including the two that start mid-word (`binaison de branches.` and `notation de référence...`), which Word highlights from the stored offset and not from the word boundary. The kill condition is cleared.
 
-**One measurement the reading did not predict: pandoc writes no `w:initials`**, so each balloon reads `Commented [1]:` where one the reviewer wrote herself reads `Commented [GV1]:`. Her name stays in `w:author` and surfaces in the review pane and on hover. The usage warning above, that nothing distinguishes a re-emitted comment from an original, is therefore too strong for the balloon label and right everywhere else.
+**One measurement the reading did not predict: pandoc writes no `w:initials`**, so each balloon reads `Commented [1]:` where one the reviewer wrote herself reads `Commented [` followed by her initials and `1]:`. Her name stays in `w:author` and surfaces in the review pane and on hover. The usage warning above, that nothing distinguishes a re-emitted comment from an original, is therefore too strong for the balloon label and right everywhere else.
 
 ### The export's refusal is a self-imposed shortcut, and lifting half of it is one line
 
@@ -274,8 +274,8 @@ A skip count above 11 is the block-mappability constraint showing up, not a fail
 
 ## What stays uncovered
 
-- **Block mappability against the 13: closed by the gate of 2026-10-24.** Seven of the 13 fall, and what the filter refuses is the block rather than the span. The md-nesrine figure of 95 % of prose words mappable was measured on another document and does not transfer.
+- **Block mappability against the 13: closed by the gate of 2026-10-24.** Seven of the 13 fall, and what the filter refuses is the block rather than the span. The md-N figure of 95 % of prose words mappable was measured on another document and does not transfer.
 - **Word's own acceptance of the package: closed by the gate of 2026-10-24.** Word 16.0.20430 opens it and anchors all six. Re-measured the same day on the twenty-entry store: twenty balloons over 39 pages, numbered 1 to 20 with no gap, **a float caption among them**, anchored on the caption text with Quarto's `Table N.` prefix outside the highlight; and again on a twenty-two-entry store, where **one caption carries three balloons** on three disjoint spans, two of them contiguous. Detail in `eds-prise/.claude/DESIGN-INDEX.md`, « Word carries the twenty » and « The caption carries three balloons ».
 - **Comment 1.** It has no anchorable target, and where it goes instead is the user's call.
 - **The reviewer's text edits.** This tool never carries them; `/review-prose` did, at `c461e9c`.
-- **The HTML export and the preview bridge.** Out of the question asked, and the md-nesrine bench already measured both.
+- **The HTML export and the preview bridge.** Out of the question asked, and the md-N bench already measured both.

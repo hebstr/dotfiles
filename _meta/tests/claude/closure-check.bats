@@ -114,7 +114,7 @@ assert_silent() {
 }
 
 @test "stays silent on a status report mentioning an update" {
-  run_hook "$(payload 'push fait. update en cours dans md-nesrine')"
+  run_hook "$(payload 'push fait. update en cours dans md-N')"
   assert_silent
 }
 

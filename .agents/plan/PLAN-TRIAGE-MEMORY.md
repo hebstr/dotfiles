@@ -68,7 +68,7 @@ One cut was a contradiction rather than a duplicate: `feedback_browser_layout_pr
 
 Two cuts refused.
 
-- **The md-nesrine re-assert workaround of `project_md_nesrine_render_pitfalls` pitfall 1.** It is resolved at the root in md-nesrine alone, and the same note establishes that the pitfall still bites the siblings: 10 of the 15 `.Rprofile` under `~/Documents` still call `conflicts_prefer` on 2026-10-09.
+- **The md-N re-assert workaround of `project_md_n_render_pitfalls` pitfall 1.** It is resolved at the root in md-N alone, and the same note establishes that the pitfall still bites the siblings: 10 of the 15 `.Rprofile` under `~/Documents` still call `conflicts_prefer` on 2026-10-09.
   Cutting the remedy would leave the diagnosis without a remedy for them.
 - **The V8 and `libnode.so.109` paragraph of `reference_gt_reactable_css_theming`.** It is phrased conditionally ("on a machine whose V8 build wants a missing `libnode.so.109`"), so it is a correct conditional fact rather than a stale claim about this machine, and it costs two lines.
 
@@ -81,7 +81,7 @@ Calibration is injected into the reviewer prompt only for `code`-category review
 No step-1 deletion was found: the walkthrough runs from its own cwd, so the reviewer never auto-loads the target project's `CLAUDE.md`, which is why the hebstr, edstr and eds-\* calibrations are not covered by those projects' own rules.
 
 **Applied on 2026-10-09**, 17 of the 19 files, the family going from 159,906 to 151,849 bytes, `refs-lint.py` clean on each: what went was the per-walkthrough tallies, the retired items, the dated "Why" paragraphs and the finding ids, each in that day's commit.
-`..._md_nesrine` and `..._profiles_scaffolds` were kept as they are, the second having only a "12 findings, 5 rejected" count not worth a pass.
+`..._md_n` and `..._profiles_scaffolds` were kept as they are, the second having only a "12 findings, 5 rejected" count not worth a pass.
 What stayed for having no holder, and what a later pass meets again: the measured mutants of `..._bats_tests` (`STUB_LOCKED`, the `reco-relance` `strings`, the `GATE_DIR` inversion), item 6's 24 of 27 install triggers found only inside quotes in `..._claude_config`, the probe numbers of patterns 13, 15 and 16 of `..._claude_rules`, the guard-preservation lines of `..._eds_avc` on a project that forbids comments in code, the measurement traps and the gt `tab_style` measurement of `..._eds_prise`, the "Standing rejections", "What to keep flagging" and "Facts established" blocks of `..._edscrib`, the policy and the CRAN, `Suggests` and CI rules of `..._edstr`, and the `car::Anova` quasi-family and `nullfile()` facts of `..._stat_reports_fr`.
 
 **Four cuts the sorting agent proposed and this pass refused, with the ground.**
@@ -105,12 +105,12 @@ Numbered patterns retired in `..._claude_config` (item 3) and `..._claude_rules`
 Ten index lines and frontmatter descriptions rewritten downstream of batches 1 to 3, `MEMORY.md` and the frontmatters holding the applied text.
 Three things the applied text does not carry.
 The five severity descriptions that state a count or an enumeration of the body are the ones the scope filter reads at every walkthrough, so they drift whenever the body is pruned, which is what batches 2 and 3 forced here.
-`..._stat_reports_fr` names `md-nesrine` because an R-only md-nesrine target would otherwise skip the file.
+`..._stat_reports_fr` names `md-N` because an R-only md-N target would otherwise skip the file.
 One line measured 131 bytes at the write against the 130-byte cap and was re-shortened, so the cap is checked on the composed line rather than on the description.
 
 ## Merges
 
-- **The one exception to the family refusal is a pair aimed at one project:** `..._md_nesrine` went into `..._stat_reports_fr` on 2026-10-19, once the ceiling bound.
+- **The one exception to the family refusal is a pair aimed at one project:** `..._md_n` went into `..._stat_reports_fr` on 2026-10-19, once the ceiling bound.
 - Refused on their triggers, one description not recalling both symptoms: the two dbplyr notes, the two pkgdown notes, the three Quarto notes (crossref, include, outside-render-list), the Zotero cluster, and `reference_flextable_grouped_rows` against `reference_table_column_width_layout`.
   The pkgdown refusal is spent: a session that had not read this file merged that pair on 2026-10-26, and the user kept the result, whose description names both triggers.
   The others stand.

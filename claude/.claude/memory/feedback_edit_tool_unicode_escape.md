@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-A four-hex-digit `\u` escape (the NBSP one, `\u` followed by `00a0`) written in a tool parameter reaches the file as the decoded character, not as the six-character escape. First observed 2026-09-16 on `md-nesrine/lib/out_helpers.R`, `.float_label()`, where an Edit inside a `str_glue()` literal wrote a literal U+00A0; reproduced the same day in the scratchpad with both Write and Edit (`od -c` shows bytes `302 240`, no backslash). The decoding also hits Bash commands, so an `rg -F` search spelled with that escape looks for the NBSP itself and cannot tell the two forms apart. The same session failed to match an `old_string` meant to contain a literal U+00A0.
+A four-hex-digit `\u` escape (the NBSP one, `\u` followed by `00a0`) written in a tool parameter reaches the file as the decoded character, not as the six-character escape. First observed 2026-09-16 on `md-N/lib/out_helpers.R`, `.float_label()`, where an Edit inside a `str_glue()` literal wrote a literal U+00A0; reproduced the same day in the scratchpad with both Write and Edit (`od -c` shows bytes `302 240`, no backslash). The decoding also hits Bash commands, so an `rg -F` search spelled with that escape looks for the NBSP itself and cannot tell the two forms apart. The same session failed to match an `old_string` meant to contain a literal U+00A0.
 
 Measured on the same test: the braced form `\u{a0}`, the `\x` escapes and a doubled backslash all land verbatim. In R `identical("\u{a0}", intToUtf8(160))` is `TRUE`, so `\u{a0}` is a drop-in spelling.
 

@@ -215,12 +215,12 @@ Measured live on the 9B the same day, `opencode run`, largest prompt of each run
 | Directory | Fixed prompt | Difference |
 |---|---|---|
 | git repository with no .claude/ | 18525 | reference |
-| md-nesrine root | 34893 | +16368, its 64 KB .claude/CLAUDE.md |
-| md-nesrine/lib | 34894 | same, found by walking up |
-| ~/Documents/sandbox/md-nesrine, not a git repository | 44062 | +25537 |
+| md-N root | 34893 | +16368, its 64 KB .claude/CLAUDE.md |
+| md-N/lib | 34894 | same, found by walking up |
+| ~/Documents/sandbox/md-N, not a git repository | 44062 | +25537 |
 ```
 
-In md-nesrine and in its `lib/`, asked what one of the project's columns means without reading any file, the model answered as the project's `CLAUDE.md` defines it.
+In md-N and in its `lib/`, asked what one of the project's columns means without reading any file, the model answered as the project's `CLAUDE.md` defines it.
 
 **Outside a git repository the walk climbs to `~` and injects the global profile**: the +25537 tokens match `~/.claude/CLAUDE.md` and `~/.claude/memory/MEMORY.md`, which `AGENTS.md` exists to keep out of the prompt.
 `~/Documents/sandbox/` holds such directories, so the case is not hypothetical.
@@ -229,7 +229,7 @@ Decision of the user the same day, a guard rather than a usage rule: the plugin'
 Since the V2 port of 2026-11-11 it runs on three `ctx.session.hook` names (see "The strip owes three hook registrations, and the metadata net is unreachable, 2026-11-11"), and only the stow-source case of running inside `~/dotfiles/claude` still gives it something to remove (see "What the live run on the 9B settled, 2026-11-11").
 Cutting by what follows a block was rejected, since the next block's opening text (the skills preamble) is opencode's internal wording.
 The cost: the hook is marked experimental, and a changed block format makes the guard remove nothing without breaking anything, which nothing here would catch, the plugin suite building its own copy of the format (`_system_with`).
-Measured again live: 18418 tokens outside git, back at the reference, 34952 in md-nesrine with its rules still known.
+Measured again live: 18418 tokens outside git, back at the reference, 34952 in md-N with its rules still known.
 
 ## The plugin's first review walkthrough, 2026-09-21
 
@@ -437,7 +437,7 @@ So do the residuals of "The read allowlist widened, 2026-11-05", with two more o
 
 The trial and the A/B are suspended with the `ju-TP2` route they run on, itself suspended on 2026-11-05 until further notice (`_meta/notes/agents/opencode-harness-setup.md`), ruled by the user on 2026-12-08; the review of item 2 stays owed.
 
-1. The user's first interactive trial, in `~/Documents/services/md-nesrine` on a throwaway branch, following `.claude/ESSAI-OPENCODE.md` in that project (untracked there): the model's knowledge of the project rules without being shown them, `/design` as a slash command, a multi-step task with the gate, a hook refusal, a long session through compaction.
+1. The user's first interactive trial, in `~/Documents/services/md-N` on a throwaway branch, following `.claude/ESSAI-OPENCODE.md` in that project (untracked there): the model's knowledge of the project rules without being shown them, `/design` as a slash command, a multi-step task with the gate, a hook refusal, a long session through compaction.
    Its results come back in a fresh conversation through the prompt at the end of that note.
 2. The adversarial review still pending: `/audit:blindspot claude/.claude/memory/project_opencode_agents_md_mirror.md`.
    A further walkthrough of `claude-hooks.ts` is owed only if the trial changes the plugin.

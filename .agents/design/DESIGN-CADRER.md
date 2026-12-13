@@ -39,7 +39,7 @@ The accented lines left in the five that remain quote French or name a French he
 Outside the campaign's scope and still open: the French of `_meta/notes/`, and every other project's `.claude/`.
 A count of accented lines misses unaccented French, so a pass reads its headings off `rg '^#{2,6} '`, and an accent class takes the uppercase letters too.
 
-`skills/commit/agents/verifier.md` names "Points ouverts" among the live-passage headings its section 5 matches, and that French string stays for good, "Open points" sitting beside it rather than replacing it: section 5 matches the notes of whatever repository the verifier runs on, and `md-nesrine` and `eds-prise` still head sections that way (checked 2026-12-08).
+`skills/commit/agents/verifier.md` names "Points ouverts" among the live-passage headings its section 5 matches, and that French string stays for good, "Open points" sitting beside it rather than replacing it: section 5 matches the notes of whatever repository the verifier runs on, and `md-N` and `eds-prise` still head sections that way (checked 2026-12-08).
 A heading list inside a mechanism is scoped to every repository the mechanism runs on, never to the corpus a campaign is migrating.
 
 A pass translates and never prunes: the reserve of `rules/claude-files.md` § Content is carried over in English rather than cut, and the standard is the migration case of `feedback_fr_to_en_translation`, fidelity to each rule line by line.
@@ -65,7 +65,7 @@ The skill holds their text; the audit below cites them by label.
 
 ## The audit behind it
 
-Corpus: 25 invocations from 2026-09-18 to 2026-09-23 across four projects (dotfiles, md-nesrine, quarto-hebstr-doc, claude-code-plugins), eleven under the version before `790d114`, read in three batches by sub-agents over transcripts condensed from `~/.claude/projects/`.
+Corpus: 25 invocations from 2026-09-18 to 2026-09-23 across four projects (dotfiles, md-N, quarto-hebstr-doc, claude-code-plugins), eleven under the version before `790d114`, read in three batches by sub-agents over transcripts condensed from `~/.claude/projects/`.
 The tally matched `<command-name>/cadrer</command-name>` only, which left seven invocations loaded through the `Skill` tool unread; the three batches converged, so the corpus was not extended, and no transcript of that window is left under `~/.claude/projects/` (checked 2026-12-08).
 
 What holds and is left untouched:

@@ -215,9 +215,9 @@ O15  skill typst-review                                 1 weak  241 lines + desi
 
 ### O10. `rules/r.md` « Analysis project conventions (hebstr stack) »
 
-- Signature 1, weak: « `~/Documents/services/md-nesrine/` is the reference implementation », loaded on every `.R` Read including R packages; md-nesrine has no `CLAUDE.md` or `AGENTS.md`. Mitigation: 13 of 15 `rproject.toml` mention hebstr, so the stack spans projects.
+- Signature 1, weak: « `~/Documents/services/md-N/` is the reference implementation », loaded on every `.R` Read including R packages; md-N has no `CLAUDE.md` or `AGENTS.md`. Mitigation: 13 of 15 `rproject.toml` mention hebstr, so the stack spans projects.
 - Cost: 9,139 B of r.md's 20,416; 7 commits on the range; 12 `.R` Reads in 4 sessions in 7 days.
-- Benefit: cited by `feedback_gtsummary_stacked_blocks`, `feedback_verify_gt_output_on_render`, `reference_hebstr_theme_bar_facets`, `project_md_nesrine_render_pitfalls`, `reference_pandoc_312_data_uri`.
+- Benefit: cited by `feedback_gtsummary_stacked_blocks`, `feedback_verify_gt_output_on_render`, `reference_hebstr_theme_bar_facets`, `project_md_n_render_pitfalls`, `reference_pandoc_312_data_uri`.
 
 ### O11. `CLAUDE.md` « Communication » "Every file write goes through Edit or Write"
 

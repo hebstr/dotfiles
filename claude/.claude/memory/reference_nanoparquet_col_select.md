@@ -7,9 +7,9 @@ metadata:
 
 Observed on nanoparquet **0.5.1**, R 4.6, in `~/Documents/des/eds/eds-prise` (2026-08-05).
 
-`read_parquet(file, col_select = c("id_pat", "pat_date_deces_insee"))` returned `pat_date_deces_insee` with **0 NA** where the same column read without a narrow `col_select` has **122 955 NA** out of 164 835 rows. The full-read figure was the correct one: it reproduced a patient-level count (8 127 deaths) recorded independently weeks earlier.
+`read_parquet(file, col_select = c("id_pat", "pat_date_deces_insee"))` returned `pat_date_deces_insee` with **0 NA** where the same column read without a narrow `col_select` is **NA on about three rows in four**. The full-read figure was the correct one: it reproduced a patient-level death count recorded independently weeks earlier.
 
-**Failure shape.** The corruption starts at exactly the first NA row of the affected column, and values below it are shifted up by one rank per preceding NA. It is bounded by the row group, so the damage stays inside each `num_rows_per_row_group` block (1000 here) rather than cascading through the file. On a column with 12 NAs spread over 6 row groups, 1 105 of 164 835 rows came back wrong.
+**Failure shape.** The corruption starts at exactly the first NA row of the affected column, and values below it are shifted up by one rank per preceding NA. It is bounded by the row group, so the damage stays inside each `num_rows_per_row_group` block (1000 here) rather than cascading through the file. On a column with 12 NAs spread over 6 row groups, 1 105 rows came back wrong.
 
 **Only columns that actually contain NA are affected.** Every NA-free column (`id_sej`, `id_pat`, `pat_sexe`, `pat_age`, `sej_date_entree`, logical indicator columns) was verified `identical()` between the two reads. That is what makes the bug dangerous: most `col_select` calls in a codebase are correct, so the pattern looks safe until one call hits a sparse column.
 
@@ -19,4 +19,4 @@ Observed on nanoparquet **0.5.1**, R 4.6, in `~/Documents/des/eds/eds-prise` (20
 
 Cost to budget for: the projection pushdown is what `col_select` was buying, so a file carrying a large text column is read whole (eds-prise's import parquet: 743 MB on disk, 3 GB in memory). Read it once at the session-setup entry point and derive every frame from it by `select()`, rather than once per consumer script.
 
-**Impact found in eds-prise**: `df_pat_cp` read `pat_cp` (12 NAs) through `col_select`, so 24 of the 7 034 study patients carried another patient's postal code, moving the Table 1 territory counts from 5 772 / 950 / 312 to 5 767 / 954 / 313.
+**Impact found in eds-prise**: `df_pat_cp` read `pat_cp` (12 NAs) through `col_select`, so about two dozen study patients carried another patient's postal code, moving each Table 1 territory count by up to five patients.

@@ -13,7 +13,7 @@ Any age or "is a minor" derived this way overstates the age, silently, with no w
 The same holds for `'month'` and the other parts: `date_diff` counts boundaries, `date_sub` counts complete periods.
 When an age threshold decides a count (a minor, an adult inclusion), compute it by two of these forms and compare before publishing a figure.
 
-**Why:** measured 2026-11-13 in `eds-prise` on the 3,562 patients with a typed shoulder consultation over 2021 to 2025.
-`date_diff('year', DATENAIS, first_consultation)` gave 37 minors overall (24 among the 54 patients absent from the collected `pat` table, 13 among the 3,508 present) and 30 adults among the absent; the elapsed-year age gave 57 minors overall (28 absent, 29 present) and 26 adults among the absent.
+**Why:** measured 2026-11-13 in `eds-prise` on a few thousand patients with a typed shoulder consultation over five years.
+`date_diff('year', <birth date>, first_consultation)` gave about a third fewer minors than the elapsed-year age, both among the patients absent from the collected `pat` table and among those present, and more adults among the absent.
 A fresh reread of the written note by an independent verifier caught the discrepancy; the figures had been given to the user in conversation first.
 Checked on DuckDB 2.0.0.

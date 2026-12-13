@@ -45,7 +45,7 @@ Two further strands attach to it: a methodical cleanup of the conventions that h
 - **The strong lever is executable.** `.agents/reco/RECO-ANTI-SYCOPHANCY.md`, section "0. Anchoring on executable truth": an instruction is the weakest lever.
   No hook carries the closure discipline at that point: the only `Stop` hook of `~/.claude/settings.json` moves an ouroboros artefact, removed on 2026-10-08 with the plugin, the two gates this plan delivered holding the place since.
 - **Axis 1 collides with the "fresh context" axis.** Verifying inside the build conversation is the self-critique that this same note and `CLAUDE.md` (Build discipline, a review "always in a fresh conversation") declare bound to fail; this is why `/workflow:sync` in a fresh conversation works better.
-- **Blind spot of `/workflow:sync`.** Its scope is "relative to uncommitted changes": when `.claude/` is gitignored, as in `md-nesrine` and, until 2026-11-07, here, stale tracking files are invisible to it.
+- **Blind spot of `/workflow:sync`.** Its scope is "relative to uncommitted changes": when `.claude/` is gitignored, as in `md-N` and, until 2026-11-07, here, stale tracking files are invisible to it.
   Two runs out of 35 stopped for that reason (sessions `d00bc83b`, `47cb13d4`).
 
 ## Measured baseline (transcripts, 2026-09-22)

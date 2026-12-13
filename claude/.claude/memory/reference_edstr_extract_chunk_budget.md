@@ -6,7 +6,7 @@ metadata:
 ---
 
 An `edstr_extract()` chunk is sized by the text volume it carries, not by its document count: `unnest_tokens()` expands the text into tens of millions of token rows and replicates every column carried alongside it.
-So `chunk = 15000`, the value `eds-prise` and `crpv-ciclo` both run, is a proxy for roughly 310 M characters per chunk under corpora averaging about 20,600 characters per document, measured 2026-10-19 on both clean parquets (20,580 over 109,957 documents in ciclo, 20,817 over 90,907 in prise, 1.2 percent apart).
+So `chunk = 15000`, the value `eds-prise` and `crpv-ciclo` both run, is a proxy for roughly 310 M characters per chunk under corpora averaging about 20,600 characters per document, measured 2026-10-19 on both clean parquets (20,580 in ciclo and 20,817 in prise, each over about a hundred thousand documents, 1.2 percent apart).
 
 **15,000 is a sound default across this user's EDS projects, because CHU document length barely varies and the value was set with a factor-2 margin.**
 Three corpora measured 2026-10-19, cleaned text where available and raw where not: 20,580 characters per document in ciclo and 20,817 in prise (both cleaned), 19,100 raw in `eds-avc/collect/data/sej_m=2023-01/`, which cleaning would bring near 16,500, ciclo having lost 13.5 percent of its characters between import and clean. A spread of about 25 percent against a margin of 2, so the corpus is not what decides.
@@ -17,9 +17,9 @@ The memory model behind it, measured in eds-prise (`.agents/design/DESIGN-DONNEE
 **The column count is the second lever and it is the brutal one.** Three columns and eleven are indistinguishable, about 5.8 GB per chunk; the 23-column composed table reaches 8.6 GB. So hand the extractor its keys and its text, and rejoin the metadata after the recombination, which is what the package's combine does from the clean parquet's own schema.
 
 **`chunk` is a soft bound: the planner splits on `ceiling(cumsum(doc) / chunk)`, so a chunk exceeds the budget by at most the group straddling its boundary.**
-Measured 2026-10-19 on ciclo, two of eight chunks over 15,000 (15,233 and 15,015) with no group above 641 documents over 3,073 groups.
+Measured 2026-10-19 on ciclo, two of eight chunks over 15,000 (15,233 and 15,015) with no group above a few hundred documents over a few thousand groups.
 That overshoot is silent since 2026-10-19 and the factor-2 margin absorbs it: the operator has no lever on it, so edstr warns only on a group larger than the budget itself, which forms a chunk of its own that no budget bounds, and the plan alert reads "of about" rather than "at most".
-Until that fix the warning fired on the chunk total while naming the oversized group as the cause, so it fired on ciclo and on prise (once for a single document over, no group above 29 of 49,434) with a cause neither corpus exercised, and that false cause reached `crpv-ciclo/.claude/PLAN.md`, step P.
+Until that fix the warning fired on the chunk total while naming the oversized group as the cause, so it fired on ciclo and on prise (once for a single document over, no group above a few dozen documents among tens of thousands of groups) with a cause neither corpus exercised, and that false cause reached `crpv-ciclo/.claude/PLAN.md`, step P.
 
 Two traps that raise nothing. `ngram_max` is not where the peak lives: reading and filtering the parquet is about 73 percent of it, so dropping to unigrams saves under 10 percent. And a per-chunk `BETWEEN` on a group column only reads one range while the clean parquet stays sorted by that column; a lost sort makes every child read the whole corpus in silence, which `edstr_extract(chunk = )` now warns about from the per-group `file_row_number` range.
 

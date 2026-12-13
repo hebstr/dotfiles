@@ -7,7 +7,7 @@ metadata:
 
 `.extract_results()` in edstr closes on `arrange(pick(all_of(c(group, id))))` then `mutate(n = row_number())`, so the extract and note frames come out ordered by `(group, id)` (typically `id_pat`, `id_doc`) whatever the row order of the clean parquet they were read from.
 
-Three consequences, measured 2026-10-19 on crpv-ciclo (268 retained documents, 115 patients):
+Three consequences, measured 2026-10-19 on crpv-ciclo (a few hundred retained documents, about a hundred patients):
 
 - Sorting the import parquet does not change the annotation input's row order, only the clean parquet's physical layout and the contiguity of a chunked extract's `BETWEEN` ranges.
 - A chunked extract preserves that order as long as the chunk ranges are ordered and disjoint, the recombination being a `list_rbind()` in chunk order.

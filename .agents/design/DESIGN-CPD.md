@@ -108,7 +108,7 @@ It is therefore the very build `eds-avc` calls.
 Of the six options the parameters rested on, five are present in the raw help: `--reasoning`, `--sleep-idle-seconds`, `--no-mmproj`, `--jinja` and `--offline`.
 The one absence is `--reasoning-effort`; `--offline`, attributed to b11065 above, exists at b9286 too.
 
-The `required options` block of the committed recon log is wrong, and the raw help dumped below it is the authority: it reports `--offline`, `--hf-repo`, `--ctx-size`, `-hf`, `-ngl` and `-m` as not found, the probe having piped the help into `grep -q` under `pipefail` (since fixed to a here-string; the shape is in `feedback_shell_grep_pipefail`).
+The `required options` block of the recon log of 2026-11-04 (no longer tracked) is wrong, and the raw help dumped below it is the authority: it reports `--offline`, `--hf-repo`, `--ctx-size`, `-hf`, `-ngl` and `-m` as not found, the probe having piped the help into `grep -q` under `pipefail` (since fixed to a here-string; the shape is in `feedback_shell_grep_pipefail`).
 No log from `cpd` shows the corrected verdict.
 
 **The trial settles the choice in favour of b9286.**

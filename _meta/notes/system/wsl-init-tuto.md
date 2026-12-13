@@ -500,7 +500,7 @@ Détection sur tout le cache rv, après un premier `rv sync` même en échec :
 fdfind -t f -e so . ~/.cache/rv -x ldd {} 2>/dev/null | awk '/not found/ && !/libR\.so/ {print $1}' | sort -u
 ```
 
-Correspondance relevée sur le projet de référence (`md-nesrine`) :
+Correspondance relevée sur le projet de référence (`md-N`) :
 
 | Bibliothèque manquante | Paquet R | Paquet apt |
 |---|---|---|

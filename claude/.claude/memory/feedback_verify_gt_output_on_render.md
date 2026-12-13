@@ -15,7 +15,7 @@ Measured 2026-09-01 in `eds-prise`, on `scripts/tbl_code_descr.R`.
 
 **The HTML is a dead end for this.** gt expresses indentation through classes defined once in a stylesheet block, so counting `gt_indent_*` occurrences returns 1 per class whatever the body does, and searching for inline `padding-left` finds only cell padding. Three turns went into that archaeology and produced nothing; one look at the PNG settled it immediately.
 
-**Two other defects only the image showed.** A header number breaking across two lines (`N = 93 908` cut after `93`) once a fourth column narrowed its column, and the empty `by` level column that `rules/r.md` describes, which `tbl_format()`'s `zero_replace` does not clean.
+**Two other defects only the image showed.** A header number breaking across two lines (a five-digit `N = ` value cut after its first two digits) once a fourth column narrowed its column, and the empty `by` level column that `rules/r.md` describes, which `tbl_format()`'s `zero_replace` does not clean.
 
 Same shape as [[feedback_verify_quarto_theming]] for CSS: the source compiles, the object looks right, and the output is wrong. Same shape as the closing rule of [[reference_dbplyr_null_semantics]]: verify on the written artifact, never on the code that produces it.
 

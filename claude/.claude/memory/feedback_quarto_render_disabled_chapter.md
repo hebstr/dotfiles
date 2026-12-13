@@ -18,4 +18,4 @@ Observed 2026-07-27 in `eds-avc` (`docs/chapters/05-methode_annot.qmd`, one of f
 
 Timing is not fully pinned down: the first render of that same file rendered standalone and left `_quarto.yml` untouched; a later identical invocation performed the rewrite, so `.quarto/` project state appears to be involved. Treat the check as unconditional rather than trying to predict which invocation mutates.
 
-Related: [[project_md_nesrine_render_pitfalls]] for other Quarto render traps, [[project_qmd_format_hook]] for the panache formatting side of `.qmd` edits.
+Related: [[project_md_n_render_pitfalls]] for other Quarto render traps, [[project_qmd_format_hook]] for the panache formatting side of `.qmd` edits.

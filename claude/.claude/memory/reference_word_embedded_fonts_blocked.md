@@ -17,4 +17,4 @@ How to apply: for a Word deliverable, treat font embedding as decorative and mak
 
 Applied in `hebstr` on 2026-09-13: native Word tables (`theme_ft()`) default to Aptos with `w:altName` Calibri instead of the session font, and `easy_out()` embeds no Office fallback family. Luciole stays on every other output (HTML, SVG, PNG, figures inside a docx). Design note: `R-hebstr/.claude/DOCX-FONTS.md`.
 
-Related: [[reference_quarto_extension_format_knitr]] for the font plumbing of `hebstr-doc`, [[project_md_nesrine_render_pitfalls]] for the docx render path.
+Related: [[reference_quarto_extension_format_knitr]] for the font plumbing of `hebstr-doc`, [[project_md_n_render_pitfalls]] for the docx render path.

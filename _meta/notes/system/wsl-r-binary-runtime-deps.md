@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Initialisation d'une **machine secondaire** (`ju-TP2`) sous Windows, en suivant `~/dotfiles/_meta/notes/system/wsl-init-tuto.md`, pour y lancer un projet R existant (`~/Documents/services/md-nesrine`). Relevé le 2026-09-13 :
+Initialisation d'une **machine secondaire** (`ju-TP2`) sous Windows, en suivant `~/dotfiles/_meta/notes/system/wsl-init-tuto.md`, pour y lancer un projet R existant (`~/Documents/services/md-N`). Relevé le 2026-09-13 :
 
 - Windows 10.0.26100.9445 (build 26100, Windows 11 24H2), WSL 2.7.14.0, noyau 6.18.33.2-microsoft-standard-WSL2
 - Ubuntu 24.04.5 LTS, `systemd` actif
@@ -81,7 +81,7 @@ LANG=C.UTF-8
 Bibliothèques partagées résolues pour les deux binaires (nombre de manques hors libR.so) :
 
 ```bash
-L=/home/julien/Documents/services/md-nesrine/rv/library/4.6/x86_64/noble; for s in "$L"/fs/libs/fs.so "$L"/magick/libs/magick.so; do printf '%s: ' "$(basename "$s")"; ldd "$s" | awk '/not found/ && !/libR.so/ {n++} END {print n+0, "missing"}'; done
+L=/home/julien/Documents/services/md-N/rv/library/4.6/x86_64/noble; for s in "$L"/fs/libs/fs.so "$L"/magick/libs/magick.so; do printf '%s: ' "$(basename "$s")"; ldd "$s" | awk '/not found/ && !/libR.so/ {n++} END {print n+0, "missing"}'; done
 ```
 
 ```output
@@ -92,7 +92,7 @@ magick.so: 0 missing
 Synchronisation du projet, qui doit sortir en 0 :
 
 ```bash
-cd /home/julien/Documents/services/md-nesrine && rv sync >/dev/null 2>&1; echo "exit=$?"
+cd /home/julien/Documents/services/md-N && rv sync >/dev/null 2>&1; echo "exit=$?"
 ```
 
 ```output
@@ -102,7 +102,7 @@ exit=0
 Chargement des paquets, locale UTF-8, et absence de libellés hebstr compilés en <U+XXXX> (si hebstr avait été installé sous la locale C, il faudrait le réinstaller) :
 
 ```bash
-cd /home/julien/Documents/services/md-nesrine && Rscript -e 'cat(Sys.getlocale("LC_CTYPE"), "\n"); for (p in c("fs","magick","hebstr","chromote")) cat(p, requireNamespace(p, quietly = TRUE), "\n"); ns <- asNamespace("hebstr"); txt <- unlist(lapply(ls(ns, all.names = TRUE), function(f) { o <- get(f, ns); if (is.function(o)) deparse(o) })); cat("escapes:", sum(grepl("<U\\+[0-9A-F]{4}>", txt)), "\n")' 2>&1
+cd /home/julien/Documents/services/md-N && Rscript -e 'cat(Sys.getlocale("LC_CTYPE"), "\n"); for (p in c("fs","magick","hebstr","chromote")) cat(p, requireNamespace(p, quietly = TRUE), "\n"); ns <- asNamespace("hebstr"); txt <- unlist(lapply(ls(ns, all.names = TRUE), function(f) { o <- get(f, ns); if (is.function(o)) deparse(o) })); cat("escapes:", sum(grepl("<U\\+[0-9A-F]{4}>", txt)), "\n")' 2>&1
 ```
 
 ```output

@@ -63,7 +63,7 @@ This code exists for a data science/biostatistics purpose. When editing it for i
 ## Analysis project conventions (hebstr stack)
 
 Scope: R analysis projects on the `hebstr` stack, recognised by `hebstr` in `rproject.toml` together with a `setup.R` at the project root sourced by the report `.qmd` and one `tbl_*` / `fig_*` script per output.
-`~/Documents/services/md-nesrine/` is the reference implementation.
+`~/Documents/services/md-N/` is the reference implementation.
 Read it before writing a kind of output the current project has no precedent for; these conventions are established elsewhere and are not to be reinvented locally.
 
 **Placement**

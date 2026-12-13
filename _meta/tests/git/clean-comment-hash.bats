@@ -27,7 +27,7 @@ _store() {
 _pretty_entry() {
   printf '    {\n'
   printf '      "id": "c%s",\n' "$1"
-  printf '      "author": "GAUTHIER Victoria",\n'
+  printf '      "author": "REVIEWER Example",\n'
   printf '      "timestamp": "2026-09-14T11:52:00.000Z",\n'
   printf '      "text": "le plan peut \303\252tre am\303\251lior\303\251",\n'
   printf '      "filePath": "docs/csi/csi.qmd",\n'

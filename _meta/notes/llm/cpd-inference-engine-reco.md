@@ -7,7 +7,7 @@ Decision asked: does `cpd000001` keep the llama.cpp build it has, update it, or 
 A second CHU machine, `cpd000004`, carries a different configuration, so nothing measured or decided here transfers to it unchecked.
 The bare `cpd` of this note's filenames and identifiers is not the machine: `cpd-llama.sh` and the opencode provider `cpd` keep their names, which this precision deliberately leaves alone.
 
-The verdict rests on the b9286 help dump already committed in `_meta/cpd000001/probes/cpd-recon-20261104-151809.log`, on `docs/multi-gpu.md` fetched at both `b9286` and `master` and compared byte for byte, on the upstream issue and PR states read through `gh api`, and on two research passes whose every load-bearing claim was re-verified here before being written down.
+The verdict rests on the b9286 help dump `_meta/cpd000001/probes/recon.sh` captured on `cpd` on 2026-11-04 (the log is no longer tracked), on `docs/multi-gpu.md` fetched at both `b9286` and `master` and compared byte for byte, on the upstream issue and PR states read through `gh api`, and on two research passes whose every load-bearing claim was re-verified here before being written down.
 It reopens "llama.cpp is updated to b11065 beside b9286, through `llama-update`" and the "Open points" entry of `.agents/design/DESIGN-CPD.md` on a throughput motive rather than an option-support one.
 
 ## Restating the question
@@ -31,7 +31,7 @@ Out of scope: `cpd000004`, the other CHU `cpd` machine, which runs a different c
 | Cards | 3 x Quadro RTX 6000, 24576 MiB each, sm_75 Turing, no NVLink recorded |
 | Allocation | GPU 0 legacy Q4_K_M service on 8090; opencode run on GPUs 1 and 2 with `--split-mode tensor`; `eds-avc` a third consumer with `LLAMA_TENSOR_SPLIT=0,1,1` |
 | Served | `unsloth/Qwen3.8-27B-GGUF:UD-Q6_K_M`, context 196608, `--parallel 1`, alias `qwen3.8-27b` |
-| Binary | b9286, source commit 2026-05-22, compiled 2026-08-14, owned by `dvtle` under `/data2/llama_cpp_bin` |
+| Binary | b9286, source commit 2026-05-22, compiled 2026-08-14, owned by another user under `/data2/llama_cpp_bin` |
 | Reported baseline | about 50 tok/s prompt processing, about 32 tok/s generation, 17606 MiB per card, 2026-11-06 |
 | Consumer | opencode 1.19.5, provider `cpd`, model id `cpd/qwen3.8-27b` |
 ```
@@ -43,7 +43,7 @@ Upstream was at b12189 on 2026-11-07, so the source gap is about 5.5 months.
 Two research passes ran in parallel, one on official documentation and one on community practice.
 Their reports are model output and were treated as unverified claims.
 Every figure, flag, issue state and URL this note carries was re-checked here through `gh api`, `curl` or `WebFetch` before being written, and three of the community pass's framings were corrected in the process (recorded below).
-The local half needed no network: the committed recon log holds b9286's full 640-line help, which settles which levers the running binary already has.
+The local half needed no network: the recon dump of 2026-11-04 held b9286's full 640-line help (its log is no longer tracked), which settles which levers the running binary already has.
 
 ## Results
 
@@ -150,7 +150,7 @@ And a binary not compiled for native sm_75 silently drops to the pre-Turing dequ
 
 ### Every prompt-cache lever already exists at b9286, and the one that sounds decisive is void here
 
-From the committed help dump:
+From the help dump of 2026-11-04:
 
 ```
 | Flag | Default | State in `cpd-llama.sh` |
@@ -255,7 +255,7 @@ So an engine change would reopen the question of who owns the running service, n
 
 ### Revisit trigger
 
-Any of: the re-measurement of step 1 landing well below the Turing datapoints after steps 2 to 4; `dvtle` rebuilding or deleting the `/data2` binary, whose escape hatch remains the b11065 route of the superseded design section; vLLM PR #55380 merging, which would restore FlashInfer on sm_75 and make that branch worth pricing; upstream closing issue #24055, which is the ceiling on prompt-cache reuse for this model.
+Any of: the re-measurement of step 1 landing well below the Turing datapoints after steps 2 to 4; its owner rebuilding or deleting the `/data2` binary, whose escape hatch remains the b11065 route of the superseded design section; vLLM PR #55380 merging, which would restore FlashInfer on sm_75 and make that branch worth pricing; upstream closing issue #24055, which is the ceiling on prompt-cache reuse for this model.
 
 ### Revert path
 

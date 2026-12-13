@@ -1,12 +1,12 @@
 # Silence random HTML ids in git diffs
 
 `gt` draws a fresh table identifier on every render, and `htmlwidgets` a fresh widget one, so the HTML written to `output/` differs from one run to the next with no data change, while the PNG and SVG come back to the same sha1.
-A diff bearing on those files alone signals nothing, and it drowns the real changes: on the md-nesrine report, 934 of 940 diff lines were the identifier.
+A diff bearing on those files alone signals nothing, and it drowns the real changes: on the md-N report, 934 of 940 diff lines were the identifier.
 
 The remedy is a `clean` filter declared in `.gitattributes` and driven by a config entry, which normalizes the identifier on its way into the index.
 No `smudge`: the working tree keeps what `gt` writes, so the rendered page is untouched and the browser still sees a unique id per table.
 
-Applied in eds-prise (2026-09-02) and md-nesrine (2026-09-02), under the name `gtid` then `outid`.
+Applied in eds-prise (2026-09-02) and md-N (2026-09-02), under the name `gtid` then `outid`.
 Since 2026-09-12 it is named `html-id`, it covers `reactable` as well as `gt`, and its driver ships in the `git` stow package, so `stow git` is the whole setup on a new machine.
 
 ## The identifiers and their forms
@@ -57,7 +57,7 @@ Until 2026-09-22 the program was inline in the config value, where gitconfig esc
 A new script reaches `~/.config/git/` only once `stow --no-folding git` is rerun on the machine; until then the command is missing, git warns and stores the raw file.
 
 The program collects the identifiers from the `gt` div and the `htmlwidget-` token alone, numbers each family in document order, `gt1` and `wdg1` upward, then rewrites every occurrence.
-Numbering rather than collapsing onto a single token is what keeps the deliverable valid: the md-nesrine report holds fifteen `gt` tables in one file, and a shared id would make each style block apply to all fifteen at once.
+Numbering rather than collapsing onto a single token is what keeps the deliverable valid: the md-N report holds fifteen `gt` tables in one file, and a shared id would make each style block apply to all fifteen at once.
 Anchoring the collection on the div spares any other ten-letter identifier in the page, which is not hypothetical: that report carries `<section id="discussion">`, ten lowercase letters, untouched because it is never collected.
 
 A `sed` one-liner did the job until 2026-09-12, collapsing instead of numbering.
@@ -102,7 +102,7 @@ sh -c "$CLEAN" < "$f" > /tmp/b.html
 diff /tmp/a.html /tmp/b.html
 ```
 
-On md-nesrine this took the report from 940 diff lines to 6 (two prose edits, their echo in the code annex, the `sessioninfo` date) and each of the 15 `output/` tables from 55 to 0.
+On md-N this took the report from 940 diff lines to 6 (two prose edits, their echo in the code annex, the `sessioninfo` date) and each of the 15 `output/` tables from 55 to 0.
 Idempotence is worth one check as well, two passes over the same file yielding the same sha1.
 
 ## Ways to lose it in silence
@@ -128,7 +128,7 @@ That upstream half is checked by running the filter over the live store, which t
 
 ## Settled elsewhere: the same churn on the OOXML artifacts
 
-Diagnosed on md-nesrine 2026-09-02, and settled on 2026-09-12 by a `textconv` diff driver rather than by the clean filter this section prototypes.
+Diagnosed on md-N 2026-09-02, and settled on 2026-09-12 by a `textconv` diff driver rather than by the clean filter this section prototypes.
 The diagnosis below still holds; the remedy is `out-textconv`, documented in `git-out-textconv.md`.
 Once the HTML are filtered, these files are the only remaining false signal after a render.
 
@@ -146,7 +146,7 @@ Everything else is identical byte for byte, `ppt/slides/slide1.xml` and its 70 9
 The second source is the modification date the ZIP records in its headers for each generated member, which moves even when the payload does not.
 
 The visible scope understates the real one.
-On md-nesrine only the `.pptx` and the `.xlsx` show as modified, because `export_docx()` had not run since the last commit, but the 13 `output/tbl-*/*.docx` carry the same `dcterms:modified` and will churn together on its next run.
+On md-N only the `.pptx` and the `.xlsx` show as modified, because `export_docx()` had not run since the last commit, but the 13 `output/tbl-*/*.docx` carry the same `dcterms:modified` and will churn together on its next run.
 
 `sed` cannot reach inside a compressed member, so the remedy is a script rather than a one-liner.
 Prototype, measured on the three formats: same sha1 from two renders of the same content, idempotent, ZIP integrity preserved, every member but `core.xml` round-tripping unchanged, member order kept.
@@ -184,4 +184,4 @@ The decision, the division of labour with the diff driver and the pass on the re
 
 The point left unverified here is answered, and the answer is yes: `officer` varies more than `core.xml`.
 `word/fontTable.xml` and the four `word/fonts/font*.odttf` move on every write, `officer::docx_embed_font()` drawing a fresh `w:fontKey` GUID that ODTTF obfuscation XORs into the first 32 bytes of each subset.
-Measured 2026-09-12 on the eleven `output/tbl-*/*.docx` of md-nesrine: exactly 32 bytes differ per face, the payload identical, and `word/document.xml` byte-identical, so `rsid` values do not move.
+Measured 2026-09-12 on the eleven `output/tbl-*/*.docx` of md-N: exactly 32 bytes differ per face, the payload identical, and `word/document.xml` byte-identical, so `rsid` values do not move.

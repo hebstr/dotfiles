@@ -11,7 +11,7 @@ Installed user-local with `curl --proto "=https" --tlsv1.2 -sSf https://arity.cc
 
 The R projects of this machine were clean under `air format --check`.
 On `R-hebstr`, arity would reformat 22 of 23 files at the same line width.
-Over the 14 projects carrying an `air.toml`, each measured at the line width it declares, air flagged one file (`R-edstr/R/edstr_import.R`) and arity would reformat about nine files in ten (`md-nesrine` 24 of 24, `m2-dm1` 11 of 11, `eds-prise` 39 of 41).
+Over the 14 projects carrying an `air.toml`, each measured at the line width it declares, air flagged one file (`R-edstr/R/edstr_import.R`) and arity would reformat about nine files in ten (`md-N` 24 of 24, `m2-dm1` 11 of 11, `eds-prise` 39 of 41).
 
 The cause is that arity has no equivalent of air's `persistent-line-breaks`: it recompacts any call that fits the line width, where air respects a hand-written line break.
 Its configuration table keeps only `line-width`, `indent-width`, `line-ending` and `description`: no `persistent-line-breaks`, no `indent-style` (tabs), no `skip`, no `table`.
@@ -74,7 +74,7 @@ Neither trigger fired. The changelog from 0.24.0 to 0.32.0 carries no formatter 
 
 ### Formatter: the gap holds, 85 percent of files
 
-Sixteen projects carrying an `air.toml`, each at its declared line width: `air format --check` exits 0 on all sixteen, arity would reformat 287 of 338 R files (84.9 percent; `R-hebstr` 46 of 50, `eds-prise` 57 of 62, `md-nesrine` 27 of 28). On a test file, `list(\n  a = 1,\n  b = 2\n)` collapses to `list(a = 1, b = 2)`; air leaves it.
+Sixteen projects carrying an `air.toml`, each at its declared line width: `air format --check` exits 0 on all sixteen, arity would reformat 287 of 338 R files (84.9 percent; `R-hebstr` 46 of 50, `eds-prise` 57 of 62, `md-N` 27 of 28). On a test file, `list(\n  a = 1,\n  b = 2\n)` collapses to `list(a = 1, b = 2)`; air leaves it.
 
 ### `comparison-negation`: still strips `!!`, in a wider idiom than recorded
 

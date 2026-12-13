@@ -30,7 +30,7 @@ The contract, read in `src/r/bridge.R`, `src/r/runner.R` and `src/r.rs`:
 - Only top-level definitions in `.R` files under the project folder, run through `Rscript app.R`. No `.qmd`, no `-e`, no `--vanilla`.
 - `...`, I/O, randomness (`sample`, `runif`, `rnorm`, `set.seed`), `<<-`, `assign` and call inspection (`missing`, `match.arg`, `on.exit`) block a function.
 
-The corpus (`R-edstr`, `R-hebstr`, `md-nesrine`, `crpv-ciclo`, `crpv-hyperprogression`, the `umb-*` projects, `ipl-sca`) was read statically. Its explicit `for`, `while` and `repeat` loops outside tests and vendored scripts walk file names, a call tree, a directory tree, a grob tree, a Word document body, a list of Word heading styles and three Unicode planes: none is numeric computation.
+The corpus (`R-edstr`, `R-hebstr`, `md-N`, `crpv-ciclo`, `crpv-hyperprogression`, the `umb-*` projects, `ipl-sca`) was read statically. Its explicit `for`, `while` and `repeat` loops outside tests and vendored scripts walk file names, a call tree, a directory tree, a grob tree, a Word document body, a list of Word heading styles and three Unicode planes: none is numeric computation.
 
 The one recorded performance work is `R-edstr/.claude/PERF.md`, three closed campaigns. Its closing profile (2026-07-25, AC, 7883 documents, about 38.5 s) is flat, no stage above a quarter, and `PLAN.md` puts perf work of any kind out of scope. One lever is left unbuilt there (a `re2` swap in the Match token stage, ceiling 8.5 %, no Rust involved), plus parallelism over documents, untried.
 

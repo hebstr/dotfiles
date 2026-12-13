@@ -11,4 +11,4 @@ Measured 2026-09-18 on Quarto 1.10 (bundled Pandoc 3.10), docx output, while cop
 - Fix: `abbreviations: abbreviations.txt` under the Quarto format, pointing at an empty file. Verified on a probe that spaces then stay regular, while `smart` still renders `\'` as a straight apostrophe, `'` as a curly one and `---` as an em dash. Do not point it at `/dev/null` if the project may render on Windows.
 - Related trap in the same round trip: `pandoc -t markdown` writes a `LineBreak` at the end of a `Strong` as `**label:\**`, which reads back with literal asterisks. Move the trailing `LineBreak`/`Space` out of the `Strong` in the AST before writing.
 
-Worked example: `md-nesrine`, `.claude/DESIGN-TEMPLATE-MANUSCRIT.md`.
+Worked example: `md-N`, `.claude/DESIGN-TEMPLATE-MANUSCRIT.md`.
