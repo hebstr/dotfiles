@@ -313,3 +313,23 @@ O15  keep
 ```
 
 O7 against the outcome of `PLAN-SESSION-DISCIPLINE.md`, weighed 2026-12-13: both halves leave the verifier, the gate's blocking logic and the closure order untouched, and the « unsealed » half removes a refusal that handed the commit to the user, so neither adds a relance that plan set out to remove.
+
+## A next pass runs from this plan, and a skill waits for a second pass (decided 2026-12-13)
+
+Approved by the user on 2026-12-13 through `/design`, three decisions: no skill now, no separate design note, this section.
+
+**Why no skill.** The precedent is `prune`, routed to a skill after thirty-six passes and a measurement that the rule alone cut nothing (`PLAN-PRUNE-OBSERVATIONS.md`, header); this method has run once. The only generic count is one line of shell (`git log --oneline -- <paths> | wc -l`); a catch count reads each mechanism's own refusal text, which is why the step 2 scan scripts were written per facet and kept only in the scratchpad. A user-invocable skill would add the `/overkill` completion and nothing else: the user triggers a pass either way.
+
+**Promotion condition.** Reopen `/design` on a skill when a second pass, run from this plan, has to rewrite the same scan scripts.
+
+**Rejected.** A separate `DESIGN-OVERKILL-PASS.md` holding the method without the figures: the figures above are the baseline a next pass remeasures against (O7 verifier passes, O8 forced turns), so the split leaves two files to keep in step. A skill, with or without scripts: frozen on one pass, and itself a carrier of signature item 3.
+
+**What binds the next pass.**
+
+- The sections « The signature to screen for », « Measures », « Candidate record » and « Rulings » are a constraint that still binds future work, which the « Content » criterion of `rules/claude-files.md` keeps: a prune of this plan leaves them. The inventory figures are dated measurements, kept as the baseline.
+- No quota: a facet may return no candidate. A mechanism ruled here returns only on a new fact, cited in its record; agents return no verdict.
+- The split of step 2 is redrawn from a fresh « Scope » table, the 2026-12-13 facets being tied to that day's layout. The marker command counts this plan's own quotations: filter it out.
+- One conversation per reversal by default; several share one on the user's agreement, as O6 and O3 did (session `925f535d`, 2026-12-13). Each goes through the `handoff` buffer, one prompt at a time, and the rulings table records what is executed.
+- Transcripts are kept 7 days (`cleanupPeriodDays`), so cadence does not widen the benefit evidence: a pass monthly or yearly sees the same week.
+
+**Open.** Whether to lengthen transcript retention for a pass, which touches the confidentiality chantier (`PLAN-PRIVACY.md`): not decided here.
