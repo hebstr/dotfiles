@@ -116,7 +116,7 @@ Since 2026-09-27, a message whose fenced blocks carry a commit line is judged on
   The gate therefore writes its own marker when it blocks, consumes it on its own continuation and checks another hook's continuation normally.
   The loop stays bounded: one block from `ending-gate`, then at most one block from the gate, then the exit 0 that consumes the marker.
   Residual: if `ending-gate` blocks in turn in the gate's continuation, the next continuation is checked again, which can relaunch `/commit` once more on blocks still stale.
-  `ending-gate.sh` keeps `stop_hook_active`: an offer unseen in the gate's continuation costs nothing lasting.
+  `ending-gate.sh` keeps `stop_hook_active`: a closure delegation unseen in the gate's continuation costs nothing lasting, the gate having just sent the model through `/commit`.
 
 ## The `commit` skill
 
@@ -606,7 +606,7 @@ It takes the form of a separate `commit` plugin, with its own source directory.*
 The wait is about the rate of change: the mechanism changed on 2026-09-22, 23 and 24, and every retouch of a plugin goes through the source clone, a push and a cache refresh (`CLAUDE.md`, Environment, the bullet on the downstream copies under `~/.claude/plugins/`).
 
 **The migrated unit is the skill, `write-journal.sh`, `commit-gate.sh` and `commit-stale.sh`.** The skill without the gate is the way "The skill alone, without a hook" rejected by the framing of step 3 ("Rejected ways" of `PLAN-SESSION-DISCIPLINE.md`).
-`ending-gate.sh` and `reco-relance.sh` stay in the dotfiles: they carry Communication rules of `CLAUDE.md`.
+`ending-gate.sh` and `reco-relance.sh` stay in the dotfiles: the first carries the closure rule of the `commit` skill's `description`, the second a Communication rule of `CLAUDE.md`.
 The gate stands on its own, its loop guard holding for any other `Stop` hook (decision "the loop guard is specific to the gate" under "Gate", test "blocks a continuation another Stop hook triggered").
 The "close" family of `ending-gate.sh` looks for ` /commit`: to realign if the plugin changes the skill's invocation name.
 

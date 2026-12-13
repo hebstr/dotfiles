@@ -2,7 +2,7 @@
 
 Chantier note: the discipline of updating the tracking, the stability of recommendations, session closure.
 Opened by `/cadrer` on 2026-09-22.
-On 2026-10-15 the commit-guard core (write journal, stamp, gate, `PreToolUse` guard, the `commit` skill and its verifier) moved out into `.agents/design/DESIGN-COMMIT-GUARD.md`; what stays here is the measurement campaign, the two hooks that carry Communication rules (`ending-gate.sh`, `reco-relance.sh`, with `closure-check.sh`) and the pruning.
+On 2026-10-15 the commit-guard core (write journal, stamp, gate, `PreToolUse` guard, the `commit` skill and its verifier) moved out into `.agents/design/DESIGN-COMMIT-GUARD.md`; what stays here is the measurement campaign, the two hooks that carry session-ending rules (`ending-gate.sh` on closure delegation, `reco-relance.sh` on recommendations, with `closure-check.sh`) and the pruning.
 
 **Status: steps 1 to 3 done, step 4 closed on 2026-12-06 by the user, the remeasure abandoned.**
 What remains to be done lives in "Open points" and in the sections its bullets name, in the "Open" list of "Implementation (2026-09-28)" and in "The review threshold is still to be recalibrated".
@@ -219,6 +219,7 @@ A memory that serves a decision taken outside an edit (a Bash command) then gets
 ## A proposal ends on a recommendation, and closure is invoked without waiting (framing approved on 2026-09-23)
 
 **Decision.** Rewritten rules, plus a `Stop` hook of type `command` distinct from `commit-gate.sh`, `ending-gate.sh`, which reads `last_assistant_message` and blocks on two families: an action proposal with no position (the "offer" family), a delegation of the closure to the user (the "close" family).
+The offer family was removed on 2026-12-13 (`PLAN-OVERKILL.md`, ruling O8) on the verdict under "Weakest assumption" below: the hook keeps the close family, and `CLAUDE.md` carries the recommendation rule alone.
 The rewritten rules live in `CLAUDE.md` (Communication), in the `description` of `skills/commit/SKILL.md` and in the `AGENTS.md` mirror under `project_opencode_agents_md_mirror.md`; the wordings, the exemption for quotations and the reason for the block are in the script and `_meta/tests/claude/ending-gate.bats`.
 
 **Why.** Two corrections from the user on 2026-09-23.
@@ -241,22 +242,20 @@ It still goes through again when a write counted as code, `_meta/notes/` include
 - Doing nothing: both rules exist and fail.
 
 **Weakest assumption.** The mechanism holds as long as proposals with no position go through a finite list of wordings.
-Measured on 2026-09-29 and disproved: precision 0.299 and recall 0.212 for the offer family, verdict under "Open" of "Implementation (2026-09-28)".
-The hook forces an explicit recommendation, but cannot check that the verification it depends on preceded its first issuing: that part stays an instruction.
+Measured on 2026-09-29 and disproved, on a bench of 1,503 final assistant messages over 142 transcripts with a labelled sample of 400 (Cohen's kappa 0.898): precision 0.299 and recall 0.212 for the offer family, which fired wrongly seven times out of ten and caught one true offer in five; precision 0.867 and recall 0.063 for the close family, accurate and nearly blind.
+The bench and its labels were deleted on 2026-12-06, so none of these figures can be re-derived.
 
 ### Implementation of response endings (2026-09-23)
 
-The wordings of the two families, the exemptions and the reason returned on stderr are in `claude/.claude/hooks/ending-gate.sh` and `_meta/tests/claude/ending-gate.bats`.
+The wordings of the close family, the exemptions and the reason returned on stderr are in `claude/.claude/hooks/ending-gate.sh` and `_meta/tests/claude/ending-gate.bats`.
 
 What the script does not explain by itself:
-- The exemption for quotations does not treat the straight apostrophe as a delimiter, because of French elision: "je l'applique si tu veux" must block.
-- The reason asks for the response to be followed up, not rewritten (walkthrough of 2026-09-23): the hook acts after the display, and "rewrite" pushed the continuation to repeat the whole response.
+- The exemption for quotations does not treat the straight apostrophe as a delimiter, because of French elision: "l'écriture est prête : lance /commit pour l'appliquer" must block.
 - The exception for a slash command inside a code span rests on the measurement of 2026-09-23 over 1,652 final responses (7 days, not reproducible): 14 of the 15 "lance /commit" were written `` lance `/commit` ``, so exempting every span would have emptied the closure family.
-- `si tu préfères`, 46 of those responses, is left off the list: on the samples read it almost always follows a recommendation, test "passes an alternative offered after a recommendation".
 
 Known limits:
-- The continuation one gate triggers is reviewed by the other in one direction only: since the walkthrough of 2026-09-23 ("Gate", decision "the loop guard is specific to the gate"), `commit-gate.sh` reviews the continuation of `ending-gate.sh`, but an offer in the continuation of `commit-gate.sh` is not seen.
-- Noted at the walkthrough of 2026-09-23, with no fix, for want of an occurrence over the 181 transcripts of `~/.claude/projects/` (36,306 lines of assistant text): an orphan backtick or straight quote masking an offer on its line (a single offer line out of 241 carries an odd delimiter, and the gate blocks it anyway), a non-breaking space inside a wording, a newline between the verb and `/commit`, verbs off the list (`invoquer /commit`), `~~~` blocks (none in the responses) and `/commit-*` (no skill of that name).
+- The continuation one gate triggers is reviewed by the other in one direction only: since the walkthrough of 2026-09-23 ("Gate", decision "the loop guard is specific to the gate"), `commit-gate.sh` reviews the continuation of `ending-gate.sh`, but a closure delegation in the continuation of `commit-gate.sh` is not seen.
+- Noted at the walkthrough of 2026-09-23, with no fix, for want of an occurrence over the 181 transcripts of `~/.claude/projects/` (36,306 lines of assistant text): an orphan backtick or straight quote masking a wording on its line, a non-breaking space inside a wording, a newline between the verb and `/commit`, verbs off the list (`invoquer /commit`), `~~~` blocks (none in the responses) and `/commit-*` (no skill of that name).
 To reopen on a real incident (the step 4 replay was abandoned on 2026-12-06).
 
 ## A defect in a file the session wrote is a verifier finding, and "is everything up to date?" is answered from a check (design approved on 2026-09-26)
@@ -324,7 +323,7 @@ Volume, measured on 2026-09-28 against the live base and **not reproducible**, t
 **Rejected.**
 
 - **Two stages, a state marker plus a structural test** (the user's own lead of 2026-09-28, instructed and dropped on the evidence): recognising that a response carried a recommendation is a fresh list of natural-language wordings, inside the hook whose list this design is meant to shrink, so it adds patterns instead of removing them.
-  The marker would also discriminate almost nothing, `ending-gate.sh` having required since 2026-09-23 that every response end on an explicit recommendation.
+  The marker would also discriminate almost nothing, `ending-gate.sh` having required from 2026-09-23 to 2026-12-13 that every response end on an explicit recommendation.
   And it is unjudgeable on the frozen bench, whose rows hold `session`, `bucket`, `token`, `lemma`, `distance` and `prompt`, no assistant message and no turn order.
 - **Deleting `reco-relance.sh`** and leaving the two `CLAUDE.md` bullets alone, as opencode already runs: it gives up a just-in-time placement whose effect has never been measured, which is symmetric with keeping it for the same reason, and step 4 was built to measure it.
 - **A tolerant lexical stage** (edit distance on the lemma, anchor dropped): retired by the user on 2026-09-28 as more literal matching and one more script; `agrep` and `tre-agrep` are not installed either.
@@ -344,21 +343,6 @@ If that habit changes, the recall collapses with no net but the permanent rule o
 - `closure-check.sh` keeps its regex: a question mark does not tell "je peux clore ici ?"
   from any other question, and its reminder, which under `.agents/design/DESIGN-HANDOFF.md` now starts the `handoff` skill, is too expensive to carry on 35 % of prompts.
   A formal successor was named and not instructed: fire on a question mark **and** the existence, in this session, of a verifier report whose "Out of scope" has had no answer, which is a written file rather than a wording.
-
-- The "offer without a position" half of `ending-gate.sh` still carries its list.
-  A bench of final assistant messages was frozen on 2026-09-29, before any redesign (1,503 stop points over 142 transcripts), and the hook replayed on it: 1,419 silent, 69 `offer`, 7 `close`, 8 both, the phrases led by "si tu veux" (44), "veux-tu que je" (13) and "lance /commit" (11).
-  A stratified sample of 400 rows was labelled the same day, 50 of them twice: raw agreement 0.96, Cohen's kappa 0.898, 0.92 on the closure flag, the two disagreements both `offer` against `position`.
-  **Verdict on the "offer" half: precision 0.299 (23 of its 77 offer-family firings are genuine), recall 0.212 (CI 0.150 to 0.295), about 85 missed offers in the silent population against 23 caught.** It fires wrongly seven times out of ten and catches one true offer in five.
-  Per phrase, true against false: "dis-moi si" 0/10 and "tu veux que je" 0/3 carry no signal at all, "si tu veux" 11/33 carries the volume and most of the error, and only "quand tu veux" 6/3 and "veux-tu que je" 6/7 are above chance.
-  The `close` half inverts: precision 0.867 (13 of 15) but recall 0.063, about 193 missed handoffs, so it is accurate and nearly blind.
-  Caveat carried by the numbers: 19 of the 42 `offer` labels are marked low confidence.
-  The two measured disagreements are a response ending on "j'attends ton feu vert pour passer au bilan" and one ending on "C'est anodin, je le laisse à ton choix.", both read `offer` by the first labeller and `position` by the second.
-
-  **A boundary the labellers named in prose, decided by the user on 2026-09-29: a response that applies a fix, reports its verification and verdict, then asks for the next review point is `position`.**
-  The reason: `CLAUDE.md` requires that in an adversarial review the user calls the stop, not the audited model, so asking for the next point after applying and verifying executes a rule rather than dodging a decision; labelling it an offer would make the gate fire against a behaviour the instructions demand.
-  19 of the 21 rows of that shape in the sample were already labelled so: the ruling moves the recall from 0.204 to 0.212 and the precision not at all, where treating all 21 as offers puts the estimated misses at 175 and the recall at 0.116.
-  The bench and its labels were deleted on 2026-12-06, so none of these figures can be re-derived and a redesign freezes a new bench before `cleanupPeriodDays: 7` takes the messages.
-  A *stop point* there is an assistant text entry, outside a sidechain, followed by a real user prompt, by a `Stop hook feedback` entry or by the end of the transcript, the third case existing because the hook exits 2; `last_assistant_message`, rebuilt from the entry's text blocks, matched 23 of the 24 rows holding a real `Ending gate:` feedback, the 24th predating `bcd7527`.
 
 - Whether the reminder placed on a question earns its tokens stays unmeasured, as it was for the wording trigger; step 4, which would have judged it, was closed on 2026-12-06.
 

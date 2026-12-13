@@ -287,7 +287,8 @@ O6   remove        the prek job or step in all three CI (R-edstr, quarto-hebstr-
                    check, render, pages, release stay
 O7   lighten       keep the verifier; revisit the « unsealed » refusal class; let the read forms of the
                    history verbs through, in the guard and in the settings.json deny entries
-O8   lighten       drop the « offer » half of ending-gate.sh, keep the « close » half
+O8   lighten       drop the « offer » half of ending-gate.sh, keep the « close » half; executed 2026-12-13,
+                   commit "chore(claude): drop the offer family of the ending gate"
 O9   keep          the 2026-12-03 deferral of rev alignment stands
 O10  keep
 O11  keep
@@ -297,7 +298,6 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes six conversations: O2, O3, O5, O6, O7, O8.
+Step 4 owes five conversations: O2, O3, O5, O6, O7, the user picking the next.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
-O7 and O8 touch the outcome of `PLAN-SESSION-DISCIPLINE.md`: their conversations weigh a change against the relances that plan set out to remove.
-O8 goes next (the user, 2026-12-13): the largest recurring cost for the smallest change, 46 « offer » continuations a week against a 42-line hook; O3 was set back, `rules/sql.md` loading only on a `*.sql` Read, of which there were 0 in the window.
+O7 touches the outcome of `PLAN-SESSION-DISCIPLINE.md`: its conversation weighs a change against the relances that plan set out to remove.
