@@ -61,7 +61,31 @@ Arity does not replace air and jarl transparently on this machine.
 The formatter would rewrite nine files in ten of the corpus, and the recompaction behind it is an upstream decision locked by a test.
 The linter is unusable as is on this stack: `undefined-symbol` is turned off or endured, and `comparison-negation` carries a fix classed safe that strips the `!!`.
 
-What stays usable without touching the formatter: `arity lint --select` restricted to the `packaging` and `documentation` families, which cover the roxygen and the DESCRIPTION of `R-hebstr` and `R-edstr`, ground jarl leaves empty.
+What looked usable without touching the formatter, `arity lint --select` restricted to the packaging and documentation rules for the roxygen and the DESCRIPTION of `R-hebstr` and `R-edstr`, returned nothing on 2026-12-13: see the re-measure below.
 
 The binary stays in `~/.local/bin/arity` to follow the project; `rm ~/.local/bin/arity && rm -rf ~/.cache/arity` reverts the trial.
 Reopening triggers: an upstream equivalent of `persistent-line-breaks`, or an rlang exception in `comparison-negation`. Neither is announced.
+
+## Re-measure of 2026-12-13: arity 0.32.0, verdict unchanged
+
+Requested by the user to refresh the trial. Compared against air 0.13.0 and jarl 0.7.1. Arity 0.32.0 (2026-11-25) ran from the session scratchpad, release tarball checksum verified, cache redirected through `XDG_CACHE_HOME`, `--no-config`: nothing installed, `~/.local/bin/arity` still reads 0.23.0.
+
+Neither trigger fired. The changelog from 0.24.0 to 0.32.0 carries no formatter line-break entry and no `comparison-negation` entry. On `main` the same day, the `call_user_line_breaks` fixture still opens on `# Unlike air, Arity doesn't cater to user line breaks`, the `[format]` table still lists only `line-width`, `indent-width`, `line-ending`, `roxygen` and `description`, and `src/linter/rules/readability/comparison_negation.rs` was last touched on 2026-07-08 and still emits `Fix::safe` with no injection guard. The open release PR #201 (v1.0.0) changes neither.
+
+### Formatter: the gap holds, 85 percent of files
+
+Sixteen projects carrying an `air.toml`, each at its declared line width: `air format --check` exits 0 on all sixteen, arity would reformat 287 of 338 R files (84.9 percent; `R-hebstr` 46 of 50, `eds-prise` 57 of 62, `md-nesrine` 27 of 28). On a test file, `list(\n  a = 1,\n  b = 2\n)` collapses to `list(a = 1, b = 2)`; air leaves it.
+
+### `comparison-negation`: still strips `!!`, in a wider idiom than recorded
+
+A plain `arity lint --fix` on a file outside any git tree rewrote `rlang::exprs(!!var < inf ~ "a")` to `rlang::exprs(var < inf ~ "a")`, and `dplyr::filter(df, !!rlang::sym(col) == 1)` to `dplyr::filter(df, rlang::sym(col) == 1)`. The second is the ordinary dplyr injection pattern, so the risk is not limited to `exprs()`.
+
+### Linter noise: worse than in September
+
+`undefined-symbol` on `R-hebstr`: 80 findings (35 in September), 31 under `R/` and 49 under `tests/`; on `eds-prise`: 1332 (1229). Building the index with `arity index` changes neither count. The 31 under `R/` read one by one are all false: data masking in gt and gtsummary verbs (`modify_table_styling(columns = label, rows = variable %in% ...)`), sequential reference inside nested `lst()`, a column-name default argument (`column = p.value`), and the native pipe placeholder `_`, still unrecognised. Names declared in `R/hebstr-globals.R` through `utils::globalVariables()` (`adj_acro`, `label`, `variable` among them) are flagged anyway, and GitHub code search on `jolars/arity` finds `globalVariables` only in a list of base `utils` exports, so arity does not read the declaration.
+
+### The partial option kept in September: nothing to find
+
+`--select` takes rule IDs, not families: `--select packaging` fails with `unknown lint rule`. The 27 rule IDs of the packaging, documentation and roxygen source directories, passed explicitly, return zero findings on both `R-hebstr` and `R-edstr`. The option costs nothing to keep but brings nothing today beyond `R CMD check`.
+
+Gained since September, none of it on the decisive axes: `[lint.per-file-ignores]` (0.31.0), `extend` and `extend-select` (0.25.0, 0.26.0), a `roxygen = false` format key, OOP-aware language-server features (0.32.0), DESCRIPTION lint rules (0.30.0).

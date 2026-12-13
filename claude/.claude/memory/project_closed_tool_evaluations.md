@@ -14,10 +14,12 @@ Arity (jolars/arity), a Rust formatter + linter + LSP for R, was tested against 
 - **The formatter recompacts hand-written line breaks.** No equivalent of air's `persistent-line-breaks`, and the absence is a design decision pinned by the repo's own fixture `crates/arity-formatter/tests/fixtures/formatter/call_user_line_breaks/input.R`, whose first line reads `# Unlike air, Arity doesn't cater to user line breaks`. Measured across the fourteen projects carrying an `air.toml`: air reports one file, arity would rewrite roughly nine in ten.
 - **`arity lint --fix` strips rlang's `!!`.** The `comparison-negation` rule reads `!!var < inf` as the double negation R's grammar actually parses, and its fix is classed *safe*, so it applies without `--unsafe-fixes`. The corpus carries 341 `!!` lines across 110 files. Contrast: jarl refuses to apply any fix outside a version-controlled tree. <!-- prose-lint:ignore -->
 
-Revisit trigger: an upstream `persistent-line-breaks` equivalent, or a `comparison-negation` carve-out for rlang injection. Neither is on a published roadmap; arity has no milestones and no open issues, its planning living in an unpublished `TODO.md`.
+Revisit trigger: an upstream `persistent-line-breaks` equivalent, or a `comparison-negation` carve-out for rlang injection. Neither is on a published roadmap; arity has no milestones, its planning living in an unpublished `TODO.md`.
 
-**Why:** the two blockers are structural rather than version-bound, so re-testing on the next release repeats a full session for the same answer.
-**How to apply:** keep `air format` then `jarl check` as the R gate ([[feedback_r_environment]]). Do not propose arity as a drop-in replacement. `arity lint --select` restricted to the `packaging` and `documentation` families stays a live option for `R-hebstr` and `R-edstr` roxygen and DESCRIPTION checks, ground jarl does not cover; it never invokes the formatter. Findings, two undocumented ones included (condensed 2026-12-06, no longer replayable): `~/dotfiles/_meta/notes/dev/arity-trial.md`.
+Re-measured 2026-12-13 on arity 0.32.0 against air 0.13.0 and jarl 0.7.1, at the user's request: neither trigger fired (changelog, fixture, `[format]` keys and the rule source all read on `main`, the v1.0.0 release PR #201 included), and both blockers reproduced on the corpus.
+
+**Why:** the two blockers are structural rather than version-bound, and the 2026-12-13 re-measure confirmed it. Checking the triggers takes four `gh api` reads (changelog, fixture, configuration reference, `comparison_negation.rs`), which is the whole re-check unless one of them moved.
+**How to apply:** keep `air format` then `jarl check` as the R gate ([[feedback_r_environment]]). Do not propose arity as a drop-in replacement. The partial option recorded in September (packaging and documentation rules on `R-hebstr` and `R-edstr`) returned zero findings on 2026-12-13, and `--select` takes rule IDs rather than family names, so it brings nothing today. Findings and the dated re-measure: `~/dotfiles/_meta/notes/dev/arity-trial.md`.
 
 ## uditgoenka/autoresearch, not installed, 2026-09-11
 
