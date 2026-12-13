@@ -133,7 +133,7 @@ CHUNK_OPTIONS = {
 SCRIPT_CHUNK_OPTIONS = ("r", "python")
 CONFIG_LANGUAGES = frozenset({"yaml", "toml", "json5"})
 CODE_NODES = frozenset({"comment_statement", "keyword_comment", "er_attribute_comment"})
-VENDORED = frozenset({"node_modules", "rv", ".venv", ".luals"})
+VENDORED = frozenset({"node_modules", "rv", ".venv"})
 PRUNED = frozenset({".git", "__pycache__"})
 STRING_LIKE = (
     "string",

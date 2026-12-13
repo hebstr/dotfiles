@@ -46,7 +46,7 @@ A comment that becomes one of these forms because another was removed reads `add
 - knitr runs a chunk the markdown grammar does not see as one (in an HTML `<div>` or `<details>`, a definition list, a footnote), so a chunk opening outside every fenced code block makes the file unreliable.
   A mid-document YAML block and a front matter closed with `...` are not read either and raise nothing: noted, none in the corpus on 2026-12-05.
 - `.bats` suites are out of a directory walk, the debt staying closed (`feedback_bats_comment_carve_out`).
-- `.luals/` stubs and the `libs/` of a rendered `*_files/` folder are vendored though tracked (ruled by the user on 2026-12-05). Any other `libs/` folder is the project's own code.
+- The `libs/` of a rendered `*_files/` folder is vendored though tracked (ruled by the user on 2026-12-05). Any other `libs/` folder is the project's own code.
 - A source repository carries its product in `_extensions/<name>/`, which is therefore scanned, while `_extensions/<owner>/<name>/` is an installed copy.
   A copy installed without its owner level, as `site-alisp/_extensions/hebstr-template`, is scanned too.
 - A named directory in which git lists nothing is walked, so that an ignored tree is scanned when named.

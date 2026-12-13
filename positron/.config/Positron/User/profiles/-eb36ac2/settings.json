@@ -136,7 +136,6 @@
     "**/rv.lock": true,
     "**/uv.lock": true,
     "**/package-lock.json": true,
-    "**/.luals": true,
     "**/luaunit.lua": true,
   },
 

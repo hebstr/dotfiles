@@ -175,7 +175,6 @@ assert_blocked() {
     app/node_modules/pkg/index.js \
     proj/rv/library/pkg/R/a.R \
     proj/.venv/lib/site.py \
-    proj/.luals/stubs/a.lua \
     dotfiles/agents/skills/s/scripts/a.py \
     report_files/libs/bootstrap/a.js; do
     f=$(unwritten "$rel")
