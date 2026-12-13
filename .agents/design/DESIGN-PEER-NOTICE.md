@@ -14,7 +14,7 @@ Five points, approved together.
 2. **Wait.** Before an `Edit` or `Write`, when a `prek` process runs in the target's repository, the hook waits for it to end and then lets the write through. It needs no peer and no message, so it also covers a commit the user runs.
 3. Section "4. Execute" of the `commit` skill says that this refusal is retried after the message is sent and does not end the commit sequence.
 4. The "already notified" markers survive a compaction, so that a peer is not woken twice. This differs on purpose from the rules markers, which `inject-project-context.sh` removes on `compact` and `clear`.
-5. The `PLAN-DEFERRED.md` row of 2026-09-30 (`unsealed` not telling a live peer from an ended one) stays separate: it changes a commit refusal, this note only notifies.
+5. The `PLAN-DEFERRED.md` row of 2026-09-30 (`unsealed` not telling a live peer from an ended one) stayed separate: it changed a commit refusal, this note only notifies. Closed on 2026-12-13 by `write-journal-end.sh` (`DESIGN-COMMIT-GUARD.md`, section "An ended session's journal, stamp and snapshots go at `SessionEnd`").
 
 Terms of the notice:
 

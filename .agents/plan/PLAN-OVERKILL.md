@@ -194,7 +194,7 @@ O15  skill typst-review                                 1 weak  241 lines + desi
 ### O7. Commit machinery
 
 - Paths: hooks `write-journal.sh`, `commit-gate.sh`, `commit-stale.sh`, `git-write-guard.sh`/`.jq`; skill `commit` (`SKILL.md`, `agents/verifier.md`, `scripts/writes.sh`, `scripts/transcripts.sh`); record `DESIGN-COMMIT-GUARD.md`.
-- Signature 2 partial: the « unsealed » refusal class protects a live peer's work; the 7 unsealed guard refusals of the window (sessions `6db8b38c`, `9fa4fb79`, `a374046a`, `7df7fd06`, `bdf2b1fa`, `addc3a44`, `6cf1db3f`) all refused the session's own deletions, rename sources or a file an ended session left, none a live peer's, and each ended with the commit handed to the user. Already an open `PLAN-DEFERRED.md` row (« unsealed » not telling a live peer from an ended one, 2026-09-30); three refusals and two gate blocks came after the `aa2699b` relaxation of 2026-12-08. Signatures 1, 3, 5: no match (evidence-conditional reopen clauses; 314 bats tests; 14 user approvals recorded).
+- Signature 2 partial: the « unsealed » refusal class protects a live peer's work; the 7 unsealed guard refusals of the window (sessions `6db8b38c`, `9fa4fb79`, `a374046a`, `7df7fd06`, `bdf2b1fa`, `addc3a44`, `6cf1db3f`) all refused the session's own deletions, rename sources or a file an ended session left, none a live peer's, and each ended with the commit handed to the user. An open `PLAN-DEFERRED.md` row (« unsealed » not telling a live peer from an ended one, 2026-09-30) until its closure by the « unsealed » half on 2026-12-13; three refusals and two gate blocks came after the `aa2699b` relaxation of 2026-12-08. Signatures 1, 3, 5: no match (evidence-conditional reopen clauses; 314 bats tests; 14 user approvals recorded).
 - Cost: 1,894 code lines, 3,442 test lines (314 `@test`); 83 commits 2026-09-15 to 2026-12-13, 37 `fix` (45%). Per week: 166 verifier passes in 77 sessions (median 2, max 10), median 50.5 s, p90 152.5 s, 3.2 h in total; 337 stamp mints, 245 reseals; 236 agent commits succeeded (about 0.70 pass per commit); 64 commit calls refused (56 by `peer-notice.sh`, 8 by the guard).
 - The trigger session (quarto-hebstr-doc `582fd645`, 2026-12-13): 7 passes before this chantier, 484 s of verifier wall for all 8; the one-line memory edit `838bb0f` took about 50 s end to end, its refusal being a block-shape refusal (`git diff --stat &&` in the commit block, against the skill), not a stale verdict.
 - Benefit: 114 of 166 passes reported findings (lexical); 12 of 12 sampled named a specific false or stale tracking claim; one changed a commit (`0ea8d2a` gained `git rm -r --cached`). The share of findings the main thread applied is not measured.
@@ -288,7 +288,9 @@ O6   remove        the prek job or step in all three CI (R-edstr, quarto-hebstr-
 O7   lighten       keep the verifier; revisit the « unsealed » refusal class; let the read forms of the
                    history verbs through, in the guard and in the settings.json deny entries;
                    read-forms half executed 2026-12-13 (stash, tag), commit
-                   "chore(claude): let the read forms of git stash and git tag through"
+                   "chore(claude): let the read forms of git stash and git tag through";
+                   « unsealed » half executed 2026-12-13, commit
+                   "chore(claude): delete an ended session's write journal at SessionEnd"
 O8   lighten       drop the « offer » half of ending-gate.sh, keep the « close » half; executed 2026-12-13,
                    commit "chore(claude): drop the offer family of the ending gate"
 O9   keep          the 2026-12-03 deferral of rev alignment stands
@@ -300,7 +302,7 @@ O14  keep          unused now; the user may open a chantier to rewrite it
 O15  keep
 ```
 
-Step 4 owes five conversations: O2, O3, O5, O6, O7.
-O7 owes its « unsealed » half; the next conversation is the user's pick among it, O2, O3, O5 and O6, the last running in R-edstr, quarto-hebstr-doc and skills rather than in dotfiles.
+Step 4 owes four conversations: O2, O3, O5, O6.
+The next conversation is the user's pick among them, O6 running in R-edstr, quarto-hebstr-doc and skills rather than in dotfiles.
 Each starts by re-reading its record above and the mechanism's own note, and checks the figures it acts on against the machine, the window measured here being a dated sample.
-O7 touches the outcome of `PLAN-SESSION-DISCIPLINE.md`: its conversation weighs a change against the relances that plan set out to remove.
+O7 against the outcome of `PLAN-SESSION-DISCIPLINE.md`, weighed 2026-12-13: both halves leave the verifier, the gate's blocking logic and the closure order untouched, and the « unsealed » half removes a refusal that handed the commit to the user, so neither adds a relance that plan set out to remove.

@@ -4,11 +4,11 @@ The commit guard: the write journal, the stamp and its content snapshot, the `St
 Split out of `PLAN-SESSION-DISCIPLINE.md` on 2026-10-15, where it was « Implémentation du noyau (étape 3, sous-étapes 1 à 4) ».
 That plan keeps what opened the chantier and is not this mechanism: the baseline count, "Framing of step 3", the steps, and the step 4 remeasure, abandoned on 2026-12-06.
 
-The artefacts: `claude/.claude/hooks/write-journal.sh`, `commit-gate.sh`, `commit-stale.sh`, `git-write-guard.sh` and `git-write-guard.jq`; `claude/.claude/skills/commit/` with `agents/verifier.md`, `scripts/writes.sh` and `scripts/transcripts.sh`; their suites in `_meta/tests/`; and the mirrors in `claude/.claude/settings.json`, `opencode.json` and `opencode/.config/opencode/AGENTS.md`.
+The artefacts: `claude/.claude/hooks/write-journal.sh`, `write-journal-end.sh`, `commit-gate.sh`, `commit-stale.sh`, `git-write-guard.sh` and `git-write-guard.jq`; `claude/.claude/skills/commit/` with `agents/verifier.md`, `scripts/writes.sh` and `scripts/transcripts.sh`; their suites in `_meta/tests/`; and the mirrors in `claude/.claude/settings.json`, `opencode.json` and `opencode/.config/opencode/AGENTS.md`.
 Current behaviour is in those files and their suites.
 What follows keeps the decisions, their rejected alternatives, the limits that still bind, and the fourteen walkthrough records.
 
-Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `unsealed` not telling a live peer session from an ended one (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), and an absent write journal that cannot be told from a lost one (2026-11-08).
+Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), an absent write journal that cannot be told from a lost one (2026-11-08), and no adversarial review yet of `a8e2b2d`, the read forms of `git stash` and `git tag` (2026-12-13).
 
 ## Verifier and stamp
 
@@ -408,6 +408,7 @@ This does not reopen "Gate C", rejected on 2026-09-27 for reading a pre-`/clear`
 
 **Residuals, none of them closed here.**
 - The Gate C hazard survives in one direction: a journal written before a `/clear`, or by a session that has since ended, still reads as a peer's, so a file the user later edits by hand can be refused on a dead session's evidence. The refusal is recoverable and names the path, where the A3 failure was silent, so the conservative side was taken deliberately. The refinement of 2026-10-10 does not narrow this, and the first draft of this sentence claimed it did: a sealed path consulted no ownership before that date, and `self` was already unconditional, so a dead session's journal refused nothing in either case, and there was nothing there to narrow. What the refinement adds is refusals, on a post-stamp peer entry alone. The hazard therefore stands in full, a staged deletion excepted since 2026-12-08, on a path this session never wrote, which is where a stale journal is the only evidence there is, and the alternative the refinement rejected would have widened it to paths this session wrote as well.
+  Narrowed on 2026-12-13 by `write-journal-end.sh` (section "An ended session's journal, stamp and snapshots go at `SessionEnd`"): a session that ends or clears leaves no journal, so what remains is a session killed or crashed, and a live one left idle.
 - A user hand edit is no longer sealed, so a second hand edit of the same file after the verifier ran is no longer detected as `changed`. The verifier still reads the file, since `writes.sh` keeps listing the porcelain.
 - A path holding a tab or a newline can be recorded by neither the seal nor a journal, so it is classed `unsealed` on sight rather than attributed. Pinned by "counts a path holding a tab, which the seal cannot record and reports as not recorded".
 - The rule voids the mechanical reason the `.claude` bulk import was left to the user. A note no live session's journal names now passes, so section 5 of `commit` and the opencode mirror were rewritten to say the first commit is the user's by policy, and `project_claude_dir_local_only_repo.md` with them.
@@ -474,6 +475,26 @@ Replayed through the new guard, the 46 reads pass and the write is refused.
 - Each new branch of `tag_writes` was run against a mutant in a copied tree: without the expansion test, with `d` admitted into the short cluster, and with `--contains` not setting the listing mode, the suite fails.
 
 **Residual.** `git branch -l $x` passes (measured 2026-12-13): `branch_writes` has no expansion test, unlike `tag_writes`. Outside the scope of this change.
+
+## An ended session's journal, stamp and snapshots go at `SessionEnd` (2026-12-13)
+
+**Decision (user, the « unsealed » half of O7 in `PLAN-OVERKILL.md`): `write-journal-end.sh`, registered on `SessionEnd`, deletes `claude-code-writes-<id>.log`, `.stamp` and `.<value>.seen` of the session that ends; `read_owners()` and the rest of `commit-stale.sh` are unchanged.**
+Measured over the transcripts kept on 2026-12-13 (2026-12-05 onward): 7 guard refusals and 3 gate blocks carried « another session may be writing them », in sessions `6db8b38c`, `9fa4fb79`, `a374046a`, `7df7fd06`, `bdf2b1fa`, `addc3a44` and `6cf1db3f`, none after 2026-12-09.
+They named 17 paths. Every other session whose `Edit`/`Write` had touched one of them had no transcript activity left by the time of the refusal, except `a8445559`, a process left open and idle for 26 hours (its next record a cancelled `/resume`), which named 2 of the 8 `git mv` sources of `7df7fd06`, a shape silent since the staged-deletion change of 2026-12-08.
+The machine also held, that day, the journal, stamp and two snapshots of `dc7d5ab1`, absent from `claude agents --json`.
+
+**What `SessionEnd` does, measured on 2.1.346** with a pty driver and a `--settings` file logging each payload: `/exit`, Ctrl-D and Ctrl-C give `reason: "prompt_input_exit"`, `/clear` gives `"clear"` under the former id (the next `SessionStart` carries the new id with `source: "clear"`), a closed terminal (SIGHUP) and the end of a `claude -p` run give `"other"`, and SIGKILL gives nothing.
+A subagent ending fires no `SessionEnd`, and `--resume` reopens the same `session_id`.
+The hooks reference (code.claude.com/docs/en/hooks, read 2026-12-13) states that "SessionEnd hooks have no decision control. They can't block session termination", lists `clear`, `resume`, `logout`, `prompt_input_exit` and `other`, and gives the event a shared 1.5-second budget; it states nothing on a crash, a closed terminal, subagents or print mode, which is why those were measured.
+No script of this repository starts `claude -p` under another session's id (`--resume`, `--session-id`, `--continue`), so no ordinary end deletes a live session's state.
+
+- The hook runs on every reason, `clear` included: the pre-`/clear` journal was the "Session id rotation" limit below, and deleting it turns those paths from `unsealed` into paths no journal names.
+- The session id passes `^[A-Za-z0-9_-]+$`, as in `write-journal.sh`, so no dot can reach the glob `<id>.*.seen` and no id matches another's files. Pinned by "leaves the state of a session whose id extends the ending one's" and "deletes nothing for a session id outside the pattern".
+- The other runtime files of a session (`claude-code-rules-<id>`, `claude-code-peers-<id>`) stay: nothing reads them across sessions.
+
+**Rejected.**
+- A liveness filter in `read_owners()` on `claude agents --json`, the listing `peer-notice.sh` has used since 2026-12-06 (0.1 s a call, measured): it would also cover a crash, whose residue already over-reports, at the price of an undocumented subcommand inside the path that refuses commits, and of a fallback to treating every journal as live whenever the listing fails.
+- An `mtime` window and a `SessionStart` sweep, rejected on 2026-09-30 in the `PLAN-DEFERRED.md` row this change closes: the first misreads a long-idle live session, the second deletes a live concurrent session's journal.
 
 ## The shell of the `commit` skill moves into tested scripts (framing approved on 2026-09-24)
 
@@ -673,12 +694,16 @@ They did (last coupling above), so the move grows and prefiguring is worth weigh
 - **Session id rotation.** `/clear` mints a new session id, measured on 2026-09-23 on 2.1.278: the transcript `e04bba45-…` closes at 23:42:31Z, the next one `6073595b-…` opens on `/clear` at 23:43:06Z, and `CLAUDE_CODE_SESSION_ID` is `6073595b-…` there.
   Since the journal is indexed by that id, the writes from before the rotation leave the journal that `commit-gate.sh` and the verifier read: before the union of 2026-09-23, the gate exited 0 on a missing journal and code edited before the `/clear` reached a commit unchecked.
   The union of the journal and `git status`, implemented the same day (section "Gate"), covers that case in the project's repository until the new session's first seal.
-  From that seal on, the surviving journal of before a `/clear` makes its paths come back `unsealed`, refused as another session's, a staged deletion excepted; after a restart, which takes every journal, a path no journal names is silent once a snapshot exists.
-  `--resume` has not been measured.
+  Since 2026-12-13 `/clear` fires `SessionEnd` under the former id and `write-journal-end.sh` deletes that journal, so its paths are named by no journal: from the new session's first seal on, they are silent, as after a restart, which takes every journal.
+  `--resume` reopens the same id, measured on 2.1.346, after an exit that deleted its journal, stamp and snapshots: the resumed session starts at stamp 0 and the union reports its dirty paths `changed` until a new pass seals them, an over-report.
   **What the union does not cover: the attestation, measured on 2026-10-15.** A restart takes the stamp, the snapshots per value and every write journal away at once; the machine restarted at 12:00:22 between the verifier's pass and the commit, with the stamp minted at 11:48:48 and resealed at 11:51:46.
   The operator gets no error, only a false finding: `commit-stale.sh` returns the session's own modified files as `changed`, no snapshot holding their sealed content any more, and the gate would refuse the commit blocks.
   The remedy is to run step 0.1 again in full, which mints a new stamp over a snapshot holding none of those files, their journal being gone: they stop being reported and nothing seals their content; the verifier's findings still hold, only its attestation is gone.
   The sweep marker, for its part, lives under `${XDG_STATE_HOME:-$HOME/.local/state}/claude-code/` and survives the restart, so `SWEEP` stayed at `no` on both sides.
+- **An ended session's journal, since 2026-12-13.** `write-journal-end.sh` deletes it at `SessionEnd`, which leaves three cases where a journal still names paths for a session that will write no more.
+  A session killed by SIGKILL or crashed fires no `SessionEnd`, so its files stay until the next restart and keep its paths `unsealed`: the over-reporting direction, recoverable by the user's commit or a restart.
+  A live session left idle keeps its journal, rightly so: liveness is not read, and a process open 26 hours with no activity (`a8445559`, 2026-12-06 to 2026-12-07) holds its paths as a working one does.
+  Two processes on one id (`claude --resume <id>` while `<id>` is still open elsewhere) share the files, and the first to end deletes the other's: its paths then read as the user's own edits to a third session, and the survivor restarts at stamp 0. Not measured; nothing in this repository opens a session that way.
 
 ## Open points
 

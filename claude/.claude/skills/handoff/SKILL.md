@@ -38,7 +38,7 @@ The temporary directories are the one thing dropped, `$TMPDIR` and `/tmp`, the s
 The script strips a trailing slash from `$TMPDIR` before matching, that shape having let a scratchpad path through; a `$TMPDIR` carrying a glob metacharacter, or one prefixing real work, stays uncovered at zero occurrences.
 A path in another repository stays in: a note of `~/dotfiles` written from a project session is exactly the kind of write no other mechanism reaches.
 
-No stamp file means no verifier pass ran in this session, and the whole journal is then the scope, which the script says on stderr and is the shape a session that commits nothing takes.
+No stamp file means no verifier pass ran in this session, or the session was resumed after an exit that deleted its state, and the whole journal is then the scope, which the script says on stderr and is the shape a session that commits nothing takes.
 On exit 3, and on the three shapes of exit 1 that print nothing, say which failure it was, then take as the scope the files you know the session wrote after the last pass, naming that the list is yours rather than the journal's; a malformed line is said in the same way and keeps the journal's list, by the paragraph above.
 
 Do not use `commit-stale.sh` for this list.
@@ -48,7 +48,7 @@ A `--restamp` run earlier in this session moved the stamp to the moment it ran: 
 The tail therefore starts after that reseal rather than after the verifier's own pass, so add to the scope the paths it named and whatever else was written between the pass and it, which step 0.1.4 of `commit` leaves reported rather than read, and say that this part of the list is yours rather than the journal's.
 The paths at stake are the ones `commit-stale.sh` also filters, so neither mechanism reaches them.
 
-A `/clear` earlier in the session left its writes in another journal, the session id changing with it, so the file `tail.sh` opens holds nothing from before that point.
+A `/clear` earlier in the session ended the former session id, whose journal `write-journal-end.sh` deleted, and a `--resume` reopens the same id with no journal, the exit having deleted it, so in either case the file `tail.sh` opens holds nothing from before that point.
 Step 0.1.1 of `commit` unions `git status` for exactly that case where this pass does not, and the ignored note paths escape that union too, so those writes reach no pass and no list: say so rather than reporting the tail as the whole delta.
 
 A write made through Bash or by hand is in no journal, and no step of this pass reads `git status`, so it is in no list computed here either.
