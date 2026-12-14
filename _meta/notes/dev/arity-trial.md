@@ -1,7 +1,7 @@
 # Arity: trial as a replacement for air + jarl
 
 Trial of 2026-09-10, condensed on 2026-12-06 from a 227-line replayed trace to the findings that bind.
-The verdict and its reopening triggers are in `~/.claude/memory/project_closed_tool_evaluations.md`, section "arity".
+The verdict and its reopening trigger are in `~/.claude/memory/project_closed_tool_evaluations.md`, section "arity".
 
 Arity (jolars) is an R formatter, linter and language server written in Rust, modelled on air (formatting, tests, style) and jarl (rules, architecture).
 The trial measured its behavioural gap with the air 0.11.0 / jarl 0.6.0 pair in place, without touching the existing tooling.
@@ -59,12 +59,12 @@ If the decision flips, the install route is traced: `arity-installer.sh` honours
 
 Arity does not replace air and jarl transparently on this machine.
 The formatter would rewrite nine files in ten of the corpus, and the recompaction behind it is an upstream decision locked by a test.
-The linter is unusable as is on this stack: `undefined-symbol` is turned off or endured, and `comparison-negation` carries a fix classed safe that strips the `!!`.
+The linter is unusable as is on this stack: `undefined-symbol` is turned off or endured, and `comparison-negation` carries a fix classed safe that strips the `!!` unless `[lint] ignore` lists the rule (measured 2026-12-14).
 
 What looked usable without touching the formatter, `arity lint --select` restricted to the packaging and documentation rules for the roxygen and the DESCRIPTION of `R-hebstr` and `R-edstr`, returned nothing on 2026-12-13: see the re-measure below.
 
 The trial is reverted: the 0.23.0 binary and `~/.cache/arity` were removed on 2026-12-13 at the user's request, and the project is watched through `gh api` reads.
-Reopening triggers: an upstream equivalent of `persistent-line-breaks`, or an rlang exception in `comparison-negation`. Neither is announced.
+Reopening trigger: an upstream equivalent of `persistent-line-breaks`, not announced. The `comparison-negation` hazard is neutralised by `[lint] ignore` (see "Trigger check of 2026-12-14").
 
 ## Re-measure of 2026-12-13: arity 0.32.0, verdict unchanged
 
@@ -94,3 +94,11 @@ Gained since September, none of it on the decisive axes: `[lint.per-file-ignores
 
 v1.0.0 published 2026-12-14 (release PR #201 merged as `9a61274`). Read on the tag through `gh api`, no binary run: the `call_user_line_breaks` fixture still opens on `# Unlike air, Arity doesn't cater to user line breaks`; `FormatConfig` in `src/config.rs` still declares only `line_width`, `indent_width`, `line_ending`, `roxygen` and `description` (the formatter diff from 0.32.0 makes `FormatStyle` fields private behind accessors, no new option); `src/linter/rules/readability/comparison_negation.rs` was last changed 2026-07-08 and still emits `Fix::safe`.
 The 1.0.0 changelog: config discovery from `--stdin-filename`, `deprecated-suppression` removed, a stable `lint --output json`, LSP fixes and latency work, Rust minimum raised to 1.95, a binary-only `arity` Cargo package. Nothing on the two decisive axes.
+
+Then run, same day, from the scratchpad (checksum verified, `XDG_CACHE_HOME` redirected) against air 0.13.0, on a sample of analysis idioms:
+
+- Formatter: pipelines and ggplot `+` chains keep one step per line; `mutate()` with two arguments, a nested `case_when()`, a `c()` label vector and `tbl_summary(by =, include =)` each collapse to one line, all four left as written by air. Both tools align the `tribble()` identically.
+- `comparison-negation`: `arity lint --fix` still rewrites `filter(df, !!rlang::sym(col) == 1)` without the `!!`; with `[lint] ignore = ["comparison-negation"]` in `arity.toml` the line is kept. The `!!` hazard is therefore a configuration default rather than a blocker.
+- `unused-binding` flags a top-level `f <- function(...)` in a script, the `eds-prise` `lib/` shape.
+
+Verdict, accepted by the user 2026-12-14: the formatter's collapse of multi-argument calls is the only deciding blocker; linting alone beside air would need `comparison-negation`, `undefined-symbol` and `unused-binding` off and adds nothing over jarl on this corpus.
