@@ -89,3 +89,8 @@ A plain `arity lint --fix` on a file outside any git tree rewrote `rlang::exprs(
 `--select` takes rule IDs, not families: `--select packaging` fails with `unknown lint rule`. The 27 rule IDs of the packaging, documentation and roxygen source directories, passed explicitly, return zero findings on both `R-hebstr` and `R-edstr`. The option costs nothing to keep but brings nothing today beyond `R CMD check`.
 
 Gained since September, none of it on the decisive axes: `[lint.per-file-ignores]` (0.31.0), `extend` and `extend-select` (0.25.0, 0.26.0), a `roxygen = false` format key, OOP-aware language-server features (0.32.0), DESCRIPTION lint rules (0.30.0).
+
+## Trigger check of 2026-12-14: arity 1.0.0, verdict unchanged
+
+v1.0.0 published 2026-12-14 (release PR #201 merged as `9a61274`). Read on the tag through `gh api`, no binary run: the `call_user_line_breaks` fixture still opens on `# Unlike air, Arity doesn't cater to user line breaks`; `FormatConfig` in `src/config.rs` still declares only `line_width`, `indent_width`, `line_ending`, `roxygen` and `description` (the formatter diff from 0.32.0 makes `FormatStyle` fields private behind accessors, no new option); `src/linter/rules/readability/comparison_negation.rs` was last changed 2026-07-08 and still emits `Fix::safe`.
+The 1.0.0 changelog: config discovery from `--stdin-filename`, `deprecated-suppression` removed, a stable `lint --output json`, LSP fixes and latency work, Rust minimum raised to 1.95, a binary-only `arity` Cargo package. Nothing on the two decisive axes.
