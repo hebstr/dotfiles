@@ -87,7 +87,7 @@ Node v24.24.0 at `/usr/bin/node`, read on 2026-12-14.
 - Tag: yes, `vX.Y.Z` unchanged, the distribution through `quarto add …@<tag>` intact.
 - Takeover: yes from the v1.14.0 tag, after two one-off edits to `CHANGELOG.md` (empty `## Unreleased` or cut it to prose, drop the intro paragraph).
 - Cost: a `versionary.jsonc`, `version.txt`, `.versionary-manifest.json`, a release workflow replacing `release.yml`, the Actions PR setting or a PAT, and a rewrite of `AGENTS.md` « Release and git »: no hand bump, no changelog editing rules, the release is a PR merge.
-- One choice is owed to the user in the `/design`: breaking changes as majors (the tool's intent, so the next release is 2.0.0) or `Release-As` footers to keep them in minors.
+- Settled by the `/design` of 2026-12-14: breaking commits bump the major, so the next release is 2.0.0 (`quarto-hebstr-doc/.agents/design/DESIGN-RELEASE.md`).
 - Verdict: adopt, through a `/design` chantier logged in the repository's `.agents/plan/PLAN.md`.
 
 Revisit trigger: a release where versionary's output needs hand repair after merge (a missing breaking entry, a wrong bump, a rewritten `_extension.yml`), or the upstream archived or publishing no release in the six months after v1.11.1 (2027-06-01), either of which reopens the fallback in « Usage warning ».
@@ -99,6 +99,8 @@ For the local trial: `rm -rf "$scratch"`, and the matching `~/.npm/_npx/<hash>` 
 Updater: none on this machine; the CI pin moves with the workflows' actions block, per `AGENTS.md`.
 
 ### First step of the chantier: a contained trial the user runs
+
+Run on 2026-12-14; results in « Re-measure of 2026-12-14 » below.
 
 It exercises the plan and the rendered section on this repository's real history, the deciding form; the corpus is a scratch clone at the current `main`; nothing is pushed (push URL disabled), no file of the working tree is written.
 
@@ -124,3 +126,19 @@ The forge composite is arity's (one maintainer, no milestones), but the exposure
 - The `regex` rule and the `Release-As` override are read from source, not run: the trial covers the first, the second needs an empty commit carrying the footer in the scratch clone.
 - The release PR's merge style (merge commit, squash, rebase, all three enabled) against the release-commit detection (`chore(release): v…` subject or `Versionary-Release: true` footer) is not checked.
 - `render.yml` runs on push to `main` only, so a release PR runs no check; nothing was measured about that.
+
+## Re-measure of 2026-12-14: the trial, run by the user, corrects two readings
+
+Two contained trials on a scratch clone at `b75dee5`, push URL disabled, no GitHub token in the environment, `npx --yes versionary@1.11.1`; the repository's design is in `quarto-hebstr-doc/.agents/design/DESIGN-RELEASE.md`.
+
+- Confirmed: `verify` passes, `plan` gives 1.15.0, 2.0.0 after the `correct` on `659abea`.
+- Confirmed: the `regex` rule changes only the `version:` line of `_extension.yml`.
+  A `direct` run committed `chore(release): v2.0.0` with the `Versionary-Release: true` trailer, wrote `version.txt` and `.versionary-manifest.json`, then failed its push and created no tag.
+- Confirmed, « Changelog takeover »: the `## Unreleased` heading becomes the release heading, its curated sub-sections stay above the generated ones (two « Bug Fixes », « Breaking Changes » beside « Breaking changes »), and the intro paragraph lands between the new section and `## 1.14.0`.
+- Corrected, « Bump policy »: a `Release-As` footer on an empty commit is ignored without a warning; the window stayed at 30 commits and the plan at 2.0.0.
+  Commits are listed with `git log <range> -- <pathspec>` (`src/git/commits.ts`), which drops a commit changing no file under the package path.
+  On a commit that changes a file the footer wins over the computed major: 1.15.0, 31 commits.
+- Corrected, « What stays uncovered »: `render.yml` also runs on `pull_request`.
+  The release PR still runs no check under `GITHUB_TOKEN`, since GitHub starts no workflow for an event that token causes (GitHub's documented rule, not re-read on this date).
+- Settled by reading, « What stays uncovered »: `isReleaseCommitMessage` (`src/release/commit.ts`) accepts a ` (#N)` suffix on the `chore(release): vX.Y.Z` subject, so a squash merge is recognised; a merge commit would rest on `hasReleaseStateChangeAtHead`, not read, and the design rules merge commits out.
+- Read in the generated section: an entry prints the commit description only, so a breaking `chore(deps)` that does not name the requirement it raises publishes no requirement.
