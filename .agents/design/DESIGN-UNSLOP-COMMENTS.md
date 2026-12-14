@@ -149,12 +149,13 @@ Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
 - An added line is a line `difflib` marks `insert` or `replace` between the file and the text the tool will write, as in `prose-lint-pretool.sh`.
   A multi-line comment blocks when one of its lines is added; an existing comment an edit leaves alone never blocks.
 - The hook inventories a mirror of the file under a temp root, so the detector sees the text as it will be written, under the same extension.
-- Scope: whatever the detector reads, minus what its directory walk skips.
+- Scope: whatever the detector reads, minus what its directory walk skips, plus TOML and YAML.
   The hook mirrors that walk by path, because the detector scans any file it is named: the list is the path tests of `unslop-comments-pretool.sh`, its `case` block and the `_extensions` test after it.
   `.qmd` is not skipped.
+  TOML and YAML left the hook's skips on 2026-12-14, after a WHY comment written into the stowed panache `config.toml` reached a commit (`e32d166` of `~/dotfiles`, removed by `e79f522`): the walk still skips them as configuration, where their existing comments would be a stock, while the hook judges added lines only, and the detector classes `#:schema` and `# yaml-language-server:` as directives (measured that day).
   The mirror drifts from `vendored_tree` of `comment-lint.py` if one changes without the other, and the suite pins each class on the hook's side only.
 - The hook carries the rule alone since 2026-12-13, ruling O5 of `.agents/plan/PLAN-OVERKILL.md`: the "No comments in code" bullet of `CLAUDE.md`, the comment-grep self-check of `rules/code.md` and their copy in opencode's `AGENTS.md` are gone, by routing step 1 of `rules/claude-files.md`.
-  The self-check had been kept on 2026-12-06 for the files the hook is silent on, and that gap is now accepted, the skill's pass being what catches a miss: the files it cannot judge (sections "What the grammars cannot parse", "`shfmt` reads the shell the bash grammar cannot" and "`postcss-scss` reads the SCSS the scss grammar cannot"), the configuration extensions it skips, and every write on a machine without `comment-lint.py` or `python3`, where it exits 0.
+  The self-check had been kept on 2026-12-06 for the files the hook is silent on, and that gap is now accepted, the skill's pass being what catches a miss: the files it cannot judge (sections "What the grammars cannot parse", "`shfmt` reads the shell the bash grammar cannot" and "`postcss-scss` reads the SCSS the scss grammar cannot"), the JSON extensions it skips, and every write on a machine without `comment-lint.py` or `python3`, where it exits 0.
   A hook notice on exit 2, telling the model a parser failed, would narrow that gap and is not built.
 - Running the real detector costs one `uv` start per write: measured on 2026-12-06 over five runs of the hook on a two-line Python file, 0.17 to 0.19 s each, with the grammar libraries cached.
 
@@ -259,7 +260,7 @@ What the hook does on each shape, from worst to harmless:
 - False block, visible: an allowed comment whose text holds `: candidate: ` on an added line, when the file has a real candidate elsewhere, because the awk test reads the whole line; a `.jsonc` write, which the detector maps to `json5` and skips as configuration in a directory walk but scans when the file is named, as the hook names its mirror.
 - Cost: `SequenceMatcher(autojunk=False)` took 81.8 s on a synthetic 28,500-line file of identical lines, against a default hook timeout of 60 s. No tracked code file approaches that.
 - Harmless, measured: non-UTF-8 and non-BMP content, a path with spaces, a relative path, a symlink to a real or vendored file, a dangling symlink under Write. `MultiEdit` and `NotebookEdit` never reach the hook, the matcher being `Edit|Write`.
-- Path skips: parity with the detector holds on a 26-file tree except `.jsonc`, `*/dotfiles/agents/*` (the detector skips `~/dotfiles/agents` only) and `.git/` and `__pycache__/` (pruned by the detector's walk, absent from the hook's skips), none with a producer.
+- Path skips: parity with the detector holds on a 26-file tree except TOML and YAML (on purpose, above), `.jsonc`, `*/dotfiles/agents/*` (the detector skips `~/dotfiles/agents` only) and `.git/` and `__pycache__/` (pruned by the detector's walk, absent from the hook's skips), none with a producer.
 
 The detector unable to start, measured:
 

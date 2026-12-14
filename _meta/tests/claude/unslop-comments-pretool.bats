@@ -153,8 +153,8 @@ assert_blocked() {
 
 # ─── path classes ───────────────────────────────────────────────────────────
 
-@test "leaves prose, data, configuration and bats files alone" {
-  for rel in notes.md data.json suite.bats ci.yaml ci.yml pyproject.toml tsconfig.json5; do
+@test "leaves prose, data and bats files alone" {
+  for rel in notes.md data.json suite.bats tsconfig.json5; do
     f=$(unwritten "$rel")
 
     run_write "$f"
@@ -214,8 +214,8 @@ assert_blocked() {
   assert_not_inventoried
 }
 
-@test "inventories code files and extensionless scripts" {
-  for rel in mod.py run.sh theme.scss plot.R bin/tool; do
+@test "inventories code, configuration files and extensionless scripts" {
+  for rel in mod.py run.sh theme.scss plot.R bin/tool ci.yaml ci.yml pyproject.toml; do
     rm -f "$CAPTURE_DIR/args"
     f=$(unwritten "$rel")
 
@@ -428,6 +428,26 @@ assert_blocked() {
   run_hook "$(edit_payload "$f" "b = 2" $'b = 2  # new')"
   assert_blocked "$f"
   [[ $stderr == *"# new"* && $stderr != *"# old"* ]]
+}
+
+@test "real detector: blocks a comment added to TOML or YAML, lets a schema directive through" {
+  use_real_lint
+  f=$(fixture "config.toml" $'#:schema https://example.org/s.json\n\nflavor = "quarto"')
+
+  run_hook "$(edit_payload "$f" 'flavor = "quarto"' $'flavor = "quarto"\nkey = 1')"
+  assert_passed
+
+  run_hook "$(edit_payload "$f" 'flavor = "quarto"' $'flavor = "quarto"\n\n# why\nkey = 1')"
+  assert_blocked "$f"
+  [[ $stderr == *"# why"* && $stderr != *"#:schema"* ]]
+
+  f=$(unwritten "ci.yml")
+  run_write "$f" $'# yaml-language-server: $schema=https://example.org/s.json\nkey: 1'
+  assert_passed
+
+  run_write "$f" $'# yaml-language-server: $schema=https://example.org/s.json\n# why\nkey: 1'
+  assert_blocked "$f"
+  [[ $stderr == *"# why"* && $stderr != *"yaml-language-server"* ]]
 }
 
 @test "real detector: blocks a comment added to scss the grammar cannot read" {

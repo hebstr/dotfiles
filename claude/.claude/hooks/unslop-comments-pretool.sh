@@ -11,7 +11,7 @@ FILE=$(jq -r '.tool_input.file_path // empty' <<<"$INPUT")
 REAL=$(realpath -m "$FILE")
 
 case "$REAL" in
-*.md | *.json | *.bats | *.yaml | *.yml | *.toml | *.json5) exit 0 ;;
+*.md | *.json | *.bats | *.json5) exit 0 ;;
 */node_modules/* | */rv/* | */.venv/* | */dotfiles/agents/*) exit 0 ;;
 *_files/libs/*) exit 0 ;;
 esac
