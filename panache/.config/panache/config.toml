@@ -2,7 +2,6 @@
 
 flavor = "quarto"
 
-# Custom crossref types of Quarto extensions: hebstr-doc's annexes (`@anx-`).
 crossref-prefixes = ["anx"]
 
 extend-exclude = [
