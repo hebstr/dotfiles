@@ -1,11 +1,11 @@
 ---
 name: Closed tool evaluations, their verdicts and what reopens each
-description: "Nine closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, and the graphlab-fr/cosma graph viewer for the bibliography; each analysis is already done, so read the verdict rather than redo it"
+description: "Ten closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, and cachix/devenv as a Nix per-project toolchain; each analysis is already done, so read the verdict rather than redo it"
 metadata:
   type: project
 ---
 
-Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all nine cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Five entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
+Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all ten cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Six entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
 
 ## arity, rejected as the air + jarl replacement, 2026-09-10
 
@@ -139,3 +139,13 @@ Revisit trigger: a directory of `.md` reading notes with `id: <citekey>`, linked
 
 **Why:** the machine held no such corpus (Zotero 1 note, 0 annotations; Obsidian vault without wikilinks), so there was nothing to graph.
 **How to apply:** do not re-run the pass for the bibliography alone; Obsidian's graph covers browsing notes.
+
+## devenv, rejected as a Nix per-project toolchain, 2026-12-14
+
+`cachix/devenv` v2.4.0 (seen in `jolars/versionary`, which runs Biome in CI through `devenv shell`) was rejected on 2026-12-14 from source reads alone, with `quarto-hebstr-doc` as the worked example; nothing was installed.
+nixpkgs' `quarto` replaces Quarto's bundled pandoc, deno and dart-sass with nixpkgs builds (pandoc 3.7.0.2 against upstream's 3.10 at the `devenv-nixpkgs` `rolling` revision, whose Quarto 1.10.18 is also below the extension's `>=1.10.19`); `languages.r` has no R version option and no rv; the uv integration moves the venv to `.devenv/state/venv`; `git-hooks` already defaults to prek. Detail in `~/dotfiles/_meta/notes/dev/devenv-reco.md`.
+
+Revisit trigger: nixpkgs' `quarto` stops swapping the bundled pandoc while `rolling` carries a Quarto at or above the extension's minimum; or `languages.r` gains rv support with an R version option (cachix/devenv #1612 merged is the first sign); or a project gains outside contributors who need a one-command polyglot toolchain.
+
+**Why:** for a Quarto extension "the same Quarto locally and in CI" means the upstream bundle, and every other tool here is already pinned in its own ecosystem (`prek.toml`, `package-lock.json`, rv, uv).
+**How to apply:** pin the CI Quarto through `quarto-dev/quarto-actions/setup`'s `version` input (a release tag without `v`, default `release`) instead; before trusting any repackaged Quarto, compare `quarto pandoc --version` with the `PANDOC=` line of Quarto's `configuration` at that tag.

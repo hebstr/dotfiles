@@ -17,7 +17,7 @@
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
 - project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
 - project_security_audit_skill_evaluation.md: cloudflare/security-audit-skill rejected 2026-11-29; reviewer trial passed
-- project_closed_tool_evaluations.md: Closed: arity, autoresearch, gortex, pnpm, SAS, git guard, YAML gate, ponytail, cosma
+- project_closed_tool_evaluations.md: Closed: arity, autoresearch, gortex, pnpm, SAS, git guard, YAML, ponytail, cosma, devenv
 - project_processx_deferred.md: R driving external programs: processx kept for later 2026-12-04
 - project_salsa_evaluation.md: Long-running Rust program (LSP, watch mode): salsa kept in mind 2026-12-03
 - project_diplodocus_evaluation.md: diplodocus rejected 2026-12-04; eds-avc successor docs live in README
