@@ -87,7 +87,7 @@ Node v24.24.0 at `/usr/bin/node`, read on 2026-12-14.
 - Tag: yes, `vX.Y.Z` unchanged, the distribution through `quarto add …@<tag>` intact.
 - Takeover: yes from the v1.14.0 tag, after two one-off edits to `CHANGELOG.md` (empty `## Unreleased` or cut it to prose, drop the intro paragraph).
 - Cost: a `versionary.jsonc`, `version.txt`, `.versionary-manifest.json`, a release workflow replacing `release.yml`, the Actions PR setting or a PAT, and a rewrite of `AGENTS.md` « Release and git »: no hand bump, no changelog editing rules, the release is a PR merge.
-- Settled by the `/design` of 2026-12-14: breaking commits bump the major, so the next release is 2.0.0 (`quarto-hebstr-doc/.agents/design/DESIGN-RELEASE.md`).
+- Settled by the `/design` of 2026-12-14, then superseded the same day by the user: the numbering restarts at 0.1.0 (0.x bumps the minor on a breaking commit), through `bootstrap-sha` and a `Release-As: 0.1.0` footer on the takeover commit, and the 1.x tags are deleted (`quarto-hebstr-doc/.agents/design/DESIGN-RELEASE.md`).
 - Verdict: adopt, through a `/design` chantier logged in the repository's `.agents/plan/PLAN.md`.
 
 Revisit trigger: a release where versionary's output needs hand repair after merge (a missing breaking entry, a wrong bump, a rewritten `_extension.yml`), or the upstream archived or publishing no release in the six months after v1.11.1 (2027-06-01), either of which reopens the fallback in « Usage warning ».

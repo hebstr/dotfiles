@@ -22,7 +22,7 @@ There is no release-based provider: `getLatestRelease` (the `releases/latest` AP
 Consequences when maintaining an extension:
 
 - An unpinned consumer tracks `main` and receives every push, tagged or not. Publishing is pushing.
-- Only a tag makes an install reproducible, and GitHub serves the tag archive whether or not a Release exists. A failed `release.yml` does not break `@v1.4.0`.
+- Only a tag makes an install reproducible, and GitHub serves the tag archive whether or not a Release exists. A failed release workflow does not break `@v1.4.0`.
 - A GitHub Release is for readers and for extension listings, never for the installer.
 - Bump and tag per coherent batch, not per feature: the numbering only reaches a consumer who pins. The real hazard is the opposite one, `main` drifting far ahead of the last tag while a pinned consumer sees none of it.
 
