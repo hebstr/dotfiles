@@ -1,18 +1,19 @@
 ---
 name: Personal prescription template (pro-ordo)
-description: "~/admin/pro-ordo ordo.qmd: Quarto/Typst prescription letterhead, dual blank/filled mode driven by Typst `#let` params; design record in .claude/DESIGN.md, local unversioned sandbox, open item is the paper print check"
+description: "~/admin/pro-ordo: Typst prescription letterhead, layout in lib/ordo.typ, content in TOML data files (no Quarto since 2026-12-15); design record in .claude/DESIGN.md, local unversioned sandbox, open item is the paper print check"
 metadata:
   type: project
 ---
 
-Started 2026-08-20. Structure mirrors `~/admin/pro-cv`: root `.qmd`, one `{=typst}` block, `font-paths: assets/fonts`, `.gitignore` covering `/.quarto/`, `/.claude/`, `/*.pdf`. Not a git repo yet; initialising it is the user's call.
+Started 2026-08-20 as a single `ordo.qmd`; migrated 2026-12-15 to `ordo.typ` (entry) + `lib/ordo.typ` (layout) + `data/*.toml` (prescriber, specimen, blank), real prescriptions in an ignored `local/`. Not a git repo; initialising it is the user's call.
 
-The full design record is `~/admin/pro-ordo/.claude/DESIGN.md`. Read it before touching the project; the project is not under git, so nothing else carries these decisions.
+The full design record is `~/admin/pro-ordo/.claude/DESIGN.md`, commands included. Read it before touching the project; the project is not under git, so nothing else carries these decisions.
 
-Three points that cost time to establish and should not be re-derived:
+Points that cost time to establish and should not be re-derived:
 
-- Parameters are Typst `#let` bindings in a `PARAMS` section, deliberately not YAML front matter. See [[reference_quarto_meta_shortcode_typst]] for the measurement that rules YAML out.
-- The strikeout bar prints only in filled mode and sits **below** the signature. Pre-printing it on the blank letterhead would cross the handwriting area. It is a `block(height: 1fr)` with `layout(size => line(...))`, verified working.
-- `ordo.qmd` carries filled trial values in every parameter, header and patient alike. The project is a local, unversioned sandbox (user, 2026-09-22), so filled parameters are not a finding.
+- Data comes from TOML read by Typst's native `toml()`, never Quarto front matter: see [[reference_quarto_meta_shortcode_typst]]. No `default:` on content keys, so a missing key fails the compile.
+- Font is Libertinus Serif (2026-12-15), compiled into the Typst binary, so no `--font-path`. Optima was dropped: a missing family only warns at exit 0, and installing it system-wide was judged too heavy by the user.
+- The strikeout bar and the today-date default described in the 2026-08-20 design were already absent from the 2026-10-14 `ordo.qmd`; treat that as the user's change, do not restore unasked.
+- `data/exemple.toml` carries non-nominative trial values; the project is a local, unversioned sandbox (user, 2026-09-22), so filled specimen values are not a finding.
 
-The header parameters are `phone` and `email` (formerly `mssante`); a header line is omitted while its parameter is empty. Open: the paper print check (legibility of dosages, pharmacy stamp room, 2.4 cm signature gap) is the user's step.
+Open: the paper print check (legibility of dosages, pharmacy stamp room, 2.4 cm signature gap) is the user's step.
