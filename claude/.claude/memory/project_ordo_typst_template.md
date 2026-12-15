@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-Started 2026-08-20 as a single `ordo.qmd`; migrated 2026-12-15 to `ordo.typ` (entry) + `lib/ordo.typ` (layout) + `data/*.toml` (prescriber, specimen, blank), real prescriptions in an ignored `local/`. Not a git repo; initialising it is the user's call.
+Started 2026-08-20 as a single `ordo.qmd`; migrated 2026-12-15 to `ordo.typ` (entry) + `lib/ordo.typ` (layout) + `data/*.toml` (prescriber, specimen; the user removed the blank `vierge.toml` the same day, do not restore it unasked), real prescriptions in an ignored `local/`. Not a git repo; initialising it is the user's call.
 
 The full design record is `~/admin/pro-ordo/.claude/DESIGN.md`, commands included. Read it before touching the project; the project is not under git, so nothing else carries these decisions.
 
