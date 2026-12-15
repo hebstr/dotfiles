@@ -1,6 +1,6 @@
 ---
 name: reference_warp_scholar_split_tunnel
-description: "Google Scholar and Posit Connect Cloud's API answer 403 through the Cloudflare WARP exit; the fix is a WARP excluded host, plus a Firefox TRR exclusion for browsers"
+description: "Google Scholar, Posit Connect Cloud's API and adum.fr (429) refuse the Cloudflare WARP exit; the fix is a WARP excluded host, plus a Firefox TRR exclusion for CDN-fronted hosts"
 metadata:
   type: reference
 ---
@@ -15,5 +15,7 @@ The fix has two halves, and either one alone leaves Firefox broken:
 `scholar.l.google.com` publishes no AAAA, so there is no IPv6 path to exclude. `add-excluded-route` on Google's CIDRs works whatever the resolver but takes the whole Google edge out of the tunnel, and was rejected for that.
 
 **Same class on Posit Connect Cloud (2026-11-13)**: Posit Publisher failed at `publish` with an HTML `403 Forbidden` (`server: awselb/2.0`, 118 bytes, not JSON). `api.connect.posit.cloud` and `login.posit.cloud` returned that page to an unauthenticated curl through WARP while `connect.posit.cloud` returned 200, so the edge refused the host, not the token or the bundle. `warp-cli --accept-tos add-excluded-host api.connect.posit.cloud` fixed the deploy and the other two hosts were not needed. An earlier deploy had passed through the same tunnel, so the refusal is intermittent. For any 403 with an `awselb` or nginx body, probe the host bare first, then exclude it. `curl --interface wlp0s20f3` does not bypass WARP here (it times out), so the direct path cannot be tested without changing WARP. Project record: `1940d83:DESIGN-DOCX.md` of eds-prise's notes bundle (read per its `AGENTS.md`, section « Notes »), section "The 403 was the WARP tunnel, 2026-11-13".
+
+**Same class on adum.fr (2026-12-15)**: a `429` "trop de requêtes, votre adresse IP a été bloquée" page is ADUM's per-IP rate limit counting every WARP user on the shared exit, not this machine's traffic. Excluded `adum.fr` and `www.adum.fr`. No Firefox TRR half was needed: a single-A host gets the same IP from dnsforge, so the TRR exclusion matters only for CDN-fronted hosts (Google, Reddit). Current exclusion list: `warp-cli --accept-tos settings`.
 
 Detail and measurements in `~/dotfiles/_meta/notes/network/warp-state.md` § "Google Scholar refuse la sortie WARP" and `dns-dnsforge-firefox.md` § "Domaines rendus au résolveur système". Related: [[reference_warp_hotspot_bufferbloat]].

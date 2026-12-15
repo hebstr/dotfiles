@@ -145,10 +145,20 @@ Applied: `warp-cli --accept-tos add-excluded-host` for `reddit.com`, `www.reddit
 Measured: the IPv4 addresses of the system resolver for the three names route through the Wi-Fi link, and other traffic stays in the tunnel.
 The AAAA records of `reddit.com` (the other two names publish none) leave the tunnel too and are unreachable on a link without IPv6.
 
+## ADUM rate-limits the WARP exit
+
+*2026-12-15*
+
+`adum.fr` answered `429` with "Le client a émis trop de requêtes dans un délai donné. Votre adresse IP a été bloquée" in Firefox, and an unauthenticated `curl` through the tunnel (colo CDG) reproduced it: the per-IP counter is shared by every WARP user leaving by the same IPv4, so the block is not caused by this machine.
+`adum.fr` publishes one A record (`212.83.136.167`) and no AAAA, and `www.adum.fr` is a CNAME to it.
+
+Applied: `warp-cli --accept-tos add-excluded-host` for `adum.fr` and `www.adum.fr`, after which `curl` returned `302` and `301`.
+No Firefox half: `clean.dnsforge.de` returns the same single IPv4, so Firefox's connection leaves by the excluded address too.
+
 ## What is versioned about the exclusions
 
 The state lives in `/var/lib/cloudflare-warp/settings.json`, owned by root and rewritten by the `warp-svc` daemon, next to the private ranges WARP adds itself: it is state, not configuration, and outside `$HOME`, so it is not a stow target.
-What can be replayed is the commands, one per excluded host: `scholar.google.com`, `api.connect.posit.cloud`, `reddit.com`, `www.reddit.com` and `old.reddit.com`, as `warp-cli --accept-tos settings` listed them on 2026-12-09.
+What can be replayed is the commands, one per excluded host: `scholar.google.com`, `api.connect.posit.cloud`, `reddit.com`, `www.reddit.com`, `old.reddit.com`, `adum.fr` and `www.adum.fr`, as `warp-cli --accept-tos settings` listed them on 2026-12-15.
 The precedent for a root-side artefact is the warp-cake unit under `_meta/etc/`: versioned here, installed by hand with `sudo`, not stowed.
 No replay script is written, a reinstall being the only use.
 
