@@ -24,4 +24,4 @@ Two facts that matter beyond the syntax:
 
 These facts rule out the front matter only. A separate data file read by Typst's native `yaml()`/`toml()` has neither defect (measured 2026-12-15, Typst 0.15.1, also from a `{=typst}` block under Quarto 1.11.9): sequences arrive as arrays, and a missing key fails compilation with `dictionary does not contain key`, exit 1. Traps: an unquoted YAML number (`rpps: 10108177501`) arrives as an int; a TOML date arrives as a `datetime`, a YAML one as a string. Quarto offers no route to Typst's `--input`, so `sys.inputs` data selection needs the bare `typst compile`.
 
-Consumed by the `~/admin/pro-ordo` prescription template design (`.claude/DESIGN.md`). Related: [[reference_quarto_lua_shortcodes]], [[user_quarto_typst_only]].
+Consumed by the `~/admin/pro-ordo` prescription template design (`.agents/design/DESIGN-ORDO.md`). Related: [[reference_quarto_lua_shortcodes]], [[user_quarto_typst_only]].

@@ -41,7 +41,6 @@ Two standing refusals: do not merge the `feedback_review_severity_*` entries as 
 
 - `~/Documents/packages/skills/.agents/plan/PLAN-DEFERRED.md`, the repository then named `claude-code-plugins`, says that the per-bucket rates of the blindspot pass of 2026-09-20 stay in `feedback_audit_walkthrough.md`, which holds them alone.
   That memory keeps only one (11 of 11, 2026-09-20) and makes it a rule never to cite a bucket's rate without saying what the judge was seeing, so the pointer is false, in another repository: left to the user, read again on 2026-12-08.
-- `~/admin/pro-ordo/.claude/DESIGN.md` says `mssante` where the template's parameter is `email` (`project_ordo_typst_template`): left as it is on 2026-09-22, still so on 2026-12-08.
 - The scope filter of `orchestrator.md` reads the description of every `review_severity` file at every walkthrough, whatever the target: that is the ground of the refusal to merge them above, and § "Batch 3" measures it.
 
 # Fourth pass: the sweep under the admission criterion (2026-10-09)

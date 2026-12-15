@@ -1,13 +1,13 @@
 ---
 name: Personal prescription template (pro-ordo)
-description: "~/admin/pro-ordo: Typst prescription letterhead, layout in lib/ordo.typ, content in TOML data files (no Quarto since 2026-12-15); design record in .claude/DESIGN.md, local unversioned sandbox, open item is the paper print check"
+description: "~/admin/pro-ordo: Typst prescription letterhead, layout in lib/ordo.typ, content in TOML data files (no Quarto since 2026-12-15); design record in .agents/design/DESIGN-ORDO.md, local unversioned sandbox, open item is the paper print check"
 metadata:
   type: project
 ---
 
 Started 2026-08-20 as a single `ordo.qmd`; migrated 2026-12-15 to `ordo.typ` (entry) + `lib/ordo.typ` (layout) + `data/*.toml` (prescriber, specimen; the user removed the blank `vierge.toml` the same day, do not restore it unasked), real prescriptions in an ignored `local/`. Not a git repo; initialising it is the user's call.
 
-The full design record is `~/admin/pro-ordo/.claude/DESIGN.md`, commands included. Read it before touching the project; the project is not under git, so nothing else carries these decisions.
+The full design record is `~/admin/pro-ordo/.agents/design/DESIGN-ORDO.md`, commands included. Read it before touching the project; the project is not under git, so nothing else carries these decisions.
 
 Points that cost time to establish and should not be re-derived:
 
