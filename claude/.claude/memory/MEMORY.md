@@ -111,7 +111,7 @@
 - feedback_gtsummary_stacked_blocks.md: Stacked gtsummary blocks: `add_variable_group_header()` before `tbl_stack()`
 - feedback_probe_must_test_the_deciding_form.md: A measurement ruling an option out must exercise its strongest form
 - feedback_commit_sequence_add_all.md: `git add .`, explicit paths in shared trees, the peer sweep, a dirty file to the user
-- feedback_r_environment.md: rv not renv (no install.packages), `system2` over `system`, how an rv project activates
+- feedback_r_environment.md: rv not renv, `system2` over `system`, rv activation, `library()` over `pkg::` in scripts
 - feedback_env_var_presence_check.md: `${VAR:-fallback}` prints the secret; test presence with `[ -n "$VAR" ]`
 - feedback_benchmark_power_state.md: ~2x slower on battery: check the power state, pair the runs, A/A control
 - feedback_verify_before_claiming.md: Verify every factual claim with tools; never reason from absence, recompute the number
