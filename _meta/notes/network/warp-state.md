@@ -153,7 +153,14 @@ The AAAA records of `reddit.com` (the other two names publish none) leave the tu
 `adum.fr` publishes one A record (`212.83.136.167`) and no AAAA, and `www.adum.fr` is a CNAME to it.
 
 Applied: `warp-cli --accept-tos add-excluded-host` for `adum.fr` and `www.adum.fr`, after which `curl` returned `302` and `301`.
-No Firefox half: `clean.dnsforge.de` returns the same single IPv4, so Firefox's connection leaves by the excluded address too.
+That fix alone broke again on 2026-12-16, with the same `429` in Firefox, because a host exclusion is a route opened on demand rather than a standing rule.
+The `warp-svc` journal logs `Excluding IP 212.83.136.167` / `Excluded host adum.fr => 212.83.136.167` only right after a lookup of the name through WARP's resolver.
+On 2026-12-16 the journal shows eight reconnections between 08:30 and 13:58 UTC and no exclusion event, then one at 13:58:20, triggered by a `getent` during the diagnosis, after which `ip -4 route show table 65743` splits `212.83.136.0/24` around `.167` and `ip route get 212.83.136.167` leaves by `wlp0s20f3`.
+Firefox in TRR mode 3 resolves through `clean.dnsforge.de` and never queries WARP, so it never opens the hole, even though dnsforge returns the same single IPv4: matching IPs are not enough.
+Not isolated: whether a reconnection drops an open hole. The journal only shows that none was reopened that morning, and a reconnection is presumed to rebuild table 65743.
+The hole is not tied to the 60 s TTL: after the exclusion of 14:02:34 UTC it stayed open for at least 225 s with no further lookup and no reconnection.
+Applied: `adum.fr` added to `network.trr.excluded-domains` (`dns-dnsforge-firefox.md`), effective at the next Firefox start, which hands the lookup to the system resolver and opens the hole on every visit.
+Every `warp-cli` host exclusion meant for Firefox needs that TRR half, whatever the DNS answers look like.
 
 ## What is versioned about the exclusions
 

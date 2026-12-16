@@ -80,7 +80,7 @@ Prefs ajoutées au `user.js` du profil :
 user_pref("network.trr.mode", 3);
 user_pref("network.trr.uri", "https://clean.dnsforge.de/dns-query");
 user_pref("network.trr.custom_uri", "https://clean.dnsforge.de/dns-query");
-user_pref("network.trr.excluded-domains", "annas-archive.org,r.nuage-sirh.fr,scholar.google.com,reddit.com");
+user_pref("network.trr.excluded-domains", "annas-archive.org,r.nuage-sirh.fr,scholar.google.com,reddit.com,adum.fr");
 ~~~
 
 Profil Clean depuis le 2026-09-12, Normal auparavant.
@@ -113,6 +113,9 @@ Tant que Firefox résolvait le nom chez dnsforge, il obtenait d'autres IP de la 
 Conséquence : la pref passe de `prefs.js` à `user.js`, donc elle est désormais réappliquée à chaque démarrage et un ajout fait dans `about:config` ne tiendra plus (voir « Piège du user.js » plus bas).
 
 `reddit.com` was added on 2026-12-09 for the same reason as Scholar: dnsforge answers `146.75.121.140` for `www.reddit.com`, an address the `warp-cli` host exclusion does not cover.
+
+`adum.fr` was added on 2026-12-16, and its case shows the rule holds even when dnsforge and WARP return the same IP: the host exclusion opens its route only when WARP's resolver answers for the name, which Firefox on DoH never asks. Detail in `warp-state.md` § "ADUM rate-limits the WARP exit".
+The entry covers `www.adum.fr` too.
 
 ### Pourquoi le mode 2 ne filtre rien
 
