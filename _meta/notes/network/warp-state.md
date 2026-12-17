@@ -172,7 +172,7 @@ An MTU black hole is ruled out: the same `GET` with the MSS forced to 1100 and t
 The front end accepts the connection and then drops a client leaving by the WARP exit.
 
 Applied: `warp-cli --accept-tos add-excluded-route 194.254.129.0/24`, after which `curl -L` reached `cas.univ-lille.fr/login` with `200` in 0.5 s via `wlp0s20f3`.
-A route rather than a host exclusion: every univ-lille name seen sits in that /24 (`zimbra` on `.242`/`.243`), the range is the university's own, and a route needs no lookup through WARP's resolver (`ip route get` sent `.22` and `.242` through `wlp0s20f3` before any lookup), so Firefox on DoH should need no TRR entry: inferred, not yet tested in Firefox.
+A route rather than a host exclusion: every univ-lille name seen sits in that /24 (`zimbra` on `.242`/`.243`), the range is the university's own, and a route needs no lookup through WARP's resolver (`ip route get` sent `.22` and `.242` through `wlp0s20f3` before any lookup), so Firefox on DoH needs no TRR entry: the user confirmed the page loads in Firefox the same day, with none added.
 
 ## What is versioned about the exclusions
 
