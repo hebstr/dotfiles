@@ -1,6 +1,6 @@
 ---
 name: reference_warp_scholar_split_tunnel
-description: "Google Scholar, Posit Connect Cloud's API and adum.fr (429) refuse the Cloudflare WARP exit; the fix is a WARP excluded host, plus a Firefox TRR exclusion for every such host, since WARP opens the hole only on its own DNS lookups"
+description: "Google Scholar, Posit Connect Cloud's API, adum.fr (429) and Université de Lille (silent drop) refuse the Cloudflare WARP exit; the fix is a WARP excluded host plus a Firefox TRR exclusion, since WARP opens the hole only on its own DNS lookups, or an excluded route when the site owns its IP range"
 metadata:
   type: reference
 ---
@@ -18,4 +18,6 @@ The fix has two halves, and either one alone leaves Firefox broken:
 
 **Same class on adum.fr (2026-12-15)**: a `429` "trop de requêtes, votre adresse IP a été bloquée" page is ADUM's per-IP rate limit counting every WARP user on the shared exit, not this machine's traffic. Excluded `adum.fr` and `www.adum.fr`. The first fix skipped the Firefox TRR half on the reasoning that dnsforge returns the same single IP, and broke the next day (2026-12-16): `warp-svc` opens an excluded host's route only when its own resolver answers a lookup for the name (journal line `Excluded host adum.fr => <ip>`), and none was reopened across a morning of reconnections. Firefox on DoH never triggers it, so **every host exclusion meant for Firefox needs the `network.trr.excluded-domains` entry too**, same IPs or not. Check with `journalctl -u warp-svc | rg 'Excluded host'` and `ip route get <ip>`. Current exclusion list: `warp-cli --accept-tos settings`.
 
-Detail and measurements in `~/dotfiles/_meta/notes/network/warp-state.md` § "Google Scholar refuse la sortie WARP" and § "ADUM rate-limits the WARP exit", and `dns-dnsforge-firefox.md` § "Domaines rendus au résolveur système". Related: [[reference_warp_hotspot_bufferbloat]].
+**Université de Lille (2026-12-17)**: a third symptom, a silent drop: TCP handshake and ping succeed, then no byte comes back (TLS or plain HTTP), MSS 536 included, so not MTU. Fixed with `warp-cli --accept-tos add-excluded-route 194.254.129.0/24` (all univ-lille names live there). When the target range belongs to the site alone, a route exclusion beats a host one: no WARP lookup needed, no Firefox TRR entry.
+
+Detail and measurements in `~/dotfiles/_meta/notes/network/warp-state.md` § "Google Scholar refuse la sortie WARP" and § "ADUM rate-limits the WARP exit" and § "Université de Lille drops the WARP exit", and `dns-dnsforge-firefox.md` § "Domaines rendus au résolveur système". Related: [[reference_warp_hotspot_bufferbloat]].

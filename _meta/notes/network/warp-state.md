@@ -162,10 +162,22 @@ The hole is not tied to the 60 s TTL: after the exclusion of 14:02:34 UTC it sta
 Applied: `adum.fr` added to `network.trr.excluded-domains` (`dns-dnsforge-firefox.md`), effective at the next Firefox start, which hands the lookup to the system resolver and opens the hole on every visit.
 Every `warp-cli` host exclusion meant for Firefox needs that TRR half, whatever the DNS answers look like.
 
+## Université de Lille drops the WARP exit
+
+*2026-12-17*
+
+`https://ent.univ-lille.fr/applications` never loaded, in any browser.
+Through the tunnel, the TCP handshake to `194.254.129.22` and `.23` (`vip-vs-default.univ-lille.fr`, shared by `ent`, `cas`, `moodle`, `intranet`, `www`) completes and ping answers, but nothing comes back: a TLS Client Hello and a plain HTTP `GET` on port 80 both time out with 0 bytes.
+An MTU black hole is ruled out: the same `GET` with the MSS forced to 1100 and to 536 also times out.
+The front end accepts the connection and then drops a client leaving by the WARP exit.
+
+Applied: `warp-cli --accept-tos add-excluded-route 194.254.129.0/24`, after which `curl -L` reached `cas.univ-lille.fr/login` with `200` in 0.5 s via `wlp0s20f3`.
+A route rather than a host exclusion: every univ-lille name seen sits in that /24 (`zimbra` on `.242`/`.243`), the range is the university's own, and a route needs no lookup through WARP's resolver (`ip route get` sent `.22` and `.242` through `wlp0s20f3` before any lookup), so Firefox on DoH should need no TRR entry: inferred, not yet tested in Firefox.
+
 ## What is versioned about the exclusions
 
 The state lives in `/var/lib/cloudflare-warp/settings.json`, owned by root and rewritten by the `warp-svc` daemon, next to the private ranges WARP adds itself: it is state, not configuration, and outside `$HOME`, so it is not a stow target.
-What can be replayed is the commands, one per excluded host: `scholar.google.com`, `api.connect.posit.cloud`, `reddit.com`, `www.reddit.com`, `old.reddit.com`, `adum.fr` and `www.adum.fr`, as `warp-cli --accept-tos settings` listed them on 2026-12-15.
+What can be replayed is the commands, one per excluded host: `scholar.google.com`, `api.connect.posit.cloud`, `reddit.com`, `www.reddit.com`, `old.reddit.com`, `adum.fr` and `www.adum.fr`, as `warp-cli --accept-tos settings` listed them on 2026-12-15, plus one route, `warp-cli --accept-tos add-excluded-route 194.254.129.0/24` (2026-12-17).
 The precedent for a root-side artefact is the warp-cake unit under `_meta/etc/`: versioned here, installed by hand with `sudo`, not stowed.
 No replay script is written, a reinstall being the only use.
 
