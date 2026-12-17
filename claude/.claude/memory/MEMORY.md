@@ -121,7 +121,7 @@
 - feedback_load_matching_skill.md: Load a matching skill before the artifact; rule on /design when it is user-invocable only
 - feedback_slash_command_in_pasted_prompt.md: A `/name` in a paste fires nothing; one absent from the list exists
 - feedback_reviewer_review_testing_scope.md: review-testing only sees test files changed on the branch; pass a scope override
-- feedback_review_severity_personal.md: Personal packages and solo repos: missing-infra and already-compromised-host rejections
+- feedback_review_severity_personal.md: Solo repos: missing-infra, compromised-host, script-constant, render-order rejections
 - feedback_review_severity_stat_reports_fr.md: Calibrating reviews of French statistical reports and md-N's render journal
 - feedback_review_severity_shell_installers.md: Calibrating reviews of personal shell installers, hooks and commit-skill scripts
 - feedback_review_severity_hebstr_doc.md: Reviews of quarto-hebstr-doc, and its no-public-API rule: one dev, no compat argument
