@@ -7,7 +7,7 @@ metadata:
 
 On ju-TP behind the `ju-DG` wifi hotspot, Claude Code "waiting for API" stalls come from uplink bufferbloat, not from a broken link (measured 2026-10-01).
 
-Chain: laptop → hotspot `ju-DG` (172.30.227.0/24) → Cloudflare WARP always-on (tun `CloudflareWARP`, MTU 1280, all v4 and v6 routed in, table 65743) → Anthropic. `api.anthropic.com` resolves to `2607:6bc0::10`, reachable in IPv6 only through WARP, since the wifi link carries no global v6 address.
+Chain: laptop → hotspot `ju-DG` (its subnet changes) → Cloudflare WARP always-on (tun `CloudflareWARP`, MTU 1300 and MASQUE since the 2026-12-20 client upgrade, all v4 and v6 routed in, table 65743) → Anthropic. `api.anthropic.com` resolves to `2607:6bc0::10`, reachable in IPv6 only through WARP, since the wifi link carries no global v6 address.
 
 Measured uplink: 775 kB/s (6.2 Mbit/s). RTT at rest 44 ms avg / 53 ms max; during a 12 MB upload it rose to 369 ms avg / 877 ms max with 0 % loss. `fq_codel` on the tunnel showed 0 drops and an empty backlog, so the saturated queue sits downstream in the hotspot or the carrier, not on the machine.
 
