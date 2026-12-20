@@ -293,7 +293,7 @@
     "DESCRIPTION": "r",
     "NAMESPACE": "r",
     "_targets.R": "r",
-    "*.ggsql": "sql",
+    "*.ggsql": "database",
     ".Rbuildignore": "settings",
     "rv.lock": "lock",
     "renv.lock": "lock",
