@@ -35,7 +35,7 @@
 ## Reference
 - reference_zotero_user_js_pref_precedence.md: Why a Zotero or BBT pref reverts at restart, and the citation key facts
 - reference_zotero_metadata_acquisition.md: Route vs field; .nbib lands PMID; idconv checks PMCID; scipdf: wrong PDF, captcha
-- reference_syncthing_ghost_records.md: Finding which device holds a stale record of an ignored path; the phones' `.stignore`
+- reference_syncthing_ghost_records.md: Finding which device holds a stale record of an ignored path; hand-copied `.stignore`
 - reference_warp_hotspot_bufferbloat.md: Stalls on the hotspot are uplink bufferbloat, not WARP or wifi: the cake shaper
 - reference_warp_scholar_split_tunnel.md: Scholar, Posit, adum, univ-lille, YouTube refuse the WARP exit: exclude or reconnect
 - reference_dbplyr_in_vs_semi_join.md: `filter(id %in% <100k values>)` on a lazy duckdb table never completes; use `semi_join`
