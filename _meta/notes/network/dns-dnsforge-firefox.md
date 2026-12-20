@@ -285,7 +285,7 @@ resolvectl status | head -12
 Points d'attention :
 
 - le `#dnsforge.de` après l'IP est le nom attendu dans le certificat TLS, il est obligatoire en DoT
-- with client 2026.9.3927.0, `/etc/resolv.conf` is the stub link with the tunnel up or down, so the `ln -sf` changes nothing; not yet checked across a reboot (`warp-state.md`, "Diagnostic")
+- with client 2026.9.3927.0, `/etc/resolv.conf` is the stub link with the tunnel up or down, and after a reboot, so the `ln -sf` changes nothing (`warp-state.md`, "Diagnostic")
 - retour arrière : supprimer le fichier `.conf`, `warp-cli --accept-tos connect`, redémarrer `systemd-resolved`
 - `resolvectl query` et `resolvectl statistics` servent au diagnostic
 

@@ -9,8 +9,8 @@ The steps need `sudo` and are not replayable, hence the tilde fences.
 ## Backup
 
 `dpkg-repack` fails on this package, whose files are registered under `/bin`: the `.deb` was rebuilt with `dpkg-deb --build` from the files `dpkg-query -L` lists.
-The package and a copy of `/var/lib/cloudflare-warp` are in `/root/warp-backup-2022.8.936`, readable by root only since `reg.json` holds the registration key.
-The key rotation below makes that saved registration stale: going back means installing the old `.deb`, then `warp-cli register`.
+That package and a root-only copy of `/var/lib/cloudflare-warp` (`reg.json` holds the registration key) were kept until the reboot check passed, then deleted by the user on 2026-12-20.
+No way back to 2022.8.936 remains: Cloudflare's repository serves only the current version.
 
 ## Repository and install
 
@@ -48,5 +48,6 @@ $ warp-cli connect
 - `warp=on` over IPv4 and IPv6, protocol MASQUE, interface still named `CloudflareWARP`, `warp-cake.service` active with its qdisc, before and after a reconnection.
 - The 7 excluded hosts and `ent.univ-lille.fr` answer through `wlp0s20f3`, before and after a reconnection.
 - Names resolve with the tunnel down.
+- After a reboot the same day: connected on its own in MASQUE, `/etc/resolv.conf` still the stub link, shaper active, excluded sites outside the tunnel.
 
-Not checked: the state after a reboot, and the shaper's effect on latency under MASQUE.
+Not checked: the shaper's effect on latency under MASQUE.

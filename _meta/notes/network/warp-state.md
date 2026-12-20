@@ -223,7 +223,7 @@ Bascule : `warp-cli --accept-tos disconnect` et `connect`, `warp-cli mode <mode>
 **With client 2022.8.936, a `disconnect` that left names unresolved meant WARP had saved its own DNS file** (repaired 2026-12-09, `warp-dns-backup-repair.md`).
 The `warp-svc` journal line `Reverting DNS settings old_dns=` tells which: `RestoreSymlink` is healthy, `OverwriteResolv` is suspect, and its payload, logged as byte values, restores a resolver that stops with the tunnel when it decodes to a file naming `127.0.2.2`.
 Why the backup came to hold WARP's own file is unknown.
-Not yet checked: that `/etc/resolv.conf` is still the stub link after a reboot with the new client.
+With client 2026.9.3927.0, `/etc/resolv.conf` is still the stub link after a reboot (2026-12-20).
 
 ## Voir aussi
 
