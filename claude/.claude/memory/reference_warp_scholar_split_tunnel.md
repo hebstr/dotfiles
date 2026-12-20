@@ -1,11 +1,13 @@
 ---
 name: reference_warp_scholar_split_tunnel
-description: "Google Scholar, Posit Connect Cloud's API, adum.fr (429) and Université de Lille (silent drop) refuse the Cloudflare WARP exit; the fix is a WARP excluded host plus a Firefox TRR exclusion, since WARP opens the hole only on its own DNS lookups, or an excluded route when the site owns its IP range"
+description: "Google Scholar, Posit Connect Cloud's API, adum.fr (429) and Université de Lille (silent drop) refuse the Cloudflare WARP exit; the fix is a WARP excluded host plus a Firefox TRR exclusion, since WARP opens the hole only on its own DNS lookups, or an excluded route when the site owns its IP range; a google.com/sorry page on YouTube or Search is a flagged exit address, changed by a WARP reconnect"
 metadata:
   type: reference
 ---
 
 On ju-TP, `scholar.google.com` returns the 403 "We're sorry... automated queries" page through the always-on WARP tunnel, in every browser and for every query, while `www.google.com/search` returns 200 by the same exit (measured 2026-10-24). Tunnel down, Scholar returns 200 by the mobile uplink address. The block is Scholar's own policy against the Cloudflare ranges, so no user agent, cookie or query shape works around it.
+
+Command names below are those of client 2022.8.936. Since the upgrade to 2026.9.3927.0 (2026-12-20, `~/dotfiles/_meta/notes/network/warp-client-upgrade.md`): `warp-cli tunnel host add <host>`, `warp-cli tunnel ip add-range <cidr>`, `warp-cli tunnel host list`.
 
 The fix has two halves, and either one alone leaves Firefox broken:
 
@@ -20,4 +22,6 @@ The fix has two halves, and either one alone leaves Firefox broken:
 
 **Université de Lille (2026-12-17)**: a third symptom, a silent drop: TCP handshake and ping succeed, then no byte comes back (TLS or plain HTTP), MSS 536 included, so not MTU. Fixed with `warp-cli --accept-tos add-excluded-route 194.254.129.0/24` (all univ-lille names live there). When the target range belongs to the site alone, a route exclusion beats a host one: no WARP lookup needed, no Firefox TRR entry.
 
-Detail and measurements in `~/dotfiles/_meta/notes/network/warp-state.md` § "Google Scholar refuse la sortie WARP" and § "ADUM rate-limits the WARP exit" and § "Université de Lille drops the WARP exit", and `dns-dnsforge-firefox.md` § "Domaines rendus au résolveur système". Related: [[reference_warp_hotspot_bufferbloat]].
+**YouTube and Google Search (2026-12-20)**: a `google.com/sorry/` "unusual traffic" page on `/watch` and `/search` is a flag on the current exit address, not on the range. Fixed without any exclusion by `warp-cli --accept-tos disconnect` then `connect`, which draws another exit; `/search` over IPv4 stayed refused on the new one. Excluding `www.youtube.com` alone would split the page from its `*.googlevideo.com` streams (effect untested).
+
+Detail and measurements in `~/dotfiles/_meta/notes/network/warp-state.md` § "Google flags one WARP exit: YouTube and Search", § "Google Scholar refuse la sortie WARP" and § "ADUM rate-limits the WARP exit" and § "Université de Lille drops the WARP exit", and `dns-dnsforge-firefox.md` § "Domaines rendus au résolveur système". Related: [[reference_warp_hotspot_bufferbloat]].

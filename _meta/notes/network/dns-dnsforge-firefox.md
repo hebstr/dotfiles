@@ -23,9 +23,9 @@ La documentation du site ne couvre ni Linux ni les routeurs : les guides fournis
 
 Deux éléments décident du choix de la méthode.
 
-**Cloudflare WARP possède le DNS système.** `/etc/resolv.conf` est généré par `cloudflare-warp` et pointe sur `127.0.2.2`, le client tourne en `Always On: true`, `Mode: Warp`, et aucun mode du client grand public ne garde le tunnel en laissant le DNS au système.
-Toute résolution système part donc chez Cloudflare, et modifier `/etc/resolv.conf` ou `systemd-resolved` à la main pendant que WARP tourne ne sert à rien, le fichier est réécrit.
-Un résolveur choisi pour toute la machine impose d'abandonner le tunnel, sauf à passer par une application qui fait sa propre résolution, ce qu'offre le DoH de Firefox.
+**Cloudflare WARP possède le DNS système.** Le client tourne en `Always On: true`, `Mode: Warp`, et toute résolution système part chez Cloudflare.
+Jusqu'au client 2022.8.936, aucun mode ne gardait le tunnel en laissant le DNS au système, d'où le choix du DoH de Firefox.
+Depuis le client 2026.9.3927.0 (2026-12-20), le mode `tunnel_only` existe pour cela, non essayé ici.
 Détail de l'état du tunnel, des modes disponibles et du routage dans `warp-state.md`.
 
 **Pas de box, connexion par forfait mobile via point relais.** Rien à configurer au niveau réseau local, et le lien peut être instable.
@@ -285,7 +285,7 @@ resolvectl status | head -12
 Points d'attention :
 
 - le `#dnsforge.de` après l'IP est le nom attendu dans le certificat TLS, il est obligatoire en DoT
-- after the repair of 2026-12-09 (`warp-dns-backup-repair.md`), `disconnect` restored `/etc/resolv.conf` as the stub link, not yet checked across a reboot: a regular file there before the `ln -sf` means the defect is back (`warp-state.md`, "Diagnostic")
+- with client 2026.9.3927.0, `/etc/resolv.conf` is the stub link with the tunnel up or down, so the `ln -sf` changes nothing; not yet checked across a reboot (`warp-state.md`, "Diagnostic")
 - retour arrière : supprimer le fichier `.conf`, `warp-cli --accept-tos connect`, redémarrer `systemd-resolved`
 - `resolvectl query` et `resolvectl statistics` servent au diagnostic
 

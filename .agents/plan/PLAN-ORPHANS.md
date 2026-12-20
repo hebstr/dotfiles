@@ -153,7 +153,6 @@ The `PLAN-UPDATER-HYGIENE.md` rule "prune at creation, not a `sys-cleanup` modul
 Out of scope:
 
 - the stale dpkg registration of `quarto 1.9.22`, which owns 2985 paths under `/opt/quarto` while `quarto-update` installs its own tarball there: `apt purge quarto` would delete the live install. A `quarto-update` finding, not a cleanup one.
-- `cloudflare-warp` 2022.8.936: in use, stale, never updated. An updater question.
 - web-engine caches and app-vestige detection, per the decision above.
 
 ## Steps

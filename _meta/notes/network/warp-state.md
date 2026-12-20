@@ -5,6 +5,10 @@
 Le client grand public, pas Zero Trust. Il tunnelise tout le trafic et prend la résolution DNS à son compte, ce qui contraint toute configuration réseau posée par-dessus.
 Extrait de la note `dns-dnsforge-firefox.md`, où il n'était qu'un obstacle à contourner.
 
+**Client upgraded to 2026.9.3927.0 on 2026-12-20** (`warp-client-upgrade.md`).
+The dated sections below were measured with 2022.8.936 and keep its command names: `add-excluded-host` is now `tunnel host add`, `add-excluded-route` is `tunnel ip add-range`, `set-mode` is `mode`, `settings` is still accepted.
+The tunnel protocol is now MASQUE, and the routing rule and table 65743 are unchanged.
+
 ## État mesuré
 
 ```bash
@@ -37,6 +41,10 @@ Gotcha mesuré : le premier `warp-cli --accept-tos settings` d'une session peut 
 Le lancer avec un `timeout` ou en arrière-plan, sinon il passe pour bloqué.
 
 ## WARP possède le DNS système
+
+Since 2026.9.3927.0, WARP in tunnel mode no longer writes `/etc/resolv.conf`: the file stays the `systemd-resolved` stub link, and `127.0.2.2` is set as the DNS server of the `CloudflareWARP` link (`resolvectl status CloudflareWARP`).
+The `tunnel_only` mode, absent before, keeps the tunnel without proxying DNS; it was not tried.
+What follows describes 2022.8.936.
 
 ```bash
 cat /etc/resolv.conf
@@ -111,6 +119,7 @@ Pour un besoin d'anonymat plutôt que de chiffrement du transport, WARP n'est pa
 Mesuré : `scholar.google.com` répond 403 « We're sorry... automated queries » à travers le tunnel, quel que soit le navigateur et quelle que soit la requête, pendant que `www.google.com/search` répond 200 par la même sortie.
 C'est donc une politique propre à Scholar contre les plages Cloudflare, pas un blocage Google général.
 Tunnel coupé, la même requête passe en 200 par l'adresse du forfait mobile.
+Le 2026-12-20, une sortie donnée a aussi été refusée par la recherche et YouTube : voir « Google flags one WARP exit: YouTube and Search ».
 
 Correctif posé : `warp-cli --accept-tos add-excluded-host scholar.google.com`, inscrit dans `/var/lib/cloudflare-warp/settings.json` et donc persistant au redémarrage.
 
@@ -174,10 +183,26 @@ The front end accepts the connection and then drops a client leaving by the WARP
 Applied: `warp-cli --accept-tos add-excluded-route 194.254.129.0/24`, after which `curl -L` reached `cas.univ-lille.fr/login` with `200` in 0.5 s via `wlp0s20f3`.
 A route rather than a host exclusion: every univ-lille name seen sits in that /24 (`zimbra` on `.242`/`.243`), the range is the university's own, and a route needs no lookup through WARP's resolver (`ip route get` sent `.22` and `.242` through `wlp0s20f3` before any lookup), so Firefox on DoH needs no TRR entry: the user confirmed the page loads in Firefox the same day, with none added.
 
+## Google flags one WARP exit: YouTube and Search
+
+*2026-12-20*
+
+`www.youtube.com/watch` and `www.google.com/search` redirected to `google.com/sorry/` ("unusual traffic from your computer network") in Firefox and in `curl`, over IPv4 (`104.28.216.27`) and IPv6 (`2a09:bac1:27c0:20::2d7:112`).
+The YouTube home page, embeds, thumbnails, Gmail and the account login answered normally by the same exit.
+The flag sits on the exit address, shared with other WARP users, and not on the whole Cloudflare range as with Scholar.
+
+Applied: `warp-cli --accept-tos disconnect`, then `connect`, which drew another exit (`104.28.248.26`, `2a09:bac5:322b:150f::219:15`).
+Measured after it: `/watch` returned 200 over both families in four probes out of four, and `/search` returned 200 over IPv6 but still `/sorry/` over IPv4.
+The new exit can be flagged in turn; the remedy is the same command pair.
+
+Not applied: a host exclusion.
+The video streams come from `*.googlevideo.com`, under names that change, so excluding `www.youtube.com` alone would load the page from one address and the stream from another; whether playback survives that was not tested.
+By the direct line, with no tunnel, `/watch` and `/search` both returned 200 over IPv4.
+
 ## What is versioned about the exclusions
 
 The state lives in `/var/lib/cloudflare-warp/settings.json`, owned by root and rewritten by the `warp-svc` daemon, next to the private ranges WARP adds itself: it is state, not configuration, and outside `$HOME`, so it is not a stow target.
-What can be replayed is the commands, one per excluded host: `scholar.google.com`, `api.connect.posit.cloud`, `reddit.com`, `www.reddit.com`, `old.reddit.com`, `adum.fr` and `www.adum.fr`, as `warp-cli --accept-tos settings` listed them on 2026-12-15, plus one route, `warp-cli --accept-tos add-excluded-route 194.254.129.0/24` (2026-12-17).
+What can be replayed is the commands, one per excluded host: `scholar.google.com`, `api.connect.posit.cloud`, `reddit.com`, `www.reddit.com`, `old.reddit.com`, `adum.fr` and `www.adum.fr`, with `warp-cli tunnel host add <host>`, plus one route, `warp-cli tunnel ip add-range 194.254.129.0/24`; `warp-cli tunnel host list` and `tunnel ip list` showed them all on 2026-12-20, carried over by the upgrade.
 The precedent for a root-side artefact is the warp-cake unit under `_meta/etc/`: versioned here, installed by hand with `sudo`, not stowed.
 No replay script is written, a reinstall being the only use.
 
@@ -191,12 +216,14 @@ ip -6 route show table 65743 | head
 ss -tnp | rg <processus>          # verifier vers quelles IP une application sort
 ~~~
 
-Bascule : `warp-cli --accept-tos disconnect` et `connect`, `warp-cli set-mode <mode>` pour changer de mode.
+Bascule : `warp-cli --accept-tos disconnect` et `connect`, `warp-cli mode <mode>` pour changer de mode.
 
-**A `disconnect` that leaves names unresolved means WARP saved its own DNS file** (repaired 2026-12-09, `warp-dns-backup-repair.md`).
+**`Failed to perform happy eyeballs` with `InvalidPublicKeyLength` in the journal** means a key that does not match the registration's protocol: `warp-cli tunnel rotate-keys` (`warp-client-upgrade.md`).
+
+**With client 2022.8.936, a `disconnect` that left names unresolved meant WARP had saved its own DNS file** (repaired 2026-12-09, `warp-dns-backup-repair.md`).
 The `warp-svc` journal line `Reverting DNS settings old_dns=` tells which: `RestoreSymlink` is healthy, `OverwriteResolv` is suspect, and its payload, logged as byte values, restores a resolver that stops with the tunnel when it decodes to a file naming `127.0.2.2`.
 Why the backup came to hold WARP's own file is unknown.
-Not yet checked: that the first such line after a reboot still reads `RestoreSymlink`.
+Not yet checked: that `/etc/resolv.conf` is still the stub link after a reboot with the new client.
 
 ## Voir aussi
 
