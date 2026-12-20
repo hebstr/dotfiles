@@ -58,6 +58,7 @@ Ce n'est pas une contradiction avec la matrice de support.
 
 Les 6 dépôts tiers épinglés sur `noble` dans `/etc/apt/sources.list.d/` ont tous leur équivalent `resolute` en ligne : Docker, QGIS, et les PPAs apt-fast, git-core, mozillateam, keepassxc.
 Update 2026-09-25: the Docker, QGIS and apt-fast sources were removed with their packages (`.agents/plan/PLAN-ORPHANS.md`, pass of 2026-09-24), which leaves 3: the git-core, mozillateam and keepassxc PPAs.
+Update 2026-12-20: `cloudflare-client.list` makes it 4, also with a `resolute` suite online (`_meta/notes/network/warp-client-upgrade.md`).
 Les autres sources utilisent une suite indépendante du nom de code : `nodesource` (`nodistro`), `syncthing` (`stable-v2`), `vscode` (`stable`).
 `gh` et `rig` s'installent depuis le `.deb` de leur release GitHub depuis le 2026-09-18, sans dépôt apt.
 
@@ -103,6 +104,7 @@ Les snaps ne cassent pas la mise à niveau, même si leur fonctionnement sous 26
 - Juste après la mise à niveau, avant tout pipeline : `sudo apt install coreutils-from-gnu`.
 - Recréer les venvs Python adossés au `python3` système (3.12 vers 3.14). Les projets `uv` avec leur propre 3.13 ne sont pas concernés.
 - Mettre à jour les pièges qui nomment la distribution ou le Python système : la section « Interpreters on this machine » de `rules/python.md` (Python système 3.12), la phrase sur `shellcheck` et `shfmt` gelés par apt dans `rules/shell.md`, l'URL `noble` de `rules/r.md`. Aucun inventaire de versions n'est plus tenu depuis la suppression de `rules/environment.md` le 2026-09-26.
+- The kernel bundled with the Positron extension `ggsql.ggsql` (0.6.0) requires `GLIBC_2.43`, which 26.04 ships (Launchpad, `resolute`: 2.43-2ubuntu2) and 24.04 lacks (2.39); measured 2026-12-16. Since 2026-12-19 the console runs on the PyPI kernel instead (`uv tool install ggsql-jupyter`, 0.6.0), which the extension finds on the `PATH`: after the migration, check whether the bundled one starts, which would make it redundant. Both speak the 0.6.0 syntax, which rejects the `LABEL` clause the R package `ggsql` (0.5.2) still uses.
 
 Option de dé-risquage : `do-release-upgrade -d` dans une VM ou un conteneur clonant les dépôts tiers, pour obtenir la liste réelle des paquets retirés sans toucher au poste.
 
