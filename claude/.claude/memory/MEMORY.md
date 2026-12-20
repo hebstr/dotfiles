@@ -18,8 +18,7 @@
 - project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
 - project_security_audit_skill_evaluation.md: cloudflare/security-audit-skill rejected 2026-11-29; reviewer trial passed
 - project_closed_tool_evaluations.md: Closed: arity, autoresearch, gortex, pnpm, SAS, git guard, YAML, ponytail, cosma, devenv
-- project_processx_deferred.md: R driving external programs: processx kept for later 2026-12-04
-- project_salsa_evaluation.md: Long-running Rust program (LSP, watch mode): salsa kept in mind 2026-12-03
+- project_processx_deferred.md: Kept for later: processx (R driving external programs), salsa (Rust LSP, watch mode)
 - project_diplodocus_evaluation.md: diplodocus rejected 2026-12-04; eds-avc successor docs live in README
 - project_overkill_pass.md: Pass on mechanisms costing more than their use: run it from ~/dotfiles PLAN-OVERKILL.md
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
@@ -38,10 +37,10 @@
 - reference_zotero_metadata_acquisition.md: Route vs field; .nbib lands PMID; idconv checks PMCID; scipdf: wrong PDF, captcha
 - reference_syncthing_ghost_records.md: Finding which device holds a stale record of an ignored path; the phones' `.stignore`
 - reference_warp_hotspot_bufferbloat.md: Stalls on the hotspot are uplink bufferbloat, not WARP or wifi: the cake shaper
-- reference_warp_scholar_split_tunnel.md: Scholar, Posit Connect Cloud, adum.fr refuse the WARP exit: excluded host, Firefox TRR
+- reference_warp_scholar_split_tunnel.md: Scholar, Posit, adum, univ-lille, YouTube refuse the WARP exit: exclude or reconnect
 - reference_dbplyr_in_vs_semi_join.md: `filter(id %in% <100k values>)` on a lazy duckdb table never completes; use `semi_join`
 - reference_dbplyr_null_semantics.md: SQL NULLs silently change a dplyr pipeline's counts; `coalesce()`, verify on the artifact
-- reference_duckdb_storage_version_split.md: duckdb files read one way across versions; `v` prefix; split closed
+- reference_duckdb_storage_version_split.md: duckdb files read one way; older Positron, ggsql: `STORAGE_VERSION`
 - reference_duckdb_date_diff_year_boundaries.md: duckdb `date_diff('year')` counts boundaries, overstating ages; use `date_sub`
 - reference_edstr_extract_row_order.md: edstr sorts extract output by (group, id); a re-extract never reshuffles annotation rows
 - reference_streamlit_altair_charts.md: Altair in Streamlit: height/padding traps, legends ignoring the theme, one shared tooltip
@@ -105,13 +104,14 @@
 - reference_edstr_extract_chunk_budget.md: Chunk sizing: characters, not docs; columns the lever; soft bound; edstr owns it
 - reference_collab_comments_highlight_color.md: Upstream hand-patched, the fork's theme keys deferred; the two rgba values
 - reference_btop_manual_install.md: btop 1.4.8 hand-installed, outside sys-update; no GPU box, no CPU watts, both accepted
+- reference_pak_sysreqs_sudo.md: pak::pak() runs sudo apt-get for sysreqs when sudo is cached; `pkg.sysreqs = FALSE` first
 
 ## Feedback
 - feedback_verify_gt_output_on_render.md: Check gt and gtsummary formatting on the rendered artifact, never `table_styling`
 - feedback_gtsummary_stacked_blocks.md: Stacked gtsummary blocks: `add_variable_group_header()` before `tbl_stack()`
 - feedback_probe_must_test_the_deciding_form.md: A measurement ruling an option out must exercise its strongest form
 - feedback_commit_sequence_add_all.md: `git add .`, explicit paths in shared trees, the peer sweep, a dirty file to the user
-- feedback_r_environment.md: rv not renv, `system2` over `system`, rv activation, `library()` over `pkg::` in scripts
+- feedback_r_environment.md: rv not renv, `system2`, `library()` over `pkg::`, exceptions in rules/r.md
 - feedback_env_var_presence_check.md: `${VAR:-fallback}` prints the secret; test presence with `[ -n "$VAR" ]`
 - feedback_benchmark_power_state.md: ~2x slower on battery: check the power state, pair the runs, A/A control
 - feedback_verify_before_claiming.md: Verify every factual claim with tools; never reason from absence, recompute the number
