@@ -144,6 +144,14 @@ Two constraints shaped that pass and will shape the next one.
 The `prose-lint-pretool` hook rejects any write leaving the file with a violation, so a file carrying several is rewritten whole in one call rather than corrected line by line.
 And a dash inside a verbatim quotation cannot be edited away without falsifying the quote: the one case, Heiss on generated chunks in `quarto/heiss-snippets.md`, was converted to indirect speech instead.
 
+## A third-party skill the user means to extend is forked into `claude/.claude/skills/`
+
+Decided 2026-12-21 with `learn`, adapted from `DrCatHicks/learning-opportunities` (CC BY 4.0) at commit `2dee72c8c4a2` and invocable by `/learn` only, after an in-context trial of the upstream skill the same day (memory `project_closed_tool_evaluations`).
+The rejection of vendoring for prek above does not apply: it turns on a copy having no update path, while here the user means to diverge with their own rules, so the copy is the user's skill and upstream is a source rather than a dependency.
+Rejected: the `skills` CLI install with local edits, which `update -g` would overwrite whole, and a GitHub fork, a second repository holding nothing the dotfiles do not.
+The licence binds because the dotfiles are public: `SKILL.md` and the header of `resources/PRINCIPLES.md` carry the credit, the licence link, the source commit and the list of changes, the em dashes among them, since `prose-lint-pretool` refuses one even in a verbatim copy.
+Upstream is followed by hand: `gh api repos/DrCatHicks/learning-opportunities/compare/2dee72c8c4a2...main` lists what moved since the fork (`identical` on 2026-12-21).
+
 ## Open points
 
 - The post-update check detects a layout change after the files are rewritten; recovery then goes through git.

@@ -1,11 +1,11 @@
 ---
 name: Closed tool evaluations, their verdicts and what reopens each
-description: "Ten closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, and cachix/devenv as a Nix per-project toolchain; each analysis is already done, so read the verdict rather than redo it"
+description: "Eleven closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, cachix/devenv as a Nix per-project toolchain, and DrCatHicks/learning-opportunities with the author's other repos; each analysis is already done, so read the verdict rather than redo it"
 metadata:
   type: project
 ---
 
-Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all ten cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Six entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
+Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all eleven cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Six entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace and one at a design note; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
 
 ## arity, rejected as the air + jarl replacement, 2026-09-10
 
@@ -149,3 +149,12 @@ Revisit trigger: nixpkgs' `quarto` stops swapping the bundled pandoc while `roll
 
 **Why:** for a Quarto extension "the same Quarto locally and in CI" means the upstream bundle, and every other tool here is already pinned in its own ecosystem (`prek.toml`, `package-lock.json`, rv, uv).
 **How to apply:** pin the CI Quarto through `quarto-dev/quarto-actions/setup`'s `version` input (a release tag without `v`, default `release`) instead; before trusting any repackaged Quarto, compare `quarto pandoc --version` with the `PANDOC=` line of Quarto's `configuration` at that tag.
+
+## learning-opportunities, forked as `/learn`, 2026-12-21
+
+`DrCatHicks/learning-opportunities` (CC BY 4.0, a Claude Code plugin marketplace) was tried in context on 2026-12-21, nothing installed: Claude read its `SKILL.md` from GitHub and ran its two exercises on a network lesson ([[user_profile]], section "Learning network diagnostics"). The user kept the format, then chose explicit invocation with room for their own rules, so it was forked the same day into `claude/.claude/skills/learn/` (`disable-model-invocation: true`), without `/poc`. Rationale, rejected routes and the upstream compare command: `~/dotfiles/.agents/design/DESIGN-AGENT-SKILLS.md` § "A third-party skill the user means to extend is forked into `claude/.claude/skills/`".
+
+Assessed the same day: the sibling plugins of the same marketplace, `orient` (writes an orientation file into the project's `.claude/`), only for taking over someone else's code, and `learning-opportunities-auto`, rejected, its hook after every `git commit` firing at every session closure here; and the author's other repos, `learning-goal` (an MCII goal-setting exercise), the candidate for the kickoff of a learning project, untried, `informed-patient`, personal health rather than practice, and `zotero-wrapped`, a web page rather than a skill.
+
+**Why:** rationale in the design note named above.
+**How to apply:** a learning session starts with `/learn [topic]`, typed by the user; never reproduce its rules from upstream. Reopen `learning-goal` if the user starts a new learning project.

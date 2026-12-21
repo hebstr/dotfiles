@@ -1,7 +1,7 @@
 # Memory Index
 
 ## User
-- user_profile.md: Accounts, machines, network; Max plan: token cost is no criterion when assessing a tool
+- user_profile.md: Accounts, machines, network; network-learning progress for `/learn`; Max plan: token cost no criterion
 - user_quarto_typst_only.md: Quarto PDF via Typst only, never the LaTeX `format: pdf` path
 
 ## Project
@@ -17,7 +17,7 @@
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
 - project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
 - project_security_audit_skill_evaluation.md: cloudflare/security-audit-skill rejected 2026-11-29; reviewer trial passed
-- project_closed_tool_evaluations.md: Closed: arity, autoresearch, gortex, pnpm, SAS, git guard, YAML, ponytail, cosma, devenv
+- project_closed_tool_evaluations.md: Closed: arity, autoresearch, gortex, pnpm, SAS, guard, YAML, ponytail, cosma, devenv, learn
 - project_processx_deferred.md: Kept for later: processx (R driving external programs), salsa (Rust LSP, watch mode)
 - project_diplodocus_evaluation.md: diplodocus rejected 2026-12-04; eds-avc successor docs live in README
 - project_overkill_pass.md: Pass on mechanisms costing more than their use: run it from ~/dotfiles PLAN-OVERKILL.md
