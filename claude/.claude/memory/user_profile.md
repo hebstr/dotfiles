@@ -1,6 +1,6 @@
 ---
 name: user_profile
-description: Environment details and accounts not covered in CLAUDE.md, and the progress record of the user's network-diagnostics learning read by `/learn`
+description: Environment details and accounts not covered in CLAUDE.md
 metadata:
   type: user
 ---
@@ -20,12 +20,4 @@ metadata:
   - No home router: connectivity is a personal mobile plan through a relay, so router-level configuration is out of reach and bandwidth is a real cost.
   - Cloudflare WARP owns system DNS, so any system-wide resolver change means dropping WARP (`~/dotfiles/_meta/notes/network/warp-state.md`).
   - Firefox does DoH with `network.trr.mode=3`, never 2: in mode 2 a filtering resolver's block falls back to system DNS and filters nothing (`~/dotfiles/_meta/notes/network/dns-dnsforge-firefox.md`).
-
-## Learning network diagnostics (since 2026-12-21)
-
-A novice in networking, the user wants to understand the fundamentals and diagnose alone. This section is the progress record the `/learn` skill reads at a session's start and updates at its close ([[project_closed_tool_evaluations]], section on `/learn`).
-
-- Method agreed 2026-12-21: one layer per session (DNS, then routing and private addresses, ports and TCP, HTTP and proxies, tunnels with WARP as the live example), always on a real failure, the user running the commands with `!`.
-- Covered on 2026-12-21: URL anatomy; the first failing layer is the one to dig; `getent` vs `dig`; `dig @server`; `NXDOMAIN` (the server answers: name unknown to it) vs `SERVFAIL` (the server answers: could not build an answer) vs `timed out` (nobody answered); comparing by changing one element. The user first read both statuses as a network outage, then derived the second-server comparison after one scaffolding step.
-- Next: open with a retrieval check on that distinction, then the routing layer.
-- Open case: `http://kairos.ipl.local/webquartz/ux/login` fails on ju-TP at the DNS layer (`getent` exit 2, relay DNS `NXDOMAIN`, WARP path `SERVFAIL`); `ipl.local` is a private zone. Unanswered: which workstation and network the user meant, and where the page is supposed to work. Two Linux traps to cover if they reach the internal network: `mdns4_minimal [NOTFOUND=return]` in `/etc/nsswitch.conf` and Firefox's DoH (above), see [[reference_warp_scholar_split_tunnel]].
+- A novice in networking, learning diagnostics with `/learn` since 2026-12-21.

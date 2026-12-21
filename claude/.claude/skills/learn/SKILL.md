@@ -28,7 +28,8 @@ Conduct the session in the user's language, whatever the language of this text.
 Take the topic from the invocation argument.
 Without one, take the work at hand in the conversation; when there is none, ask the learner what they want to work on, and stop there.
 
-If a memory records the learner's progress on that topic, open with a retrieval check-in on its last items (see "Retrieval check-in" below), because spaced retrieval is what consolidates the previous session.
+Look for the topic's journal in `~/notes/learn/` (`ls ~/notes/learn/`; one file per topic, named by a short slug of it).
+If one exists, read its header (goal and method) and its last entry only, and open with a retrieval check-in on that entry (see "Retrieval check-in" below), because spaced retrieval is what consolidates the previous session.
 
 Ask before starting each exercise, in one sentence naming its topic and its length: "Do you want a quick exercise on [topic]? About 10-15 minutes."
 
@@ -195,8 +196,11 @@ After exploring one instance, have them find a parallel:
 
 ## Closing the session
 
-When the session ends, at the exercise cap or when the learner stops, update the memory that records the learner's progress on this topic, creating it if none exists: what was covered, where the predictions failed, and the next item.
-The next retrieval check-in reads that memory, and without it the spacing effect has nothing to work from.
+When the session ends, at the exercise cap or when the learner stops, append one dated entry to the topic's journal in `~/notes/learn/`, creating the file for a new topic: what was covered, where the predictions failed, the next item, and any case left open.
+Write it in the learner's language and keep it to those few lines: the learner reads it in their notes between sessions, and the next session reads only the header and that entry.
+Append, never rewrite earlier entries.
+The journal lives in the learner's own notes rather than in the memory store, so it costs no line of the memory index, and it stays out of the public dotfiles, a learning case often naming internal hosts.
+Write nowhere else in `~/notes/`.
 
 ## Changes from upstream
 
@@ -204,5 +208,5 @@ The next retrieval check-in reads that memory, and without it the spacing effect
 - Scope widened from AI-assisted coding to any technical topic; hands-on exploration adds commands the learner runs with `!`.
 - Orientation mode (the `orient` argument, which depends on the separate `orient` plugin) and Codex-specific paths removed.
 - `resources/PRINCIPLES.md` bundled locally instead of linked on GitHub.
-- Added: the session language, the precedence of the pause over standing end-of-message rules, the "I don't know" case of fading scaffolding, and the progress memory read at the start and written at closing.
+- Added: the session language, the precedence of the pause over standing end-of-message rules, the "I don't know" case of fading scaffolding, and the per-topic progress journal in `~/notes/learn/`, read at the start and appended at closing.
 - Em dashes replaced, here and in `resources/PRINCIPLES.md`, to satisfy a local prose rule.

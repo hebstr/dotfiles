@@ -1,7 +1,7 @@
 # Memory Index
 
 ## User
-- user_profile.md: Accounts, machines, network; network-learning progress for `/learn`; Max plan: token cost no criterion
+- user_profile.md: Accounts, machines, network; Max plan: token cost is no criterion when assessing a tool
 - user_quarto_typst_only.md: Quarto PDF via Typst only, never the LaTeX `format: pdf` path
 
 ## Project
