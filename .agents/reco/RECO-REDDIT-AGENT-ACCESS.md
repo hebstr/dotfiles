@@ -7,7 +7,7 @@ Scope asked: read-only; the account's posts (saved items, home feed); threads wi
 ## User answers, 2026-12-21
 
 - Asked whether a Reddit app created before November 2025 exists, the user answered "pas d'app avant 2025": read as none, so saved items and the home feed have no route and leave the scope. An app dated January to October 2025 would reopen them until March 2027.
-- Arctic Shift's lag of about four days is acceptable: the skill reads threads and their comment trees from it. That answer rested on a misread measurement: the four days were a collection stall caused by a Reddit block, open with no date for a fix (see "Arctic Shift is the only keyless source still open"), so the user's acceptance is to be asked again in `/design`.
+- Arctic Shift's lag of about four days is acceptable: the skill reads threads and their comment trees from it. That answer rested on a misread measurement: the four days were a collection stall caused by a Reddit block, open with no date for a fix (see "Arctic Shift is the only keyless source still open"). Asked again the same day, the user answered that the frozen collection is no obstacle; the site being unreachable is the problem.
 
 ## No reddit.com page could be read
 
