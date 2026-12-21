@@ -7,7 +7,7 @@ Scope asked: read-only; the account's posts (saved items, home feed); threads wi
 ## User answers, 2026-12-21
 
 - Asked whether a Reddit app created before November 2025 exists, the user answered "pas d'app avant 2025": read as none, so saved items and the home feed have no route and leave the scope. An app dated January to October 2025 would reopen them until March 2027.
-- Arctic Shift's lag of about four days is acceptable: the skill reads threads and their comment trees from it.
+- Arctic Shift's lag of about four days is acceptable: the skill reads threads and their comment trees from it. That answer rested on a misread measurement: the four days were a collection stall caused by a Reddit block, open with no date for a fix (see "Arctic Shift is the only keyless source still open"), so the user's acceptance is to be asked again in `/design`.
 
 ## No reddit.com page could be read
 
@@ -61,8 +61,9 @@ Tried 2026-12-21:
 
 - `posts/search?subreddit=<sub>&sort=desc&limit=N` returns posts; `ids=` takes up to 500 ids.
 - `comments/tree?link_id=t3_<id>&limit=9999` returned a nested tree (`replies`) on a thread of 8 comments. The API README says "Something like 9999 returns all comments", but also collapses into `"kind": "more"` nodes the comments outside `start_breadth` and `start_depth` (default 4 each), and whether that applies under `limit` is unmeasured. Whether a bare id works is unmeasured too.
-- Later the same day, every call answered HTTP 530, Cloudflare "error code: 1033": the service has outages.
-- Measured lag: the newest r/AskReddit post in the archive was dated 2026-12-17T18:10Z at 2026-12-21T16:40Z, about four days, against the "minutes" the jorgen-k README claims.
+- Later the same day (last successful call 16:40Z, failing by 16:54Z), every call answered HTTP 530, Cloudflare "error code: 1033": Cloudflare reaches no live `cloudflared` connector for the host, a fault on the operator's side.
+- The newest r/AskReddit post in the archive was dated 2026-12-17T18:10Z at 2026-12-21T16:40Z. That is a stall, not a lag: GitHub issue #99 of the repository (opened 2026-12-17) reports no new data since 18:00 UTC that day, the maintainer answered "Reddit started blocking something" on 2026-12-18 and "Didn't have the time yet to fully look into it" on 2026-12-20. The jorgen-k README claims a lag of minutes in normal operation.
+- Issue #96: since 2026-12-08 no new NSFW content is collected, after a Reddit change.
 - Scores and comment counts are frozen at collection time.
 
 ## Comment trees over OAuth arrive truncated
