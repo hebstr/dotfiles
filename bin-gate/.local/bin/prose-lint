@@ -50,8 +50,61 @@
 
 set -Eeuo pipefail
 
-if [ "$#" -eq 0 ]; then
-  echo "usage: prose-lint <file> [<file>...]" >&2
+usage() {
+  cat <<'EOF'
+prose-lint: mechanical prose checks for .md and .qmd files
+
+Usage:
+  prose-lint [--] <file>...
+
+Options:
+  -h, --help   show this help
+
+Rules:
+  [em-dash]     em dash in prose
+  [en-dash]     en dash outside a numeric range
+  [live-count]  repository count asserted as current, in Claude-facing files
+
+Exit status: 0 clean, 1 violations found, 2 usage error or unreadable file.
+Files that are not .md or .qmd are skipped with a message on stderr.
+The scope of each rule is documented in the header comment of this script.
+
+Example:
+  prose-lint README.md docs/guide.qmd
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+  --) break ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  esac
+done
+
+files=()
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+  --)
+    shift
+    files+=("$@")
+    break
+    ;;
+  -*)
+    printf 'prose-lint: unknown option: %s\n' "$1" >&2
+    exit 2
+    ;;
+  *)
+    files+=("$1")
+    shift
+    ;;
+  esac
+done
+
+if [ "${#files[@]}" -eq 0 ]; then
+  usage >&2
   exit 2
 fi
 
@@ -121,7 +174,7 @@ check_file() {
   ' "$1"
 }
 
-for f in "$@"; do
+for f in "${files[@]}"; do
   if [ ! -f "$f" ]; then
     echo "prose-lint: not a file: $f" >&2
     exit 2

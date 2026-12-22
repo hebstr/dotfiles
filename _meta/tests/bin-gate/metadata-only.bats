@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031
+# shellcheck disable=SC2030,SC2031,SC2154
 # Tests for bin-gate/.local/bin/metadata-only
 
 bats_require_minimum_version 1.5.0
@@ -492,7 +492,59 @@ _install_hook() {
 
 @test "--restore with an extra argument: exit 2 with usage" {
   run -2 "$SCRIPT" --restore out/a.docx
-  [[ "$output" == *"usage:"* ]]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+# ─── help and unknown options ───────────────────────────────────────────────
+
+@test "--help: usage with an example on stdout, nothing on stderr, exit 0" {
+  run -0 --separate-stderr "$SCRIPT" --help
+  [[ "$output" == *"Usage:"* ]]
+  [[ "$output" == *"Example:"* ]]
+  [ "$stderr" = "" ]
+}
+
+@test "-h: same as --help" {
+  run -0 --separate-stderr "$SCRIPT" -h
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "--help beside --restore: help wins and nothing is restored" {
+  _staged_noise
+
+  run -0 "$SCRIPT" --restore --help
+  [[ "$output" == *"Usage:"* ]]
+  run -1 git diff --cached --quiet
+}
+
+@test "--help beside a file: help wins, exit 0" {
+  run -0 "$SCRIPT" out/a.docx --help
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "unknown option: exit 2, named on stderr, not read as a file" {
+  _staged_noise
+
+  run -2 --separate-stderr "$SCRIPT" --restor
+  [ "$output" = "" ]
+  [[ "$stderr" == *"metadata-only: unknown option: --restor"* ]]
+}
+
+@test "unknown option after a file: exit 2" {
+  run -2 --separate-stderr "$SCRIPT" out/a.docx --nope
+  [[ "$stderr" == *"metadata-only: unknown option: --nope"* ]]
+}
+
+@test "-- ends the options: the files after it are checked" {
+  _staged_noise
+
+  run -1 "$SCRIPT" -- out/a.docx
+  [[ "$output" == *$'\n  out/a.docx\n'* ]]
+}
+
+@test "-- before --help: the argument is a pathspec, not a request for help" {
+  run -0 "$SCRIPT" -- --help
+  [ "$output" = "" ]
 }
 
 # ─── the driver comes with the script ───────────────────────────────────────

@@ -1,6 +1,8 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031,SC2016
+# shellcheck disable=SC2030,SC2031,SC2016,SC2154
 # Tests for bin-gate/.local/bin/prose-lint
+
+bats_require_minimum_version 1.5.0
 
 SCRIPT="${BATS_TEST_DIRNAME}/../../../bin-gate/.local/bin/prose-lint"
 
@@ -217,10 +219,61 @@ _fixture() {
 
 # ─── exit 2: CLI errors ─────────────────────────────────────────────────────
 
-@test "no args: exit 2 with usage" {
-  run "$SCRIPT"
+@test "no args: exit 2 with usage on stderr" {
+  run --separate-stderr "$SCRIPT"
   [ "$status" -eq 2 ]
-  [[ "$output" == *"usage:"* ]]
+  [ "$output" = "" ]
+  [[ "$stderr" == *"Usage:"* ]]
+}
+
+@test "--help: usage with an example on stdout, nothing on stderr, exit 0" {
+  run --separate-stderr "$SCRIPT" --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage:"* ]]
+  [[ "$output" == *"Example:"* ]]
+  [ "$stderr" = "" ]
+}
+
+@test "-h: same as --help" {
+  run --separate-stderr "$SCRIPT" -h
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "--help after a missing file: help still wins, exit 0" {
+  run "$SCRIPT" "${BATS_TEST_TMPDIR}/does-not-exist.md" --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage:"* ]]
+}
+
+@test "unknown option: exit 2, named on stderr, nothing on stdout" {
+  run --separate-stderr "$SCRIPT" --nope
+  [ "$status" -eq 2 ]
+  [ "$output" = "" ]
+  [[ "$stderr" == *"prose-lint: unknown option: --nope"* ]]
+}
+
+@test "-- ends the options: a file named like an option is linted" {
+  cd "$BATS_TEST_TMPDIR"
+  printf 'Bad — prose.' >-dash.md
+  run "$SCRIPT" -- -dash.md
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"[em-dash]"* ]]
+}
+
+@test "-- before --help: the argument is a file name, not a request for help" {
+  cd "$BATS_TEST_TMPDIR"
+  printf 'text' >./--help
+  run "$SCRIPT" -- --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"skipping (not .md/.qmd): --help"* ]]
+  [[ "$output" != *"Usage:"* ]]
+}
+
+@test "-- alone: exit 2 with usage" {
+  run "$SCRIPT" --
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Usage:"* ]]
 }
 
 @test "non-existent file: exit 2" {

@@ -30,7 +30,30 @@ driver="${self%/*}/../../../git/.config/git/out-textconv.py"
 printf -v driver_command '%q' "$driver"
 
 usage() {
-  echo "usage: metadata-only <file>... | metadata-only --restore" >&2
+  cat <<'EOF'
+metadata-only: refuse a commit whose staged outputs changed only in write metadata
+
+Usage:
+  metadata-only [--] <file>...
+  metadata-only --restore
+
+Options:
+  --restore    restore from HEAD the staged outputs that changed only in write
+               metadata (a file re-rendered since staging is only unstaged)
+  -h, --help   show this help
+
+Without --restore the files are checked, and the exit status is 1 when one of
+them changed only in write metadata. --restore takes no file: it acts on the
+whole index and writes to the working tree.
+Exit status: 0 clean, 1 noise found or driver unusable, 2 usage error.
+
+Example:
+  metadata-only --restore
+EOF
+}
+
+usage_error() {
+  usage >&2
   exit 2
 }
 
@@ -78,11 +101,42 @@ restore() {
   ((restored > 0)) || echo "no staged output changed only in write metadata"
 }
 
-if [[ "${1-}" == --restore ]]; then
-  (($# == 1)) || usage
-  mode=restore
-else
-  mode=check
+for arg in "$@"; do
+  case $arg in
+  --) break ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  esac
+done
+
+mode=check
+files=()
+while (($# > 0)); do
+  case $1 in
+  --)
+    shift
+    files+=("$@")
+    break
+    ;;
+  --restore)
+    mode=restore
+    shift
+    ;;
+  -*)
+    printf 'metadata-only: unknown option: %s\n' "$1" >&2
+    exit 2
+    ;;
+  *)
+    files+=("$1")
+    shift
+    ;;
+  esac
+done
+
+if [[ "$mode" == restore ]] && ((${#files[@]} > 0)); then
+  usage_error
 fi
 
 if [[ ! -x "$driver" ]]; then
@@ -95,7 +149,7 @@ if [[ "$mode" == restore ]]; then
   exit 0
 fi
 
-mapfile -d '' -t modified < <(git diff --cached --name-only -z --diff-filter=M -- "$@")
+mapfile -d '' -t modified < <(git diff --cached --name-only -z --diff-filter=M -- "${files[@]}")
 wait "$!"
 
 unmapped=()
