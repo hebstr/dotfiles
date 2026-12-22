@@ -19,7 +19,9 @@ The user wants to build genuine expertise while working with AI tools, not just 
 These exercises help break the "AI productivity trap", where high-velocity output and high fluency hide missed opportunities for active learning.
 The topic can be any technical domain the user is learning: networking, a codebase, a tool, a statistical method.
 
-When adapting a technique or making a judgment call, read `resources/PRINCIPLES.md` for the underlying learning science.
+Read `resources/PRINCIPLES.md`, the learning science behind these techniques, when you must choose between explaining first and having the learner generate first, calibrate an exercise's difficulty, or deal with a learner who stalls or disengages.
+The rest of a session runs on this file alone.
+`resources/SOURCES.md` holds the bibliography and is never read during a session.
 
 Conduct the session in the user's language, whatever the language of this text.
 
@@ -191,6 +193,7 @@ After exploring one instance, have them find a parallel:
 - **Ask before starting** any exercise.
 - **Honor the learner's response time**: do not rush or fill the silence.
 - **Adjust difficulty dynamically**: increase complexity when predictions are right, narrow the scope when they struggle.
+- **Open according to familiarity**: a notion the learner has not met opens with a short explanation or example, then the questions; a notion already met opens with the prediction.
 - **Embrace desirable difficulty**: exercises should require effort without being frustrating.
 - **Offer escape hatches**: "Keep going or pause here?"
 - **Keep exercises to 10-15 minutes** unless the learner wants to go deeper.
@@ -211,6 +214,6 @@ Write nowhere else in `~/notes/`.
 - Renamed `learn` and made invocable by `/learn` only (`disable-model-invocation: true`), so upstream's triggers for offering exercises after coding work are dropped.
 - Scope widened from AI-assisted coding to any technical topic; hands-on exploration adds commands the learner runs with `!`.
 - Orientation mode (the `orient` argument, which depends on the separate `orient` plugin) and Codex-specific paths removed.
-- `resources/PRINCIPLES.md` bundled locally instead of linked on GitHub.
-- Added: the session language, the precedence of the pause over standing end-of-message rules, the "I don't know" case of fading scaffolding, and the per-topic progress journal in `~/notes/learn/`, read at the start and appended at closing.
+- `resources/PRINCIPLES.md` bundled locally instead of linked on GitHub, and condensed: the per-section AI-assisted-work risks, the applications repeating this file and the closing summary removed, the bibliography moved to `resources/SOURCES.md`.
+- Added: the session language, the precedence of the pause over standing end-of-message rules, the "I don't know" case of fading scaffolding, the opening by familiarity (expertise reversal), a narrowed trigger for reading `PRINCIPLES.md`, and the per-topic progress journal in `~/notes/learn/`, read at the start and appended at closing.
 - Em dashes replaced, here and in `resources/PRINCIPLES.md`, to satisfy a local prose rule.

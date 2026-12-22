@@ -151,6 +151,8 @@ The rejection of vendoring for prek above does not apply: it turns on a copy hav
 Rejected: the `skills` CLI install with local edits, which `update -g` would overwrite whole, and a GitHub fork, a second repository holding nothing the dotfiles do not.
 The licence binds because the dotfiles are public: `SKILL.md` and the header of `resources/PRINCIPLES.md` carry the credit, the licence link, the source commit and the list of changes, the em dashes among them, since `prose-lint-pretool` refuses one even in a verbatim copy.
 Upstream is followed by hand: `gh api repos/DrCatHicks/learning-opportunities/compare/2dee72c8c4a2...main` lists what moved since the fork (`identical` on 2026-12-21).
+`resources/PRINCIPLES.md` was condensed on 2026-12-22 (15 Ko to 5.5 Ko, bibliography moved to `resources/SOURCES.md`, never read in a session), so it no longer matches upstream line for line: an upstream change to that file is merged by hand, section by section.
+`SOURCES.md` carries its own credit header.
 
 ## Open points
 
