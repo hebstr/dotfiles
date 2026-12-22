@@ -15,6 +15,18 @@ It overturns the "Ways rejected" bullet "Installing a CLI-design agent skill" of
   **Not built yet**: its first step is a trial, see "Open points".
 - No loading hook for now.
 
+## Built 2026-12-22
+
+`claude/.claude/skills/cli/` exists (`SKILL.md`, `resources/cli-guidelines.md`), linked by `stow claude` into `~/.claude/skills/cli`.
+Answers to the two open points, given by the user the same day:
+
+- Additions: the `case` loop and `usage()` heredoc for bash, grounded in `bin-system/.local/bin/sys-cleanup`.
+  Left out: the `sys-update` module protocol (two scripts apply it, `sys-update` and `sys-cleanup`, too few to fix as a convention; revisit when a third appears), Rapp (`r-lib:r-cli-app` covers it), argparse and typer.
+- Language scope: bash only. Python and R sections wait for a session that writes a CLI in either.
+
+The upstream reference was bundled with its soft wraps removed and its em dashes replaced by punctuation or a light rewording; the substance is upstream's.
+The loading question and the reviewer stay open below.
+
 ## Why a fork rather than the upstream skill as is
 
 - The user wants personal additions and changes, as `learn` carries; an installed tier-3 skill under the `agents` lock takes none of them.
@@ -53,10 +65,6 @@ Read 2026-12-22.
 
 ## Open points
 
-- **Which additions the fork carries**: candidates are the `case` loop and `usage()` heredoc for shell, the `sys-update` module protocol, Rapp for R, argparse or typer for Python.
-  None decided.
-- **Language scope of the first version**: bash only, or Python and R as well.
-  Assumed bash first.
 - **The trial that unlocks `cli-reviewer`**: run `critical-code-reviewer` on one real CLI (`transcribe`, `word-render` or `llama-session`) and record what it does not say.
   A defect class it misses, shown by a probe, is the trigger to build the reviewer.
 - **Whether the description alone loads `cli`**: untested.
