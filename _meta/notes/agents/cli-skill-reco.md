@@ -96,10 +96,13 @@ The trial that justified it:
   The `prek` skill was never loaded, and `bats-testing-patterns` needed a hook after two misses (2026-08-19, 2026-10-29).
   Trigger for the hook: a session writes a CLI without calling `cli`; the hook would key on `*/.local/bin/*` in `inject-rules.sh`.
   Trigger for falling back to a rule: the skill stays unloaded after the hook.
-- **The conformance pass over scripts that read arguments**: a separate job, to count script by script first.
-  Measured 2026-12-22: 39 scripts with a shebang, 21 with no help handling by a rough `rg` (a second regex gave 22), but most of those take no arguments (`gh-update` takes none).
-  Read and confirmed to take arguments with no `-h` or `--help`: `prose-lint`, `metadata-only`, `instructions-budget`.
-  `todo-sync` and `opencode-skills-sync` read no arguments (no `"$@"`, `$#` or `usage`); the other scripts are not checked one by one.
+- **The conformance pass over scripts that read arguments**: done 2026-12-22 for the two scripts a consumer reaches.
+  The count, script by script over the 39 with a shebang: the scripts that read arguments without `-h` or `--help` were `prose-lint`, `metadata-only` and `instructions-budget`, and no other.
+  The rest take no arguments (`$1` in an `awk` program or a local function, `"$@"` passed to `main` unread, `fira-code-install` rejecting any argument with exit 2), receive their argument from another program (`sudo-askpass`), or carry `--help` or `argparse`.
+  For the scripts that already have `--help`, the count checked that the string is present, not the stream or the exit code.
+  Fixed on the `sys-cleanup` shape: `prose-lint` (`--help` was read as a file) and `metadata-only` (an unknown option such as `--restor` was a pathspec and the check exited 0 silently); their bats suites carry the cases.
+  Closed without change: `instructions-budget`. Its usage line already lists every option, `prek` is its only caller and passes fixed arguments, so `--help` would change the stream and the exit code for no consumer.
+  Open until a `/cli-reviewer` report exists for each of `prose-lint` and `metadata-only`, run in a fresh conversation.
 
 ## Revert path
 
