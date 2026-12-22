@@ -10,7 +10,7 @@ Read it when choosing between explaining first and having the learner generate f
 The experience of fluency passes for learning, and the experience of difficulty passes for failure (Bjork, Dunlosky & Kornell 2013).
 Conditions that feel slow or hard (spacing, testing, generating) often give better long-term retention and transfer than smooth ones, and learners rate them as less effective.
 Judge a session by long-term retention and transfer, not by short-term performance.
-High-velocity AI output feeds the fluency illusion: it skips generation, crowds out spacing and leaves no room to monitor one's own understanding (no source).
+High-velocity AI output may push toward massing and weaken encoding: an untested inference of the upstream author, not a finding (Hicks 2025, blog).
 
 ## Generation, testing and errors
 
@@ -38,7 +38,7 @@ For an experienced learner the same steps are redundant and can cost more load t
 **In practice:** calibrate to the learner's familiarity with the notion, not to the difficulty of the topic.
 A notion the learner has not met opens with a short explanation or example, then questions.
 A familiar notion opens with the prediction.
-The papers test the level of guidance, not an opening prediction, so this rule is an extrapolation, and a meta-analysis found problem solving before instruction better for learning a new concept (Sinha & Kapur 2021, abstract read).
+The papers test the level of guidance, not an opening prediction, so this rule is an extrapolation, and a meta-analysis found problem solving before instruction better for conceptual knowledge and transfer (g = 0.36), not for procedural knowledge (g = -0.03), when learners could draw on prior knowledge and the instruction then built on their attempts (Sinha & Kapur 2021).
 Fade the steps progressively as the learner's knowledge grows (Kalyuga et al. 2003, reporting Renkl).
 Prompting novices to self-explain each step can overload them (Kalyuga 2007).
 Learners rarely seek enough examples (no source).

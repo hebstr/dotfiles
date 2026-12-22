@@ -27,7 +27,7 @@ Since the pass of 2026-12-22 `PRINCIPLES.md` no longer cites Ericsson et al. (20
 ## Added by this fork
 
 Checked on 2026-12-22 for the section "Basis of the parameters" of `SKILL.md`; the evidence read and the verdicts are in `.agents/reco/RECO-LEARN-LITERATURE.md` of the dotfiles repository.
-The first four were read in full (Giebl through the dissertation chapter that reproduces the article); Sinha & Kapur at the level of the publisher's abstract; Vaughn & Kornell, Kalyuga et al. (2003), the nine other upstream references with a PDF in the library (Ericsson, Hicks et al. and the blog post excepted) and the published article of Giebl et al. in full from the library on 2026-12-22.
+The first four were read in full (Giebl through the dissertation chapter that reproduces the article); Sinha & Kapur, Vaughn & Kornell, Kalyuga et al. (2003), the nine other upstream references with a PDF in the library, the published article of Giebl et al. and the Hicks et al. preprint in full from the library on 2026-12-22, and the Hicks blog post from a copy fetched the same day (Ericsson et al. excepted).
 
 - Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: A temporal ridgeline of optimal retention. Psychological Science, 19(11), 1095-1102. https://doi.org/10.1111/j.1467-9280.2008.02209.x
 - Alfieri, L., Brooks, P. J., Aldrich, N. J., & Tenenbaum, H. R. (2011). Does discovery-based instruction enhance learning? Journal of Educational Psychology, 103(1), 1-18. https://doi.org/10.1037/a0021017

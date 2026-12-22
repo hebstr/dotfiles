@@ -11,7 +11,7 @@ Fork of `DrCatHicks/learning-opportunities` at `2dee72c8c4a2`, CC BY 4.0.
   The publishers (`doi.org` redirects to Annual Reviews, ACM, SAGE) answer 403 to a script, so the landing pages were not read.
 - A web search returns metadata and abstracts, not the paper: no search snippet is used as evidence here.
 - First pass (this section's table): none of the items was in the Zotero library (136 entries, none on learning science), and the sources read were open copies downloaded outside it.
-  Second pass: the user imported 14 articles by DOI; `zotero-skill.sh cache` gave the identity verdict `match` for 13 (DOI, first author and title found in the text; Giebl 2021 matches on DOI and title, not on the year, which is its 2020 online date), and `sinha2021` has no PDF.
+  Second pass: the user imported 14 articles by DOI; `zotero-skill.sh cache` gave the identity verdict `match` for 13 (DOI, first author and title found in the text; Giebl 2021 matches on DOI and title, not on the year, which is its 2020 online date), and `sinha2021` had no PDF (attached later, read in the third pass).
   The three parallel readers' reports were spot-checked against the caches before use (quotes of Kornell, Kang, Rohrer & Taylor, Kalyuga 2003 and 2007, Sweller & Cooper, Vaughn & Kornell, Giebl, Soderstrom & Bjork).
 
 ```
@@ -22,7 +22,10 @@ Giebl et al. 2021               yes (2nd pass) first pass: Chapter 2 of the 2023
 Cepeda et al. 2008              yes            full text, eScholarship
 Alfieri et al. 2011             yes            full text, publisher PDF
 Bradbury 2016                   yes            full text
-Sinha & Kapur 2021              no             publisher abstract (Crossref); full text behind SAGE, 403
+Sinha & Kapur 2021              yes (3rd pass) library cache; first pass: publisher abstract only
+Hicks et al. 2025 preprint      yes (3rd pass) library cache; identity guard `no-match` explained below
+Hicks 2025 blog post            yes (3rd pass) copy fetched 2026-12-22 (the library notice has no readable snapshot)
+Bjork 2013, Tankelevitch 2024, Cepeda 2008, Alfieri 2011, Bradbury 2016: also in the library since the third pass, guard `match`
 Vaughn & Kornell 2019           yes (2nd pass) library cache; first pass: abstract only
 Kalyuga 2007                    yes (2nd pass) library cache; first pass: abstract page only
 Kalyuga et al. 2003             yes (2nd pass) library cache; first pass: Crossref record only
@@ -37,7 +40,7 @@ Nine upstream references        yes (2nd pass) Roediger 2006, Dunlosky 2013, Swe
 The paper states the opposite direction: fluency passes for learning ("learners often interpret high fluency as signaling a high rate of improvement"), and desirable difficulties "impair performance, and hence apparent learning, during acquisition, but enhance long-term learning".
 Effort appears only as underappreciated ("underappreciating the roles of effort and practice") and as a necessary ingredient ("effective learning ... is seldom easy").
 Tankelevitch et al. (note 8) restate it the same way: "the cognitive effort of effective learning is experienced negatively by students".
-The "Effort" bullet became "Difficulty" (the reverse error); the sentence "High output can coexist with stagnating skill" was removed: it belongs to no source of the corpus checked here (possibly Hicks et al. 2025, not read).
+The "Effort" bullet became "Difficulty" (the reverse error); the sentence "High output can coexist with stagnating skill" was removed: it belongs to no source of the corpus checked here (the Hicks et al. 2025 preprint, read in the third pass, does not carry it either).
 
 ### Calibration (Tankelevitch et al. 2024): confirmed in part, rewritten
 
@@ -138,11 +141,17 @@ Parameters, what the full texts changed:
 - **Hints** (Vaughn & Kornell 2019, full text): five experiments, all with cue-target word pairs and no reasoning or comprehension question; the final test followed a two-minute delay; Experiment 3a (US adults online, n = 41) and 3b (university students, n = 63) found no learning difference between no hint, a 2-letter and a 4-letter hint, all above restudy; Experiment 4 (weakly related pairs, n = 36) found the 4-letter hint worse than the 2-letter hint (p = .009, d = 0.54), the authors reading it as guessing without retrieving; the paper itself says more research is needed "with authentic educational materials". Verdict unchanged: no direct source for the pause rule.
 - **Explanation first** (Kalyuga 2007, Kalyuga et al. 2003, full texts): the studies vary the level of guidance (worked examples, text help, imagining against studying), not the opening on a prediction; domains are mostly well-defined technical ones, in short lab or computer sessions or training courses; Kalyuga 2007 names the boundary ("mostly well-defined technical domains have been investigated") and says optimal adaptive methods remain to be established. The reversal also depends on high element interactivity (Kalyuga et al. 2003). Verdict unchanged: supported in direction, contested by Sinha & Kapur, rule left to the user.
 - **Check-in interval** (Kang 2016): the same 10-20% rule of thumb from the single Cepeda et al. study, the expanding-against-equal question left open, and retrieval with feedback beating rereading in spaced review. Verdict unchanged.
+- **Sinha & Kapur 2021** (full text, third pass): the abstract's g = 0.36 is for conceptual knowledge and transfer only, procedural knowledge shows g = -0.03; see the third-pass section below.
 - **Skulmowski & Xu 2022** carries none of the claims it was cited for: it argues that extraneous load should not always be minimised and says nothing of worked examples or schemas.
 
 ## Open
 
-- Sinha & Kapur 2021 stays at the level of the publisher's abstract (no PDF attached): the "contested" verdict on explanation first leans on it.
-- The Hicks et al. preprint and the blog post are not in the library: the sentences marked "(no source)" that concern AI output may trace to them, and are held until they are read. Anything they support is grey literature and is marked as such.
 - The dissertation's hint chapter (Giebl, chapter 4) is unread beyond the passages quoted.
+- Four sentences of `PRINCIPLES.md` still carry "(no source)" after every paper and the two Hicks documents were read: "Learners rarely seek enough examples", "AI-generated solutions work as worked examples", "Fluent generated output masks the gaps", "Locating code beats being shown it", plus the advice to vary scenarios for transfer. Deleting them is the user's call; they hold the file above its 5.5 Ko target.
+
+## Third pass: Sinha & Kapur 2021 and the two Hicks documents (2026-12-22)
+
+- **Sinha & Kapur** (full text): the headline g = 0.36 is for conceptual knowledge and transfer; for procedural knowledge (51 of 166 comparisons) g = -0.03, not significant. The effect is stronger with high fidelity to productive-failure design: an exploration phase where students "use prior knowledge to develop approximate solutions", then instruction that builds on their solutions. The authors name the boundary conditions (fidelity, incoming student characteristics, the problem-solving task, the quality of student solutions, the wider learning design), and young learners (grades 2 to 5) lack the prior knowledge to generate several solutions. The tension with explanation first therefore holds for conceptual learning when the learner can attempt the problem, and not for procedural learning. `SKILL.md` and `PRINCIPLES.md` now say so.
+- **Hicks et al. preprint** (3,267-developer survey on AI skill threat and identity): no worked example, fluency or illusion claim; it supports none of the sentences marked "(no source)". Its guard verdict is `no-match` (DOI absent from the text, year 0, title 6/9 words) because the PDF is the 2025-03-15 draft retitled "AI Skill Threat: How the Structure of Developers' Beliefs ...", with the same three authors, while the repository title is "The New Developer: ...". The document is the one cited.
+- **Hicks blog post**: the author's own suggestions "based on the learning science", with "I haven't had the chance to empirically test these for developers". It carries the machine-velocity worry (massing, less encoding) and the pretest explanation that it "helps us ... direct our attention to where the gaps are", and says nothing of worked examples, fluency, examples-seeking or locating code. Grey literature; the one sentence it supports is marked as such.
 - Not checked and out of scope: Ericsson et al. (a handbook), the pretesting mechanism beyond Giebl and Murphy, and the sources of the techniques listed in `SKILL.md` outside `PRINCIPLES.md`.
