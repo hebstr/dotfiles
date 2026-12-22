@@ -336,7 +336,7 @@ rehearsed() {
   real=$(command -v filter-repo-rs)
   mkdir -p "$BATS_TEST_TMPDIR/stub"
   # shellcheck disable=SC2016
-  printf '#!/bin/sh\n[ "$PWD" = "%s" ] && exit 9\nexec "%s" "$@"\n' "$REPO" "$real" >"$BATS_TEST_TMPDIR/stub/filter-repo-rs"
+  printf '#!/bin/sh\n[ -e "%s/.git" ] && exit 9\nexec "%s" "$@"\n' "$BACKUP" "$real" >"$BATS_TEST_TMPDIR/stub/filter-repo-rs"
   chmod +x "$BATS_TEST_TMPDIR/stub/filter-repo-rs"
   PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
   [[ $output == *'stopped after the backup'* ]]
@@ -347,13 +347,14 @@ rehearsed() {
 }
 
 commits_before() {
-  local tool=$1 pattern=$2 status=$3 real
+  local tool=$1 pattern=$2 status=$3 when=${4:-true} real
   real=$(command -v "$tool")
   mkdir -p "$BATS_TEST_TMPDIR/stub"
   cat >"$BATS_TEST_TMPDIR/stub/$tool" <<EOF
 #!/bin/sh
 case "\$PWD \$*" in
 $pattern)
+  $when || exec "$real" "\$@"
   "$(command -v git)" -C "$REPO" commit -q --allow-empty -m concurrent
   $status
   ;;
@@ -378,7 +379,7 @@ EOF
   fixture
   full_plan
   rehearsed
-  commits_before filter-repo-rs "\"$REPO \"*" 'exit 9'
+  commits_before filter-repo-rs '*' 'exit 9' "[ -e \"$BACKUP/.git\" ]"
   PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
   eval "$(sed -n '/Restore with:/{n;p;}' <<<"$output" | tr -d '\r')"
   [ "$(git rev-parse HEAD)" = "$HEAD_BEFORE" ]
@@ -403,7 +404,7 @@ signalled() {
   mkdir -p "$BATS_TEST_TMPDIR/stub"
   cat >"$BATS_TEST_TMPDIR/stub/filter-repo-rs" <<EOF
 #!/bin/sh
-if [ "\$PWD" = "$REPO" ]; then
+if [ -e "$BACKUP/.git" ]; then
   [ "\$(ps -o pgid= \$\$ | tr -d ' ')" != "$mine" ] || exit 7
   kill -"\$SIG" 0
   sleep 2
@@ -441,8 +442,8 @@ EOF
   real=$(command -v filter-repo-rs)
   mkdir -p "$BATS_TEST_TMPDIR/stub"
   # shellcheck disable=SC2016
-  printf '#!/bin/sh\n[ "$PWD" = "%s" ] && exec "%s" --partial --force --invert-paths --path secret.txt\nexec "%s" "$@"\n' \
-    "$REPO" "$real" "$real" >"$BATS_TEST_TMPDIR/stub/filter-repo-rs"
+  printf '#!/bin/sh\n[ -e "%s/.git" ] && exec "%s" --partial --force --invert-paths --path secret.txt\nexec "%s" "$@"\n' \
+    "$BACKUP" "$real" "$real" >"$BATS_TEST_TMPDIR/stub/filter-repo-rs"
   chmod +x "$BATS_TEST_TMPDIR/stub/filter-repo-rs"
   PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
   [[ $output == *'the tree of HEAD changed'* ]]
@@ -450,6 +451,20 @@ EOF
   eval "$(sed -n '/Restore with:/{n;p;}' <<<"$output" | tr -d '\r')"
   [ "$(git rev-parse HEAD)" = "$HEAD_BEFORE" ]
   [ -z "$(git status --porcelain)" ]
+}
+
+@test "a hash cited in a message follows the commit it names, and the verification accepts it" {
+  fixture
+  put e 1
+  commit "docs: follows $(git rev-parse HEAD)"
+  cited=$(git rev-parse HEAD~1)
+  plan "tip $(at 0)" 'purge secret.txt' 'purge data/'
+  rehearsed
+  run -0 typed proj run "$REPO" "$NEW" "$BACKUP"
+  new_cited=$(awk -v old="$cited" '$1 == old { print $2 }' .claude/history-map.tsv)
+  [ "${#new_cited}" -eq 40 ]
+  [ "$new_cited" != "$cited" ]
+  [ "$(git log -1 --format=%B)" = "docs: follows $new_cited" ]
 }
 
 @test "a message that loses its final newline is caught by the verification" {

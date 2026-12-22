@@ -310,7 +310,8 @@ move_refs() {
 }
 
 purge() {
-  local path old new i
+  local path old new i tip
+  local copy=$work/filtered
   local args=()
   local -A filtered=()
   final=("${middle[@]}")
@@ -318,13 +319,17 @@ purge() {
   for path in "${purge_paths[@]}"; do
     args+=(--path-regex "$(regex_of "$path")")
   done
-  mkdir -- "$work/worktree"
-  (cd -- "$repo" &&
-    GIT_WORK_TREE="$work/worktree" GIT_INDEX_FILE="$work/index" \
-      filter-repo-rs --partial --force --invert-paths "${args[@]}" >/dev/null)
+  mkdir -- "$copy"
+  cp -a -- "$repo/.git" "$copy/.git"
+  (cd -- "$copy" && filter-repo-rs --partial --force --invert-paths "${args[@]}" >/dev/null)
+  g -c gc.auto=0 -c maintenance.auto=false fetch -q --no-tags --no-write-fetch-head \
+    "$copy/.git" "$branch:refs/history-purge"
+  tip=$(g rev-parse --verify "refs/history-purge^{commit}")
+  g update-ref -m 'history purge' "$branch" "$tip" "$new_tip"
+  g update-ref -d refs/history-purge
   while read -r old new; do
     filtered[$old]=$new
-  done <"$repo/.git/filter-repo/commit-map"
+  done <"$copy/.git/filter-repo/commit-map"
   for i in "${!middle[@]}"; do
     new=${filtered[${middle[i]}]:-}
     [[ -n $new ]] || die "the commit-map of filter-repo-rs lacks ${middle[i]}"
@@ -352,6 +357,10 @@ clean_clone() {
 
 record() {
   git --git-dir="$1" cat-file commit "$2" | sed -E '1,/^$/{/^(author|committer) |^$/!d}'
+}
+
+mask_citations() {
+  sed -E '/^$/,$ s/\b[0-9a-f]{7,40}\b/H/g'
 }
 
 expected_record() {
@@ -400,7 +409,7 @@ verify() {
       survivors+=("$new")
       listed=$(listing "$repo/.git" "$new")
       [[ $(split_by_purge 0 "$work/purge" <<<"$listed") == "$expected" ]] || die "${commits[last]} lost or gained a path"
-      cmp -s <(record "$repo/.git" "$new") <(expected_record "$i" "$last") ||
+      cmp -s <(record "$repo/.git" "$new" | mask_citations) <(expected_record "$i" "$last" | mask_citations) ||
         die "${commits[last]} has not the expected identity, dates or message"
     fi
     previous=$expected

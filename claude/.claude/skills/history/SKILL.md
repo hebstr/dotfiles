@@ -87,7 +87,7 @@ identity <name> <email@host in angle brackets>
 - Messages are one line. Write them after reading the diffs of the range, in the convention of the repository.
 - `purge` names one file exactly, or a directory with a trailing slash. A path still in `HEAD` is refused: the user removes it with a commit first.
 - `identity` replaces both author and committer, on the squashed commits only.
-- A replayed commit keeps its message: one citing a commit the plan changes goes stale unless a `reword` line replaces it, on one line, so its body is lost. The diagnosis lists the messages that cite a commit.
+- A replayed commit keeps its message: one citing a commit the plan changes goes stale unless a `reword` line replaces it, on one line, so its body is lost. A `purge` makes the tool rewrite a cited hash that still names a commit to its new hash, and nothing else in the message. The diagnosis lists the messages that cite a commit.
 
 Before settling the `purge` lines, look for the earlier names of every purged path, with a command that prints names and no content: `git -c core.quotePath=false log -M --diff-filter=R --name-status --format='commit %h'`.
 A row whose new name is purged gives an old name to purge too, to be followed in turn.
@@ -107,7 +107,7 @@ bash ~/.claude/skills/history/scripts/rewrite.sh rehearse <repository>
 It works on copies and ends by printing the `run` command, with the `HEAD` it obtained.
 Both modes ask each remote what its branch holds, which needs the network and the user's credentials, and refuse commits `HEAD` lacks.
 Ask the user to paste its whole output, once they have checked that no line shows what must not be printed.
-Read its report with the user: the new log, the `pruned:` lines (a commit that was already empty is pruned too), the signatures dropped, and above all any purged content that survives under a kept path.
+Read its report with the user: the new log, the `pruned:` lines (a commit the purge empties is pruned, a commit that was already empty is kept), the signatures dropped, and above all any purged content that survives under a kept path.
 A root commit emptied by a purge stays, empty.
 
 ```bash
@@ -148,7 +148,7 @@ Cleared by the user, by hand, before the rehearsal:
 
 ### After the run
 
-- The script lists the citations of a changed commit it finds, in files and in the commit messages of the repository, with the new hash, and substitutes nothing. Report its `NOT CHECKED` and `INCOMPLETE` lines with them. A citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit: go through them with the user. A file changes only where the user accepts the replacement, and committing it is theirs. A commit message of the repository changes only through another rewrite, so its citation stays unless the user wants one. Claude can print the list again, which only reads: `bash ~/.claude/skills/history/scripts/citations.sh <repository> <repository>/.claude/history-map.tsv`.
+- The script lists the citations of a changed commit it finds, in files and in the commit messages of the repository, with the new hash, and substitutes nothing. Report its `NOT CHECKED` and `INCOMPLETE` lines with them. A citation may already have been wrong, and a commit inside a squashed range maps to the squashed commit: go through them with the user. A file changes only where the user accepts the replacement, and committing it is theirs. A commit message of the repository changes only through a rewrite, and the script itself substitutes nothing: a purge lets the tool update the hashes it resolves, so a citation the list still shows stays unless the user wants one. Claude can print the list again, which only reads: `bash ~/.claude/skills/history/scripts/citations.sh <repository> <repository>/.claude/history-map.tsv`.
 - Remote-tracking branches are gone on purpose. From now on, no fetch or pull from the old remote and no push from an old clone: either brings the old history back. Other clones are replaced, not updated.
 - Publishing is the user's, once they have read the new log. Where a remote is kept: `git ls-remote <remote>`, then `git push -u --force-with-lease=<branch>:<held> <remote> <branch>`, `<held>` being what that listing shows for the branch. A `<held>` absent from the `old` column of `.claude/history-map.tsv` means the remote moved since the run: stop there. The other branches and tags of the listing were never looked at, and can keep the old history.
 - The backup holds everything that was removed. The user destroys it last, once the result and the remote are checked.

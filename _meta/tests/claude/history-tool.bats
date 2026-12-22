@@ -104,7 +104,7 @@ tip_files() {
   [ "$(tip_files)" = $'dirx/out\ngone.bak\nsp é/a+b (1).txt2' ]
 }
 
-@test "an empty commit is pruned even when the purge has nothing to do with it" {
+@test "a commit that was already empty is kept, the purge having nothing to do with it" {
   put keep k
   put gone s
   commit first
@@ -113,7 +113,10 @@ tip_files() {
   put keep k2
   commit last
   purge --path-regex '^gone$'
-  [ "$(mapped "$empty")" = "$ZERO" ]
+  new=$(mapped "$empty")
+  [ "${#new}" -eq 40 ]
+  [ "$new" != "$ZERO" ]
+  [ "$(git rev-list --count HEAD)" -eq 3 ]
 }
 
 @test "a root commit the purge empties is kept" {
@@ -127,13 +130,16 @@ tip_files() {
   [ "$(git rev-list --count HEAD)" -eq 2 ]
 }
 
-@test "messages keep their bytes, hashes cited in them included" {
+@test "a hash cited in a message becomes the new one, the rest of the message keeping its bytes" {
   put keep k
   put gone s
   commit first
+  cited=$(git rev-parse HEAD)
   put keep k2
-  commit "$(printf 'subject  \n\nsee %s   \n# not a comment' "$(git rev-parse HEAD)")"
-  before=$(git cat-file commit HEAD | sed '1,/^$/d' | od -c)
+  commit "$(printf 'subject  \n\nsee %s   \n# not a comment' "$cited")"
+  before=$(git cat-file commit HEAD | sed '1,/^$/d')
   purge --path-regex '^gone$'
-  [ "$(git cat-file commit HEAD | sed '1,/^$/d' | od -c)" = "$before" ]
+  new=$(mapped "$cited")
+  [ "$new" != "$cited" ]
+  [ "$(git cat-file commit HEAD | sed '1,/^$/d' | od -c)" = "$(printf '%s\n' "${before//"$cited"/$new}" | od -c)" ]
 }
