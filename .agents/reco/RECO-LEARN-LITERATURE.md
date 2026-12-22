@@ -1,4 +1,4 @@
-# Literature behind `/learn`: three attributions and four parameters
+# Literature behind `/learn`: three attributions and six parameters
 
 Citation check of `claude/.claude/skills/learn/`, 2026-12-22.
 Not a `/workflow:reco` output: no options are compared, each item is a claim checked against its primary source.
@@ -100,6 +100,17 @@ Facts, not concepts or procedures, and adults in a web study: a limit on transfe
 Verdict: neither side settles it for an adult learner on a technical topic.
 The rule stays, flagged "contested" in `SKILL.md`, for the user to decide.
 
+### Locating or running things rather than being shown ("Hands-on exploration"): no source
+
+Added to the parameters after the second pass, when the sentence "Locating code beats being shown it" lost its place in `PRINCIPLES.md` and `SKILL.md` was found to rest a rule on the same claim.
+None of the sixteen documents read tests it; Hicks's blog post does not mention it.
+The rule stays, marked "no source" in `SKILL.md`.
+
+### Varied practice contexts and concrete-to-abstract bridging: no source for transfer
+
+The only support is interleaving (Rohrer & Taylor 2007: mixed problem types beat blocked practice on a test a week later, procedural maths, n = 18, transfer untested); no paper read tests varied scenarios or abstraction as a route to transfer.
+The rule stays, marked "no source" in `SKILL.md`.
+
 ## Second pass: the claims of `PRINCIPLES.md` against the full texts (2026-12-22)
 
 Verdict per claim of the file as it stood before the pass, and what became of it.
@@ -125,7 +136,7 @@ effect reverses with expertise                        supported, but    "disappe
 fade the steps progressively                          supported         kept, Renkl via Kalyuga 2003
 "ask why each step works"                             not found;        removed; Kalyuga 2007 warns self-explanation prompts can
                                                       contradicted      overload novices
-"learners rarely seek enough examples"                not found         kept, marked "(no source)"
+"learners rarely seek enough examples"                not found         removed after the third pass (no consumer, no source)
 desirable difficulties                                supported         kept, with the limit "cannot be overcome"
 "easy to process or look up feels learned"            first half yes    processing fluency kept; "look up" has no measurement
 "retrieving, explaining, generating beat watching"    partly            retrieving and generating vs rereading only
@@ -147,7 +158,9 @@ Parameters, what the full texts changed:
 ## Open
 
 - The dissertation's hint chapter (Giebl, chapter 4) is unread beyond the passages quoted.
-- Four sentences of `PRINCIPLES.md` still carry "(no source)" after every paper and the two Hicks documents were read: "Learners rarely seek enough examples", "AI-generated solutions work as worked examples", "Fluent generated output masks the gaps", "Locating code beats being shown it", plus the advice to vary scenarios for transfer. Deleting them is the user's call; they hold the file above its 5.5 Ko target.
+- Decision of the user, 2026-12-22, after every paper and the two Hicks documents were read: three sentences of `PRINCIPLES.md` with no source and no consumer were deleted ("Learners rarely seek enough examples", "AI-generated solutions work as worked examples", "Fluent generated output masks the gaps"), bringing the file to 6.8 Ko against a 5.5 Ko target.
+  "Locating code beats being shown it" and the advice to vary scenarios stay marked "no source": `SKILL.md` rests two rules on them ("Hands-on exploration", "Varied practice contexts"), and its section "Basis of the parameters" now says so.
+  The purpose line of `SKILL.md` was softened from the upstream "high-velocity output and high fluency" to "fast, fluent answers", the velocity claim being an untested inference of the upstream author.
 
 ## Third pass: Sinha & Kapur 2021 and the two Hicks documents (2026-12-22)
 

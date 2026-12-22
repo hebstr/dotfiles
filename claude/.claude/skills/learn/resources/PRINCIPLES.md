@@ -41,8 +41,6 @@ A familiar notion opens with the prediction.
 The papers test the level of guidance, not an opening prediction, so this rule is an extrapolation, and a meta-analysis found problem solving before instruction better for conceptual knowledge and transfer (g = 0.36), not for procedural knowledge (g = -0.03), when learners could draw on prior knowledge and the instruction then built on their attempts (Sinha & Kapur 2021).
 Fade the steps progressively as the learner's knowledge grows (Kalyuga et al. 2003, reporting Renkl).
 Prompting novices to self-explain each step can overload them (Kalyuga 2007).
-Learners rarely seek enough examples (no source).
-AI-generated solutions work as worked examples: fine for a novice, but a learner who never moves on to generating stays in novice mode (no source).
 
 ## Desirable difficulties
 
@@ -54,7 +52,6 @@ Scaffold when stuck, never remove the challenge.
 ## Illusions of learning
 
 **Fluency:** what is easy to process feels learned: ease of encoding drives judgments of learning, and answers that came fast were rated higher though later recall showed the opposite (Soderstrom & Bjork 2015).
-Fluent generated output masks the gaps in the learner's mental model (no source).
 Counter it by having the learner navigate the material and test their understanding by hand, and by asking for the consequences of a specific change.
 **Difficulty:** the reverse error: a hard strategy feels ineffective, so the learner drops it, though it often teaches more (Bjork et al. 2013).
 Do not read the learner's struggle, or their own sense of it, as a sign the exercise failed.

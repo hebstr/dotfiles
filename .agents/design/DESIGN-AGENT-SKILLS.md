@@ -152,7 +152,7 @@ Rejected: the `skills` CLI install with local edits, which `update -g` would ove
 The licence binds because the dotfiles are public: `SKILL.md` and the header of `resources/PRINCIPLES.md` carry the credit, the licence link, the source commit and the list of changes, the em dashes among them, since `prose-lint-pretool` refuses one even in a verbatim copy.
 Upstream is followed by hand: `gh api repos/DrCatHicks/learning-opportunities/compare/2dee72c8c4a2...main` lists what moved since the fork (`identical` on 2026-12-21).
 `resources/PRINCIPLES.md` was condensed on 2026-12-22 (15 Ko to 5.5 Ko, bibliography moved to `resources/SOURCES.md`, never read in a session), so it no longer matches upstream line for line: an upstream change to that file is merged by hand, section by section.
-Its claims were then checked against the full texts of the cited papers and restated to what they say, a paper named beside each and "(no source)" where none carries it (7.1 Ko after the pass): they diverge from upstream on purpose, `.agents/reco/RECO-LEARN-LITERATURE.md` holds the evidence, and a merge keeps the corrected wording.
+Its claims were then checked against the full texts of the cited papers and restated to what they say, a paper named beside each and "(no source)" where none carries it (6.8 Ko after the pass): they diverge from upstream on purpose, `.agents/reco/RECO-LEARN-LITERATURE.md` holds the evidence, and a merge keeps the corrected wording.
 `SOURCES.md` carries its own credit header.
 
 ## Open points

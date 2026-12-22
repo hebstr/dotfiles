@@ -16,7 +16,7 @@ What this version changes is listed under "Changes from upstream" at the end.
 ## Purpose
 
 The user wants to build genuine expertise while working with AI tools, not just get answers.
-These exercises help break the "AI productivity trap", where high-velocity output and high fluency hide missed opportunities for active learning.
+These exercises help break the "AI productivity trap", where fast, fluent answers can hide missed opportunities for active learning.
 The topic can be any technical domain the user is learning: networking, a codebase, a tool, a statistical method.
 
 Read `resources/PRINCIPLES.md`, the learning science behind these techniques, when you must choose between explaining first and having the learner generate first, calibrate an exercise's difficulty, or deal with a learner who stalls or disengages.
@@ -218,6 +218,8 @@ A parameter marked "no source" is a design choice, to change only on the user's 
 - **No hint after the question:** no direct source. Letter hints did not impair learning in cued recall of word pairs tested two minutes later, except when they made the answer guessable (Vaughn & Kornell 2019); no study of hints on a reasoning question was found. Feedback after the answer, which this protocol requires, belongs to the guided conditions that beat unassisted discovery (Alfieri et al. 2011).
 - **Retrieval check-in at the start of the next session:** supported in principle. The best gap between two study events grows with the time the learner must retain the material, and shrinks as a share of it, from about 20% for a few weeks to about 5% for a year (Cepeda et al. 2008, trivia facts recalled by adults; Kang 2016 gives 10-20% and calls expanding against equal gaps open). The skill fixes no interval, so none is sourced.
 - **Explain a notion not yet met before the questions:** supported in direction by the expertise reversal effect (Kalyuga 2007, Kalyuga et al. 2003: guidance helps low-knowledge learners and becomes redundant later, shown mostly in well-defined technical domains and on guidance level, never on opening with a prediction) and by explicit instruction beating unassisted discovery (Alfieri et al. 2011), and consistent with a pretest benefit significant only in learners with prior experience (Giebl et al. 2021). Contested by a meta-analysis in which problem solving before instruction beat the reverse order for conceptual knowledge and transfer (g = 0.36) but not for procedural knowledge (g = -0.03), where learners could draw on prior knowledge and the instruction then built on their attempts, young learners and domain-general skills excepted (Sinha & Kapur 2021).
+- **Locating or running things yourself rather than being shown ("Hands-on exploration"):** no source in the papers read.
+- **Varied practice contexts and concrete-to-abstract bridging:** no source for a transfer benefit; interleaved problem types beat blocked practice on a delayed test of the same problems (Rohrer & Taylor 2007, procedural maths), transfer untested.
 
 ## Changes from upstream
 
@@ -226,5 +228,5 @@ A parameter marked "no source" is a design choice, to change only on the user's 
 - Orientation mode (the `orient` argument, which depends on the separate `orient` plugin) and Codex-specific paths removed.
 - `resources/PRINCIPLES.md` bundled locally instead of linked on GitHub, and condensed: the per-section AI-assisted-work risks, the applications repeating this file and the closing summary removed, the bibliography moved to `resources/SOURCES.md`.
 - Added: the session language, the precedence of the pause over standing end-of-message rules, the "I don't know" case of fading scaffolding, the opening by familiarity (expertise reversal), a narrowed trigger for reading `PRINCIPLES.md`, and the per-topic progress journal in `~/notes/learn/`, read at the start and appended at closing.
-- Added: the section "Basis of the parameters", the verdict of a literature check on four parameters; and in `resources/PRINCIPLES.md` every claim checked against the full texts and restated, a paper named beside each and "(no source)" where none carries it, with a section "Added by this fork" in `resources/SOURCES.md`.
+- Added: the section "Basis of the parameters", the verdict of a literature check on six parameters; the purpose line softened from the upstream "high-velocity output and high fluency" to "fast, fluent answers", the velocity claim being an untested inference; and in `resources/PRINCIPLES.md` every claim checked against the full texts and restated, a paper named beside each and "(no source)" where none carries it, with a section "Added by this fork" in `resources/SOURCES.md`.
 - Em dashes replaced, here and in `resources/PRINCIPLES.md`, to satisfy a local prose rule.
