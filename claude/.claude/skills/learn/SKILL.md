@@ -34,6 +34,13 @@ Look for the topic's journal in `~/notes/learn/` (`ls ~/notes/learn/`; one file 
 A journal covers a domain, and the sub-topics its method line plans belong to it: when a file name does not settle whether the topic is covered, read the title and method lines of each file, and ask the learner when they still leave it open.
 If one exists, read its header (goal and method) and its last entry only, and open with a retrieval check-in on that entry (see "Retrieval check-in" below), because spaced retrieval is what consolidates the previous session.
 The check-in is one question asked directly, without the offer below, and does not count toward the exercise cap.
+When that entry records a drop-off or an adjusted method, phrase the check-in in plain words and define any term it relies on.
+
+When the topic or sub-topic has no journal entry (a new topic, or a new layer of a journaled one), ask one question before the first exercise: name the three notions the exercise relies on and ask which the learner could explain unaided.
+Ask in concrete terms, never as a level label such as "beginner" or "advanced".
+Treat the answer as a prior: the first answers override it, and the learner may revise it at any time ("too easy", "too hard").
+It never replaces the retrieval check-in, and it is asked once per layer, not every session.
+Record the declared notions in the closing entry, to compare with where the predictions then failed.
 
 Ask before starting each exercise, in one sentence naming its topic and its length: "Do you want a quick exercise on [topic]? About 10-15 minutes."
 
@@ -67,7 +74,7 @@ Allowed after the question:
 
 Pause points follow this pattern:
 
-1. Pose a specific question or task.
+1. Pose a specific question or task with a single expected answer: a question with several parts ("which line, and why") is split, one part per message, because the learner tends to answer the first part only.
 2. Wait for the learner's response, without suggesting any.
 3. After the response, give feedback that connects their thinking to the actual behavior.
 4. If the prediction was wrong, say clearly what is incorrect, then explore the gap: it is the most valuable learning data of the exercise.
@@ -194,6 +201,7 @@ After exploring one instance, have them find a parallel:
 - **Honor the learner's response time**: do not rush or fill the silence.
 - **Adjust difficulty dynamically**: increase complexity when predictions are right, narrow the scope when they struggle.
 - **Open according to familiarity**: a notion the learner has not met opens with a short explanation or example, then the questions; a notion already met opens with the prediction.
+- **When the learner says they are lost** or asks for the basics mid-exercise: drop the pending question, rebuild from the lowest notion with every term defined before it is used, and resume with a new, easier question; re-pose the dropped one only once it is within reach.
 - **Embrace desirable difficulty**: exercises should require effort without being frustrating.
 - **Offer escape hatches**: "Keep going or pause here?"
 - **Keep exercises to 10-15 minutes** unless the learner wants to go deeper.
@@ -212,6 +220,7 @@ Write nowhere else in `~/notes/`.
 ## Basis of the parameters
 
 Checked against the literature on 2026-12-22 (references in `resources/SOURCES.md`, verdicts in `.agents/reco/RECO-LEARN-LITERATURE.md` of the dotfiles repository).
+The two entries added later the same day, the notion-level self-report and the one-answer and lost-learner rules, have no verdict there.
 A parameter marked "no source" is a design choice, to change only on the user's decision.
 
 - **2 exercises per session, 10-15 minutes each:** no source. The only figure found, the 10-15 minute attention span, traces back to one 1978 report on lectures, the primary data do not support it, and it says nothing about exercise length (Bradbury 2016).
@@ -219,6 +228,8 @@ A parameter marked "no source" is a design choice, to change only on the user's 
 - **Retrieval check-in at the start of the next session:** supported in principle. The best gap between two study events grows with the time the learner must retain the material, and shrinks as a share of it, from about 20% for a few weeks to about 5% for a year (Cepeda et al. 2008, trivia facts recalled by adults; Kang 2016 gives 10-20% and calls expanding against equal gaps open). The skill fixes no interval, so none is sourced.
 - **Explain a notion not yet met before the questions:** supported in direction by the expertise reversal effect (Kalyuga 2007, Kalyuga et al. 2003: guidance helps low-knowledge learners and becomes redundant later, shown mostly in well-defined technical domains and on guidance level, never on opening with a prediction) and by explicit instruction beating unassisted discovery (Alfieri et al. 2011), and consistent with a pretest benefit significant only in learners with prior experience (Giebl et al. 2021). Contested by a meta-analysis in which problem solving before instruction beat the reverse order for conceptual knowledge and transfer (g = 0.36) but not for procedural knowledge (g = -0.03), where learners could draw on prior knowledge and the instruction then built on their attempts, young learners and domain-general skills excepted (Sinha & Kapur 2021).
 - **Locating or running things yourself rather than being shown ("Hands-on exploration"):** no source in the papers read.
+- **Notion-level self-report at the opening of a new layer:** supported only by analogy: self-evaluations track performance with a mean correlation of .29 across 22 meta-analyses, more closely for a specific domain, familiar tasks and objective measures (Zell & Krizan 2014), and a short first-step probe of expertise correlated with longer knowledge tests (Kalyuga & Sweller 2005); both read as abstracts and summaries only, and no study of a declared level at the start of tutoring was found. Hence a prior asked in concrete terms and overridden by the first answers, never a global level label. A trial from 2026-12-22 (`PLAN-DEFERRED.md`).
+- **One expected answer per question, and the restart from the lowest notion when the learner is lost:** no source, design choices drawn from the `réseau` session of 2026-12-22, where several multi-part questions got a first-part answer and "je suis perdu" was said three times while the pending question was re-posed after each explanation.
 - **Varied practice contexts and concrete-to-abstract bridging:** no source for a transfer benefit; interleaved problem types beat blocked practice on a delayed test of the same problems (Rohrer & Taylor 2007, procedural maths), transfer untested.
 
 ## Changes from upstream
@@ -229,4 +240,5 @@ A parameter marked "no source" is a design choice, to change only on the user's 
 - `resources/PRINCIPLES.md` bundled locally instead of linked on GitHub, and condensed: the per-section AI-assisted-work risks, the applications repeating this file and the closing summary removed, the bibliography moved to `resources/SOURCES.md`.
 - Added: the session language, the precedence of the pause over standing end-of-message rules, the "I don't know" case of fading scaffolding, the opening by familiarity (expertise reversal), a narrowed trigger for reading `PRINCIPLES.md`, and the per-topic progress journal in `~/notes/learn/`, read at the start and appended at closing.
 - Added: the section "Basis of the parameters", the verdict of a literature check on six parameters; the purpose line softened from the upstream "high-velocity output and high fluency" to "fast, fluent answers", the velocity claim being an untested inference; and in `resources/PRINCIPLES.md` every claim checked against the full texts and restated, a paper named beside each and "(no source)" where none carries it, with a section "Added by this fork" in `resources/SOURCES.md`.
+- Added on 2026-12-22: one expected answer per question, the plain-words check-in after a recorded drop-off, the "lost learner" guideline, and the notion-level self-report at the opening of a new layer (see "Basis of the parameters").
 - Em dashes replaced, here and in `resources/PRINCIPLES.md`, to satisfy a local prose rule.

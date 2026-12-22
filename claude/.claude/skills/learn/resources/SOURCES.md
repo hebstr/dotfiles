@@ -29,6 +29,8 @@ Since the pass of 2026-12-22 `PRINCIPLES.md` no longer cites Ericsson et al. (20
 Checked on 2026-12-22 for the section "Basis of the parameters" of `SKILL.md`; the evidence read and the verdicts are in `.agents/reco/RECO-LEARN-LITERATURE.md` of the dotfiles repository.
 The first four were read in full (Giebl through the dissertation chapter that reproduces the article); Sinha & Kapur, Vaughn & Kornell, Kalyuga et al. (2003), the nine other upstream references with a PDF in the library, the published article of Giebl et al. and the Hicks et al. preprint in full from the library on 2026-12-22, and the Hicks blog post from a copy fetched the same day (Ericsson et al. excepted).
 
+The last two entries (Zell & Krizan, Kalyuga & Sweller 2005) were added later the same day for the notion-level self-report: their bibliographic data are checked against the Crossref record, but the papers were read as search-result summaries only and the RECO holds no verdict on them.
+
 - Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: A temporal ridgeline of optimal retention. Psychological Science, 19(11), 1095-1102. https://doi.org/10.1111/j.1467-9280.2008.02209.x
 - Alfieri, L., Brooks, P. J., Aldrich, N. J., & Tenenbaum, H. R. (2011). Does discovery-based instruction enhance learning? Journal of Educational Psychology, 103(1), 1-18. https://doi.org/10.1037/a0021017
 - Bradbury, N. A. (2016). Attention span during lectures: 8 seconds, 10 minutes, or more? Advances in Physiology Education, 40(4), 509-513. https://doi.org/10.1152/advan.00109.2016
@@ -36,3 +38,5 @@ The first four were read in full (Giebl through the dissertation chapter that re
 - Sinha, T., & Kapur, M. (2021). When problem solving followed by instruction works: Evidence for productive failure. Review of Educational Research, 91(5), 761-798. https://doi.org/10.3102/00346543211019105
 - Vaughn, K. E., & Kornell, N. (2019). How to activate students' natural desire to test themselves. Cognitive Research: Principles and Implications, 4, 35. https://doi.org/10.1186/s41235-019-0187-y
 - Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. Educational Psychologist, 38(1), 23-31. https://doi.org/10.1207/S15326985EP3801_4
+- Zell, E., & Krizan, Z. (2014). Do people have insight into their abilities? A metasynthesis. Perspectives on Psychological Science, 9(2), 111-125. https://doi.org/10.1177/1745691613518075
+- Kalyuga, S., & Sweller, J. (2005). Rapid dynamic assessment of expertise to improve the efficiency of adaptive e-learning. Educational Technology Research and Development, 53, 83-93. https://doi.org/10.1007/bf02504800
