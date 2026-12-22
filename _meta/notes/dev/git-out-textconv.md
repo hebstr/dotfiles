@@ -159,6 +159,7 @@ Both listings are followed by `wait "$!"`, since a failing `git diff` inside a p
   It drops the guarantee the bats test pins.
 - Installing a CLI-design agent skill: none is installed and none is official; `kergoth/dotfiles` `cli-design` fits shell tools best and `citypaul/.dotfiles` `cli-design` is the deepest, but clig.dev alone covers one hook message.
   Worth revisiting if more CLI tools get written.
+  Revisited 2026-12-22: a personal `cli` skill forked from kergoth's is decided, see `_meta/notes/agents/cli-skill-reco.md`.
 
 ### `--restore` acts on a property, so drift since the message is harmless
 
