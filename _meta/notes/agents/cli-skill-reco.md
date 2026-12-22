@@ -12,7 +12,7 @@ It overturns the "Ways rejected" bullet "Installing a CLI-design agent skill" of
   Content: a compact `SKILL.md` plus `resources/` holding the clig.dev reference, read by section.
 - `cli-reviewer`: a personal adversarial reviewer on the model of `typst-review`, discovered by `audit:walkthrough --reviewer cli-reviewer`.
   It reads `cli` as its checklist instead of duplicating it, runs the tool (`--help`, output through a pipe, an invalid argument, `NO_COLOR=1`) and reports no finding without the probe output that proves it.
-  **Not built yet**: its first step is a trial, see "Open points".
+  **Not built yet**: the trial of 2026-12-22 (see "Open points") says to build it.
 - No loading hook for now.
 
 ## Built 2026-12-22
@@ -34,11 +34,11 @@ The loading question and the reviewer stay open below.
 - The names: `cli` and `cli-reviewer`, chosen by the user because `cli-design` reads as `design`.
   Checked 2026-12-22: no skill named `cli` exists, `skill-mention.sh` reacts to `/name` tokens only so the short name triggers nothing in prose, and `NAME_PAT` of `scan-reviewers.py` (`\b(review|adversary|audit|critic|sweep)`) matches `cli-reviewer`.
 
-## Why a reviewer, and why it waits
+## Why a reviewer
 
 `critical-code-reviewer` (`posit-dev`, three cached copies) holds no occurrence of `stderr`, `exit code`, `--help`, `NO_COLOR` or `tty`, and nothing in it runs the thing under review.
 That is the gap that justified `typst-review` (`.agents/design/DESIGN-TYPST-REVIEW.md`).
-What is not measured is a defect class it misses on a real CLI of this machine, so the reviewer has a consumer (`audit:walkthrough` on a CLI) but no demonstrated output yet.
+What was not measured, a defect class it misses on a real CLI of this machine, was measured on `word-render` on 2026-12-22: see "Open points".
 
 Two constraints from `scan-reviewers.py`, to respect when it is written: the name must match `NAME_PAT`, and the description must carry a literal `CODE_SIGNALS` word (`code`, `project`, `codebase`…) or the classification is `unknown` and no calibration reaches the reviewer.
 
@@ -65,8 +65,21 @@ Read 2026-12-22.
 
 ## Open points
 
-- **The trial that unlocks `cli-reviewer`**: run `critical-code-reviewer` on one real CLI (`transcribe`, `word-render` or `llama-session`) and record what it does not say.
-  A defect class it misses, shown by a probe, is the trigger to build the reviewer.
+- **`cli-reviewer`: trial answered 2026-12-22, build it, narrowly.**
+  Target `bin-tools/.local/bin/word-render` (the driver, 528 lines, last commit `ecd5ace`), `critical-code-reviewer` on Sonnet, run first and alone, told neither to execute the script nor to read `cli`.
+  Probes ran only on arguments that die before the first SSH call, from an empty `probe.docx` stub.
+  - Covered by the reviewer (6 required items, 13 suggestions, 5 noted, all by reading): streams (progress and results share stdout), exit codes (every failure exits 1, usage is not 2, degraded renders exit 0), errors (ssh and PowerShell failures reported as the wrong cause), signals (INT and TERM leave the remote render running and cleanup removes its job directory), robustness (no `ConnectTimeout`), flag validation (`--timeout 08`, unbounded `--dpi`), help in part (no example, no exit-status section, an undocumented environment variable, no usage on no argument).
+    Two of its claims reproduce: `bash -c 'T=08; echo $((T / 2))'` gives `value too great for base`, and `word-render --pages 99999999999999999999 probe.docx` prints a stray `line 489: [: integer expression expected` before the wrong-cause message.
+  - Missed, with the probe that proves it:
+    - Help does not win over other arguments: `word-render --bogus --help` exits 1 with `unknown argument: --bogus`, while `--help --bogus` exits 0; clig says to ignore other arguments when help is requested.
+    - No standard flag: `rg -e '--version|--quiet|--json|--plain|--color' word-render` matches nothing (the only `-q` in the script are `scp -q` and `git check-ignore -q`).
+      The reviewer asks for machine-readable output (its streams and degraded-render findings) without naming `--plain` or `--json`, and never mentions `--version` or `--quiet`.
+  - Nothing to find: color (`word-render --help | cat -v | rg '\^\['` matches nothing, and the script has no `NO_COLOR` or TTY test), help on stdout at exit 0 with 0 bytes on stderr, `NO_COLOR=1 word-render --help | head -1` with `PIPESTATUS` `0 0`, and the four argument failures (`--bogus`, no argument, `missing.docx`, `notes.txt`) all on stderr, prefixed, at exit 1.
+  - Limits: the SSH-dependent findings (error causes, `ConnectTimeout`, signals, capture cleanup, the preflight-to-claim race) were not probed, since a probe would reach `ju-TP2`.
+    The reviewer was forbidden to run the tool; running it is what a `cli-reviewer` adds.
+  - Close call: two narrow misses, both already named by the `cli` skill (`SKILL.md`, "Bash scripts of this machine" for the help precedence), so a session that loads `cli` while writing catches them.
+    The consumer that justifies building is `audit:walkthrough` over the scripts without `--help`, where a probe-running pass finds in one run what a static read cannot.
+    Build it as the probe runner only (the list of the "Decision" section above), reading `cli` as its checklist and leaving static findings to `critical-code-reviewer`.
 - **Whether the description alone loads `cli`**: untested.
   The `prek` skill was never loaded, and `bats-testing-patterns` needed a hook after two misses (2026-08-19, 2026-10-29).
   Trigger for the hook: a session writes a CLI without calling `cli`; the hook would key on `*/.local/bin/*` in `inject-rules.sh`.
