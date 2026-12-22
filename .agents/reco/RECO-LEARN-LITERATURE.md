@@ -10,21 +10,23 @@ Fork of `DrCatHicks/learning-opportunities` at `2dee72c8c4a2`, CC BY 4.0.
 - Every DOI below resolves in the Crossref record (`api.crossref.org/works/<doi>`) to the expected title, authors and year.
   The publishers (`doi.org` redirects to Annual Reviews, ACM, SAGE) answer 403 to a script, so the landing pages were not read.
 - A web search returns metadata and abstracts, not the paper: no search snippet is used as evidence here.
-- Zotero was running (API 200); none of the items below is in the library (136 entries, none on learning science).
-  No article was added: the sources are open or reachable, and the skill is read-only on the library.
+- First pass (this section's table): none of the items was in the Zotero library (136 entries, none on learning science), and the sources read were open copies downloaded outside it.
+  Second pass: the user imported 14 articles by DOI; `zotero-skill.sh cache` gave the identity verdict `match` for 13 (DOI, first author and title found in the text; Giebl 2021 matches on DOI and title, not on the year, which is its 2020 online date), and `sinha2021` has no PDF.
+  The three parallel readers' reports were spot-checked against the caches before use (quotes of Kornell, Kang, Rohrer & Taylor, Kalyuga 2003 and 2007, Sweller & Cooper, Vaughn & Kornell, Giebl, Soderstrom & Bjork).
 
 ```
 Source                          Read in full   Level
 Bjork, Dunlosky & Kornell 2013  yes            full text, UCLA lab copy
 Tankelevitch et al. 2024        yes            full text, arXiv v3 (CHI camera-ready content)
-Giebl et al. 2021               indirectly     Chapter 2 of Giebl's 2023 dissertation, "a version of" the article
+Giebl et al. 2021               yes (2nd pass) first pass: Chapter 2 of the 2023 dissertation; second pass: the published article, every number agrees
 Cepeda et al. 2008              yes            full text, eScholarship
 Alfieri et al. 2011             yes            full text, publisher PDF
 Bradbury 2016                   yes            full text
 Sinha & Kapur 2021              no             publisher abstract (Crossref); full text behind SAGE, 403
-Vaughn & Kornell 2019           no             publisher abstract (Crossref); the open PDF URL returned an HTML wall
-Kalyuga 2007                    no             abstract page only (1-page PDF)
-Kalyuga et al. 2003             no             Crossref record only, no abstract
+Vaughn & Kornell 2019           yes (2nd pass) library cache; first pass: abstract only
+Kalyuga 2007                    yes (2nd pass) library cache; first pass: abstract page only
+Kalyuga et al. 2003             yes (2nd pass) library cache; first pass: Crossref record only
+Nine upstream references        yes (2nd pass) Roediger 2006, Dunlosky 2013, Sweller 1985, Rohrer 2007, Kornell 2009, Kang 2016, Soderstrom 2015, Murphy 2023, Skulmowski 2022
 ```
 
 ## Attributions
@@ -58,7 +60,7 @@ Experience x pretest      -     not significant, F(1,236) = 1.66, p = .20
 
 "Novice programmers did better" is wrong for the group the word names: the benefit was significant only with some experience, the authors call it "unclear" whether learners without experience benefited, and the experience x pretest interaction was not significant (so "larger with experience" is not established either).
 The passage now says undergraduates, a transfer test, and the split.
-The published article was not read: the dissertation states the chapter is "a version of" it, with the same abstract.
+First pass: the published article was not read, the dissertation stating the chapter is "a version of" it with the same abstract; the second pass read the article and every number agrees (see below).
 
 ## Parameters of `SKILL.md`
 
@@ -95,8 +97,52 @@ Facts, not concepts or procedures, and adults in a web study: a limit on transfe
 Verdict: neither side settles it for an adult learner on a technical topic.
 The rule stays, flagged "contested" in `SKILL.md`, for the user to decide.
 
+## Second pass: the claims of `PRINCIPLES.md` against the full texts (2026-12-22)
+
+Verdict per claim of the file as it stood before the pass, and what became of it.
+
+```
+Claim (before)                                        Verdict           Outcome in PRINCIPLES.md
+producing beats consuming ("encodes")                 partly            restated: retention, verbal material, Soderstrom & Bjork
+testing beats review, worse on immediate test         supported         kept, Roediger & Karpicke
+retrieval strengthens traces, passive review not      partly            dropped: mechanisms are debated, no paper states the contrast
+pretest helps even if wrong, "memorable by contrast"  finding yes;      "why" kept as debated; "contrast" is in no paper
+                                                      mechanism no
+error + feedback beats error-free; "surprise"         partly            restated to failed attempt then answer; "surprise" and
+                                                                        "softened into ambiguity" are in no paper
+spacing beats massing                                 supported         kept, Dunlosky
+"each spaced retrieval reconstructs"                  partly            dropped: one of three theories (Kang)
+"most learners believe cramming worked better"        partly            72% of the 58 who judged one condition better, first
+                                                                        session only, undergraduates, small stacks (Kornell)
+worked examples beat solving, for novices             partly            restated: similar problems, school algebra, appropriately
+                                                                        structured examples
+effect reverses with expertise                        supported, but    "disappears, sometimes reverses"; well-defined technical
+                                                      softer            domains (Kalyuga)
+"schema exists, steps become extraneous load"         supported         restated with means-ends search; load wording is Kalyuga's
+fade the steps progressively                          supported         kept, Renkl via Kalyuga 2003
+"ask why each step works"                             not found;        removed; Kalyuga 2007 warns self-explanation prompts can
+                                                      contradicted      overload novices
+"learners rarely seek enough examples"                not found         kept, marked "(no source)"
+desirable difficulties                                supported         kept, with the limit "cannot be overcome"
+"easy to process or look up feels learned"            first half yes    processing fluency kept; "look up" has no measurement
+"retrieving, explaining, generating beat watching"    partly            retrieving and generating vs rereading only
+"transfer is context-bound; vary scenarios"           not found         marked "no source"; Rohrer & Taylor left transfer untested
+interleaving                                          supported, small  added with its limits (procedural maths, n = 18, one week)
+```
+
+Giebl et al. 2021, published article against the dissertation chapter: every number agrees (N = 240; some experience M .64 vs .55, F(1,90) = 4.18, p = .04; no experience M .48 vs .46, F(1,146) = .95, p = .33; interaction F(1,236) = 1.66, p = .20).
+New details: the pretest group spent less time on the solution page (6 against 10 minutes), the "delayed" test followed a 10-minute distractor task, the experience groups were formed after the fact, and the test was multiple-choice on a modified Python syntax.
+
+Parameters, what the full texts changed:
+
+- **Hints** (Vaughn & Kornell 2019, full text): five experiments, all with cue-target word pairs and no reasoning or comprehension question; the final test followed a two-minute delay; Experiment 3a (US adults online, n = 41) and 3b (university students, n = 63) found no learning difference between no hint, a 2-letter and a 4-letter hint, all above restudy; Experiment 4 (weakly related pairs, n = 36) found the 4-letter hint worse than the 2-letter hint (p = .009, d = 0.54), the authors reading it as guessing without retrieving; the paper itself says more research is needed "with authentic educational materials". Verdict unchanged: no direct source for the pause rule.
+- **Explanation first** (Kalyuga 2007, Kalyuga et al. 2003, full texts): the studies vary the level of guidance (worked examples, text help, imagining against studying), not the opening on a prediction; domains are mostly well-defined technical ones, in short lab or computer sessions or training courses; Kalyuga 2007 names the boundary ("mostly well-defined technical domains have been investigated") and says optimal adaptive methods remain to be established. The reversal also depends on high element interactivity (Kalyuga et al. 2003). Verdict unchanged: supported in direction, contested by Sinha & Kapur, rule left to the user.
+- **Check-in interval** (Kang 2016): the same 10-20% rule of thumb from the single Cepeda et al. study, the expanding-against-equal question left open, and retrieval with feedback beating rereading in spaced review. Verdict unchanged.
+- **Skulmowski & Xu 2022** carries none of the claims it was cited for: it argues that extraneous load should not always be minimised and says nothing of worked examples or schemas.
+
 ## Open
 
-- Full texts of Sinha & Kapur, Vaughn & Kornell, Kalyuga 2007 and Kalyuga et al. 2003 were not obtained; the verdicts that lean on them (hints, explanation first) are abstract-level.
-- The published Giebl article itself, and the dissertation's hint chapter, are unread beyond the passages quoted.
-- Several claims of `PRINCIPLES.md` remain unchecked and out of scope: worked examples (Sweller & Cooper), interleaving (Rohrer & Taylor), "learners rarely seek enough examples", "AI-generated solutions work as worked examples".
+- Sinha & Kapur 2021 stays at the level of the publisher's abstract (no PDF attached): the "contested" verdict on explanation first leans on it.
+- The Hicks et al. preprint and the blog post are not in the library: the sentences marked "(no source)" that concern AI output may trace to them, and are held until they are read. Anything they support is grey literature and is marked as such.
+- The dissertation's hint chapter (Giebl, chapter 4) is unread beyond the passages quoted.
+- Not checked and out of scope: Ericsson et al. (a handbook), the pretesting mechanism beyond Giebl and Murphy, and the sources of the techniques listed in `SKILL.md` outside `PRINCIPLES.md`.
