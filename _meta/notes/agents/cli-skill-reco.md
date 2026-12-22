@@ -12,7 +12,7 @@ It overturns the "Ways rejected" bullet "Installing a CLI-design agent skill" of
   Content: a compact `SKILL.md` plus `resources/` holding the clig.dev reference, read by section.
 - `cli-reviewer`: a personal adversarial reviewer on the model of `typst-review`, discovered by `audit:walkthrough --reviewer cli-reviewer`.
   It reads `cli` as its checklist instead of duplicating it, runs the tool (`--help`, output through a pipe, an invalid argument, `NO_COLOR=1`) and reports no finding without the probe output that proves it.
-  **Not built yet**: the trial of 2026-12-22 (see "Open points") says to build it.
+  Built 2026-12-22 after the trial recorded under "`cli-reviewer`, built 2026-12-22" below.
 - No loading hook for now.
 
 ## Built 2026-12-22
@@ -25,7 +25,7 @@ Answers to the two open points, given by the user the same day:
 - Language scope: bash only. Python and R sections wait for a session that writes a CLI in either.
 
 The upstream reference was bundled with its soft wraps removed and its em dashes replaced by punctuation or a light rewording; the substance is upstream's.
-The loading question and the reviewer stay open below.
+The loading question stays open below.
 
 ## Why a fork rather than the upstream skill as is
 
@@ -38,9 +38,9 @@ The loading question and the reviewer stay open below.
 
 `critical-code-reviewer` (`posit-dev`, three cached copies) holds no occurrence of `stderr`, `exit code`, `--help`, `NO_COLOR` or `tty`, and nothing in it runs the thing under review.
 That is the gap that justified `typst-review` (`.agents/design/DESIGN-TYPST-REVIEW.md`).
-What was not measured, a defect class it misses on a real CLI of this machine, was measured on `word-render` on 2026-12-22: see "Open points".
+What was not measured, a defect class it misses on a real CLI of this machine, was measured on `word-render` on 2026-12-22: see "`cli-reviewer`, built 2026-12-22".
 
-Two constraints from `scan-reviewers.py`, to respect when it is written: the name must match `NAME_PAT`, and the description must carry a literal `CODE_SIGNALS` word (`code`, `project`, `codebase`…) or the classification is `unknown` and no calibration reaches the reviewer.
+Two constraints from `scan-reviewers.py`, which the written skill respects (the scan returns `cli-reviewer` as `code`, run 2026-12-22): the name must match `NAME_PAT`, and the description must carry a literal `CODE_SIGNALS` word (`code`, `project`, `codebase`…) or the classification is `unknown` and no calibration reaches the reviewer.
 
 ## Rejected
 
@@ -60,12 +60,22 @@ Read 2026-12-22.
   The same repository also carries a `shell-script-style` skill, not evaluated here.
 - The clig.dev text itself is CC BY-SA 4.0 (`cli-guidelines/cli-guidelines`); `hebstr/dotfiles` is public, so the fork states its attribution and licence the way `learn` does for CC BY 4.0.
   This note is not legal advice on the BlueOak-to-CC BY-SA step.
-- Local CLIs: 36 extensionless scripts in `bin-gate`, `bin-system`, `bin-tools` and `bin-update`; about 21 show no `--help` or `-h` in a rough `rg` count, 2 test a TTY or `NO_COLOR`, 6 carry `--quiet`, `--dry-run` or `--json`.
+- Local CLIs: 36 extensionless scripts in `bin-gate`, `bin-system`, `bin-tools` and `bin-update`; about 21 show no `--help` or `-h` in a rough `rg` count (most take no arguments, see "Open points"), 2 test a TTY or `NO_COLOR`, 6 carry `--quiet`, `--dry-run` or `--json`.
   Counts are approximate and unverified script by script; most `*-update` scripts follow the `sys-update` module protocol rather than a user-facing interface.
 
-## Open points
+## `cli-reviewer`, built 2026-12-22
 
-- **`cli-reviewer`: trial answered 2026-12-22, build it, narrowly.**
+`claude/.claude/skills/cli-reviewer/SKILL.md`, one file on the model of `typst-review`, linked by `stow claude` into `~/.claude/skills/cli-reviewer`.
+`scan-reviewers.py` returns it as `code` (run 2026-12-22), so `audit:walkthrough --reviewer cli-reviewer` discovers it.
+
+- The `model: sonnet` of the frontmatter is described by the Claude Code skills docs as applying to a `/name` run only (read through a docs agent, not tested); the body delegates to a Sonnet Agent for the path-launched runs of the orchestrator.
+- First run, 2026-12-22, on `bin-gate/.local/bin/prose-lint` (reads files, no remote, no write), through a Sonnet Agent: 11 probes, 4 findings each backed by a probe output (`--help` is read as a filename and exits 2; the no-argument usage has no example; no unknown-option message; no `--version`), 2 claims dropped for being read from the source, the probe directory removed.
+  It was not run on `word-render`, nor through `/audit:walkthrough`, which writes without asking.
+- Narrow on purpose: the trial rests on one target, so it is the probe runner only, and static findings stay with `critical-code-reviewer`.
+
+The trial that justified it:
+
+- **Trial answered 2026-12-22.**
   Target `bin-tools/.local/bin/word-render` (the driver, 528 lines, last commit `ecd5ace`), `critical-code-reviewer` on Sonnet, run first and alone, told neither to execute the script nor to read `cli`.
   Probes ran only on arguments that die before the first SSH call, from an empty `probe.docx` stub.
   - Covered by the reviewer (6 required items, 13 suggestions, 5 noted, all by reading): streams (progress and results share stdout), exit codes (every failure exits 1, usage is not 2, degraded renders exit 0), errors (ssh and PowerShell failures reported as the wrong cause), signals (INT and TERM leave the remote render running and cleanup removes its job directory), robustness (no `ConnectTimeout`), flag validation (`--timeout 08`, unbounded `--dpi`), help in part (no example, no exit-status section, an undocumented environment variable, no usage on no argument).
@@ -78,14 +88,20 @@ Read 2026-12-22.
   - Limits: the SSH-dependent findings (error causes, `ConnectTimeout`, signals, capture cleanup, the preflight-to-claim race) were not probed, since a probe would reach `ju-TP2`.
     The reviewer was forbidden to run the tool; running it is what a `cli-reviewer` adds.
   - Close call: two narrow misses, both already named by the `cli` skill (`SKILL.md`, "Bash scripts of this machine" for the help precedence), so a session that loads `cli` while writing catches them.
-    The consumer that justifies building is `audit:walkthrough` over the scripts without `--help`, where a probe-running pass finds in one run what a static read cannot.
-    Build it as the probe runner only (the list of the "Decision" section above), reading `cli` as its checklist and leaving static findings to `critical-code-reviewer`.
+    The consumer that justifies it is a script that takes arguments and has no help, where a probe-running pass finds in one run what a static read cannot: three confirmed so far (`prose-lint`, `metadata-only`, `instructions-budget`, see "Open points"), and the user expects frequent use on new CLIs, the cost accepted (2026-12-22).
+
+## Open points
+
 - **Whether the description alone loads `cli`**: untested.
   The `prek` skill was never loaded, and `bats-testing-patterns` needed a hook after two misses (2026-08-19, 2026-10-29).
   Trigger for the hook: a session writes a CLI without calling `cli`; the hook would key on `*/.local/bin/*` in `inject-rules.sh`.
   Trigger for falling back to a rule: the skill stays unloaded after the hook.
-- **The 21 scripts without `--help`**: a separate job, not tied to this decision.
+- **The conformance pass over scripts that read arguments**: a separate job, to count script by script first.
+  Measured 2026-12-22: 39 scripts with a shebang, 21 with no help handling by a rough `rg` (a second regex gave 22), but most of those take no arguments (`gh-update` takes none).
+  Read and confirmed to take arguments with no `-h` or `--help`: `prose-lint`, `metadata-only`, `instructions-budget`.
+  `todo-sync` and `opencode-skills-sync` read no arguments (no `"$@"`, `$#` or `usage`); the other scripts are not checked one by one.
 
 ## Revert path
 
-Delete `claude/.claude/skills/cli/` and its `~/.claude/skills/cli` symlink; nothing else references it until `cli-reviewer` exists.
+Delete `claude/.claude/skills/cli-reviewer/` and its `~/.claude/skills/cli-reviewer` symlink; nothing else references it.
+`claude/.claude/skills/cli/` and its symlink go after it, never before: `cli-reviewer` reads `cli` as its checklist.
