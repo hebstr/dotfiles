@@ -40,7 +40,7 @@ ${head}Usage:${rs}
   ${name}sys-cleanup${rs} ${ph}[options] [module...]${rs}
 
 ${head}Options:${rs}
-  ${name}--dry-run${rs}                  print what would be removed, change nothing
+  ${name}--dry-run${rs}                  print the commands that would run, change nothing
   ${name}--color${rs}${ph}=always|auto|never${rs}  colorize the output (default: auto)
   ${name}--list${rs}                     list available modules
   ${name}-h${rs}, ${name}--help${rs}                 show this help
