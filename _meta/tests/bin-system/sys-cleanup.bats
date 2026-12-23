@@ -81,6 +81,12 @@ teardown() {
   [[ "$output" == *"Usage:"* ]]
 }
 
+@test "--help ends on an example that names a real module and --dry-run" {
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\nExample:\n  sys-cleanup --dry-run apt journal'* ]]
+}
+
 @test "--help lists every available module" {
   _run --help
   [ "$status" -eq 0 ]
@@ -136,7 +142,7 @@ teardown() {
 @test "exits 2 on an unknown module" {
   _run bogus-module
   [ "$status" -eq 2 ]
-  [[ "$output" == *"unknown module: bogus-module"* ]]
+  [[ "$output" == *"unknown module: bogus-module (see sys-cleanup --list)"* ]]
 }
 
 @test "rejects an unknown module even when other valid modules are listed" {
@@ -1417,6 +1423,19 @@ _stub_npm_env() {
   # shellcheck disable=SC2154
   [[ "$stderr" == "sys-cleanup: invalid --color value: sometimes"* ]]
   [ ! -e "${STUBS}/npm.calls" ]
+}
+
+@test "color: --color without =VALUE says it needs a value, with or without a following word" {
+  _stub_command npm "printf 'ran\n' >>\"${STUBS}/npm.calls\""
+  run --separate-stderr env PATH="$STUBS" HOME="$FAKE_HOME" "$BASH" "$SCRIPT" --color always npm
+  [ "$status" -eq 2 ]
+  [ -z "$output" ]
+  # shellcheck disable=SC2154
+  [[ "$stderr" == "sys-cleanup: --color needs a value: --color=always|auto|never" ]]
+  [ ! -e "${STUBS}/npm.calls" ]
+  run --separate-stderr env PATH="$STUBS" HOME="$FAKE_HOME" "$BASH" "$SCRIPT" --color
+  [ "$status" -eq 2 ]
+  [[ "$stderr" == "sys-cleanup: --color needs a value: --color=always|auto|never" ]]
 }
 
 @test "color: --no-color is not an option" {

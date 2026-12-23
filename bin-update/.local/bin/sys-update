@@ -421,6 +421,10 @@ main() {
       : "${arg_error:=$(printf 'sys-update: invalid --color value: %s (expected always, auto or never)' "${1#--color=}")}"
       shift
       ;;
+    --color)
+      : "${arg_error:=sys-update: --color needs a value: --color=always|auto|never}"
+      shift
+      ;;
     -*)
       : "${arg_error:=$(printf 'sys-update: unknown option: %s' "$1")}"
       shift

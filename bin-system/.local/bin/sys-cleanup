@@ -49,6 +49,9 @@ ${head}Modules:${rs}
   ${mods}
 
 With no module argument, all modules run.
+
+${head}Example:${rs}
+  sys-cleanup --dry-run apt journal
 EOF
 }
 
@@ -427,6 +430,10 @@ main() {
       : "${arg_error:=$(printf 'sys-cleanup: invalid --color value: %s (expected always, auto or never)' "${1#--color=}")}"
       shift
       ;;
+    --color)
+      : "${arg_error:=sys-cleanup: --color needs a value: --color=always|auto|never}"
+      shift
+      ;;
     -*)
       : "${arg_error:=$(printf 'sys-cleanup: unknown option: %s' "$1")}"
       shift
@@ -481,7 +488,7 @@ main() {
       [[ "$m" == "$known" ]] && found=1 && break
     done
     if ((found == 0)); then
-      printf 'sys-cleanup: unknown module: %s\n' "$m" >&2
+      printf 'sys-cleanup: unknown module: %s (see sys-cleanup --list)\n' "$m" >&2
       return 2
     fi
   done

@@ -813,6 +813,19 @@ _stub_npm_env() {
   [ ! -e "${STUBS}/npm.calls" ]
 }
 
+@test "color: --color without =VALUE says it needs a value, with or without a following word" {
+  _stub_command npm "printf 'ran\n' >>\"${STUBS}/npm.calls\""
+  run --separate-stderr env -u SUDO_ASKPASS PATH="$STUBS" HOME="${STUBS}/home" "$BASH" "$SCRIPT" --color always npm
+  [ "$status" -eq 2 ]
+  [ -z "$output" ]
+  # shellcheck disable=SC2154
+  [[ "$stderr" == "sys-update: --color needs a value: --color=always|auto|never" ]]
+  [ ! -e "${STUBS}/npm.calls" ]
+  run --separate-stderr env -u SUDO_ASKPASS PATH="$STUBS" HOME="${STUBS}/home" "$BASH" "$SCRIPT" --color
+  [ "$status" -eq 2 ]
+  [[ "$stderr" == "sys-update: --color needs a value: --color=always|auto|never" ]]
+}
+
 @test "color: --help on a pipe gets no escape sequence" {
   _run --help
   [ "$status" -eq 0 ]
