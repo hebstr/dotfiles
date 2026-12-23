@@ -1,8 +1,8 @@
 # DESIGN-CLI-COLOR.md
 
 Design note for color in the bash scripts of `~/.local/bin`, approved by the user on 2026-12-23 after `/design`, as one approach and four separate decisions.
-The pilot is implemented in `bin-system/.local/bin/sys-cleanup` and the `cli` skill carries its palette, help roles and template; `sys-update` carries the block and the parity test `_meta/tests/color-block.bats` compares it with the pilot's; the rest of the rollout (`todo-sync`, `claude-plugins-install`, the other scripts, in the order of "The rollout: canonical holder, scope and order") is owed.
-Why a note: anyone who missed the conversation would propose a sourced library again, and the three existing color blocks would be read as the convention rather than as the drift they are.
+The pilot is implemented in `bin-system/.local/bin/sys-cleanup`, `sys-update` carries the same block, the parity test `_meta/tests/color-block.bats` compares the two, and the `cli` skill carries the palette, the help roles and the rule of "Scope: two holders, no rollout"; nothing is owed.
+Why a note: anyone who missed the conversation would propose a sourced library again, would roll the block out to every script, and would read the block of `todo-sync` as the convention rather than as the drift it is.
 
 ## The color block stays inline in each script, guarded by a parity test
 
@@ -18,7 +18,7 @@ Measured in the scratchpad on 2026-12-23: `readlink -f "${BASH_SOURCE[0]}"` reso
 
 - `sys-update`: tests stdout and `NO_COLOR`; green, red, bold, and a 256-color grey (245).
 - `todo-sync`: tests stdout and `NO_COLOR`; grey 245, cyan, and a truecolor yellow (`255;255;0`) inside an awk block.
-- `claude-plugins-install`: no terminal test, no `NO_COLOR` test, bold blue and bold yellow written unconditionally, `warn` included on stderr.
+- `claude-plugins-install`: no terminal test, no `NO_COLOR` test, bold blue and bold yellow written unconditionally, `warn` included on stderr; its two `printf` calls lost their color on 2026-12-23, see "Scope: two holders, no rollout".
 
 The first scan of the session missed all three because `rg` skips the hidden `.local` directories: scan these paths with `--hidden`.
 
@@ -45,7 +45,7 @@ Measured on uv 0.14.0: `NO_COLOR=1` with `FORCE_COLOR=1` gives no color, and `FO
 ## Only stdout is colored in the first version
 
 The usage errors on stderr (`unknown option`, `unknown module`) stay plain, as in the three precedents that test stdout only.
-Coloring stderr needs a second terminal test and a second set of variables, so the block doubles: decide it before the rollout if warnings on stderr should be colored.
+Coloring stderr needs a second terminal test and a second set of variables, so the block doubles: decide it before a third script takes the block, if warnings on stderr should be colored.
 
 ## The help text is colored too, like uv and ruff
 
@@ -59,29 +59,30 @@ One side effect: `--list --nope` now exits 2, where `--list` used to return befo
 The program name on the usage line is bold cyan as in uv.
 Choices measured against uv 0.14.0: the comma of `-h, --help` stays plain (uv colors `-h` and `--help` separately); `--color` is bold cyan and its value `=always|auto|never` plain cyan, as uv colors `--color` bold and `<COLOR_CHOICE>` plain.
 
-## The rollout: canonical holder, scope and order
+## Scope: two holders, no rollout
 
-Decided with the user on 2026-12-23, after counting the scripts of `bin-*/.local/bin` (`rg` on `usage()`, `--help` and escape sequences): about 17 scripts besides `sys-cleanup` carry a `usage()` or a `--help`, and three already color (`sys-update`, `todo-sync`, `claude-plugins-install`).
-The canonical block is the one of `sys-cleanup`, from the `# shellcheck disable=SC2034` line above `C_BOLD=''` through the `fi` that closes the `NO_COLOR` chain: the parity test extracts it from that script and compares every other holder to it.
+Decided with the user on 2026-12-23, after the pilot and the migration of `sys-update`: color stays in `sys-cleanup` and `sys-update`, the two scripts whose output is a long multi-line report a person reads on a terminal, and the planned rollout to the other scripts that print to a person is dropped.
+Measured on 2026-12-23 (`git show --numstat` on `ce33cfd`, `1f195a8` and `8a158f0`): the block is 19 lines; the pilot grew by 34 net lines with the block and the `--color` arms (`ce33cfd`) and by 18 more with the colored `usage()` and the deferred `--help` (`1f195a8`), 52 in all; `sys-update`, which already had a block of its own, grew by 35 net lines in `8a158f0`, and its suite gained 15 cases.
+Estimated the same day: 35 to 50 lines per script, 315 to 450 for the nine others, for tools run rarely with short output.
+The canonical block is the one of `sys-cleanup`, from the `# shellcheck disable=SC2034` line above `C_BOLD=''` through the `fi` that closes the `NO_COLOR` chain: the parity test extracts it from that script and compares every holder listed in `HOLDERS` to it.
 A fragment file, as a skill resource, was rejected: it needs its own `shellcheck` directive, differs in indentation from the block inside `main()`, and a copy in the skill would be a second exemplar to keep in step.
-The `cli` skill names `sys-cleanup` as the instance to read and copy from, as it already does for the `case` loop.
-A holder sets `COLOR_MODE=auto` among its globals; a script without an option loop takes no `--color` flag and relies on `NO_COLOR` and `FORCE_COLOR` alone, a script with one takes `--color=always|auto|never` as the skill says.
-Scope: only the scripts whose output a person reads on a terminal (`sys-update`, `todo-sync`, `claude-plugins-install`, `sys-orphans`, `snap-orphans`, `win-cleanup`, `win-config`, `gnome-config`, `llama-session`, `transcribe`, `word-render`), eleven holders besides the pilot.
-Out: the `.py` and `.ps1` payloads, the `bin-gate` scripts (hooks and pipes), and the `*-update` modules, which have no color of their own and follow `sys-update` through the exported `FORCE_COLOR` or `NO_COLOR`.
-If the user widens the scope to all about 19 candidates, the weakest assumption below breaks: reopen the sourced file before extending.
-Order: the `cli` skill, then the parity test with `sys-cleanup` and `sys-update` as its two holders, then `todo-sync` and `claude-plugins-install`, then the scripts printing to a person.
+A holder sets `COLOR_MODE=auto` among its globals and takes `--color=always|auto|never`.
+The `cli` skill makes color the exception: its bash template is plain, and a script that prints a long report adds the block, the `--color` arms and a colored `usage()` by copying `sys-cleanup`.
+`todo-sync` keeps its own coloring, consistent with itself (terminal and `NO_COLOR`, an awk block with its own constants) and ignorant of `FORCE_COLOR` and `--color`: an accepted divergence.
+`claude-plugins-install` lost its color: it was the only script writing escape sequences without a terminal test, into pipes and on stderr, and ignoring `NO_COLOR`.
+The `*-update` modules have no color of their own and follow `sys-update` through the exported `FORCE_COLOR` or `NO_COLOR`.
 
 ## Rejected approaches
 
 - A sourced library in a dedicated stow package: no precedent, a fatal missing file at startup, a bootstrap in every script (see the first section).
-- Leaving the three blocks as they are: they already diverge, and one emits escape sequences into pipes.
+- Rolling the block out to the other scripts that print to a person (`sys-orphans`, `snap-orphans`, `win-cleanup`, `win-config`, `gnome-config`, `llama-session`, `transcribe`, `word-render`, and `todo-sync`): the cost above for a gain of readability on short output, dropped by the user on 2026-12-23.
+- Leaving `sys-update`'s own block as it was: it tested stdout only and used a 256-color grey; it took the canonical block.
 - Generating the block into each script from a template: a build step for about a dozen lines, the kind of mechanism `PLAN-OVERKILL.md` exists to prune.
 
 ## Open points
 
-- The parity test lists its holders in `HOLDERS`, so each migration adds its script there. A second test that fails on any script of `bin-*/.local/bin` carrying a color block outside `HOLDERS` waits for the migration of `todo-sync` and `claude-plugins-install`, whose own definitions would fail it today.
+- The parity test lists its holders in `HOLDERS`: a third script that takes the block adds itself there. No test fails on a block outside the list, since `todo-sync`'s own definitions would fail it for good.
 - The seven variables of the pilot are `C_BOLD`, `C_OK`, `C_FAIL`, `C_WARN`, `C_HINT`, `C_DIM`, `C_RESET`; the block sits in `main()` after the option loop, under `# shellcheck disable=SC2034` (the pilot now uses bold, ok, hint, dim and reset, `usage()` included), and every holder inherits that directive.
 - Bright black in GNOME Terminal: not checked visually, the GNOME dconf was not read.
-- The `todo-sync` awk block carries its own color constants: how it adopts the block is not decided.
 - `--no-color` is not accepted as an alias of `--color=never` (decided with the user on 2026-12-23, pilot suite pins it): the `cli` skill's "accepted as an alias" stays optional.
-- The weakest assumption: the number of holders stays around ten and the block stays short. If either limit breaks, migrate to a sourced file; the parity test will list the holders, so the migration will be mechanical.
+- The weakest assumption: the holders stay few and the block stays short. If a script beyond the two needs color, it joins `HOLDERS`; at about five holders, or if the block grows, migrate to a sourced file, which the list of `HOLDERS` makes mechanical.
