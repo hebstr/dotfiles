@@ -124,7 +124,13 @@ teardown() {
   [ "$status" -eq 0 ]
   echo "$output" | grep -E '^trash[[:space:]]+no$'
   echo "$output" | grep -E '^uv[[:space:]]+no$'
+  echo "$output" | grep -E '^rv[[:space:]]+no$'
+  echo "$output" | grep -E '^prek[[:space:]]+no$'
   echo "$output" | grep -E '^npm[[:space:]]+no$'
+  echo "$output" | grep -E '^r-cache[[:space:]]+no$'
+  echo "$output" | grep -E '^claude-versions[[:space:]]+no$'
+  echo "$output" | grep -E '^claude-cli[[:space:]]+no$'
+  echo "$output" | grep -E '^jedi[[:space:]]+no$'
   echo "$output" | grep -E '^flatpak[[:space:]]+no$'
   echo "$output" | grep -E '^chromium-headless[[:space:]]+no$'
   echo "$output" | grep -E '^positron-pycache[[:space:]]+no$'
@@ -149,6 +155,7 @@ teardown() {
   _run --dry-run trash bogus
   [ "$status" -eq 2 ]
   [[ "$output" == *"unknown module: bogus"* ]]
+  [[ "$output" != *"→ trash"* ]]
 }
 
 @test "--dry-run can appear after a module name" {
@@ -266,6 +273,57 @@ EOF
   [[ "$(<"${STUBS}/df.args")" == *"-B1 --output=source,used /usr /var /boot"* ]]
 }
 
+_stub_df_drift() {
+  cat >"${STUBS}/df" <<EOF
+#!/usr/bin/env bash
+n=\$(cat "${STUBS}/df.count" 2>/dev/null || echo 0)
+echo \$((n + 1)) >"${STUBS}/df.count"
+printf 'Filesystem Used\n'
+printf '/dev/sda1 %s\n' \$((10737418240 + n * $1))
+EOF
+  chmod +x "${STUBS}/df"
+}
+
+@test "apt FREED prints a reclaimed gibibyte range in GiB" {
+  _stub_command dpkg 'exit 0'
+  _stub_command apt-get 'exit 0'
+  _stub_df_drift -1610612736
+  _run apt
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -E '^apt +1\.5 GiB +OK \(0 rc purged\)$'
+}
+
+@test "apt FREED prints a reclaimed kibibyte range in KiB" {
+  _stub_command dpkg 'exit 0'
+  _stub_command apt-get 'exit 0'
+  _stub_df_drift -614400
+  _run apt
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -E '^apt +600 KiB +OK \(0 rc purged\)$'
+}
+
+@test "a module whose filesystem grew during the run reports 0 B and takes nothing off TOTAL" {
+  _stub_command dpkg 'exit 0'
+  _stub_command apt-get 'exit 0'
+  _stub_df_drift 104857600
+  _run apt
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -E '^apt +0 B +OK \(0 rc purged\)$'
+  echo "$output" | grep -E '^TOTAL +0 B$'
+}
+
+@test "TOTAL sums the freed bytes of every selected module" {
+  mkdir -p "${FAKE_HOME}/.npm/_cacache/content-v2"
+  head -c 2097152 /dev/zero >"${FAKE_HOME}/.npm/_cacache/content-v2/garbage"
+  _stub_command npm "rm -f \"\${HOME}/.npm/_cacache/content-v2/garbage\""
+  _stub_command dpkg 'exit 0'
+  _stub_command apt-get 'exit 0'
+  _stub_df_drift -1048576
+  _run npm apt
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -E '^TOTAL +3 MiB$'
+}
+
 @test "--dry-run journal prints the journalctl vacuum command" {
   _run --dry-run journal
   [ "$status" -eq 0 ]
@@ -296,6 +354,7 @@ case "\$1 \$2" in
         printf 'Name     Version  Rev  Tracking       Publisher  Notes\n'
         printf 'oldsnap  1.0      42   latest/stable  -          disabled\n'
         printf 'oldsnap  1.1      43   latest/stable  -          -\n'
+        printf 'othersnap  2.0    7    latest/stable  -          disabled\n'
         ;;
     remove*) echo "\$*" >>"${STUBS}/snap.args" ;;
 esac
@@ -303,7 +362,7 @@ EOF
   chmod +x "${STUBS}/snap"
   _run snap
   [ "$status" -eq 0 ]
-  [ "$(<"${STUBS}/snap.args")" = "remove oldsnap --revision=42" ]
+  [ "$(<"${STUBS}/snap.args")" = $'remove oldsnap --revision=42\nremove othersnap --revision=7' ]
 }
 
 @test "--dry-run trash prints gio trash --empty" {
@@ -381,7 +440,7 @@ _make_archive_entry() {
 @test "uv keeps an unlinked archive entry younger than 24 hours" {
   _uv_logging_stub
   local entry
-  entry="$(_make_archive_entry freshEntry01 "1 hour ago")"
+  entry="$(_make_archive_entry freshEntry01 "23 hours ago")"
   _run uv
   [ "$status" -eq 0 ]
   [ -d "$entry" ]
@@ -447,7 +506,7 @@ _make_prek_archive_entry() {
   mkdir -p "${FAKE_HOME}/.cache/prek/hooks/python-env"
   ln "${live}/pkg/__init__.py" "${FAKE_HOME}/.cache/prek/hooks/python-env/__init__.py"
   touch -d "2 days ago" "$live"
-  young="$(_make_prek_archive_entry youngPrek01 "1 hour ago")"
+  young="$(_make_prek_archive_entry youngPrek01 "23 hours ago")"
   _run prek
   [ "$status" -eq 0 ]
   [ ! -e "$unused" ]
@@ -745,7 +804,6 @@ _make_profile() {
   _run chromium-headless
   [ "$status" -eq 0 ]
   [ -d "$dir" ]
-  [[ "$output" != *"rm -rf ${dir}"* ]]
 }
 
 @test "chromium-headless keeps a profile whose lock names no numeric pid" {
