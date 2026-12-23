@@ -1,0 +1,62 @@
+# DESIGN-CLI-COLOR.md
+
+Design note for color in the bash scripts of `~/.local/bin`, approved by the user on 2026-12-23 after `/design`, as one approach and four separate decisions.
+Not implemented yet: the pilot is `bin-system/.local/bin/sys-cleanup`, the rollout and the update of the `cli` skill come after it.
+Why a note: anyone who missed the conversation would propose a sourced library again, and the three existing color blocks would be read as the convention rather than as the drift they are.
+
+## The color block stays inline in each script, guarded by a parity test
+
+Every script that colors carries the same canonical block, modeled on the one in `sys-update`, and a bats test asserts that all holders carry it unchanged.
+Precedent: `bin-update/.local/bin/sys-update`, where the `C_*` variables are empty unless stdout is a terminal and `NO_COLOR` is unset, and where `record()` pads the module name before the color code, so that escape sequences never skew a `printf` width.
+
+Why not a sourced file: no shell script under `bin-*/.local/bin` sources anything (the `source` lines of shell files sit in `bash/`, `bash-cpd/` and two bats suites), the scripts are autonomous and the `*-update` modules are separate programs run by `sys-update`.
+A sourced library would be the first of its kind, adds a bootstrap of about three lines per script and a new stow package, and makes a missing file fatal at startup, `sys-update` included, the tool that updates the rest.
+Measured in the scratchpad on 2026-12-23: `readlink -f "${BASH_SOURCE[0]}"` resolves through the symlink in `~/.local/bin`, but fails with `readlink: command not found` when `PATH` lacks it.
+`sys-cleanup.bats` already links `readlink` into its stub `PATH`, so the pilot's suite would cope; a suite whose stub list omits it would need the word added, a minor cost that does not decide the choice.
+
+## State found on 2026-12-23: three blocks, three behaviors
+
+- `sys-update`: tests stdout and `NO_COLOR`; green, red, bold, and a 256-color grey (245).
+- `todo-sync`: tests stdout and `NO_COLOR`; grey 245, cyan, and a truecolor yellow (`255;255;0`) inside an awk block.
+- `claude-plugins-install`: no terminal test, no `NO_COLOR` test, bold blue and bold yellow written unconditionally, `warn` included on stderr.
+
+The first scan of the session missed all three because `rg` skips the hidden `.local` directories: scan these paths with `--hidden`.
+
+## The palette is the 16 ANSI colors, seven roles
+
+Roles: bold, ok (green), fail (red), warn (yellow), hint (cyan), secondary (bright black, SGR 90), reset.
+Measured on 2026-12-23 with `--color always`: uv 0.14.0 and ruff 0.17.8 emit only SGR 1, 31, 32, 36, 39 and 0 (ruff adds OSC 8 hyperlinks), never 256-color or truecolor, so the terminal theme decides the shades.
+That is also why the 245 grey and the truecolor yellow go: `positron/.config/Positron/User/profiles/-eb36ac2/settings.json` redefines the 16 `terminal.ansi*` colors, and bright black is `#888888` there, close to the 245 it replaces.
+The yellow of astral's warnings was not captured: it comes from the local precedents (`claude-plugins-install`, `todo-sync`).
+
+## The evaluation order is the one of the `cli` skill, and the flag travels through the environment
+
+1. `NO_COLOR` set and non-empty: off.
+2. `--color`: `always` on, `never` off, `auto` falls through.
+3. `TERM=dumb`: off.
+4. Stdout is a terminal: on.
+5. `FORCE_COLOR` set and non-empty: on, final override.
+
+A script that receives `--color=always` or `--color=never` exports `FORCE_COLOR` or `NO_COLOR`, so that the `*-update` modules run by `sys-update` follow without a flag of their own.
+Measured on 2026-12-23: an exported `FORCE_COLOR` reaches a child process.
+Measured on uv 0.14.0: `NO_COLOR=1` with `FORCE_COLOR=1` gives no color, and `FORCE_COLOR=1` or `CLICOLOR_FORCE=1` alone colors a pipe, which matches this order.
+`FORCE_COLOR` is an input the scripts honor, never something to export in `bash/.bashrc`: the output of `bin-gate`, prek and Claude's Bash tool goes through pipes and must stay free of escape sequences.
+
+## Only stdout is colored in the first version
+
+The usage errors on stderr (`unknown option`, `unknown module`) stay plain, as in the three precedents that test stdout only.
+Coloring stderr needs a second terminal test and a second set of variables, so the block doubles: decide it before the rollout if warnings on stderr should be colored.
+
+## Rejected approaches
+
+- A sourced library in a dedicated stow package: no precedent, a fatal missing file at startup, a bootstrap in every script (see the first section).
+- Leaving the three blocks as they are: they already diverge, and one emits escape sequences into pipes.
+- Generating the block into each script from a template: a build step for about a dozen lines, the kind of mechanism `PLAN-OVERKILL.md` exists to prune.
+
+## Open points
+
+- Rename `C_SKIP` to a role name (`C_DIM` or similar) when `sys-update` migrates: not decided.
+- Whether the scripts without an option loop get `--color` at the rollout or rely on the environment alone: only the pilot, `sys-cleanup`, is settled to get the flag.
+- Bright black in GNOME Terminal: not checked visually, the GNOME dconf was not read.
+- The `todo-sync` awk block carries its own color constants: how it adopts the block is not decided.
+- The weakest assumption: the number of holders stays around ten and the block stays short. If either limit breaks, migrate to a sourced file; the parity test already lists the holders, so the migration is mechanical.
