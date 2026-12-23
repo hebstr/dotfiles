@@ -8,7 +8,9 @@ The audit then asked the other 20 modules the same question, **does any of them 
 **Adversarial review, still owed.**
 Not established for `quarto-update`: no invocation inside the 7-day transcript retention, which proves nothing either way.
 Nor the code now in `rig-update` and `gh-update`: the walkthrough of 2026-09-18 read a `rig-update` that the release-`.deb` decision replaced the same day, and `gh-update` was written after it.
-Covered: `sys-cleanup` with `_meta/tests/sys-cleanup.bats` on 2026-09-25, `sys-update` and `syncthing-update` on 2026-09-18 (`/audit:walkthrough`, reviewer `posit-dev:critical-code-reviewer`).
+Covered: `sys-cleanup` with `_meta/tests/bin-system/sys-cleanup.bats` on 2026-09-25, `sys-update` and `syncthing-update` on 2026-09-18 (`/audit:walkthrough`, reviewer `posit-dev:critical-code-reviewer`).
+`_meta/tests/bin-system/sys-cleanup.bats` was walked again on 2026-12-23 with `posit-dev:review-testing`: 9 findings, 6 accepted, 1 noted (the `claude-versions` in-use guard misses a directory-layout launcher, latent while upstream ships files), 2 rejected, the script untouched.
+Four bats cases added (TOTAL sum, GiB unit, KiB unit, negative clamp) and six strengthened (module validation before dispatch, the 24 h gate at 23 h in the uv and prek cases, the `--list` sudo rows of six modules, two disabled snap rows, one vacuous chromium assertion dropped), each failing on a mutant of the regression it targets, suite 151/151.
 `duckdb-update` on 2026-10-23, same reviewer, on the download path that `f14f001` (2026-10-22) introduced: no Blocking and no Required finding, two fixes taken in `8d04920`, the install `mv` now restoring the backup it displaced and the cleanup trap keeping the run's own exit status, each pinned by a `@test` of `_meta/tests/bin-update/duckdb-update.bats`.
 `bash/.profile`, step 5 below, was covered on 2026-09-26 by `/audit:walkthrough bash/.profile`, whose fixes are `88968bb`: the `case ":$PATH:"` guard the step adds landed in `698a42f` on 2026-08-19, so the pass read it, and nothing but a same-day header alignment has touched the file since.
 
