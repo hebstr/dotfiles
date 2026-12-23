@@ -56,6 +56,9 @@ ${head}Modules:${rs}
   ${mods}
 
 With no module argument, all modules run.
+
+${head}Example:${rs}
+  sys-update --dry-run apt uv-tools
 EOF
 }
 

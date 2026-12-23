@@ -86,6 +86,12 @@ teardown() {
   [[ "$output" == *"Usage:"* ]]
 }
 
+@test "--help ends on an example that names real modules and --dry-run" {
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\nExample:\n  sys-update --dry-run apt uv-tools'* ]]
+}
+
 @test "--help lists every available module" {
   _run --help
   [ "$status" -eq 0 ]
