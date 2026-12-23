@@ -492,6 +492,7 @@ _install_hook() {
 
 @test "--restore with an extra argument: exit 2 with usage" {
   run -2 "$SCRIPT" --restore out/a.docx
+  [ "${lines[0]}" = "metadata-only: --restore takes no file" ]
   [[ "$output" == *"Usage:"* ]]
 }
 
@@ -543,8 +544,8 @@ _install_hook() {
 }
 
 @test "-- before --help: the argument is a pathspec, not a request for help" {
-  run -0 "$SCRIPT" -- --help
-  [ "$output" = "" ]
+  run -2 "$SCRIPT" -- --help
+  [ "$output" = "metadata-only: no such file: --help" ]
 }
 
 # ─── the driver comes with the script ───────────────────────────────────────
@@ -606,6 +607,33 @@ _install_hook() {
   [[ "$output" == *"textconv driver"* ]]
   run -0 git diff --cached --name-only
   [ "$output" = "out/a.docx" ]
+}
+
+@test "a path found neither on disk nor in the index: exit 2, named on stderr" {
+  run -2 "$SCRIPT" out/missing.docx
+  [ "$output" = "metadata-only: no such file: out/missing.docx" ]
+  run -2 "$SCRIPT" -- /nonexistent-xyz
+  [ "$output" = "metadata-only: no such file: /nonexistent-xyz" ]
+}
+
+@test "a tracked file deleted from the working tree is still a valid argument" {
+  _docx out/a.docx
+  _commit
+  rm out/a.docx
+
+  run -0 "$SCRIPT" out/a.docx
+  [ "$output" = "" ]
+}
+
+@test "outside a git repository: exit 1 with one line, in check and restore modes" {
+  cd "$BATS_TEST_TMPDIR"
+
+  run -1 "$SCRIPT" out/a.docx
+  [ "$output" = "metadata-only: not inside a git repository" ]
+  run -1 "$SCRIPT"
+  [ "$output" = "metadata-only: not inside a git repository" ]
+  run -1 "$SCRIPT" --restore
+  [ "$output" = "metadata-only: not inside a git repository" ]
 }
 
 @test "failing git diff: non-zero exit, in check and restore modes" {

@@ -45,7 +45,8 @@ Options:
 Without --restore the files are checked, and the exit status is 1 when one of
 them changed only in write metadata. --restore takes no file: it acts on the
 whole index and writes to the working tree.
-Exit status: 0 clean, 1 noise found or driver unusable, 2 usage error.
+Exit status: 0 clean, 1 noise found, driver unusable or not inside a git
+repository, 2 usage error.
 
 Example:
   metadata-only --restore
@@ -53,6 +54,7 @@ EOF
 }
 
 usage_error() {
+  printf 'metadata-only: %s\n' "$1" >&2
   usage >&2
   exit 2
 }
@@ -136,7 +138,7 @@ while (($# > 0)); do
 done
 
 if [[ "$mode" == restore ]] && ((${#files[@]} > 0)); then
-  usage_error
+  usage_error "--restore takes no file"
 fi
 
 if [[ ! -x "$driver" ]]; then
@@ -144,10 +146,22 @@ if [[ ! -x "$driver" ]]; then
   exit 1
 fi
 
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "metadata-only: not inside a git repository" >&2
+  exit 1
+fi
+
 if [[ "$mode" == restore ]]; then
   restore
   exit 0
 fi
+
+for file in "${files[@]}"; do
+  if [[ ! -e "$file" ]] && ! git ls-files --error-unmatch -- "$file" >/dev/null 2>&1; then
+    printf 'metadata-only: no such file: %s\n' "$file" >&2
+    exit 2
+  fi
+done
 
 mapfile -d '' -t modified < <(git diff --cached --name-only -z --diff-filter=M -- "${files[@]}")
 wait "$!"
