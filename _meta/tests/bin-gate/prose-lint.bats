@@ -288,6 +288,25 @@ _fixture() {
   run "$SCRIPT" "$f"
   chmod 644 "$f"
   [ "$status" -eq 2 ]
+  [[ "$output" == *"prose-lint: not readable:"* ]]
+}
+
+@test "unreadable non-md file: skipped, exit 0" {
+  local f
+  f=$(_fixture unreadable.txt "x")
+  chmod 000 "$f"
+  run "$SCRIPT" "$f"
+  chmod 644 "$f"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"skipping"* ]]
+}
+
+@test "relative file name containing =: read as a file, violation flagged, exit 1" {
+  _fixture a=b.md "Bad — prose." >/dev/null
+  cd "$BATS_TEST_TMPDIR"
+  run "$SCRIPT" a=b.md </dev/null
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"a=b.md:1: [em-dash]"* ]]
 }
 
 @test "non-md file: exit 0, skip with stderr message" {

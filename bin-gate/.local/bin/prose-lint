@@ -135,7 +135,8 @@ rule_flags() {
 }
 
 check_file() {
-  awk -v dash="$2" -v count="$3" '
+  # shellcheck disable=SC2094 # "$1" is read by awk and named in its reports, never written
+  PL_FILE="$1" awk -v dash="$2" -v count="$3" '
     fence && /^ ? ? ?`+[ \t]*$/ {
       run = $0
       gsub(/[ \t]/, "", run)
@@ -160,18 +161,18 @@ check_file() {
         t = $0
         gsub(/\302\240|\342\200\257/, " ", t)
         if (t !~ /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ && t ~ /(^|[^[:alnum:]_])(is|are|has|have|holds|hold|carries|carry)[ ]+[0-9]+((,|\.| )[0-9][0-9][0-9])*[ ]+(lines|files|tests|bytes|characters|words|tokens|entries|notes|sections|rules|suites|cases|commits|items|steps|skills|hooks|scripts)([^[:alnum:]_]|$)/)
-          printf "%s:%d: [live-count] repository count asserted as current (rules/claude-files.md: Content): re-derive it with a command, date it as a measurement, or drop the figure\n", FILENAME, NR
+          printf "%s:%d: [live-count] repository count asserted as current (rules/claude-files.md: Content): re-derive it with a command, date it as a measurement, or drop the figure\n", ENVIRON["PL_FILE"], NR
       }
       if (!dash) next
       if ($0 ~ /^[ \t]*(\||#)/) next
       if (index($0, "—"))
-        printf "%s:%d: [em-dash] em dash in prose (CLAUDE.md: Prose hygiene)\n", FILENAME, NR
+        printf "%s:%d: [em-dash] em dash in prose (CLAUDE.md: Prose hygiene)\n", ENVIRON["PL_FILE"], NR
       gsub(/[A-Za-z0-9.]+–[A-Za-z0-9.]+/, "")
       if (index($0, "–"))
-        en = en sprintf("%s:%d: [en-dash] en dash in prose (CLAUDE.md: Prose hygiene)\n", FILENAME, NR)
+        en = en sprintf("%s:%d: [en-dash] en dash in prose (CLAUDE.md: Prose hygiene)\n", ENVIRON["PL_FILE"], NR)
     }
     END { printf "%s", en }
-  ' "$1"
+  ' <"$1"
 }
 
 for f in "${files[@]}"; do
@@ -186,6 +187,10 @@ for f in "${files[@]}"; do
     continue
     ;;
   esac
+  if [ ! -r "$f" ]; then
+    echo "prose-lint: not readable: $f" >&2
+    exit 2
+  fi
   rule_flags "$f"
   if [ "$dash" -eq 0 ] && [ "$count" -eq 0 ]; then
     echo "prose-lint: skipping (the user's own scratchpad, in no rule's scope): $f" >&2
