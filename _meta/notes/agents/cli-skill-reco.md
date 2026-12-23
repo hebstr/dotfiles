@@ -103,7 +103,9 @@ The trial that justified it:
   Fixed on the `sys-cleanup` shape: `prose-lint` (`--help` was read as a file) and `metadata-only` (an unknown option such as `--restor` was a pathspec and the check exited 0 silently); their bats suites carry the cases.
   Closed without change: `instructions-budget`. Its usage line already lists every option, `prek` is its only caller and passes fixed arguments, so `--help` would change the stream and the exit code for no consumer.
   `prose-lint` reviewed 2026-12-23: two defects fixed (a file name containing `=` read by `awk` as an assignment and reported clean, and a raw `awk` error on an unreadable file), the bats suite carrying both cases.
-  Open until a `/cli-reviewer` report exists for `metadata-only` and a second one for the fixed `prose-lint`, each run in a fresh conversation.
+  Second `/cli-reviewer` report on the fixed `prose-lint`, 2026-12-23, Sonnet, 22 probes: 0 important, 3 minor.
+  Closed without change: a missing or unreadable file among several stops the run at exit 2 before the others are checked (its callers, `prek`, `prose-lint-pretool.sh` and `format-on-edit.sh`, pass existing files, so nothing consumes the fix); no `--version`; `-` is not stdin (the rules depend on the path).
+  Open until a `/cli-reviewer` report exists for `metadata-only`, run in a fresh conversation.
 
 ## Revert path
 
