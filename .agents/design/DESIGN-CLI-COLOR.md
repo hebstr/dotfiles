@@ -47,6 +47,14 @@ Measured on uv 0.14.0: `NO_COLOR=1` with `FORCE_COLOR=1` gives no color, and `FO
 The usage errors on stderr (`unknown option`, `unknown module`) stay plain, as in the three precedents that test stdout only.
 Coloring stderr needs a second terminal test and a second set of variables, so the block doubles: decide it before the rollout if warnings on stderr should be colored.
 
+## The help text is colored too, like uv and ruff
+
+Decided with the user on 2026-12-23, after the pilot shipped with a plain `--help`: `usage()` is colored by the same block, so the evaluation order applies to it, `sys-cleanup --color=always --help` included.
+Model, measured on 2026-12-23 with `CLICOLOR_FORCE=1` (uv 0.14.0; ruff 0.17.8 shares the clap styles): headings (`Usage:`, `Commands:`) are `ESC[1m ESC[32m` bold green, command names and the program name in the usage line are bold cyan, placeholders (`[OPTIONS]`, `<COMMAND>`) are plain cyan, descriptions and padding stay uncolored.
+uv and ruff ignore `--color always` on `--help` (measured the same day): the pilot follows the `cli` skill's order instead.
+The pilot shipped in `ce33cfd` with the block after the option loop and `--help` returning inside it, so the colored help needs the help deferred past the block, while `--help` keeps winning over other arguments as the `cli` skill requires.
+The program name on the usage line is bold cyan as in uv.
+
 ## Rejected approaches
 
 - A sourced library in a dedicated stow package: no precedent, a fatal missing file at startup, a bootstrap in every script (see the first section).
