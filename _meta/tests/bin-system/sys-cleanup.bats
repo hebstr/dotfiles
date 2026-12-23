@@ -1,5 +1,6 @@
 #!/usr/bin/env bats
 # shellcheck disable=SC2030,SC2031
+bats_require_minimum_version 1.5.0
 # Tests for bin-system/.local/bin/sys-cleanup
 
 SCRIPT="${BATS_TEST_DIRNAME}/../../../bin-system/.local/bin/sys-cleanup"
@@ -48,6 +49,8 @@ setup() {
     ln -s "/usr/bin/${cmd}" "${STUBS}/${cmd}"
   done
   ln -s "$BASH" "${STUBS}/bash"
+  # The color cases set these themselves; an inherited value would skew them.
+  unset NO_COLOR FORCE_COLOR
 }
 
 # Invoke the script under a PATH that contains only ${STUBS}, with HOME
@@ -1284,4 +1287,145 @@ EOF
   _run --dry-run uv
   [ "$status" -eq 0 ]
   [[ "$output" == *"uv"*"0 B"*"skipped (not found)"* ]]
+}
+
+# ─── color ──────────────────────────────────────────────────────────────────
+# Under `run` stdout is a pipe, so the cases above see no color. TERM=dumb
+# alone is not testable here: a pipe already gives color off.
+
+_strip_sgr() {
+  # shellcheck disable=SC2001
+  sed $'s/\033\\[[0-9;]*m//g' <<<"$1"
+}
+
+_stub_npm_env() {
+  _stub_command npm "echo \"FC=\${FORCE_COLOR-unset} NC=\${NO_COLOR-unset}\""
+}
+
+@test "color: a pipe gets no escape sequence" {
+  _run --dry-run trash
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: FORCE_COLOR alone colors a pipe" {
+  FORCE_COLOR=1 _run --dry-run trash
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[1m'* ]]
+  [[ "$output" == *$'\033[32mOK\033[0m'* ]]
+}
+
+@test "color: an empty FORCE_COLOR does not color a pipe" {
+  FORCE_COLOR='' _run --dry-run trash
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: NO_COLOR beats FORCE_COLOR" {
+  NO_COLOR=1 FORCE_COLOR=1 _run --dry-run trash
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: --color=always colors a pipe" {
+  _run --dry-run --color=always trash
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[1m'* ]]
+  [[ "$output" == *$'\033[32mOK\033[0m'* ]]
+}
+
+@test "color: --color=always still colors with TERM=dumb" {
+  TERM=dumb _run --dry-run --color=always trash
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[32mOK\033[0m'* ]]
+}
+
+@test "color: NO_COLOR beats --color=always" {
+  NO_COLOR=1 _run --dry-run --color=always trash
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: --color=never beats FORCE_COLOR" {
+  FORCE_COLOR=1 _run --dry-run --color=never trash
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: --color=auto on a pipe gives no color" {
+  _run --dry-run --color=auto trash
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: the last --color flag wins" {
+  _run --dry-run --color=always --color=never trash
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: skipped is dim, OK is green, and the header is bold" {
+  _run --dry-run --color=always uv trash
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[90mskipped (not found)\033[0m'* ]]
+  [[ "$output" == *$'\033[32mOK\033[0m'* ]]
+  [[ "$output" == *$'\033[1mMODULE '* ]]
+}
+
+@test "color: the apt status colors as OK" {
+  _run --dry-run --color=always apt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[32mOK ('*' rc purged)'$'\033[0m'* ]]
+}
+
+@test "color: the results table is the plain one once the escapes are stripped" {
+  _run --dry-run uv trash apt
+  [ "$status" -eq 0 ]
+  plain="$output"
+  _run --dry-run --color=always uv trash apt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033'* ]]
+  [ "$(_strip_sgr "$output")" = "$plain" ]
+}
+
+@test "color: --color=always exports FORCE_COLOR to the modules" {
+  _stub_npm_env
+  _run --color=always npm
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"FC=1 NC=unset"* ]]
+}
+
+@test "color: --color=never exports NO_COLOR to the modules" {
+  _stub_npm_env
+  _run --color=never npm
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"FC=unset NC=1"* ]]
+}
+
+@test "color: --color=auto exports neither variable" {
+  _stub_npm_env
+  _run --color=auto npm
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"FC=unset NC=unset"* ]]
+}
+
+@test "color: an invalid value exits 2 on stderr before any module runs" {
+  _stub_command npm "printf 'ran\n' >>\"${STUBS}/npm.calls\""
+  run --separate-stderr env PATH="$STUBS" HOME="$FAKE_HOME" "$BASH" "$SCRIPT" --color=sometimes npm
+  [ "$status" -eq 2 ]
+  [ -z "$output" ]
+  # shellcheck disable=SC2154
+  [[ "$stderr" == "sys-cleanup: invalid --color value: sometimes"* ]]
+  [ ! -e "${STUBS}/npm.calls" ]
+}
+
+@test "color: --no-color is not an option" {
+  _run --no-color trash
+  [ "$status" -eq 2 ]
+}
+
+@test "color: --help documents --color" {
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--color=always|auto|never"* ]]
 }

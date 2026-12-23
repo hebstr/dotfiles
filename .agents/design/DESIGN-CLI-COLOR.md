@@ -1,7 +1,7 @@
 # DESIGN-CLI-COLOR.md
 
 Design note for color in the bash scripts of `~/.local/bin`, approved by the user on 2026-12-23 after `/design`, as one approach and four separate decisions.
-Not implemented yet: the pilot is `bin-system/.local/bin/sys-cleanup`, the rollout and the update of the `cli` skill come after it.
+The pilot is implemented in `bin-system/.local/bin/sys-cleanup`; the rollout (`sys-update` with its `C_SKIP` rename, `todo-sync`, `claude-plugins-install`, the other scripts), the update of the `cli` skill and the parity test are owed.
 Why a note: anyone who missed the conversation would propose a sourced library again, and the three existing color blocks would be read as the convention rather than as the drift they are.
 
 ## The color block stays inline in each script, guarded by a parity test
@@ -55,10 +55,11 @@ Coloring stderr needs a second terminal test and a second set of variables, so t
 
 ## Open points
 
-- Rename `C_SKIP` to a role name (`C_DIM` or similar) when `sys-update` migrates: not decided.
+- Rename `C_SKIP` to `C_DIM` when `sys-update` migrates: the pilot names the secondary role `C_DIM`, the rollout follows it.
 - Whether the scripts without an option loop get `--color` at the rollout or rely on the environment alone: only the pilot, `sys-cleanup`, is settled to get the flag.
+- The seven variables of the pilot are `C_BOLD`, `C_OK`, `C_FAIL`, `C_WARN`, `C_HINT`, `C_DIM`, `C_RESET`; the block sits in `main()` after the option loop, under `# shellcheck disable=SC2034` (the pilot uses only bold, ok, dim and reset), and every holder inherits that directive.
 - Bright black in GNOME Terminal: not checked visually, the GNOME dconf was not read.
 - The `todo-sync` awk block carries its own color constants: how it adopts the block is not decided.
 - Where the canonical block lives for the parity test to compare against: not decided, and the pilot cannot carry the test alone, one holder having nothing to match.
-- Whether `--no-color` is accepted as an alias of `--color=never`, as the `cli` skill allows: not decided.
+- `--no-color` is not accepted as an alias of `--color=never` (decided with the user on 2026-12-23, pilot suite pins it): the `cli` skill's "accepted as an alias" stays optional.
 - The weakest assumption: the number of holders stays around ten and the block stays short. If either limit breaks, migrate to a sourced file; the parity test will list the holders, so the migration will be mechanical.
