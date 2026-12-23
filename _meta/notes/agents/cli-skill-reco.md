@@ -107,6 +107,10 @@ The trial that justified it:
   Closed without change: a missing or unreadable file among several stops the run at exit 2 before the others are checked (its callers, `prek`, `prose-lint-pretool.sh` and `format-on-edit.sh`, pass existing files, so nothing consumes the fix); no `--version`; `-` is not stdin (the rules depend on the path).
   `metadata-only` reviewed 2026-12-23: four defects fixed (a check run outside a repository printed git's `--no-index` usage and exited 129, `--restore x` printed the usage with no sentence naming the mistake, a path found nowhere read as clean, the exit-status line of the help), the bats suite carrying the first three.
   Closed without change: no `--version` (its callers are `prek` and the user's own `--restore`, and the script has no version of its own).
+  `sys-cleanup` reviewed 2026-12-23 on the surface the color pilot changed (option loop, color block, `usage()`, ordering in `main`), Sonnet, 49 probes: 0 important, 6 minor.
+  Four fixed: a bare `--color` or `--color always` read as an unknown option (a third arm in `sys-cleanup` and `sys-update`, one case in each suite, and the three arms named in the `cli` skill), `--help` without an `Example:` section, an `unknown module` error naming no way to list the modules, and the template's `--` arm absent from its working instance (a sentence in the `cli` skill: the arm belongs to free-form positionals).
+  Closed without change: the table header bolding its padding (the stripped colored output equals the plain one, so no width skews) and `-n` as a short `--dry-run` (0 uses in the shell history).
+  The color work itself came back clean on every probe: the evaluation order, `--help` winning over every other argument, stdout-only color, no escape sequence on a pipe unless forced.
 
 ## Revert path
 

@@ -67,6 +67,7 @@ Estimated the same day: 35 to 50 lines per script, 315 to 450 for the nine other
 The canonical block is the one of `sys-cleanup`, from the `# shellcheck disable=SC2034` line above `C_BOLD=''` through the `fi` that closes the `NO_COLOR` chain: the parity test extracts it from that script and compares every holder listed in `HOLDERS` to it.
 A fragment file, as a skill resource, was rejected: it needs its own `shellcheck` directive, differs in indentation from the block inside `main()`, and a copy in the skill would be a second exemplar to keep in step.
 A holder sets `COLOR_MODE=auto` among its globals and takes `--color=always|auto|never`.
+A bare `--color` (including `--color always`, the form uv and ruff take) records an `arg_error` naming the missing value rather than reading as an unknown option; the arm sits outside the block, so the parity test does not cover it (`cli-reviewer` pass on `sys-cleanup`, 2026-12-23).
 The `cli` skill makes color the exception: its bash template is plain, and a script that prints a long report adds the block, the `--color` arms and a colored `usage()` by copying `sys-cleanup`.
 `todo-sync` keeps its own coloring, consistent with itself (terminal and `NO_COLOR`, an awk block with its own constants) and ignorant of `FORCE_COLOR` and `--color`: an accepted divergence.
 `claude-plugins-install` lost its color: it was the only script writing escape sequences without a terminal test, into pipes and on stderr, and ignoring `NO_COLOR`.
