@@ -11,7 +11,7 @@ SCRIPT="${BATS_TEST_DIRNAME}/../../../bin-update/.local/bin/sys-update"
 # the commands explicitly stubbed are visible to the script. This is how
 # "command not installed" cases are simulated: omit the stub.
 #
-# Default setup() installs a sudo stub and links cat, paste and bash;
+# Default setup() installs a sudo stub and links cat and bash;
 # per-test helpers add
 # more stubs (apt-get, snap, npm, etc.) as needed.
 
@@ -43,16 +43,17 @@ setup() {
   STUBS="$(mktemp -d)"
   export STUBS
   _install_sudo_stub
-  # Symlink the few coreutils the script itself needs (cat/paste used by
+  # Symlink the few coreutils the script itself needs (cat used by
   # usage()). Bats's own PATH stays untouched; we restrict the script's
   # PATH only via _run (see below), so that absent-from-STUBS == "command
   # not installed" from the script's point of view.
-  # cat/paste are needed by the script's usage(); bash is needed because
+  # cat is needed by the script's usage(); bash is needed because
   # every stub script starts with `#!/usr/bin/env bash` and env resolves
   # bash against the (restricted) PATH the script runs under.
   ln -s "/usr/bin/cat" "${STUBS}/cat"
-  ln -s "/usr/bin/paste" "${STUBS}/paste"
   ln -s "$BASH" "${STUBS}/bash"
+  # The color cases set these themselves; an inherited value would skew them.
+  unset NO_COLOR FORCE_COLOR
 }
 
 # Invoke the script under a PATH that contains only ${STUBS}, so any tool
@@ -730,4 +731,135 @@ EOF
   summary="${output#*MODULE*STATUS}"
   [[ "$summary" == *"npm"*"skipped (not found)"* ]]
   [[ "$summary" == *"flatpak"*"skipped (not found)"* ]]
+}
+
+# ─── color ──────────────────────────────────────────────────────────────────
+# Under `run` stdout is a pipe, so the cases above see no color. TERM=dumb
+# alone is not testable here: a pipe already gives color off.
+
+_strip_sgr() {
+  # shellcheck disable=SC2001
+  sed $'s/\033\\[[0-9;]*m//g' <<<"$1"
+}
+
+_stub_npm_env() {
+  _stub_command npm "echo \"FC=\${FORCE_COLOR-unset} NC=\${NO_COLOR-unset}\""
+}
+
+@test "color: FORCE_COLOR alone colors a pipe" {
+  FORCE_COLOR=1 _run --dry-run apt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[1m'* ]]
+  [[ "$output" == *$'\033[32mOK\033[0m'* ]]
+}
+
+@test "color: --color=always colors a pipe" {
+  _run --dry-run --color=always apt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[1m'* ]]
+  [[ "$output" == *$'\033[32mOK\033[0m'* ]]
+}
+
+@test "color: NO_COLOR beats --color=always" {
+  NO_COLOR=1 _run --dry-run --color=always apt
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: --color=never beats FORCE_COLOR" {
+  FORCE_COLOR=1 _run --dry-run --color=never apt
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: skipped is dim and OK is green" {
+  _run --dry-run --color=always npm apt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[90mskipped (not found)\033[0m'* ]]
+  [[ "$output" == *$'\033[32mOK\033[0m'* ]]
+}
+
+@test "color: the summary is the plain one once the escapes are stripped" {
+  _run --dry-run npm apt
+  [ "$status" -eq 0 ]
+  plain="$output"
+  _run --dry-run --color=always npm apt
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033'* ]]
+  [ "$(_strip_sgr "$output")" = "$plain" ]
+}
+
+@test "color: --color=always exports FORCE_COLOR to the modules" {
+  _stub_npm_env
+  _run --color=always npm
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"FC=1 NC=unset"* ]]
+}
+
+@test "color: --color=never exports NO_COLOR to the modules" {
+  _stub_npm_env
+  _run --color=never npm
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"FC=unset NC=1"* ]]
+}
+
+@test "color: an invalid value exits 2 on stderr before any module runs" {
+  _stub_command npm "printf 'ran\n' >>\"${STUBS}/npm.calls\""
+  run --separate-stderr env -u SUDO_ASKPASS PATH="$STUBS" HOME="${STUBS}/home" "$BASH" "$SCRIPT" --color=sometimes npm
+  [ "$status" -eq 2 ]
+  [ -z "$output" ]
+  # shellcheck disable=SC2154
+  [[ "$stderr" == "sys-update: invalid --color value: sometimes"* ]]
+  [ ! -e "${STUBS}/npm.calls" ]
+}
+
+@test "color: --help on a pipe gets no escape sequence" {
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: --color=always colors the help, flag before or after --help" {
+  for args in "--color=always --help" "--help --color=always"; do
+    # shellcheck disable=SC2086
+    _run $args
+    [ "$status" -eq 0 ]
+    [[ "$output" == *$'\033[1m\033[32mUsage:\033[0m'* ]]
+    [[ "$output" == *$'\033[1m\033[36m--color\033[0m\033[36m=always|auto|never\033[0m'* ]]
+  done
+}
+
+@test "color: the help is the plain one once the escapes are stripped" {
+  _run --help
+  [ "$status" -eq 0 ]
+  plain="$output"
+  _run --color=always --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033'* ]]
+  [ "$(_strip_sgr "$output")" = "$plain" ]
+}
+
+@test "color: --list stays plain under --color=always" {
+  _run --color=always --list
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "--help wins over an unknown option, an invalid --color value, --list and an unknown module" {
+  _run --help
+  plain="$output"
+  for args in "--nope --help" "--help --nope" "--color=sometimes --help" "--help --color=sometimes" "--list --help" "--help bogus-module"; do
+    # shellcheck disable=SC2086
+    _run $args
+    [ "$status" -eq 0 ]
+    [ "$output" = "$plain" ]
+  done
+}
+
+@test "an unknown option still exits 2 on stderr without --help" {
+  run --separate-stderr env -u SUDO_ASKPASS PATH="$STUBS" HOME="${STUBS}/home" "$BASH" "$SCRIPT" --list --nope
+  [ "$status" -eq 2 ]
+  [ -z "$output" ]
+  # shellcheck disable=SC2154
+  [[ "$stderr" == "sys-update: unknown option: --nope"* ]]
 }

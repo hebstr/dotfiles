@@ -1,13 +1,13 @@
 # DESIGN-CLI-COLOR.md
 
 Design note for color in the bash scripts of `~/.local/bin`, approved by the user on 2026-12-23 after `/design`, as one approach and four separate decisions.
-The pilot is implemented in `bin-system/.local/bin/sys-cleanup`; the rollout (`sys-update` with its `C_SKIP` rename, `todo-sync`, `claude-plugins-install`, the other scripts), the update of the `cli` skill and the parity test are owed.
+The pilot is implemented in `bin-system/.local/bin/sys-cleanup` and the `cli` skill carries its palette, help roles and template; `sys-update` carries the block and the parity test `_meta/tests/color-block.bats` compares it with the pilot's; the rest of the rollout (`todo-sync`, `claude-plugins-install`, the other scripts, in the order of "The rollout: canonical holder, scope and order") is owed.
 Why a note: anyone who missed the conversation would propose a sourced library again, and the three existing color blocks would be read as the convention rather than as the drift they are.
 
 ## The color block stays inline in each script, guarded by a parity test
 
-Every script that colors carries the same canonical block, modeled on the one in `sys-update`, and a bats test asserts that all holders carry it unchanged.
-Precedent: `bin-update/.local/bin/sys-update`, where the `C_*` variables are empty unless stdout is a terminal and `NO_COLOR` is unset, and where `record()` pads the module name before the color code, so that escape sequences never skew a `printf` width.
+Every script that colors carries the same canonical block, the one of the pilot `sys-cleanup`, and a bats test asserts that all holders carry it unchanged.
+Precedent: `bin-update/.local/bin/sys-update` as it stood before the pilot, where `record()` pads the module name before the color code, so that escape sequences never skew a `printf` width; it now carries the canonical block like any holder.
 
 Why not a sourced file: no shell script under `bin-*/.local/bin` sources anything (the `source` lines of shell files sit in `bash/`, `bash-cpd/` and two bats suites), the scripts are autonomous and the `*-update` modules are separate programs run by `sys-update`.
 A sourced library would be the first of its kind, adds a bootstrap of about three lines per script and a new stow package, and makes a missing file fatal at startup, `sys-update` included, the tool that updates the rest.
@@ -59,6 +59,18 @@ One side effect: `--list --nope` now exits 2, where `--list` used to return befo
 The program name on the usage line is bold cyan as in uv.
 Choices measured against uv 0.14.0: the comma of `-h, --help` stays plain (uv colors `-h` and `--help` separately); `--color` is bold cyan and its value `=always|auto|never` plain cyan, as uv colors `--color` bold and `<COLOR_CHOICE>` plain.
 
+## The rollout: canonical holder, scope and order
+
+Decided with the user on 2026-12-23, after counting the scripts of `bin-*/.local/bin` (`rg` on `usage()`, `--help` and escape sequences): about 17 scripts besides `sys-cleanup` carry a `usage()` or a `--help`, and three already color (`sys-update`, `todo-sync`, `claude-plugins-install`).
+The canonical block is the one of `sys-cleanup`, from the `# shellcheck disable=SC2034` line above `C_BOLD=''` through the `fi` that closes the `NO_COLOR` chain: the parity test extracts it from that script and compares every other holder to it.
+A fragment file, as a skill resource, was rejected: it needs its own `shellcheck` directive, differs in indentation from the block inside `main()`, and a copy in the skill would be a second exemplar to keep in step.
+The `cli` skill names `sys-cleanup` as the instance to read and copy from, as it already does for the `case` loop.
+A holder sets `COLOR_MODE=auto` among its globals; a script without an option loop takes no `--color` flag and relies on `NO_COLOR` and `FORCE_COLOR` alone, a script with one takes `--color=always|auto|never` as the skill says.
+Scope: only the scripts whose output a person reads on a terminal (`sys-update`, `todo-sync`, `claude-plugins-install`, `sys-orphans`, `snap-orphans`, `win-cleanup`, `win-config`, `gnome-config`, `llama-session`, `transcribe`, `word-render`), eleven holders besides the pilot.
+Out: the `.py` and `.ps1` payloads, the `bin-gate` scripts (hooks and pipes), and the `*-update` modules, which have no color of their own and follow `sys-update` through the exported `FORCE_COLOR` or `NO_COLOR`.
+If the user widens the scope to all about 19 candidates, the weakest assumption below breaks: reopen the sourced file before extending.
+Order: the `cli` skill, then the parity test with `sys-cleanup` and `sys-update` as its two holders, then `todo-sync` and `claude-plugins-install`, then the scripts printing to a person.
+
 ## Rejected approaches
 
 - A sourced library in a dedicated stow package: no precedent, a fatal missing file at startup, a bootstrap in every script (see the first section).
@@ -67,11 +79,9 @@ Choices measured against uv 0.14.0: the comma of `-h, --help` stays plain (uv co
 
 ## Open points
 
-- Rename `C_SKIP` to `C_DIM` when `sys-update` migrates: the pilot names the secondary role `C_DIM`, the rollout follows it.
-- Whether the scripts without an option loop get `--color` at the rollout or rely on the environment alone: only the pilot, `sys-cleanup`, is settled to get the flag.
+- The parity test lists its holders in `HOLDERS`, so each migration adds its script there. A second test that fails on any script of `bin-*/.local/bin` carrying a color block outside `HOLDERS` waits for the migration of `todo-sync` and `claude-plugins-install`, whose own definitions would fail it today.
 - The seven variables of the pilot are `C_BOLD`, `C_OK`, `C_FAIL`, `C_WARN`, `C_HINT`, `C_DIM`, `C_RESET`; the block sits in `main()` after the option loop, under `# shellcheck disable=SC2034` (the pilot now uses bold, ok, hint, dim and reset, `usage()` included), and every holder inherits that directive.
 - Bright black in GNOME Terminal: not checked visually, the GNOME dconf was not read.
 - The `todo-sync` awk block carries its own color constants: how it adopts the block is not decided.
-- Where the canonical block lives for the parity test to compare against: not decided, and the pilot cannot carry the test alone, one holder having nothing to match.
 - `--no-color` is not accepted as an alias of `--color=never` (decided with the user on 2026-12-23, pilot suite pins it): the `cli` skill's "accepted as an alias" stays optional.
 - The weakest assumption: the number of holders stays around ten and the block stays short. If either limit breaks, migrate to a sourced file; the parity test will list the holders, so the migration will be mechanical.

@@ -58,6 +58,17 @@ Evaluation order:
 4. TTY detection per stream: on if the stream is a TTY.
 5. `FORCE_COLOR` set and non-empty: on, final override.
 
+Palette: the 16 ANSI colors, never 256-color or truecolor, so the terminal theme decides the shades.
+In a bash script of this machine the roles are variables, empty unless color is on: `C_BOLD`, `C_OK` (green), `C_FAIL` (red), `C_WARN` (yellow), `C_HINT` (cyan), `C_DIM` (bright black), `C_RESET`.
+Color wraps the visible word only, never the padding: pad with `printf` before the color code so that escape sequences never skew a width, and the stripped colored output equals the plain one byte for byte.
+Only stdout is colored; usage errors on stderr stay plain.
+
+Help text follows uv and ruff:
+- headings (`Usage:`, `Options:`, `Modules:`) are bold green (`C_BOLD` then `C_OK`);
+- the program name on the usage line, option names and subcommand or module names are bold cyan (`C_BOLD` then `C_HINT`), the comma of `-h, --help` stays plain;
+- placeholders and the value of an option (`[options] [module...]`, `=always|auto|never`) are plain cyan (`C_HINT`);
+- descriptions and padding stay uncolored.
+
 ## Errors
 
 - Rewrite errors for humans, as guidance toward a fix rather than a raw diagnostic.
@@ -130,33 +141,45 @@ Scripts of `bin-*/.local/bin/` have no extension and no argument-parsing library
 set -Eeuo pipefail
 
 DRY_RUN=0
+COLOR_MODE=auto
 ARGS=()
 
 usage() {
+  local head="${C_BOLD}${C_OK}" name="${C_BOLD}${C_HINT}" ph="$C_HINT" rs="$C_RESET"
   cat <<EOF
 name: one-line purpose
 
-Usage:
-  name [options] [arg...]
+${head}Usage:${rs}
+  ${name}name${rs} ${ph}[options] [arg...]${rs}
 
-Options:
-  --dry-run    print what would change, change nothing
-  -h, --help   show this help
+${head}Options:${rs}
+  ${name}--dry-run${rs}                  print what would change, change nothing
+  ${name}--color${rs}${ph}=always|auto|never${rs}  colorize the output (default: auto)
+  ${name}-h${rs}, ${name}--help${rs}                 show this help
 
-Example:
+${head}Example:${rs}
   name --dry-run foo
 EOF
 }
 
 main() {
+  local want_help=0 arg_error=''
   while [[ $# -gt 0 ]]; do
     case "$1" in
     -h | --help)
-      usage
-      return 0
+      want_help=1
+      shift
       ;;
     --dry-run)
       DRY_RUN=1
+      shift
+      ;;
+    --color=always | --color=auto | --color=never)
+      COLOR_MODE="${1#--color=}"
+      shift
+      ;;
+    --color=*)
+      : "${arg_error:=$(printf 'name: invalid --color value: %s (expected always, auto or never)' "${1#--color=}")}"
       shift
       ;;
     --)
@@ -165,8 +188,8 @@ main() {
       break
       ;;
     -*)
-      printf 'name: unknown option: %s\n' "$1" >&2
-      return 2
+      : "${arg_error:=$(printf 'name: unknown option: %s' "$1")}"
+      shift
       ;;
     *)
       ARGS+=("$1")
@@ -174,14 +197,25 @@ main() {
       ;;
     esac
   done
+
+  # the color block of sys-cleanup main(), copied verbatim, goes here
+
+  if ((want_help)); then
+    usage
+    return 0
+  fi
+  if [[ -n $arg_error ]]; then
+    printf '%s\n' "$arg_error" >&2
+    return 2
+  fi
 }
 
 main "$@"
 ```
 
 - Help goes to stdout and exits 0; a usage error goes to stderr, prefixed with the script name, and exits 2 so that it stays distinct from a runtime failure (1).
-- The loop reads left to right, so an invalid option before `-h` fails first: when `-h` must win anywhere on the line, scan `"$@"` for it before the loop.
-- Validate the parsed values (an unknown module name, a missing file) right after the loop, before the first side effect, with the same stderr and exit 2 form.
+- The loop only records `-h`, the first argument error and the other flags, and `usage()` runs after the color block: that is how `-h` wins over every other argument wherever it sits and still prints in color, with `--color=always` before or after it. A script that cannot defer scans `"$@"` for `-h` before the loop.
+- The color block is the one of `bin-system/.local/bin/sys-cleanup`, from the `# shellcheck disable=SC2034` line above `C_BOLD=''` through the `fi` that ends the `NO_COLOR` chain: copy it verbatim, never edit it in one script, because the parity test `_meta/tests/color-block.bats` compares every holder with it: add the new script to its `HOLDERS` list. A script with no option loop takes no `--color` flag, keeps `COLOR_MODE=auto` and relies on `NO_COLOR` and `FORCE_COLOR`.- Validate the parsed values (an unknown module name, a missing file) right after the loop, before the first side effect, with the same stderr and exit 2 form.
 - Case branches sit at the `case` indentation, which is what `shfmt -i 2` writes (see `rules/shell.md`).
 - `usage()` lists the modules or subcommands from the same array the dispatcher uses, as `sys-cleanup` does with `ALL_MODULES`, so the help cannot drift from the code.
 - A script that runs under `/bin/sh` (dash on this machine) has no `[[ ]]` and no arrays: the POSIX section of the reference applies.
@@ -194,4 +228,5 @@ main "$@"
 - The upstream `CHANGELOG.md` is not carried: it lists additions to clig.dev that this file already marks as such, and this fork keeps its own record here.
 - Rewritten more tersely: each rule is one line, the rationale being in the reference.
 - Added: "Bash scripts of this machine", a `case` loop and `usage()` heredoc template taken from `sys-cleanup`, with the exit-code, stream and validation conventions of this repository's scripts.
+- Added: the palette, the seven color roles and the colored help text of the "Color" section, and the deferred `-h` with the verbatim color block in the bash template, after the pilot of `DESIGN-CLI-COLOR.md` (2026-12-23).
 - Not added: the `sys-update` module protocol (two scripts apply it, too few to fix as a convention), and Python and R sections (`r-lib:r-cli-app` already covers Rapp).

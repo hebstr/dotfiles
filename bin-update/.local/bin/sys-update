@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 DRY_RUN=0
+COLOR_MODE=auto
 SELECTED_MODULES=()
 
 ALL_MODULES=(
@@ -35,19 +36,24 @@ ALL_MODULES=(
 SUDO_MODULES=(apt snap devtools rig gh quarto positron anki libreoffice zotero syncthing)
 
 usage() {
+  local head="${C_BOLD}${C_OK}" name="${C_BOLD}${C_HINT}" ph="$C_HINT" rs="$C_RESET" mods='' m
+  for m in "${ALL_MODULES[@]}"; do
+    mods+="${mods:+ }${name}${m}${rs}"
+  done
   cat <<EOF
 sys-update: system and devtools updates
 
-Usage:
-  sys-update [options] [module...]
+${head}Usage:${rs}
+  ${name}sys-update${rs} ${ph}[options] [module...]${rs}
 
-Options:
-  --dry-run    print commands without running them
-  --list       list available modules
-  -h, --help   show this help
+${head}Options:${rs}
+  ${name}--dry-run${rs}                  print commands without running them
+  ${name}--color${rs}${ph}=always|auto|never${rs}  colorize the output (default: auto)
+  ${name}--list${rs}                     list available modules
+  ${name}-h${rs}, ${name}--help${rs}                 show this help
 
-Modules:
-  $(printf '%s\n' "${ALL_MODULES[@]}" | paste -sd ' ')
+${head}Modules:${rs}
+  ${mods}
 
 With no module argument, all modules run.
 EOF
@@ -75,25 +81,12 @@ run_or_dry() {
 RESULTS=()
 ANY_FAIL=0
 
-C_BOLD=''
-C_OK=''
-C_FAIL=''
-C_SKIP=''
-C_RESET=''
-if [ -t 1 ] && [ "${NO_COLOR:-}" = "" ]; then
-  C_BOLD=$'\033[1m'
-  C_OK=$'\033[32m'
-  C_FAIL=$'\033[31m'
-  C_SKIP=$'\033[38;5;245m'
-  C_RESET=$'\033[0m'
-fi
-
 record() {
   local module="$1" status="$2" c=''
   case $status in
   OK*) c=$C_OK ;;
   FAIL*) c=$C_FAIL ;;
-  skipped*) c=$C_SKIP ;;
+  skipped*) c=$C_DIM ;;
   esac
   RESULTS+=("$(printf '%-16s %s%s%s' "$module" "$c" "$status" "${c:+$C_RESET}")")
 }
@@ -405,23 +398,32 @@ needs_sudo() {
 }
 
 main() {
+  local want_help=0 want_list=0 arg_error=''
   while [[ $# -gt 0 ]]; do
     case "$1" in
     -h | --help)
-      usage
-      return 0
+      want_help=1
+      shift
       ;;
     --list)
-      list_modules
-      return 0
+      want_list=1
+      shift
       ;;
     --dry-run)
       DRY_RUN=1
       shift
       ;;
+    --color=always | --color=auto | --color=never)
+      COLOR_MODE="${1#--color=}"
+      shift
+      ;;
+    --color=*)
+      : "${arg_error:=$(printf 'sys-update: invalid --color value: %s (expected always, auto or never)' "${1#--color=}")}"
+      shift
+      ;;
     -*)
-      printf 'sys-update: unknown option: %s\n' "$1" >&2
-      return 2
+      : "${arg_error:=$(printf 'sys-update: unknown option: %s' "$1")}"
+      shift
       ;;
     *)
       SELECTED_MODULES+=("$1")
@@ -429,6 +431,39 @@ main() {
       ;;
     esac
   done
+
+  # shellcheck disable=SC2034
+  C_BOLD='' C_OK='' C_FAIL='' C_WARN='' C_HINT='' C_DIM='' C_RESET=''
+  case $COLOR_MODE in
+  always) export FORCE_COLOR=1 ;;
+  never) export NO_COLOR=1 ;;
+  esac
+  # shellcheck disable=SC2034
+  if [[ -n ${NO_COLOR:-} ]]; then
+    :
+  elif [[ $COLOR_MODE == always ]] ||
+    { [[ $COLOR_MODE == auto ]] && { [[ -n ${FORCE_COLOR:-} ]] || [[ ${TERM:-} != dumb && -t 1 ]]; }; }; then
+    C_BOLD=$'\033[1m'
+    C_OK=$'\033[32m'
+    C_FAIL=$'\033[31m'
+    C_WARN=$'\033[33m'
+    C_HINT=$'\033[36m'
+    C_DIM=$'\033[90m'
+    C_RESET=$'\033[0m'
+  fi
+
+  if ((want_help)); then
+    usage
+    return 0
+  fi
+  if [[ -n $arg_error ]]; then
+    printf '%s\n' "$arg_error" >&2
+    return 2
+  fi
+  if ((want_list)); then
+    list_modules
+    return 0
+  fi
 
   if [[ ${#SELECTED_MODULES[@]} -eq 0 ]]; then
     SELECTED_MODULES=("${ALL_MODULES[@]}")
