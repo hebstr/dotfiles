@@ -52,8 +52,12 @@ Coloring stderr needs a second terminal test and a second set of variables, so t
 Decided with the user on 2026-12-23, after the pilot shipped with a plain `--help`: `usage()` is colored by the same block, so the evaluation order applies to it, `sys-cleanup --color=always --help` included.
 Model, measured on 2026-12-23 with `CLICOLOR_FORCE=1` (uv 0.14.0; ruff 0.17.8 shares the clap styles): headings (`Usage:`, `Commands:`) are `ESC[1m ESC[32m` bold green, command names and the program name in the usage line are bold cyan, placeholders (`[OPTIONS]`, `<COMMAND>`) are plain cyan, descriptions and padding stay uncolored.
 uv and ruff ignore `--color always` on `--help` (measured the same day): the pilot follows the `cli` skill's order instead.
-The pilot shipped in `ce33cfd` with the block after the option loop and `--help` returning inside it, so the colored help needs the help deferred past the block, while `--help` keeps winning over other arguments as the `cli` skill requires.
+The pilot shipped in `ce33cfd` with the block after the option loop and `--help` returning inside it; the help is now deferred past the block.
+The option loop only records `--help`, `--list` and the first argument error, and after the block the order is: help, then the error (exit 2 on stderr, plain), then `--list`.
+So `--help` wins over an unknown option, an invalid `--color` value, `--list` and an unknown module, wherever they sit, as the `cli` skill requires; a valid `--color` placed before or after it still colors the help.
+One side effect: `--list --nope` now exits 2, where `--list` used to return before the option was read.
 The program name on the usage line is bold cyan as in uv.
+Choices measured against uv 0.14.0: the comma of `-h, --help` stays plain (uv colors `-h` and `--help` separately); `--color` is bold cyan and its value `=always|auto|never` plain cyan, as uv colors `--color` bold and `<COLOR_CHOICE>` plain.
 
 ## Rejected approaches
 
@@ -65,7 +69,7 @@ The program name on the usage line is bold cyan as in uv.
 
 - Rename `C_SKIP` to `C_DIM` when `sys-update` migrates: the pilot names the secondary role `C_DIM`, the rollout follows it.
 - Whether the scripts without an option loop get `--color` at the rollout or rely on the environment alone: only the pilot, `sys-cleanup`, is settled to get the flag.
-- The seven variables of the pilot are `C_BOLD`, `C_OK`, `C_FAIL`, `C_WARN`, `C_HINT`, `C_DIM`, `C_RESET`; the block sits in `main()` after the option loop, under `# shellcheck disable=SC2034` (the pilot uses only bold, ok, dim and reset), and every holder inherits that directive.
+- The seven variables of the pilot are `C_BOLD`, `C_OK`, `C_FAIL`, `C_WARN`, `C_HINT`, `C_DIM`, `C_RESET`; the block sits in `main()` after the option loop, under `# shellcheck disable=SC2034` (the pilot now uses bold, ok, hint, dim and reset, `usage()` included), and every holder inherits that directive.
 - Bright black in GNOME Terminal: not checked visually, the GNOME dconf was not read.
 - The `todo-sync` awk block carries its own color constants: how it adopts the block is not decided.
 - Where the canonical block lives for the parity test to compare against: not decided, and the pilot cannot carry the test alone, one holder having nothing to match.

@@ -29,20 +29,24 @@ ALL_MODULES=(
 SUDO_MODULES=(apt journal snap)
 
 usage() {
+  local head="${C_BOLD}${C_OK}" name="${C_BOLD}${C_HINT}" ph="$C_HINT" rs="$C_RESET" mods='' m
+  for m in "${ALL_MODULES[@]}"; do
+    mods+="${mods:+ }${name}${m}${rs}"
+  done
   cat <<EOF
 sys-cleanup: modular disk cleanup
 
-Usage:
-  sys-cleanup [options] [module...]
+${head}Usage:${rs}
+  ${name}sys-cleanup${rs} ${ph}[options] [module...]${rs}
 
-Options:
-  --dry-run                  print what would be removed, change nothing
-  --color=always|auto|never  colorize the output (default: auto)
-  --list                     list available modules
-  -h, --help                 show this help
+${head}Options:${rs}
+  ${name}--dry-run${rs}                  print what would be removed, change nothing
+  ${name}--color${rs}${ph}=always|auto|never${rs}  colorize the output (default: auto)
+  ${name}--list${rs}                     list available modules
+  ${name}-h${rs}, ${name}--help${rs}                 show this help
 
-Modules:
-  $(printf '%s\n' "${ALL_MODULES[@]}" | paste -sd ' ')
+${head}Modules:${rs}
+  ${mods}
 
 With no module argument, all modules run.
 EOF
@@ -400,15 +404,16 @@ needs_sudo() {
 }
 
 main() {
+  local want_help=0 want_list=0 arg_error=''
   while [[ $# -gt 0 ]]; do
     case "$1" in
     -h | --help)
-      usage
-      return 0
+      want_help=1
+      shift
       ;;
     --list)
-      list_modules
-      return 0
+      want_list=1
+      shift
       ;;
     --dry-run)
       DRY_RUN=1
@@ -419,12 +424,12 @@ main() {
       shift
       ;;
     --color=*)
-      printf 'sys-cleanup: invalid --color value: %s (expected always, auto or never)\n' "${1#--color=}" >&2
-      return 2
+      : "${arg_error:=$(printf 'sys-cleanup: invalid --color value: %s (expected always, auto or never)' "${1#--color=}")}"
+      shift
       ;;
     -*)
-      printf 'sys-cleanup: unknown option: %s\n' "$1" >&2
-      return 2
+      : "${arg_error:=$(printf 'sys-cleanup: unknown option: %s' "$1")}"
+      shift
       ;;
     *)
       SELECTED_MODULES+=("$1")
@@ -451,6 +456,19 @@ main() {
     C_HINT=$'\033[36m'
     C_DIM=$'\033[90m'
     C_RESET=$'\033[0m'
+  fi
+
+  if ((want_help)); then
+    usage
+    return 0
+  fi
+  if [[ -n $arg_error ]]; then
+    printf '%s\n' "$arg_error" >&2
+    return 2
+  fi
+  if ((want_list)); then
+    list_modules
+    return 0
   fi
 
   if [[ ${#SELECTED_MODULES[@]} -eq 0 ]]; then

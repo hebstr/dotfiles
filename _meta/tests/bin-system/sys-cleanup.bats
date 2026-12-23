@@ -43,9 +43,9 @@ setup() {
   _install_sudo_stub
   # Coreutils used by the script itself: bytes_of (du, awk), format_bytes
   # (awk), claude-versions (find, grep, sort, tail), several modules (rm),
-  # chromium-headless and claude-versions (readlink), usage() (cat, paste). Symlinking real binaries into ${STUBS} keeps the
+  # chromium-headless and claude-versions (readlink), usage() (cat). Symlinking real binaries into ${STUBS} keeps the
   # restricted PATH semantics: anything we don't list here is "not found".
-  for cmd in cat paste du awk find grep sort tail rm readlink; do
+  for cmd in cat du awk find grep sort tail rm readlink; do
     ln -s "/usr/bin/${cmd}" "${STUBS}/${cmd}"
   done
   ln -s "$BASH" "${STUBS}/bash"
@@ -1428,4 +1428,112 @@ _stub_npm_env() {
   _run --help
   [ "$status" -eq 0 ]
   [[ "$output" == *"--color=always|auto|never"* ]]
+}
+
+@test "color: --help on a pipe gets no escape sequence" {
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: --color=always colors the help, flag before or after --help" {
+  for args in "--color=always --help" "--help --color=always" "--color=always -h"; do
+    # shellcheck disable=SC2086
+    _run $args
+    [ "$status" -eq 0 ]
+    [[ "$output" == *$'\033[1m\033[32mUsage:\033[0m'* ]]
+    [[ "$output" == *$'\033[1m\033[32mOptions:\033[0m'* ]]
+    [[ "$output" == *$'\033[1m\033[32mModules:\033[0m'* ]]
+  done
+}
+
+@test "color: the help paints names bold cyan and placeholders plain cyan" {
+  _run --color=always --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[1m\033[36msys-cleanup\033[0m \033[36m[options] [module...]\033[0m'* ]]
+  [[ "$output" == *$'\033[1m\033[36m--dry-run\033[0m'* ]]
+  [[ "$output" == *$'\033[1m\033[36m--color\033[0m\033[36m=always|auto|never\033[0m'* ]]
+  [[ "$output" == *$'\033[1m\033[36m-h\033[0m, \033[1m\033[36m--help\033[0m'* ]]
+  [[ "$output" == *$'\033[1m\033[36mtrash\033[0m \033[1m\033[36muv\033[0m'* ]]
+}
+
+@test "color: FORCE_COLOR alone colors the help" {
+  FORCE_COLOR=1 _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[1m\033[32mUsage:\033[0m'* ]]
+}
+
+@test "color: NO_COLOR beats --color=always on the help" {
+  NO_COLOR=1 _run --color=always --help
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: --color=never beats FORCE_COLOR on the help" {
+  FORCE_COLOR=1 _run --color=never --help
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "color: the help is the plain one once the escapes are stripped" {
+  _run --help
+  [ "$status" -eq 0 ]
+  plain="$output"
+  _run --color=always --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033'* ]]
+  [ "$(_strip_sgr "$output")" = "$plain" ]
+}
+
+@test "color: --list stays plain under --color=always" {
+  _run --color=always --list
+  [ "$status" -eq 0 ]
+  [[ "$output" != *$'\033'* ]]
+}
+
+@test "--help wins over an unknown option, before or after it" {
+  _run --help
+  plain="$output"
+  for args in "--nope --help" "--help --nope" "-h --nope trash"; do
+    # shellcheck disable=SC2086
+    _run $args
+    [ "$status" -eq 0 ]
+    [ "$output" = "$plain" ]
+  done
+}
+
+@test "--help wins over an invalid --color value, before or after it" {
+  _run --help
+  plain="$output"
+  for args in "--color=sometimes --help" "--help --color=sometimes"; do
+    # shellcheck disable=SC2086
+    _run $args
+    [ "$status" -eq 0 ]
+    [ "$output" = "$plain" ]
+  done
+}
+
+@test "--help wins over --list and over an unknown module" {
+  _run --help
+  plain="$output"
+  _run --list --help
+  [ "$status" -eq 0 ]
+  [ "$output" = "$plain" ]
+  _run --help bogus-module
+  [ "$status" -eq 0 ]
+  [ "$output" = "$plain" ]
+}
+
+@test "--help still lets an earlier valid --color value color the help" {
+  _run --color=always --nope --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'\033[1m\033[32mUsage:\033[0m'* ]]
+}
+
+@test "an unknown option still exits 2 on stderr without --help" {
+  run --separate-stderr env PATH="$STUBS" HOME="$FAKE_HOME" "$BASH" "$SCRIPT" --list --nope
+  [ "$status" -eq 2 ]
+  [ -z "$output" ]
+  # shellcheck disable=SC2154
+  [[ "$stderr" == "sys-cleanup: unknown option: --nope"* ]]
 }
