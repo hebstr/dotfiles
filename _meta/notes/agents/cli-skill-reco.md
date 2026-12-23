@@ -105,7 +105,8 @@ The trial that justified it:
   `prose-lint` reviewed 2026-12-23: two defects fixed (a file name containing `=` read by `awk` as an assignment and reported clean, and a raw `awk` error on an unreadable file), the bats suite carrying both cases.
   Second `/cli-reviewer` report on the fixed `prose-lint`, 2026-12-23, Sonnet, 22 probes: 0 important, 3 minor.
   Closed without change: a missing or unreadable file among several stops the run at exit 2 before the others are checked (its callers, `prek`, `prose-lint-pretool.sh` and `format-on-edit.sh`, pass existing files, so nothing consumes the fix); no `--version`; `-` is not stdin (the rules depend on the path).
-  Open until a `/cli-reviewer` report exists for `metadata-only`, run in a fresh conversation.
+  `metadata-only` reviewed 2026-12-23: four defects fixed (a check run outside a repository printed git's `--no-index` usage and exited 129, `--restore x` printed the usage with no sentence naming the mistake, a path found nowhere read as clean, the exit-status line of the help), the bats suite carrying the first three.
+  Closed without change: no `--version` (its callers are `prek` and the user's own `--restore`, and the script has no version of its own).
 
 ## Revert path
 
