@@ -59,4 +59,4 @@ Coloring stderr needs a second terminal test and a second set of variables, so t
 - Whether the scripts without an option loop get `--color` at the rollout or rely on the environment alone: only the pilot, `sys-cleanup`, is settled to get the flag.
 - Bright black in GNOME Terminal: not checked visually, the GNOME dconf was not read.
 - The `todo-sync` awk block carries its own color constants: how it adopts the block is not decided.
-- The weakest assumption: the number of holders stays around ten and the block stays short. If either limit breaks, migrate to a sourced file; the parity test already lists the holders, so the migration is mechanical.
+- The weakest assumption: the number of holders stays around ten and the block stays short. If either limit breaks, migrate to a sourced file; the parity test will list the holders, so the migration will be mechanical.
