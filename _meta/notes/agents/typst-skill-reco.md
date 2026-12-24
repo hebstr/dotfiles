@@ -83,7 +83,7 @@ None of those facts is in the skill, and none could be: it knows standalone Typs
 ### Content accuracy: good, with two defects that fail loudly
 
 11 of 12 sampled claims verified against the installed 0.15.1.
-`pattern`, `pdf.embed` and `json.decode` are gone; `curve`, `tiling`, `pdf.attach`, `divider` and the `path` type exist; `list.marker-align` defaults to `end`; the CLI has `eval --in` and no `query` subcommand.
+`pattern`, `pdf.embed` and `json.decode` are gone; `curve`, `tiling`, `pdf.attach`, `divider` and the `path` type exist; `list.marker-align` defaults to `end`; the CLI has `eval --in`.
 
 Two defects, both in text an agent would paste:
 
@@ -185,8 +185,77 @@ Claude Code discovered the skill without a restart, as the base-directory reason
 
 ## What stays uncovered
 
-- The accuracy sample is 12 claims from 2 of the 14 reference files. `tables.md`, `academic.md`, `styling.md`, `query.md`, `advanced.md`, `package.md` and `perf.md` were not checked, and the two defects found were both in the sampled pair, so the error rate elsewhere is unknown.
+- The accuracy sample is 12 claims from 2 of the 14 reference files. `tables.md`, `academic.md`, `styling.md`, `query.md`, `advanced.md`, `package.md` and `perf.md` were not checked, and the two defects found were both in the sampled pair, so the error rate elsewhere was unknown.
+  The audit of 2026-12-24 (below) ran the claims it flagged in `academic.md`, `query.md`, `template.md`, `package.md` and `SKILL.md` and confirmed six more findings there.
 - The quality of the API index itself, as opposed to the prose, was not measured: no query was run through `search-api.py`, the pass having read the scripts rather than executed them. The first real lookups after the install are what will show whether the index answers better than `typst eval`.
 - Whether the model would have got those 11 verified facts right without the skill was not measured, so the gain the content represents over no skill at all is unquantified.
-- The two agent definitions, `agents/typst-verify.md` and `agents/typst-package-qa.md`, were read for size only.
+- The two agent definitions, `agents/typst-verify.md` and `agents/typst-package-qa.md`, were read for size only on 2026-10-17 and audited on 2026-12-24 (below).
 - `typst-reviewer`, the reviewer skill the brief defers, is untouched by this verdict. What it would need, a Quarto-aware reading of a rendered artifact, is precisely what this candidate lacks. Designed on 2026-10-17 in `~/dotfiles/.agents/design/DESIGN-TYPST-REVIEW.md`, which keeps the two agent definitions out of its own scope for the reason recorded there: `agents/typst-verify.md` is not a `SKILL.md`, so no reviewer scan can select it.
+
+## The audit of 2026-12-24
+
+Run as `/audit:walkthrough ~/.claude/skills/typst --reviewer audit:skill-adversary`, report-only, with `data/` excluded from the reviewer's scope.
+The reviewer ran two sub-agents on opus and returned 45 raw findings, 25 kept after merging: 17 Important, 8 Minor, no Critical.
+`scripts/validate-examples.py`, run from outside the skill, compiled the fenced `typst` blocks of the `.md` files under 0.15.1: 146 blocks, 108 compiled, 0 failed, 38 skipped by its own patterns.
+That check cannot see the defects below, which are wrong claims and unrunnable recipes around code that compiles or is skipped.
+The 25 findings were walked as 14 merged points under `--auto`, with cross-model L1 (opus) on the 17 Important findings and no L2: the report's tiers hold none of Blocking, Required or Critical, and no L1 diverged from the main verdict.
+Verdicts: 16 ACCEPTED, 7 REJECTED, 2 NOTED, 0 DEFERRED.
+No file of the skill was touched.
+
+### Content defects confirmed against 0.15.1
+
+Each one was run before it was accepted.
+The nine rows make eight findings, the two `template.md` rows "Testing Templates" and "Configuration Pattern" being one finding.
+
+```
+| Where | Defect | Measured |
+|-------|--------|----------|
+| migration.md, table "Removed in 0.15 (compile errors)" | `typst query` listed as removed | `typst query` exits 0 and prints JSON plus a deprecation warning; `typst query --help` reads "deprecated, use eval instead"; query.md says "deprecated" correctly |
+| academic.md, "Citation Syntax" | The same `@smith2024` annotated "narrative" and "parenthetical" | Both lines render `[1]`; `#cite(<smith2024>, form: "prose")` is the form that differs, and it appears only in conversion.md |
+| query.md, "Export TOC with page numbers" | The recipe redefines `plain-text` as `repr(value)` and promises `"Introduction"` | Prints `"[Introduction]"` and `"[Methods]"`; the real helper is in advanced.md |
+| SKILL.md, "Examples" | Recommends `--category letter` | Absent from `--list-categories` and from package.md's valid list; the command prints "No results found." and exits 0 |
+| template.md, "Testing Templates" | `echo '#show: template.with()' > test.typ && typst compile test.typ` | `unknown variable: template` |
+| template.md, "Configuration Pattern", and examples/template-report.typ | `set document(title: title, author: author)` with the default `author: none` | `expected string or array, found none`; the example also labels `title` "(required)" with a default of `none` |
+| template.md, "Query in Templates" | Running header filtering headings by `position().y < here().position().y` | A three-page document with a level-1 heading on page 1 gets an empty header on pages 1 to 3, the page being never compared; advanced.md carries the same comparison in a snippet that was not run |
+| package.md, import paths and local package path | `#import "/src/assets/icon.svg"` marked correct; "Linux/macOS" sharing `~/.local/share/typst/packages/local/` | The import fails with `unclosed label`; the typst/packages README gives `~/Library/Application Support` as the macOS data dir |
+| examples/package-example | README and docstring give the `divider` stroke as `0.5pt + gray` where the code uses `luma(180)`; `centered` is missing from the README; `kbd` is defined and never exported; no LICENSE although package.md's checklist requires one | Read from the files |
+```
+
+### Accepted coherence findings, not content defects
+
+- `agents/typst-package-qa.md`: no rule maps results to READY or NOT READY, LICENSE is both a FAIL row and a Warning, "Stop on critical failures" leaves rows without a status, and step 5 runs an HTML export on a library entrypoint that renders nothing.
+- `agents/typst-verify.md`: the one prescribed HTML command ends in `2>/dev/null`, which discards the "page set rule was ignored during HTML export" warning that its own rules ask the agent to report; SKILL.md and debug.md carry the same command. The QA agent's half of the finding was dropped, its compilation step showing warnings unredirected.
+- `agents/` as a whole: no `.md` file of the skill mentions them and upstream ships no `.claude-plugin`, so nothing registers them, where upstream's own CLAUDE.md says "If it's not in the table, agents won't find it". Here they are inert, no `~/.claude/agents` entry existing. A fix has to link them by path or ship a manifest.
+- Scripts: `search-packages.py` without a query returns alphabetical order against a docstring promising BM25, recency and maturity, and still prints "Import top result"; `search-api.py --name` falls back to substring matching while `--help` says "Exact name lookup"; `validate-examples.py` is named nowhere in the prose, depends on `markdown-it-py` (so the "4 stdlib-only scripts" of the 2026-10-17 pass was wrong for it), and raises `ValueError` on a path outside the skill, which last half belongs to the separate scripts pass.
+
+### Rejected and noted
+
+- Rejected: the collision of clause 1 with `typst-reviewer` (a private explicit-invocation skill upstream cannot know); the missing Typst qualifier on "Developing document templates"; the everyday-language false negatives (predictions with no live trigger run, L1 invalid on all three); the two lists of three verification methods (no wrong outcome); the relative `scripts/` paths (the harness states the base directory on every load, an absolute path would break other installs, `${CLAUDE_SKILL_DIR}` is empty in a skill's Bash); the examples lacking the features their table row names (the column states the reader's goal and "Next read" covers it); the "only a digit subscript is safe" line of debug.md (the next paragraph and academic.md carry the exception).
+- Noted: a bare mention of "typst" triggers the skill on Quarto and R table questions, a context cost never measured live; the example package's own `divider` shadows the 0.15 builtin, which is legal.
+
+### Revisit trigger: fired
+
+The trigger set on 2026-10-17 was a second content defect after the one in debug.md, with PR #3 still unmerged.
+Eight confirmed findings (the table above) sit on top of the two of 2026-10-17, in migration.md, academic.md, query.md, template.md, package.md, SKILL.md and the example package.
+PR #3 was still open on 2026-12-24, last updated 2026-09-15 with no review; the repository holds one other open item, a Renovate chore, and the last human commit is 2026-09-03 (read through `gh api` on 2026-12-24).
+The ruling is the user's.
+Recommendation: keep the skill, treat its prose as unverified with the compiler as authority, and file one upstream issue from the draft below.
+Dropping it would also lose the indexes, where the audit found no defect in what it exercised (`--name sym.times.o`, `--list-categories`, `--category cv`).
+
+### Upstream issue draft
+
+Not filed: filing is outward-facing and waits for the user's go.
+Title: `docs: eight reference claims contradicted by typst 0.15.1, and agent and script coherence gaps`.
+Body, every item reproduced on typst 0.15.1:
+
+1. migration.md lists `typst query` under "Removed in 0.15 (compile errors)"; it still runs and is deprecated. Move the row to a deprecated list.
+2. academic.md "Citation Syntax": two annotations for identical `@key` markup. Keep one and show `#cite(<key>, form: "prose")` for the narrative form.
+3. query.md "Export TOC with page numbers": the stub `plain-text` returns `repr`, so the output is `"[Introduction]"`. Inline the helper of advanced.md or change the expected output.
+4. SKILL.md Examples: `--category letter` matches nothing. Remove it, and make `search-packages.py` exit non-zero on an unknown category.
+5. template.md "Testing Templates": the recipe never defines `template`. Give a self-contained test file.
+6. template.md "Configuration Pattern": `author: none` fails in `set document`; guard it as the first pattern does. template-report.typ labels `title` "(required)" against `title: none`.
+7. template.md "Query in Templates": the header filter ignores the page. Compare `position().page` first.
+8. package.md: `#import` of an `.svg` fails, so use `image()`; the macOS data dir is `~/Library/Application Support`.
+9. package-example: README stroke default, `centered` and `kbd` undocumented or unexported, no LICENSE.
+10. agents: link them from SKILL.md by path or ship a plugin manifest; give typst-package-qa a verdict rule and a library branch; stop discarding stderr in the HTML command of typst-verify.
+11. scripts: the no-query ordering of search-packages, the `--name` fallback of search-api, and an undocumented validate-examples.py with its dependency.
