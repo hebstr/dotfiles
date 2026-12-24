@@ -238,13 +238,13 @@ The nine rows make eight findings, the two `template.md` rows "Testing Templates
 The trigger set on 2026-10-17 was a second content defect after the one in debug.md, with PR #3 still unmerged.
 Eight confirmed findings (the table above) sit on top of the two of 2026-10-17, in migration.md, academic.md, query.md, template.md, package.md, SKILL.md and the example package.
 PR #3 was still open on 2026-12-24, last updated 2026-09-15 with no review; the repository holds one other open item, a Renovate chore, and the last human commit is 2026-09-03 (read through `gh api` on 2026-12-24).
-The ruling is the user's.
-Recommendation: keep the skill, treat its prose as unverified with the compiler as authority, and file one upstream issue from the draft below.
-Dropping it would also lose the indexes, where the audit found no defect in what it exercised (`--name sym.times.o`, `--list-categories`, `--category cv`).
+Decision (user, 2026-12-24): keep the skill, treat its prose as unverified with the compiler as authority, and file nothing upstream.
+Dropping it would also have lost the indexes, where the audit found no defect in what it exercised (`--name sym.times.o`, `--list-categories`, `--category cv`).
+The trigger is closed: a further content defect found in use is recorded here and does not reopen the keep-or-drop question.
 
 ### Upstream issue draft
 
-Not filed: filing is outward-facing and waits for the user's go.
+Not filed, and the user ruled on 2026-12-24 that none is: the draft stays as the record of the eight findings and the coherence gaps, should a fix to the skill ever be wanted.
 Title: `docs: eight reference claims contradicted by typst 0.15.1, and agent and script coherence gaps`.
 Body, every item reproduced on typst 0.15.1:
 
