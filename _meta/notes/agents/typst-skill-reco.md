@@ -226,7 +226,7 @@ The nine rows make eight findings, the two `template.md` rows "Testing Templates
 - `agents/typst-package-qa.md`: no rule maps results to READY or NOT READY, LICENSE is both a FAIL row and a Warning, "Stop on critical failures" leaves rows without a status, and step 5 runs an HTML export on a library entrypoint that renders nothing.
 - `agents/typst-verify.md`: the one prescribed HTML command ends in `2>/dev/null`, which discards the "page set rule was ignored during HTML export" warning that its own rules ask the agent to report; SKILL.md and debug.md carry the same command. The QA agent's half of the finding was dropped, its compilation step showing warnings unredirected.
 - `agents/` as a whole: no `.md` file of the skill mentions them and upstream ships no `.claude-plugin`, so nothing registers them, where upstream's own CLAUDE.md says "If it's not in the table, agents won't find it". Here they are inert, no `~/.claude/agents` entry existing. A fix has to link them by path or ship a manifest.
-- Scripts: `search-packages.py` without a query returns alphabetical order against a docstring promising BM25, recency and maturity, and still prints "Import top result"; `search-api.py --name` falls back to substring matching while `--help` says "Exact name lookup"; `validate-examples.py` is named nowhere in the prose, depends on `markdown-it-py` (so the "4 stdlib-only scripts" of the 2026-10-17 pass was wrong for it), and raises `ValueError` on a path outside the skill, which last half belongs to the separate scripts pass.
+- Scripts: `search-packages.py` without a query returns alphabetical order against a docstring promising BM25, recency and maturity, and still prints "Import top result"; `search-api.py --name` falls back to substring matching while `--help` says "Exact name lookup"; `validate-examples.py` is named nowhere in the prose, depends on `markdown-it-py` (so the "4 stdlib-only scripts" of the 2026-10-17 pass was wrong for it), and raises `ValueError` on a path outside the skill, a defect that would have belonged to a scripts pass, dropped on 2026-12-24 (section "Revisit trigger: fired").
 
 ### Rejected and noted
 
@@ -241,6 +241,8 @@ PR #3 was still open on 2026-12-24, last updated 2026-09-15 with no review; the 
 Decision (user, 2026-12-24): keep the skill, treat its prose as unverified with the compiler as authority, and file nothing upstream.
 Dropping it would also have lost the indexes, where the audit found no defect in what it exercised (`--name sym.times.o`, `--list-categories`, `--category cv`).
 The trigger is closed: a further content defect found in use is recorded here and does not reopen the keep-or-drop question.
+The code review of the 4 scripts with `posit-dev:critical-code-reviewer` is dropped (user, 2026-12-24): a finding could not be applied locally, `skills update -g` replacing the directory wholesale, and no issue is filed.
+It is worth running only if a script is used regularly.
 
 ### Upstream issue draft
 
