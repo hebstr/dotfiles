@@ -28,7 +28,7 @@
 - project_ordo_typst_template.md: `~/admin/pro-ordo` Typst prescription letterhead: blank and filled modes, open print check
 - project_transcription_local_cpu.md: Transcribing: `transcribe`, throughputs, uv traps, Handy; YouTube summary from captions
 - project_word_render_control.md: `word-render` driving the real Word on ju-TP2: `--capture`, unlicensed Office, locked or dark
-- project_typst_skill_evaluation.md: typst skill adopted 2026-10-17 and typst-reviewer designed; don't redo either
+- project_typst_skill_evaluation.md: typst skill adopted 2026-10-17; revisit trigger fired 2026-12-24, ruling open
 - project_deployment_context.md: site-alisp is internal for review calibration; netlify.toml defeats auto-detection
 - project_collab_comments_evaluation.md: collab-comments on docs_csi + docs_plan_snds: two forks, literal, refs, filePath
 

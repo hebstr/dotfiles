@@ -1,11 +1,11 @@
 ---
 name: typst skill adopted as the Typst knowledge base
-description: lucifer1004/claude-skill-typst evaluated and adopted 2026-10-17 under the agents convention; the three grounds first raised against it and what resolved each, do not redo the pass
+description: lucifer1004/claude-skill-typst evaluated and adopted 2026-10-17 under the agents convention; the three grounds first raised against it and what resolved each, do not redo the pass; revisit trigger fired 2026-12-24, keep-or-drop ruling open
 metadata:
   type: project
 ---
 
-`lucifer1004/claude-skill-typst` (MIT, 132 stars, a `skills/typst/` subtree of 14 reference files, 4 stdlib-only Python scripts and 9.4 MB of JSON API indexes) was evaluated on 2026-10-17 and adopted under the convention of `.agents/design/DESIGN-AGENT-SKILLS.md` § "Third-party skills go through the `agents` package and its lock".
+`lucifer1004/claude-skill-typst` (MIT, 132 stars, a `skills/typst/` subtree of 14 reference files, 4 Python scripts (`validate-examples.py` imports `markdown-it-py`, the search scripts are stdlib-only) and 9.4 MB of JSON API indexes) was evaluated on 2026-10-17 and adopted under the convention of `.agents/design/DESIGN-AGENT-SKILLS.md` § "Third-party skills go through the `agents` package and its lock".
 The verdict rests on the upstream tree read through `gh api`, a bare clone measured and deleted in the session scratchpad, and probes run against the `typst` 0.15.1 already installed.
 Full pass, protocol and numbers in `~/dotfiles/_meta/notes/agents/typst-skill-reco.md`.
 
@@ -24,6 +24,9 @@ Installed and smoke-tested the same day from a project working directory: the sc
 Usage warning: the indexes and the prose disagree and the index is right. `search-api.py --name sym.times.o -v` returns ⊗ against a `debug.md` that denies the name exists. Data beats a reference file; `typst eval` beats the data.
 
 Revisit trigger, for dropping it rather than reopening it: a second content defect found in use after the one in `debug.md`, with PR #3 still unmerged, which would establish that the prose half is unmaintained rather than slow. The data indexes are bot-maintained and stay current; the last human commit is 2026-09-03.
+
+Revisit trigger fired 2026-12-24, by the `/audit:walkthrough` pass with `audit:skill-adversary` (report-only, outcome in the note's section "The audit of 2026-12-24"): eight more content findings confirmed against 0.15.1 in `migration.md` (`typst query` is deprecated, not removed), `academic.md`, `query.md`, `template.md`, `package.md`, `SKILL.md` and the example package, PR #3 still open with no review since 2026-09-15.
+Recommended and not yet ruled by the user: keep the skill, treat its prose as unverified, file one upstream issue from the draft in the note. Open item in `PLAN-DEFERRED.md`.
 
 **Why:** The verdict turned twice, first on harness facts invisible from the repository page and then on a claim about skill loading that the pass had asserted instead of checking, so re-opening it without those three resolutions would repeat a full session and could land on the wrong answer again.
 **How to apply:** Treat the skill as the Typst knowledge base for standalone `.typ`, and keep `typst eval '<expr>'` against the installed compiler as the authority when the two disagree: the index is a copy of it. The Quarto and Typst boundary is outside the skill and stays held by `rules/typst.md` § "Scope" and by `~/admin/pro-cv/.claude/DESIGN-TYPST-LAYOUT.md`. One correction came out of the pass and is applied: `rules/typst.md` now records that the snap sees non-hidden paths under `$HOME` only ([[user_quarto_typst_only]], [[project_ordo_typst_template]]). The `typst-reviewer` reviewer sitting on top was designed and built on 2026-10-17, at `~/.claude/skills/typst-reviewer` with its design in `~/dotfiles/.agents/design/DESIGN-TYPST-REVIEW.md`: a personal skill, not a marketplace one, citing this skill's `debug.md` for the three probes rather than copying them, since `skills update -g` replaces the vendored directory wholesale. Its calibration is [[feedback_review_severity_typst_documents]].
