@@ -23,4 +23,8 @@ Absent from the skill list, the cheapest check is one `Skill` call on the bare n
 Then say in one line that the command has to be typed, and name what is worth doing first: exploration whose facts the skill will need is useful, the artifact the skill produces is not.
 The handoff goes to the project's handoff buffer (`.agents/handoff/HANDOFF.md`, or the legacy `.claude/HANDOFF.md`) opening on that `/name`, per `rules/claude-files.md`.
 
+`claude-handoff` (`bin-tools`, built 2026-12-24) is what launches a brief.
+Measured on 2.1.358 with a throwaway explicit-only skill: a `/name` heading the positional prompt of `claude` fires the skill, interactively and under `-p`, the rest of the file arriving as its arguments, and `claude [options] -- "$prompt"` fires it too.
+No in-session route exists: the `Skill` tool refuses a gated skill even when a typed command asks for it, and a hook cannot rewrite the prompt.
+
 Related: [[reference_claude_code_best_practices]].
