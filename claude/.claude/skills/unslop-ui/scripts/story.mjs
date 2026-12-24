@@ -35,8 +35,6 @@ async function browserKit() {
 
 const root = dirname(file);
 const html = readFileSync(file, "utf8");
-// A meta tag is valid HTML whatever order its attributes are in and
-// whichever quotes they use, so read the tag first, then its attributes.
 const meta = (name) => {
   for (const [, attrs] of html.matchAll(/<meta\s+([^>]*)>/gi)) {
     const get = (attr) =>
@@ -182,7 +180,6 @@ const runtime = `
             const word = document.createElement("span");
             word.style.display = "inline-block";
             word.style.whiteSpace = "nowrap";
-            // Arabic and other joining scripts break apart when split per letter, so animate them per word
             (/[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(part) ? [part] : [...part]).forEach((char) => {
               const span = document.createElement("span");
               span.className = "ch";
@@ -238,7 +235,6 @@ const runtime = `
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(el);
     });
-    // In --play the stage is scaled down to fit the window, so take its layout width, not the window's.
     const stageWidth = window.parent.document.body.offsetWidth;
     const several = groups.size > 1;
     const pairs = [];

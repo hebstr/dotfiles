@@ -247,5 +247,6 @@ It adds a few minutes, so make it only when the user wants it.
 - Renamed `unslop` to `unslop-ui` to sit beside `unslop-comments`: the front matter `name`, the title of this file, and `agents/openai.yaml` (display name and `$unslop-ui`).
 - Changed: the front matter `description` now states only when to invoke (the typed `/unslop-ui` command), and the front matter carries `disable-model-invocation: true`, so the skill loads only when the user types it. `agents/openai.yaml` carries `policy: allow_implicit_invocation: false` for the same reason. Upstream's description, with its pass list and its trigger phrases, is dropped.
 - Left as upstream on purpose: the `unslop-steps` and `unslop-frame` meta tags `scripts/story.mjs` reads, the `unslop-pass` meta tag `scripts/snapshot.mjs` writes (no script reads it), the `unslop/` and `unslop-story/` working folders, the credits upstream asks to keep, and the `unslop by @heydamir` mark `scripts/story.mjs` prints on every video.
+- Changed: the comments of `scripts/snapshot.mjs`, `scripts/story-path.mjs` and `scripts/story.mjs` are removed, and the reasons they held live in the dotfiles repository's design note on these scripts.
 - Added: the "Adapted from" paragraph under the title, and this section.
 - Not copied: upstream's `LICENSE` (linked above), `examples/`, `test/` and the plugin manifests.

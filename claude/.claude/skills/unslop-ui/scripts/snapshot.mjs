@@ -37,10 +37,7 @@ if (!url || !out) {
   console.error(usage);
   process.exit(1);
 }
-// A path on disk is a page too: a bare file path is not a URL, and
-// Playwright rejects it with a protocol error, so turn it into one.
 const onDisk = statSync(url, { throwIfNoEntry: false })?.isFile();
-// A Windows drive letter can also match the URL-scheme pattern.
 const windowsDrivePath = process.platform === "win32" && /^[a-z]:[\\/]/i.test(url);
 if (!onDisk && (windowsDrivePath || !/^[a-z][a-z\d+.-]*:/i.test(url))) {
   console.error(`"${url}" is not a file on disk or a URL like https://example.com`);
@@ -94,8 +91,6 @@ try {
     const pending = [...document.images].filter((image) => !image.complete);
     await Promise.race([Promise.all(pending.map(loaded)), pause(5000)]);
   });
-  // Chromium cannot fetch local sheets from page JavaScript. Only read
-  // linked CSS inside the directory of the local input chosen by the caller.
   const fileStyles = {};
   const source = new URL(target);
   source.hash = "";
@@ -186,9 +181,6 @@ try {
           text = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
         } catch {}
       }
-      // Nothing could be read for this sheet (e.g. a cross-origin sheet
-      // whose fetch is CORS-blocked and whose rules are unreadable): keep
-      // its <link> in the snapshot instead of silently dropping the styles.
       if (!text && sheet.href) unreadable.add(sheet.href);
       const media = sheet.media && sheet.media.mediaText;
       css.push(media && media !== "all" ? `@media ${media} {\n${text}\n}` : text);
@@ -196,14 +188,12 @@ try {
     }
 
     const copy = document.documentElement.cloneNode(true);
-    // Freeze the browser's selected image before removing responsive markup.
     const images = document.querySelectorAll("img");
     copy.querySelectorAll("img").forEach((node, index) => {
       const selected = images[index].currentSrc;
       if (selected) node.setAttribute("src", selected);
     });
     copy.querySelectorAll("script, noscript, link[rel='preload'], link[rel='modulepreload'], style").forEach((node) => node.remove());
-    // Keep links to permitted sheets whose styles could not be inlined.
     copy.querySelectorAll(stylesheetLinks).forEach((node) => {
       const href = node.href;
       if (unreadable.has(href)) node.setAttribute("href", href);
