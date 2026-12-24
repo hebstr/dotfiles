@@ -77,9 +77,32 @@ The BSD `stat -f %m` fallback it carried until 2026-11-13 was unreachable, the G
 
 `sirmalloc/ccstatusline`, MIT, TypeScript, 13.6k stars, the npm package behind most Claude Code statusline screenshots. Its feature set is an order of magnitude wider: powerline rendering, a React/Ink configuration TUI, multi-line layouts, per-widget colours, git and JJ widgets, block timers, usage forecasts, cost tracking and spend-limit widgets.
 
-Not adopted. It spawns a Node or Bun process on every repaint, queries an Anthropic usage API with its own backoff, credential lookup and per-account cache, and keeps its configuration in `~/.config/ccstatusline/settings.json`, outside the stow tree. The script it would replace is one `bash` plus two `jq` calls per render (the live parse, then either the cache read or the cache write, which are exclusive branches), has no network surface, no credential access and no state beyond a cache of a few hundred bytes, and is pinned by `_meta/tests/claude/statusline.bats`. The widgets worth having (model name, git branch) are either already on screen or one line of bash away; the ones that justify the runtime (forecasts, cost) need the usage API.
+Not adopted. It spawns a Node or Bun process on every repaint, queries an Anthropic usage API with its own backoff, credential lookup and per-account cache, and keeps its configuration in `~/.config/ccstatusline/settings.json`, outside the stow tree. The script it would replace is one `bash` plus two `jq` calls per render (the live parse, then either the cache read or the cache write, which are exclusive branches), has no network surface, no credential access and no state beyond a cache of a few hundred bytes, and is pinned by `_meta/tests/claude/statusline.bats`. The widgets worth having (model name, git branch) are either already on screen or one line of bash away; the ones that justify the runtime (forecasts, cost) need the usage API in ccstatusline's implementation (the forecast half of this claim is corrected below).
 
 What was taken instead: the stale-window rule above. What was looked at and left: `statusLine.refreshInterval` in `settings.json`, supported since Claude Code 2.1.97 and accepted at 2.1.323 (`Math.max(1, refreshInterval) * 1000` in the bundle). It is unset here on purpose. The only element that would benefit is the reset countdown, whose finest unit is the minute, and the cost is a process spawn every N seconds for the whole session.
+
+## Re-evaluation of 2026-12-24 (ccstatusline v2.2.34 and a practitioner article)
+
+Verdict unchanged: nothing adopted.
+
+**Correction to the section above: a usage forecast does not need the usage API.**
+The payload already carries `rate_limits.<window>.used_percentage` and `resets_at`, so a pace estimate is `pct / elapsed share of the window`, with the window start taken as `resets_at` minus the window length (7 days for `seven_day`, an assumption not checked against any text).
+Deferred, not built: nothing consumes it until the weekly limit is actually hit, and the estimate is unstable early in a window.
+Build it when that happens, from the payload alone.
+
+Payload fields that would cover other ccstatusline widgets without a runtime: `prompt_cache` (`warm`, `ttl`, `expires_at`; the CLI re-renders at `expires_at`), `effort.level`, `session_name`, `pr.*`, `workspace.git_worktree`.
+The git branch is not in the payload outside a worktree session.
+None is displayed: no consumer is identified.
+
+The article "Creating the perfect Claude Code status line" (aihero.dev, front-matter `updatedAt` 2026-12-21, no byline on the page, attributed to Matt Pocock by the user) shows the repo path under a repos directory, the branch, staged/unstaged/untracked counts, and the context percentage, which its author calls the most important element with a personal stop point at 60 %.
+It uses ccstatusline for the context percentage alone, through `npx ccstatusline` in a wrapper script.
+Not adopted, for four reasons:
+
+- The context percentage is already a payload field here, so the wrapper's Node spawn per render buys nothing.
+- The git segment runs four `git` processes per render with no cache (the CLI's own documentation example caches git state for 5 s), and its stated rationale is working in a terminal with no IDE, where this setup runs in Positron.
+- The 60 % figure is a preference without a stated rationale, and the payload field's denominator changed at Claude Code 2.1.336 (auto-compact window instead of `context_window_size`), so it does not transfer as a number.
+  The 70 and 85 colour thresholds stay.
+- The repo path adds nothing a `cwd` already tells.
 
 ## Measured non-defects (review of 2026-11-14)
 
