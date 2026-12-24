@@ -307,5 +307,7 @@ Left as they are:
 
 - Measured on 2026-12-06 and closed in "Review of the hook, 2026-12-06": the hook with no network and an empty grammar cache.
 - Perl POD is reported as a candidate, no ruling covering it.
+- A comment inside a JS template literal holding code a browser runs is read as string content and reported nowhere: `skills/unslop-ui/scripts/story.mjs` carried two in its `runtime` template (found by reading, 2026-12-24).
+  Telling code from text in a template is a heuristic left to the user, so the detector is unchanged.
 - Whether `rules/code.md`, which the allowed list mirrors, states the rulings on API documentation and section headers is not decided.
 - A `prek` hook over whole repositories is out of scope: the existing stock would block commits.

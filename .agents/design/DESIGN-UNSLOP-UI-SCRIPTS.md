@@ -25,8 +25,11 @@ An upstream change to these files is merged by hand, and keeps every invariant l
 - A sheet whose text could not be read keeps its `<link>` in the snapshot, so its styles are not dropped without a trace.
 - On Windows, a drive letter (`C:\`) matches the URL-scheme pattern, so `windowsDrivePath` is tested before that pattern.
 
-Not recorded because not verified (Playwright is not installed here): why a bare file path must become a `file://` URL, why Chromium cannot fetch a local sheet from page JavaScript, and why the rules of a cross-origin sheet are unreadable.
-Check each against the Playwright and MDN documentation before writing it as a cause.
+Measured on 2026-12-24 with `playwright-core` 1.66.1 driving Chromium 159.0.8154.112, the three behaviours the scripts rely on (the pages of Playwright, MDN and the Fetch standard read that day did not state them):
+
+- `page.goto` on a bare file path fails with `Protocol error (Page.navigate): Cannot navigate to invalid URL`, so a local input becomes a `file://` URL through `pathToFileURL`.
+- A page loaded from a `file://` URL cannot `fetch` a `file://` URL (`TypeError: Failed to fetch`), and reading `cssRules` of its own linked local sheet throws `SecurityError`, so the CSS of a local input is read from disk.
+- Reading `cssRules` of a cross-origin sheet served without CORS headers throws `SecurityError`, and `fetch` of it fails the same way as above, so such a sheet can end up with no readable text and keeps its `<link>`.
 
 ## `story.mjs`: the injected runtime
 
