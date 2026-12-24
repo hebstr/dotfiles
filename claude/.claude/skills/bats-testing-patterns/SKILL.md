@@ -1,14 +1,11 @@
 ---
 name: bats-testing-patterns
 description: "Use when writing or organizing Bats tests for shell scripts, doing TDD on shell utilities, or adding a shell test stage to a CI/CD pipeline."
-risk: safe
-source: community
-date_added: "2026-02-27"
 ---
 
 # Bats Testing Patterns
 
-Comprehensive guidance for writing comprehensive unit tests for shell scripts using Bats (Bash Automated Testing System), including test patterns, fixtures, and best practices for production-grade shell testing.
+Guidance for writing comprehensive unit tests for shell scripts using Bats (Bash Automated Testing System), including test patterns, fixtures, and best practices for production-grade shell testing.
 
 ## Use this skill when
 
@@ -26,9 +23,10 @@ Comprehensive guidance for writing comprehensive unit tests for shell scripts us
 
 ## Instructions
 
-- Confirm shell dialects and supported environments.
+- Determine the shell dialects and supported environments from the scripts' shebangs and the CI configuration.
 - Set up a test structure with helpers and fixtures.
-- Write tests for exit codes, output, and side effects.
+- Write tests for exit codes, output, and side effects, covering failure paths and not only the happy one.
+- Assert that a command fails with `run ! cmd`, and put `bats_require_minimum_version 1.5.0` at the top of the file, without which each `run !` emits warning BW02.
 - Add setup/teardown and run tests in CI.
 - If detailed examples are required, open `resources/implementation-playbook.md`.
 

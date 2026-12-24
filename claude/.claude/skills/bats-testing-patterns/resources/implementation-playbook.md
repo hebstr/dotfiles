@@ -61,12 +61,12 @@ load test_helper
 
 # Setup runs before each test
 setup() {
-    export TMPDIR=$(mktemp -d)
+    export TEST_DIR=$(mktemp -d)
 }
 
 # Teardown runs after each test
 teardown() {
-    rm -rf "$TMPDIR"
+    rm -rf "$TEST_DIR"
 }
 
 # Test: simple assertion
@@ -121,6 +121,26 @@ When a suite relies on Bats ≥ 1.5 behaviour (e.g. `run` return-code assertions
 }
 ```
 
+### Negated and Exact-Code Runs
+
+`run !` asserts that the command fails, and `run -N` that it exits with code N; both fail the test otherwise and report the unexpected status.
+Both need the version pin at the top of the file, or each use emits warning BW02.
+
+```bash
+#!/usr/bin/env bats
+
+bats_require_minimum_version 1.5.0
+
+@test "Command fails as expected" {
+    run ! my_function --invalid
+}
+
+@test "Command exits with a specific code" {
+    run -2 my_function --invalid
+    [[ "$output" == *"Usage:"* ]]
+}
+```
+
 ### Output Assertions
 
 ```bash
@@ -162,30 +182,30 @@ line3" ]
 #!/usr/bin/env bats
 
 @test "File is created" {
-    [ ! -f "$TMPDIR/output.txt" ]
-    my_function > "$TMPDIR/output.txt"
-    [ -f "$TMPDIR/output.txt" ]
+    [ ! -f "$BATS_TEST_TMPDIR/output.txt" ]
+    my_function > "$BATS_TEST_TMPDIR/output.txt"
+    [ -f "$BATS_TEST_TMPDIR/output.txt" ]
 }
 
 @test "File contents match expected" {
-    my_function > "$TMPDIR/output.txt"
-    [ "$(cat "$TMPDIR/output.txt")" = "expected content" ]
+    my_function > "$BATS_TEST_TMPDIR/output.txt"
+    [ "$(cat "$BATS_TEST_TMPDIR/output.txt")" = "expected content" ]
 }
 
 @test "File is readable" {
-    touch "$TMPDIR/test.txt"
-    [ -r "$TMPDIR/test.txt" ]
+    touch "$BATS_TEST_TMPDIR/test.txt"
+    [ -r "$BATS_TEST_TMPDIR/test.txt" ]
 }
 
 @test "File has correct permissions" {
-    touch "$TMPDIR/test.txt"
-    chmod 644 "$TMPDIR/test.txt"
-    [ "$(stat -c %a "$TMPDIR/test.txt" 2>/dev/null || stat -f %OLp "$TMPDIR/test.txt")" = "644" ]
+    touch "$BATS_TEST_TMPDIR/test.txt"
+    chmod 644 "$BATS_TEST_TMPDIR/test.txt"
+    [ "$(stat -c %a "$BATS_TEST_TMPDIR/test.txt" 2>/dev/null || stat -f %OLp "$BATS_TEST_TMPDIR/test.txt")" = "644" ]
 }
 
 @test "File size is correct" {
-    printf '12345' > "$TMPDIR/test.txt"
-    [ "$(wc -c < "$TMPDIR/test.txt")" -eq 5 ]
+    printf '12345' > "$BATS_TEST_TMPDIR/test.txt"
+    [ "$(wc -c < "$BATS_TEST_TMPDIR/test.txt")" -eq 5 ]
 }
 ```
 
@@ -223,21 +243,17 @@ teardown() {
 
 setup() {
     # Create directory structure
-    mkdir -p "$TMPDIR/data/input"
-    mkdir -p "$TMPDIR/data/output"
+    mkdir -p "$BATS_TEST_TMPDIR/data/input"
+    mkdir -p "$BATS_TEST_TMPDIR/data/output"
 
     # Create test fixtures
-    echo "line1" > "$TMPDIR/data/input/file1.txt"
-    echo "line2" > "$TMPDIR/data/input/file2.txt"
+    echo "line1" > "$BATS_TEST_TMPDIR/data/input/file1.txt"
+    echo "line2" > "$BATS_TEST_TMPDIR/data/input/file2.txt"
 
     # Initialize environment
-    export DATA_DIR="$TMPDIR/data"
+    export DATA_DIR="$BATS_TEST_TMPDIR/data"
     export INPUT_DIR="$DATA_DIR/input"
     export OUTPUT_DIR="$DATA_DIR/output"
-}
-
-teardown() {
-    rm -rf "$TMPDIR/data"
 }
 
 @test "Processes input files" {
@@ -302,7 +318,7 @@ my_external_tool() {
 
 setup() {
     # Create stub directory
-    STUBS_DIR="$TMPDIR/stubs"
+    STUBS_DIR="$BATS_TEST_TMPDIR/stubs"
     mkdir -p "$STUBS_DIR"
 
     # Add to PATH
@@ -314,20 +330,24 @@ create_stub() {
     local output="$2"
     local code="${3:-0}"
 
+    printf '%s\n' "$output" > "$STUBS_DIR/$cmd.out"
     cat > "$STUBS_DIR/$cmd" <<EOF
 #!/bin/bash
-echo "$output"
+cat "$STUBS_DIR/$cmd.out"
 exit $code
 EOF
     chmod +x "$STUBS_DIR/$cmd"
 }
 
 @test "Function works with stubbed curl" {
-    create_stub curl "{ \"status\": \"ok\" }" 0
+    create_stub curl '{ "status": "ok" }' 0
     run my_api_function
     [ "$status" -eq 0 ]
+    [[ "$output" == *'"status": "ok"'* ]]
 }
 ```
+
+The stub reads its payload from a file because the unquoted heredoc would parse an inline `echo "$output"` again, dropping the inner double quotes of a JSON payload.
 
 ### Variable Stubbing
 
@@ -395,10 +415,10 @@ generate_fixture() {
 }
 
 @test "Handle large input file" {
-    generate_fixture 1000 "$TMPDIR/large.txt"
-    run my_function "$TMPDIR/large.txt"
+    generate_fixture 1000 "$BATS_TEST_TMPDIR/large.txt"
+    run my_function "$BATS_TEST_TMPDIR/large.txt"
     [ "$status" -eq 0 ]
-    [ "$(wc -l < "$TMPDIR/large.txt")" -eq 1000 ]
+    [ "$(wc -l < "$BATS_TEST_TMPDIR/large.txt")" -eq 1000 ]
 }
 ```
 
@@ -421,11 +441,11 @@ generate_fixture() {
 }
 
 @test "Function fails with permission denied" {
-    touch "$TMPDIR/readonly.txt"
-    chmod 000 "$TMPDIR/readonly.txt"
-    run my_function "$TMPDIR/readonly.txt"
+    [ "$(id -u)" -ne 0 ] || skip "root ignores file modes"
+    touch "$BATS_TEST_TMPDIR/readonly.txt"
+    chmod 000 "$BATS_TEST_TMPDIR/readonly.txt"
+    run my_function "$BATS_TEST_TMPDIR/readonly.txt"
     [ "$status" -ne 0 ]
-    chmod 644 "$TMPDIR/readonly.txt"  # Cleanup
 }
 
 @test "Function provides helpful error message" {
@@ -434,6 +454,9 @@ generate_fixture() {
     [[ "$output" == *"Usage:"* ]]
 }
 ```
+
+`run` merges stderr into `$output`, which is what the message check above relies on.
+With `bats_require_minimum_version 1.5.0` pinned, `run --separate-stderr` keeps them apart and fills `$stderr`.
 
 ### Testing with Dependencies
 
@@ -478,7 +501,9 @@ setup() {
 }
 ```
 
-### Parallel Execution
+### Concurrency Within a Test
+
+To run test files or tests in parallel instead, use `bats --jobs N` (GNU parallel or rush required) with tests that share no fixed path.
 
 ```bash
 #!/usr/bin/env bats
@@ -493,11 +518,11 @@ setup() {
 
 @test "Concurrent file operations" {
     for i in {1..5}; do
-        my_function "$TMPDIR/file$i" &
+        my_function "$BATS_TEST_TMPDIR/file$i" &
     done
     wait
-    [ -f "$TMPDIR/file1" ]
-    [ -f "$TMPDIR/file5" ]
+    [ -f "$BATS_TEST_TMPDIR/file1" ]
+    [ -f "$BATS_TEST_TMPDIR/file5" ]
 }
 ```
 
@@ -585,13 +610,14 @@ test:
 	bats tests/*.bats
 
 test-verbose:
-	bats tests/*.bats --verbose
+	bats tests/*.bats --show-output-of-passing-tests
 
 test-tap:
 	bats tests/*.bats --tap
 
 test-parallel:
-	bats tests/*.bats --parallel 4
+	# Requires GNU parallel or rush
+	bats tests/*.bats --jobs 4
 
 coverage: test
 	# Optional: Generate coverage reports
@@ -601,13 +627,13 @@ coverage: test
 
 1. **Test one thing per test** - Single responsibility principle
 2. **Use descriptive test names** - Clearly states what is being tested
-3. **Clean up after tests** - Always remove temporary files in teardown
+3. **Clean up after tests** - Write under `$BATS_TEST_TMPDIR`, which Bats creates per test and removes itself, and remove anything else in teardown
 4. **Test both success and failure paths** - Don't just test happy path
 5. **Mock external dependencies** - Isolate unit under test
 6. **Use fixtures for complex data** - Makes tests more readable
 7. **Run tests in CI/CD** - Catch regressions early
 8. **Test across shell dialects** - Ensure portability
-9. **Keep tests fast** - Run in parallel when possible
+9. **Keep tests fast** - Run in parallel when possible (`bats --jobs N`), which needs tests that share no fixed path: use `$BATS_TEST_TMPDIR`
 10. **Document complex test setup** - Explain unusual patterns
 
 ## Resources
