@@ -1,6 +1,6 @@
 ---
 name: typst skill adopted as the Typst knowledge base
-description: lucifer1004/claude-skill-typst evaluated and adopted 2026-10-17 under the agents convention; the three grounds first raised against it and what resolved each, do not redo the pass; revisit trigger fired 2026-12-24, keep-or-drop ruling open
+description: lucifer1004/claude-skill-typst evaluated and adopted 2026-10-17 under the agents convention; the three grounds first raised against it and what resolved each, do not redo the pass; revisit trigger fired 2026-12-24, ruled keep with no upstream issue
 metadata:
   type: project
 ---
@@ -26,7 +26,7 @@ Usage warning: the indexes and the prose disagree and the index is right. `searc
 Revisit trigger, for dropping it rather than reopening it: a second content defect found in use after the one in `debug.md`, with PR #3 still unmerged, which would establish that the prose half is unmaintained rather than slow. The data indexes are bot-maintained and stay current; the last human commit is 2026-09-03.
 
 Revisit trigger fired 2026-12-24, by the `/audit:walkthrough` pass with `audit:skill-adversary` (report-only, outcome in the note's section "The audit of 2026-12-24"): eight more content findings confirmed against 0.15.1 in `migration.md` (`typst query` is deprecated, not removed), `academic.md`, `query.md`, `template.md`, `package.md`, `SKILL.md` and the example package, PR #3 still open with no review since 2026-09-15.
-Recommended and not yet ruled by the user: keep the skill, treat its prose as unverified, file one upstream issue from the draft in the note. Open item in `PLAN-DEFERRED.md`.
+Ruled by the user the same day: keep the skill, treat its prose as unverified, file no upstream issue (the draft stays in the note as record). The trigger is closed: do not reopen keep-or-drop on a further defect, record it in the note.
 
 **Why:** The verdict turned twice, first on harness facts invisible from the repository page and then on a claim about skill loading that the pass had asserted instead of checking, so re-opening it without those three resolutions would repeat a full session and could land on the wrong answer again.
 **How to apply:** Treat the skill as the Typst knowledge base for standalone `.typ`, and keep `typst eval '<expr>'` against the installed compiler as the authority when the two disagree: the index is a copy of it. The Quarto and Typst boundary is outside the skill and stays held by `rules/typst.md` § "Scope" and by `~/admin/pro-cv/.claude/DESIGN-TYPST-LAYOUT.md`. One correction came out of the pass and is applied: `rules/typst.md` now records that the snap sees non-hidden paths under `$HOME` only ([[user_quarto_typst_only]], [[project_ordo_typst_template]]). The `typst-reviewer` reviewer sitting on top was designed and built on 2026-10-17, at `~/.claude/skills/typst-reviewer` with its design in `~/dotfiles/.agents/design/DESIGN-TYPST-REVIEW.md`: a personal skill, not a marketplace one, citing this skill's `debug.md` for the three probes rather than copying them, since `skills update -g` replaces the vendored directory wholesale. Its calibration is [[feedback_review_severity_typst_documents]].
