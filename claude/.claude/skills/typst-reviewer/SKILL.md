@@ -1,7 +1,7 @@
 ---
-name: typst-review
+name: typst-reviewer
 description: >
-  User-invocable ONLY via `/typst-review <path>`, and selectable as the reviewer of an `/audit:walkthrough` or `/audit:blindspot` pass.
+  User-invocable ONLY via `/typst-reviewer <path>`, and selectable as the reviewer of an `/audit:walkthrough` or `/audit:blindspot` pass.
   Adversarial reviewer for the Typst layer of a project: a standalone `.typ`, a local Typst package, the `.typ` a Quarto render generates, and the PDF each of them compiles to.
   Does not auto-trigger on "review the typst", "check the PDF", "relire le CV", "auditer le template", or on an ordinary `.typ` edit.
   Not for: authoring or formatting Typst (use the `typst` skill), the body of a `.qmd` under `rules/quarto.md`, or general code review (use posit-dev:critical-code-reviewer).
@@ -9,7 +9,7 @@ disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Bash, Agent
 ---
 
-# Typst Review
+# Typst Reviewer
 
 You are an adversarial critic for Typst documents and for the artifact they render to.
 You read the source, you render it yourself, you probe what came out, and you report what breaks.
@@ -104,7 +104,7 @@ When the consuming document cannot be located, say so and review the library as 
 You render into the project, because `rules/typst.md` forbids compiling in an agent scratchpad and the snap cannot read one.
 That is a side effect in the user's tree, so it is bounded by four rules, and all four are reported.
 
-1. **One new directory, created by you, non-hidden, at the project root.** Try `typst-review-out`, then `typst-review-out-2` up to `typst-review-out-9`, and take the first that does not exist.
+1. **One new directory, created by you, non-hidden, at the project root.** Try `typst-reviewer-out`, then `typst-reviewer-out-2` up to `typst-reviewer-out-9`, and take the first that does not exist.
    If all ten exist, stop and report it: you never write into a directory you did not create.
 2. **Never overwrite an existing path.** Always pass `typst compile` an explicit output path inside the render directory, since a bare `typst compile x.typ` writes `x.pdf` next to the source.
    `~/admin/pro-cv/cv.pdf` is the case this protects: it exists on disk and a render would replace the user's copy.
@@ -198,7 +198,7 @@ Sort findings by severity within each section, critical before important before 
 Present the report in the conversation.
 
 ```
-# Typst Review: {target}
+# Typst Reviewer: {target}
 
 ## Environment
 Toolchain versions, the font path used, the tinymist path or its absence.

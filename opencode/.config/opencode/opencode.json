@@ -995,7 +995,7 @@
     },
     {
       "action": "skill",
-      "resource": "typst-review",
+      "resource": "typst-reviewer",
       "effect": "ask"
     },
     {

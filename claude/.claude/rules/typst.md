@@ -29,7 +29,7 @@ Compile a smoke test in the project directory, and never in an agent scratchpad.
 
 No Typst linter sits on `PATH`, though one exists: the bundled tinymist binary carries a `lint` subcommand, which takes the same `--root` and `--font-path` as its compiler and exits non-zero on a diagnostic.
 Its path carries the extension version (`~/.positron/extensions/myriad-dreamin.tinymist-<version>-linux-x64/out/tinymist`), so it moves at every update.
-The gate below has no lint step, where `rules/r.md` and `rules/rust.md` have one: the linter already runs in `/typst-review`, which resolves the binary itself, and the `--root` and `--font-path` it needs are proper to each project.
+The gate below has no lint step, where `rules/r.md` and `rules/rust.md` have one: the linter already runs in `/typst-reviewer`, which resolves the binary itself, and the `--root` and `--font-path` it needs are proper to each project.
 A project that wants the step in its own gate resolves the binary the same way; `~/admin/pro-cv` does, in its `.claude/DESIGN-TYPST-LAYOUT.md`.
 
 ## Mandatory pipeline after every create/edit of a `.typ`
@@ -67,7 +67,7 @@ The chosen value is **100**, set in all five:
 - edit hook: the `*.typ` arm of `claude/.claude/hooks/format-on-edit.sh`
 - manual gate: `typstyle -l 100` (see the pipeline above)
 - commit hook: `args = ["-i", "-l", "100"]` in `_meta/profiles/prek.toml`
-- review: `typstyle -l 100 --check` in `claude/.claude/skills/typst-review/SKILL.md`
+- review: `typstyle -l 100 --check` in `claude/.claude/skills/typst-reviewer/SKILL.md`
 
 Changing the width means changing all five together.
 

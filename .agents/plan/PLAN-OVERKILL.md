@@ -148,7 +148,7 @@ O11  CLAUDE.md "Every file write goes through Edit     1 4     856 B always load
 O12  skill history                                     none    1,085 + 1,118 test lines               5 days old; build-day runs only
 O13  sys-update module anki-update                     none    sudo module; 666 MB install            collection untouched since 2026-06-25
 O14  skill bash-defensive-patterns                     none    597 lines; 212 B model-visible         0 calls, 0 Reads
-O15  skill typst-review                                 1 weak  241 lines + design note                one run, 2026-10-17
+O15  skill typst-reviewer                               1 weak  241 lines + design note                one run, 2026-10-17
 ```
 
 `p`: partial match.
@@ -229,7 +229,7 @@ O15  skill typst-review                                 1 weak  241 lines + desi
 - O12 `skills/history/`: decider named (« Approved by the user and implemented on 2026-12-08 »), drift of `filter-repo-rs` watched by `history-tool.bats`; 4 files, 1,085 lines (`rewrite.sh` 701), 1,118 test lines; 5 slash invocations and 1 Skill call, all on the build day 2026-12-08; `.agents/handoff/HANDOFF.md` currently says « Do not run `/history` or its `rewrite.sh` ». Five days old: the use window is too short to judge.
 - O13 `bin-update/.local/bin/anki-update`: 115 lines, 265 test lines, in `SUDO_MODULES`, 666 MB install refreshed 2026-12-09; on ju-TP the collection and `prefs21.db` were last modified 2026-06-25; ju-TP2 and AnkiWeb not checked. The module already skips when `anki` is off the PATH.
 - O14 `skills/bash-defensive-patterns/`: community skill vendored 2026-02-27, nothing tracking upstream; 597 lines, 4 commits, last 2026-07-23; 0 Skill calls and 0 Reads in 7 days, against 38 calls for its sibling `bats-testing-patterns`; not cited by `rules/shell.md`.
-- O15 `skills/typst-review/`: one evidenced run, pro-cv `d4b7e67` on 2026-10-17, its creation day; `DESIGN-TYPST-REVIEW.md` « Open » says the `/audit:walkthrough` consumer path was « never exercised live ». User-invocable only, so no skill-list cost.
+- O15 `skills/typst-reviewer/`: one evidenced run, pro-cv `d4b7e67` on 2026-10-17, its creation day; `DESIGN-TYPST-REVIEW.md` « Open » says the `/audit:walkthrough` consumer path was « never exercised live ». User-invocable only, so no skill-list cost.
 
 ### Examined, not candidates
 

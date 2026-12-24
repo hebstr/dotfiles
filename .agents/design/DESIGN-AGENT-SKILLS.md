@@ -115,7 +115,7 @@ The marketplace skills that do need environment facts discover them at runtime i
 What the criterion costs on the user-level side, accepted: nothing lints those skills, nothing tests them, and they exist on one machine.
 What it buys is a skill naming the hook surface of `~/.claude/settings.json` directly rather than discovering it, which is the difference between a pass worth starting and one that is not.
 
-The criterion took its second application on 2026-10-17 with `typst-review`, where it overturned the placement the brief had argued for: `DESIGN-TYPST-REVIEW.md` holds that decision, and the premise it refutes, that `scan-reviewers.py` discovers reviewers off the installed plugins alone, when it scans `~/.claude/skills/` first.
+The criterion took its second application on 2026-10-17 with `typst-reviewer`, where it overturned the placement the brief had argued for: `DESIGN-TYPST-REVIEW.md` holds that decision, and the premise it refutes, that `scan-reviewers.py` discovers reviewers off the installed plugins alone, when it scans `~/.claude/skills/` first.
 The third application, on 2026-10-23 with `review-prose`, took it the other way round: the route is distributable, pandoc plus `rg`, and what keeps the skill user-level is that it cites `rules/docx.md`, defers to `review-comments` and closes by writing into this user's tracking files (`DESIGN-REVIEW-PROSE.md`).
 
 This rules on user level against marketplace only.

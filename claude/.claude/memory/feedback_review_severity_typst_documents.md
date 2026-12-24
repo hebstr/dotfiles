@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-Calibration for a review of Typst source and of the artifact it renders to, whatever the project holding it: `~/admin/pro-cv` and the `hebstr-template` suite of `claude-code-litrev` are the two members of the corpus. The reviewer built on it is `typst-review`, at `~/.claude/skills/typst-review`.
+Calibration for a review of Typst source and of the artifact it renders to, whatever the project holding it: `~/admin/pro-cv` and the `hebstr-template` suite of `claude-code-litrev` are the two members of the corpus. The reviewer built on it is `typst-reviewer`, at `~/.claude/skills/typst-reviewer`.
 
 **The evidence rule.** A finding is KEPT only when it cites the output of a command the pass ran: a probe, a `tinymist lint` diagnostic, a `typstyle -l 100 --check` result, a render exit code. A finding derived from reading the source alone is DROPPED, not downgraded and not filed as a note. On this corpus the source reads fine and the artifact is where the defect is.
 

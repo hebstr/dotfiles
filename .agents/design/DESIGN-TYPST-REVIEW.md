@@ -1,11 +1,11 @@
 # DESIGN-TYPST-REVIEW.md
 
-Design note for `typst-review`, the adversarial reviewer for Typst source and the artifact it renders to, decided 2026-10-17.
+Design note for `typst-reviewer` (named `typst-review` until 2026-12-24, renamed to align with `cli-reviewer`), the adversarial reviewer for Typst source and the artifact it renders to, decided 2026-10-17.
 It is the pass `_meta/notes/agents/typst-skill-reco.md` deferred when it adopted `lucifer1004/claude-skill-typst`, and it is the second application of the placement criterion of `DESIGN-AGENT-SKILLS.md`.
 
 ## The reviewer is a personal skill, because every load-bearing step reads this machine
 
-Decision: `typst-review` lives in `claude/.claude/skills/typst-review/`, reached at `~/.claude/skills/typst-review`, next to `review-comments` and `review-section`.
+Decision: `typst-reviewer` lives in `claude/.claude/skills/typst-reviewer/`, reached at `~/.claude/skills/typst-reviewer`, next to `review-comments` and `review-section`.
 It is not a fifth skill of the `hebstr` marketplace.
 
 The criterion is the one `DESIGN-AGENT-SKILLS.md` states under "Where a skill the user writes goes is decided by its coupling to this machine": the marketplace takes only what someone else can install and run.
@@ -25,7 +25,7 @@ Measured 2026-10-17 from `~/admin/pro-cv`, the scan returns five candidates, one
 
 Both probed 2026-10-17 against the script's own `is_reviewer` and `classify`.
 
-- The name gate matches `typst-review`: `NAME_PAT` is `\breview` and the hyphen is a word boundary.
+- The name gate matches `typst-reviewer`: `NAME_PAT` is `\breview` and the hyphen is a word boundary.
 - `classify` returns `code` only when the `description` carries a `CODE_SIGNALS` word, and that list is literal: `codebase`, `code`, `PR`, `pull request`, `project`, `repositor(y|ies)`, `architecture`, `python`, `R `, `javascript`, `typescript`, `SQL`. `typst` is not among them, so a description whose only technical word is `Typst` returns `unknown`, which is what `review-comments` gets. `SKILL_TOOL_SIGNALS` is tested first and wins, so a description naming `SKILL.md` or an MCP server lands on `skill-tool` whatever else it carries. The consequence is not cosmetic: `walkthrough/agents/orchestrator.md` injects calibration **only** for the `code` category and treats `unknown` as fail-safe, so on `unknown` the calibration note below never reaches the reviewer at all.
 
 So the description must be written to land on `code`, while still obeying `rules/skill.md`, which reserves it for trigger language.
@@ -68,7 +68,7 @@ A calibration memory can suppress a false finding; it cannot create a probe, whi
 
 `typst-verify`, in the vendored tree at `agents/typst-verify.md`, is not a competitor and cannot be selected as one: it is an agent definition rather than a `SKILL.md`, so `scan-reviewers.py` never sees it and `--reviewer typst-verify` does not resolve.
 It also answers a different question, taking claims supplied to it and returning PASS/FAIL per claim where a reviewer is handed a path and must generate the claims itself, and its verification table puts HTML export first, which the pro-cv measurement refutes for the Quarto case.
-Its three probes are the overlap, and `typst-review` cites `debug.md` for them rather than copying them: `_meta/notes/agents/typst-skill-reco.md` records that `skills update -g` replaces the vendored directory wholesale.
+Its three probes are the overlap, and `typst-reviewer` cites `debug.md` for them rather than copying them: `_meta/notes/agents/typst-skill-reco.md` records that `skills update -g` replaces the vendored directory wholesale.
 
 ## Rejected, with what disqualified each
 
@@ -79,6 +79,6 @@ Its three probes are the overlap, and `typst-review` cites `debug.md` for them r
 
 ## Open
 
-- **The walkthrough could not load a reviewer by name, which blocked the consumer the brief names; corrected on 2026-10-17, exercised live on 2026-12-14.** `orchestrator.md` built its Agent prompt as `You are running the <reviewer> skill. Review: <target>`, with no path, while `blindspot/SKILL.md` instructed its Agent to read the reviewer's `SKILL.md` and execute its procedure. `disable-model-invocation: true`, which `typst-review` carries like every skill of the marketplace, removes a skill from the listing the model sees, so the Skill tool refuses the name: observed 2026-10-17 in this session, where the five skills of `~/.claude/skills/` carrying the flag (`design`, `poc`, `prune`, `relire`, `review-comments`) are absent from the listing and the other eight are present, the fourteenth entry of that directory, `synced`, holding no `SKILL.md` and being no skill. The gap was pre-existing and applied identically to `audit:skill-adversary`, which is why every pass that used it went through `/audit:blindspot`. Both of `orchestrator.md`'s Agent prompt templates now pass the reviewer's resolved `SKILL.md` path with a read-and-execute instruction. The live run came on 2026-12-14: `/audit:walkthrough audit/walkthrough/agents/batch-triage.md --reviewer audit:skill-adversary` handed its Agent the scanned path and got back an 18-finding report, so the walkthrough is a proven consumer beside `/audit:blindspot`.
+- **The walkthrough could not load a reviewer by name, which blocked the consumer the brief names; corrected on 2026-10-17, exercised live on 2026-12-14.** `orchestrator.md` built its Agent prompt as `You are running the <reviewer> skill. Review: <target>`, with no path, while `blindspot/SKILL.md` instructed its Agent to read the reviewer's `SKILL.md` and execute its procedure. `disable-model-invocation: true`, which `typst-reviewer` carries like every skill of the marketplace, removes a skill from the listing the model sees, so the Skill tool refuses the name: observed 2026-10-17 in this session, where the five skills of `~/.claude/skills/` carrying the flag (`design`, `poc`, `prune`, `relire`, `review-comments`) are absent from the listing and the other eight are present, the fourteenth entry of that directory, `synced`, holding no `SKILL.md` and being no skill. The gap was pre-existing and applied identically to `audit:skill-adversary`, which is why every pass that used it went through `/audit:blindspot`. Both of `orchestrator.md`'s Agent prompt templates now pass the reviewer's resolved `SKILL.md` path with a read-and-execute instruction. The live run came on 2026-12-14: `/audit:walkthrough audit/walkthrough/agents/batch-triage.md --reviewer audit:skill-adversary` handed its Agent the scanned path and got back an 18-finding report, so the walkthrough is a proven consumer beside `/audit:blindspot`.
 - Whether the reviewer should read the PNG export itself, which needs multimodal reading of each page, or stop at `typst eval` and `pdftotext`. Undecided: the cost per page is unmeasured and the corpus is two documents.
 - Nothing lints or tests a user-level skill, which the coupling criterion names and accepts. `prose-lint` is the one check that reaches the file, and it exits 0 on the `SKILL.md` as first written, so the backlog `ref` arrived with did not materialise here.

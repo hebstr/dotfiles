@@ -10,7 +10,7 @@ It overturns the "Ways rejected" bullet "Installing a CLI-design agent skill" of
   Provenance line with the upstream commit, a "Changes from upstream" section, `license: CC-BY-SA-4.0`.
   Model-invocable (no `disable-model-invocation`), description in trigger language ("Use when creating or changing a CLI…"), so a session writing a CLI loads it the way `bats-testing-patterns` is loaded.
   Content: a compact `SKILL.md` plus `resources/` holding the clig.dev reference, read by section.
-- `cli-reviewer`: a personal adversarial reviewer on the model of `typst-review`, discovered by `audit:walkthrough --reviewer cli-reviewer`.
+- `cli-reviewer`: a personal adversarial reviewer on the model of `typst-reviewer`, discovered by `audit:walkthrough --reviewer cli-reviewer`.
   It reads `cli` as its checklist instead of duplicating it, runs the tool (`--help`, output through a pipe, an invalid argument, `NO_COLOR=1`) and reports no finding without the probe output that proves it.
   Built 2026-12-22 after the trial recorded under "`cli-reviewer`, built 2026-12-22" below.
 - No loading hook for now.
@@ -37,7 +37,7 @@ The loading question stays open below.
 ## Why a reviewer
 
 `critical-code-reviewer` (`posit-dev`, three cached copies) holds no occurrence of `stderr`, `exit code`, `--help`, `NO_COLOR` or `tty`, and nothing in it runs the thing under review.
-That is the gap that justified `typst-review` (`.agents/design/DESIGN-TYPST-REVIEW.md`).
+That is the gap that justified `typst-reviewer` (`.agents/design/DESIGN-TYPST-REVIEW.md`).
 What was not measured, a defect class it misses on a real CLI of this machine, was measured on `word-render` on 2026-12-22: see "`cli-reviewer`, built 2026-12-22".
 
 Two constraints from `scan-reviewers.py`, which the written skill respects (the scan returns `cli-reviewer` as `code`, run 2026-12-22): the name must match `NAME_PAT`, and the description must carry a literal `CODE_SIGNALS` word (`code`, `project`, `codebase`…) or the classification is `unknown` and no calibration reaches the reviewer.
@@ -65,7 +65,7 @@ Read 2026-12-22.
 
 ## `cli-reviewer`, built 2026-12-22
 
-`claude/.claude/skills/cli-reviewer/SKILL.md`, one file on the model of `typst-review`, linked by `stow claude` into `~/.claude/skills/cli-reviewer`.
+`claude/.claude/skills/cli-reviewer/SKILL.md`, one file on the model of `typst-reviewer`, linked by `stow claude` into `~/.claude/skills/cli-reviewer`.
 `scan-reviewers.py` returns it as `code` (run 2026-12-22), so `audit:walkthrough --reviewer cli-reviewer` discovers it.
 
 - The `model: sonnet` of the frontmatter is described by the Claude Code skills docs as applying to a `/name` run only (read through a docs agent, not tested); the body delegates to a Sonnet Agent for the path-launched runs of the orchestrator.
