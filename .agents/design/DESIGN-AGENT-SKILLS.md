@@ -155,6 +155,11 @@ Upstream is followed by hand: `gh api repos/DrCatHicks/learning-opportunities/co
 Its claims were then checked against the full texts of the cited papers and restated to what they say, a paper named beside each and "(no source)" where none carries it (6.8 Ko after the pass): they diverge from upstream on purpose, `.agents/reco/RECO-LEARN-LITERATURE.md` holds the evidence, and a merge keeps the corrected wording.
 `SOURCES.md` carries its own credit header.
 
+Second instance, 2026-12-24: `unslop-ui`, forked from `heydamir/unslop` (CC BY 4.0), folder `skills/unslop/` at commit `7b01aa91a3f0`, renamed to complete the `unslop-*` family beside `unslop-comments`.
+The tree was copied byte for byte and every later change is an Edit, so `diff -r` against a clone of upstream shows exactly the fork's changes (`SKILL.md` and `agents/openai.yaml` on the day of the fork).
+Upstream already carries its credit in each reference file and prints `unslop by @heydamir` on every story video, so those stay; `SKILL.md` adds the source commit and a "Changes from upstream" list.
+Upstream is followed by `gh api repos/heydamir/unslop/compare/7b01aa91a3f0...main`.
+
 ## Open points
 
 - The post-update check detects a layout change after the files are rewritten; recovery then goes through git.

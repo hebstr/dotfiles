@@ -162,7 +162,7 @@ Decided on 2026-12-06 on the recommendation given that day, the user agreeing.
 ## The name is `unslop-comments`
 
 Ruled by the user on 2026-12-05, against the proposed `triage-comments`.
-The third-party `unslop` UI-design skill is not in use and will probably be renamed `unslop-ui`.
+The third-party `unslop` UI-design skill was not in use on 2026-12-05; it was forked as `unslop-ui` on 2026-12-24 (`DESIGN-AGENT-SKILLS.md`).
 That third-party skill is `heydamir/unslop`, and no installed skill carried the name `unslop` on 2026-12-05.
 
 ## Why a detector shared by two consumers

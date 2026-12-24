@@ -27,7 +27,7 @@ hooks = [
 repo = "https://github.com/pre-commit/pre-commit-hooks"
 rev = "v6.0.0"
 hooks = [
-  { id = "check-added-large-files", args = ["--maxkb=500"], exclude = '^agents/' },
+  { id = "check-added-large-files", args = ["--maxkb=500"], exclude = '^(agents/|claude/\.claude/skills/unslop-ui/references/refs/)' },
   { id = "check-yaml" },
   { id = "check-merge-conflict" },
   { id = "end-of-file-fixer", files = '^\.(claude|agents)/' },
