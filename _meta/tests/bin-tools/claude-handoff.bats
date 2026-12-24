@@ -118,6 +118,17 @@ EOF
   [ -f "$PROJ/.claude/HANDOFF.md" ]
 }
 
+@test "both layouts: an empty .agents brief does not hide the legacy one" {
+  mkdir -p "$PROJ/.agents/handoff"
+  : >"$PROJ/.agents/handoff/HANDOFF.md"
+  _brief .claude/HANDOFF.md <<'EOF'
+old layout
+EOF
+  _run
+  [ "$status" -eq 0 ]
+  [ "$(<"$CLAUDE_PROMPT")" = "old layout" ]
+}
+
 @test "options after -- are passed to claude before the brief" {
   _brief .agents/handoff/HANDOFF.md <<'EOF'
 brief

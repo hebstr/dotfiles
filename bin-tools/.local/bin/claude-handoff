@@ -40,7 +40,7 @@ brief_dirs() {
 find_brief() {
   local root=$1 name=$2 dir
   while IFS= read -r dir; do
-    if [[ -f $dir/$name ]]; then
+    if [[ -s $dir/$name ]]; then
       printf '%s\n' "$dir/$name"
       return 0
     fi
