@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+KEEP=0
+LIST=0
+TOPIC=''
+CLAUDE_ARGS=()
+MAX_BYTES=120000
+
+usage() {
+  cat <<EOF
+claude-handoff: start a claude session on a handoff brief, then remove the consumed brief
+
+Usage:
+  claude-handoff [options] [topic] [-- claude-option...]
+
+Without a topic it reads .agents/handoff/HANDOFF.md of the current repository, or the legacy .claude/HANDOFF.md.
+With a topic it reads HANDOFF-<TOPIC>.md in the same folder, the topic being case-insensitive.
+The brief is the first message of the session, so a leading slash command runs as if typed.
+When claude exits 0 and the brief was not rewritten during the session, the brief is deleted.
+
+Options:
+  --keep       never delete the brief
+  --list       print the non-empty briefs of the repository and exit
+  -h, --help   show this help
+
+Everything after -- is passed to claude before the brief.
+
+Examples:
+  claude-handoff
+  claude-handoff typst-audit
+  claude-handoff typst-audit -- --model sonnet
+EOF
+}
+
+brief_dirs() {
+  printf '%s\n' "$1/.agents/handoff" "$1/.claude"
+}
+
+find_brief() {
+  local root=$1 name=$2 dir
+  while IFS= read -r dir; do
+    if [[ -f $dir/$name ]]; then
+      printf '%s\n' "$dir/$name"
+      return 0
+    fi
+  done < <(brief_dirs "$root")
+  return 1
+}
+
+list_briefs() {
+  local root=$1 dir file
+  shopt -s nullglob
+  while IFS= read -r dir; do
+    for file in "$dir"/HANDOFF.md "$dir"/HANDOFF-*.md; do
+      if [[ -s $file ]]; then
+        printf '%s\n' "${file#"$root"/}"
+      fi
+    done
+  done < <(brief_dirs "$root")
+}
+
+main() {
+  local want_help=0 arg_error=''
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+    -h | --help)
+      want_help=1
+      shift
+      ;;
+    --keep)
+      KEEP=1
+      shift
+      ;;
+    --list)
+      LIST=1
+      shift
+      ;;
+    --)
+      shift
+      CLAUDE_ARGS=("$@")
+      break
+      ;;
+    -*)
+      : "${arg_error:=$(printf 'claude-handoff: unknown option: %s' "$1")}"
+      shift
+      ;;
+    *)
+      if [[ -n $TOPIC ]]; then
+        : "${arg_error:=$(printf 'claude-handoff: one topic at most, got a second: %s' "$1")}"
+      else
+        TOPIC=$1
+      fi
+      shift
+      ;;
+    esac
+  done
+
+  if ((want_help)); then
+    usage
+    return 0
+  fi
+  if [[ -z $arg_error && -n $TOPIC && ! $TOPIC =~ ^[A-Za-z0-9._-]+$ ]]; then
+    arg_error=$(printf 'claude-handoff: invalid topic: %s (letters, digits, dot, dash and underscore only)' "$TOPIC")
+  fi
+  if [[ -n $arg_error ]]; then
+    printf '%s\n' "$arg_error" >&2
+    return 2
+  fi
+
+  local root
+  root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+
+  if ((LIST)); then
+    list_briefs "$root"
+    return 0
+  fi
+
+  local name=HANDOFF.md
+  if [[ -n $TOPIC ]]; then
+    name="HANDOFF-${TOPIC^^}.md"
+  fi
+
+  local file=''
+  file=$(find_brief "$root" "$name") || true
+  if [[ -z $file || ! -s $file ]]; then
+    local others=()
+    mapfile -t others < <(list_briefs "$root")
+    printf 'claude-handoff: no brief for %s under %s\n' "$name" "$root" >&2
+    if ((${#others[@]} > 0)); then
+      printf 'claude-handoff: non-empty briefs: %s\n' "${others[*]}" >&2
+    fi
+    return 1
+  fi
+
+  if ! command -v claude >/dev/null 2>&1; then
+    printf 'claude-handoff: claude CLI not found in PATH\n' >&2
+    return 1
+  fi
+
+  local size
+  size=$(wc -c <"$file")
+  if ((size > MAX_BYTES)); then
+    printf 'claude-handoff: %s is %s bytes, above the %s a command-line argument can safely carry\n' "$file" "$size" "$MAX_BYTES" >&2
+    return 1
+  fi
+
+  local prompt before after rc=0
+  prompt=$(<"$file")
+  before=$(sha256sum <"$file")
+
+  claude "${CLAUDE_ARGS[@]}" -- "$prompt" || rc=$?
+
+  if ((KEEP)); then
+    printf 'claude-handoff: --keep, brief kept: %s\n' "$file" >&2
+    return "$rc"
+  fi
+  if ((rc != 0)); then
+    printf 'claude-handoff: claude exited %s, brief kept: %s\n' "$rc" "$file" >&2
+    return "$rc"
+  fi
+  if [[ ! -f $file ]]; then
+    return 0
+  fi
+  after=$(sha256sum <"$file")
+  if [[ $after != "$before" ]]; then
+    printf 'claude-handoff: brief rewritten during the session, kept: %s\n' "$file" >&2
+    return 0
+  fi
+  rm -- "$file"
+  printf 'claude-handoff: consumed brief removed: %s\n' "$file" >&2
+}
+
+main "$@"
