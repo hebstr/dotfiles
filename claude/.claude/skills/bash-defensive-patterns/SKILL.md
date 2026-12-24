@@ -1,9 +1,6 @@
 ---
 name: bash-defensive-patterns
 description: "Use when writing or hardening shell scripts, CI/CD pipelines, or system utilities that need fault tolerance: strict mode, traps and cleanup, defensive quoting, safe temp files, or signal handling."
-risk: safe
-source: community
-date_added: "2026-02-27"
 ---
 
 # Bash Defensive Patterns
