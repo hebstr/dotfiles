@@ -1,6 +1,7 @@
 ---
 name: unslop-ui
-description: Turns vibecoded, AI-looking UI into a designed interface with its own character. Finds a direction from the product itself, then fixes spacing, color, icons, copy, type, layout, details, visuals and motion in that order, and can generate a real hero visual with an image tool when one is available. Use when the user asks to unslop, polish, clean up or redesign a screen so it stops looking AI-generated, or when a UI shows the usual tells like purple gradients, glows, gradient text, emoji labels, "New ✨" badges, glossy blobs, uppercase tracked labels, pulsing elements or uneven spacing. Works on React, Tailwind, HTML and CSS, for dashboards, apps and landing pages.
+description: Use when the user types `/unslop-ui` to turn a vibecoded, AI-looking screen into a designed interface.
+disable-model-invocation: true
 license: CC-BY-4.0
 metadata:
   author: Damir Sokolovsky
@@ -243,7 +244,8 @@ It adds a few minutes, so make it only when the user wants it.
 
 ## Changes from upstream
 
-- Renamed `unslop-ui` to sit beside `unslop-comments`: the front matter `name`, the title of this file, and `agents/openai.yaml` (display name and `$unslop-ui`).
-- Left as upstream on purpose: the `unslop-steps`, `unslop-frame` and `unslop-pass` meta tags the scripts read, the `unslop/` and `unslop-story/` working folders, the credits upstream asks to keep, and the `unslop by @heydamir` mark `scripts/story.mjs` prints on every video.
+- Renamed `unslop` to `unslop-ui` to sit beside `unslop-comments`: the front matter `name`, the title of this file, and `agents/openai.yaml` (display name and `$unslop-ui`).
+- Changed: the front matter `description` now states only when to invoke (the typed `/unslop-ui` command), and the front matter carries `disable-model-invocation: true`, so the skill loads only when the user types it. `agents/openai.yaml` carries `policy: allow_implicit_invocation: false` for the same reason. Upstream's description, with its pass list and its trigger phrases, is dropped.
+- Left as upstream on purpose: the `unslop-steps` and `unslop-frame` meta tags `scripts/story.mjs` reads, the `unslop-pass` meta tag `scripts/snapshot.mjs` writes (no script reads it), the `unslop/` and `unslop-story/` working folders, the credits upstream asks to keep, and the `unslop by @heydamir` mark `scripts/story.mjs` prints on every video.
 - Added: the "Adapted from" paragraph under the title, and this section.
 - Not copied: upstream's `LICENSE` (linked above), `examples/`, `test/` and the plugin manifests.

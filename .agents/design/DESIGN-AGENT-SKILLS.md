@@ -159,6 +159,9 @@ Second instance, 2026-12-24: `unslop-ui`, forked from `heydamir/unslop` (CC BY 4
 The tree was copied byte for byte and every later change is an Edit, so `diff -r` against a clone of upstream shows exactly the fork's changes (`SKILL.md` and `agents/openai.yaml` on the day of the fork).
 Upstream already carries its credit in each reference file and prints `unslop by @heydamir` on every story video, so those stay; `SKILL.md` adds the source commit and a "Changes from upstream" list.
 Upstream is followed by `gh api repos/heydamir/unslop/compare/7b01aa91a3f0...main`.
+Walkthrough of 2026-12-24 (`audit:skill-adversary`): `unslop-ui` is explicit-only like its sibling, and the other changes it led to are in the "Changes from upstream" list of its `SKILL.md`.
+The 34 KB `SKILL.md`, the story video, the image-generation material and the RTL and CJK references stay as upstream: they cost nothing unless asked for, and moving them would widen the `diff -r` against upstream.
+Open, written only if the skill is used on those screens: a Streamlit, Quarto and pkgdown note (the skill names none of them) and a line saying the house typography wins over the copy rules (French spacing, caption periods).
 
 ## Open points
 
