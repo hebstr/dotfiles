@@ -171,6 +171,7 @@ try {
         } else if (isHttp(base)) {
           text = await fetch(base).then((response) => (response.ok ? response.text() : "")).catch(() => "");
         } else {
+          unreadable.add(sheet.href);
           continue;
         }
       } else if (owner && owner.textContent.trim()) {

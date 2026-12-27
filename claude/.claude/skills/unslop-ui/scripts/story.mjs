@@ -395,8 +395,16 @@ const server = createServer((request, response) => {
     response.writeHead(404);
     return response.end();
   }
+  let body;
+  try {
+    body = readFileSync(target);
+  } catch (error) {
+    console.error(`cannot read ${target}: ${error.code}`);
+    response.writeHead(500);
+    return response.end();
+  }
   response.writeHead(200, { "content-type": contentType(target) });
-  response.end(readFileSync(target));
+  response.end(body);
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = `http://127.0.0.1:${server.address().port}`;
