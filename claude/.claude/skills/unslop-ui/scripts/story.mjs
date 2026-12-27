@@ -1,8 +1,10 @@
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
+import { letterPieces } from "./story-letters.mjs";
 import { contentType, decodeStoryPath, resolveStoryFile } from "./story-path.mjs";
 
 const usage = "usage: node story.mjs <story.html> <out.mp4> [--wide], or node story.mjs <story.html> --play to watch it live in a browser window";
@@ -36,13 +38,15 @@ async function browserKit() {
 const root = dirname(file);
 const html = readFileSync(file, "utf8");
 const meta = (name) => {
-  for (const [, attrs] of html.matchAll(/<meta\s+([^>]*)>/gi)) {
-    const get = (attr) =>
-      new RegExp(`(?:^|\\s)${attr}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")
-        .exec(attrs)
-        ?.slice(1)
-        .find((value) => value !== undefined);
-    if (get("name")?.toLowerCase() === name) return get("content");
+  for (const [, attrs] of html.matchAll(/<meta\s+((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+    let key;
+    let content;
+    for (const [, attr, double, single, bare] of attrs.matchAll(/(?:^|\s)([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/g)) {
+      const value = double ?? single ?? bare;
+      if (attr.toLowerCase() === "name") key ??= value;
+      if (attr.toLowerCase() === "content") content ??= value;
+    }
+    if (key?.toLowerCase() === name) return content;
   }
   return undefined;
 };
@@ -168,6 +172,7 @@ const runtime = `
     \`;
   });
 
+  const letterPieces = ${letterPieces};
   function letters(node) {
     let index = 0;
     const walk = (el) => {
@@ -180,7 +185,7 @@ const runtime = `
             const word = document.createElement("span");
             word.style.display = "inline-block";
             word.style.whiteSpace = "nowrap";
-            (/[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(part) ? [part] : [...part]).forEach((char) => {
+            letterPieces(part).forEach((char) => {
               const span = document.createElement("span");
               span.className = "ch";
               span.style.setProperty("--ci", index++);
@@ -411,12 +416,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 const FPS = 60;
 const LENGTH = 10;
-const frames = join(root, ".story-frames");
-if (!play) {
-  rmSync(frames, { recursive: true, force: true });
-  mkdirSync(frames, { recursive: true });
-  mkdirSync(dirname(resolve(out)), { recursive: true });
-}
+let frames;
+if (!play) mkdirSync(dirname(resolve(out)), { recursive: true });
 
 const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
 const { chromium } = await browserKit();
@@ -490,6 +491,7 @@ try {
       await sleep(begin + total * 1000 - Date.now());
     }
   } else {
+    frames = mkdtempSync(join(tmpdir(), "unslop-frames-"));
     let next = 0;
     for (let index = 0; index <= Math.round(total * FPS); index++) {
       const now = index / FPS;
@@ -500,7 +502,7 @@ try {
   }
 } catch (error) {
   if (!play) {
-    rmSync(frames, { recursive: true, force: true });
+    if (frames) rmSync(frames, { recursive: true, force: true });
     throw error;
   }
   if (browser.isConnected()) console.error(error);

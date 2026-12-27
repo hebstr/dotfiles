@@ -13,7 +13,7 @@ metadata:
 
 unslop was created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), who started the Unslopping series on X. It is licensed under CC BY 4.0, so keep this credit in any copy or adaptation.
 
-Adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, folder `skills/unslop/` at commit `7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd`, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, folder `skills/unslop/` at commit `86c7e48a902b3ebab404a79489efdf16ae068773`, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Every file of this folder is a verbatim copy of upstream except where "Changes from upstream" at the end says otherwise.
 
 Vibecoded UI fails in the same predictable ways. Every surface glows, every label has an emoji, spacing is whatever the model typed that day, and the copy shouts. Unslopping fixes the craft and keeps the product. The features, content and order of sections stay. What changes is that every size, color, word and image becomes deliberate.
@@ -247,7 +247,7 @@ It adds a few minutes, so make it only when the user wants it.
 - Renamed `unslop` to `unslop-ui` to sit beside `unslop-comments`: the front matter `name`, the title of this file, and `agents/openai.yaml` (display name and `$unslop-ui`).
 - Changed: the front matter `description` now states only when to invoke (the typed `/unslop-ui` command), and the front matter carries `disable-model-invocation: true`, so the skill loads only when the user types it. `agents/openai.yaml` carries `policy: allow_implicit_invocation: false` for the same reason. Upstream's description, with its pass list and its trigger phrases, is dropped.
 - Left as upstream on purpose: the `unslop-steps` and `unslop-frame` meta tags `scripts/story.mjs` reads, the `unslop-pass` meta tag `scripts/snapshot.mjs` writes (no script reads it), the `unslop/` and `unslop-story/` working folders, the credits upstream asks to keep, and the `unslop by @heydamir` mark `scripts/story.mjs` prints on every video.
-- Changed: the comments of `scripts/snapshot.mjs`, `scripts/story-path.mjs` and `scripts/story.mjs` are removed, and the reasons they held live in the dotfiles repository's design note on these scripts.
+- Changed: the comments of `scripts/snapshot.mjs`, `scripts/story-letters.mjs`, `scripts/story-path.mjs` and `scripts/story.mjs` are removed, and the reasons they held live in the dotfiles repository's design note on these scripts.
 - Changed: `scripts/snapshot.mjs` keeps the `<link>` of a local stylesheet it skipped (outside the input's directory, through a symlink, or not `.css`), as it already did for an unreadable one, and `scripts/story.mjs` answers 500 and prints the error instead of ending when a served file cannot be read. The reasons live in the design note on these scripts.
 - Added: the "Adapted from" paragraph under the title, and this section.
 - Not copied: upstream's `LICENSE` (linked above), `examples/`, `test/` and the plugin manifests.
