@@ -6,7 +6,7 @@ That plan keeps what opened the chantier and is not this mechanism: the baseline
 
 The artefacts: `claude/.claude/hooks/write-journal.sh`, `write-journal-end.sh`, `commit-gate.sh`, `commit-stale.sh`, `git-write-guard.sh` and `git-write-guard.jq`; `claude/.claude/skills/commit/` with `agents/verifier.md`, `scripts/writes.sh` and `scripts/transcripts.sh`; their suites in `_meta/tests/`; and the mirrors in `claude/.claude/settings.json`, `opencode.json` and `opencode/.config/opencode/AGENTS.md`.
 Current behaviour is in those files and their suites.
-What follows keeps the decisions, their rejected alternatives, the limits that still bind, and the fourteen walkthrough records.
+What follows keeps the decisions, their rejected alternatives, the limits that still bind, and the walkthrough records.
 
 Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), an absent write journal that cannot be told from a lost one (2026-11-08), and no adversarial review yet of `a8e2b2d`, the read forms of `git stash` and `git tag` (2026-12-13).
 
@@ -495,6 +495,20 @@ No script of this repository starts `claude -p` under another session's id (`--r
 **Rejected.**
 - A liveness filter in `read_owners()` on `claude agents --json`, the listing `peer-notice.sh` has used since 2026-12-06 (0.1 s a call, measured): it would also cover a crash, whose residue already over-reports, at the price of an undocumented subcommand inside the path that refuses commits, and of a fallback to treating every journal as live whenever the listing fails.
 - An `mtime` window and a `SessionStart` sweep, rejected on 2026-09-30 in the `PLAN-DEFERRED.md` row this change closes: the first misreads a long-idle live session, the second deletes a live concurrent session's journal.
+
+**Walkthrough of `write-journal-end.sh` on `9f4a7de` (2026-12-27, reviewer `posit-dev:critical-code-reviewer` on Sonnet, 3 findings: 2 accepted, 1 noted).** The hook is untouched: both fixes are cases of its suite, run against the mutant each claims to catch.
+- Probes, run against a scratch `XDG_RUNTIME_DIR` and found clean: truncated and malformed JSON, no `jq` on the `PATH`, a null, array, object or multi-line `session_id`, a 5000-character id, a `.log` that is a directory (left in place), a dangling `.log` symlink (removed), a `.log` symlink to a file outside the runtime directory (the link goes, the target stays), a missing or read-only runtime directory, ids `s1-b`, `s1_b`, `s1b` and `s1-200` beside `s1`.
+A number or a boolean `session_id` is stringified by `jq -r` and deletes `claude-code-writes-123.*`: Claude Code sends a string, and `write-journal.sh` journals the same name.
+A trailing newline is stripped by `$(…)` on both sides, so writer and reader agree.
+The unset-`XDG_RUNTIME_DIR` case was read and not run, `${XDG_RUNTIME_DIR:-/tmp}` being the expansion of the writer.
+- Finding 1, accepted (`Strong Suggestions`, so no cross-model check): no case pinned the id regex, although the bullets of this section name "deletes nothing for a session id outside the pattern" as its pin.
+Four mutants of the id-pattern check of the hook (the check deleted, `.` admitted, `$` dropped, `+` turned into `*`) each passed the whole suite on 2026-12-27: the test created files for `s1` only, and every rejected id, quoted into `$prefix`, names a file that does not exist.
+The case now creates the files each rejected id would name, `../s1` included, through a `claude-code-writes-..` directory, and asserts that the file listing is unchanged after each run; the four mutants each fail it.
+- Finding 2, accepted, L1 (Opus) agreeing: "exits 0 on malformed JSON" asserted no silence while its three siblings do.
+The mutant dropping the `2>/dev/null` of the `jq` call passed; with `[ -z "$output" ]` added it fails, and the title now reads "exits 0 silently on malformed JSON".
+- Finding 3, noted, L1 (Opus) agreeing: `command -v jq … || exit 0` is redundant.
+Without it, bash applies the `2>/dev/null` of the `jq` call before the lookup fails, so "command not found" goes to `/dev/null` and `|| exit 0` fires: same status, same silence, measured with `jq` off the `PATH`.
+The line states the intent and the mutant is observationally equivalent, so no case pins it.
 
 ## The shell of the `commit` skill moves into tested scripts (framing approved on 2026-09-24)
 
