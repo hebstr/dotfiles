@@ -133,7 +133,6 @@ No note merge is worth the repointing.
 
 - The `handoff` skill says two defects of 2026-11-08 lived in a brief written after everything else, while DESIGN-HANDOFF puts one of the two in the brief (two wrong counts) and has them on two paths, an ignored `.claude/` note and the brief (read 2026-12-08): code side, the user's call.
 
-- `rules/claude-files.md` says one file per project holds the stored prompt, while the `handoff` skill writes a topic-suffixed `HANDOFF-<topic>.md` beside a full one (2026-12-08): code side, the user's call.
 - The `prune` skill puts a French note's migration "under the re-authoring constraint" of DESIGN-CADRER, which holds the migration case of `feedback_fr_to_en_translation`, the one that memory opposes to re-authoring (2026-12-08): code side, the user's call.
 
 - DESIGN-OPENCODE-HARNESS "What the model sees is filtered by `permission.skill`" calls `disable-model-invocation` inert in opencode (documentation read 2026-11-05, before V2), while `skills-repo-portability-reco.md` section 2 says opencode reads the key (2026-11-08): which holds on the installed version is unmeasured.

@@ -15,7 +15,7 @@ Usage:
   claude-handoff [options] [topic] [-- claude-option...]
 
 Without a topic it reads .agents/handoff/HANDOFF.md of the current repository, or the legacy .claude/HANDOFF.md.
-With a topic it reads HANDOFF-<TOPIC>.md in the same folder, the topic being case-insensitive.
+With a topic it reads HANDOFF-<TOPIC>.md in the same folder: the topic is typed in any case, the file name carries it in upper case.
 The brief is the first message of the session, so a leading slash command runs as if typed.
 When claude exits 0 and the brief was not rewritten during the session, the brief is deleted.
 

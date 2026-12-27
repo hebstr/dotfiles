@@ -294,6 +294,12 @@ EOF
   [[ "$output" == *"Usage:"* ]]
 }
 
+@test "help: says the file name carries the topic in upper case" {
+  _run --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"upper case"* ]]
+}
+
 @test "--list: prints the non-empty briefs relative to the root, one per line" {
   _brief .agents/handoff/HANDOFF.md <<'EOF'
 a

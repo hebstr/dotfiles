@@ -74,7 +74,7 @@ State the branch and the reason in one line before acting on it.
 
 The file is the project's `.agents/handoff/HANDOFF.md`, or `.claude/HANDOFF.md` where the project's notes still sit under `.claude/` (`rules/claude-files.md`, section "Where the notes live"); its lifecycle is in the section "The handoff buffer" of the same file: it is overwritten whole, carries one prompt, and is never run or proposed for running by you.
 Content already there means a previous brief was never consumed: say so and ask before overwriting.
-Declining, write it to a topic-suffixed `HANDOFF-<topic>.md` beside the full one, the form `eds-prise` and `R-hebstr` already carry, and report that path as the branch's.
+Declining, write it to a topic-suffixed `HANDOFF-<TOPIC>.md` beside the full one (the topic in upper case, the only form `claude-handoff` resolves), the form `eds-prise` and `R-hebstr` already carry, and report that path as the branch's.
 
 Seven things a brief carries, because the reader has none of this session's context:
 
