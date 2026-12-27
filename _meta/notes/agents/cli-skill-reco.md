@@ -111,6 +111,10 @@ The trial that justified it:
   Four fixed: a bare `--color` or `--color always` read as an unknown option (a third arm in `sys-cleanup` and `sys-update`, one case in each suite, and the three arms named in the `cli` skill), `--help` without an `Example:` section, an `unknown module` error naming no way to list the modules, and the template's `--` arm absent from its working instance (a sentence in the `cli` skill: the arm belongs to free-form positionals).
   Closed without change: the table header bolding its padding (the stripped colored output equals the plain one, so no width skews) and `-n` as a short `--dry-run` (0 uses in the shell history).
   The color work itself came back clean on every probe: the evaluation order, `--help` winning over every other argument, stdout-only color, no escape sequence on a pipe unless forced.
+  `claude-handoff` reviewed 2026-12-27, `/cli-reviewer` on Sonnet, 71 probes: 0 important, 4 minor.
+  One fixed: the help called the topic case-insensitive while only an upper-case file name is reachable (`--list` showed a lower-case brief that could not start), so the help now says the file name carries the topic in upper case; the suite carries the case.
+  Closed without change: a whitespace-only brief counts as non-empty (`-s` tests the size; no producer, measured 2026-12-27: every brief of `.agents/handoff/` held content or was 0 bytes), the topic pattern accepts accented letters under `en_US.UTF-8` (no path character gets through, only the error status differs), and `claude` exiting 0 without a session (`-- --version`, `-- --help`: measured on the real `claude`, the brief is deleted and is in `.gitignore`; a denylist of options would be incomplete and `--keep` is the guard).
+  Everything else came back clean: signals above 128, an oversized brief at `MAX_BYTES`, a brief starting with `-`, `--` or `/`, a brief rewritten, moved or turned into a symlink during the session.
 
 ## Revert path
 
