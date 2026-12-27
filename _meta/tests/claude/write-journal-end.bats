@@ -108,11 +108,17 @@ run_only() {
 }
 
 @test "deletes nothing for a session id outside the pattern" {
+  sids=('' '*' 's1*' '../s1' 's1.150' 's 1')
+  mkdir "$RUNTIME/claude-code-writes-.."
   state_of s1
-  for sid in '' '*' 's1*' '../s1' 's1.150' 's 1'; do
+  for sid in "${sids[@]}"; do
+    state_of "$sid"
+  done
+  before=$(find "$RUNTIME" -type f | sort)
+  for sid in "${sids[@]}"; do
     run_hook "$(payload "$sid")"
     [ "$status" -eq 0 ]
-    [ "$(count_of s1)" -eq 4 ]
+    [ "$(find "$RUNTIME" -type f | sort)" = "$before" ]
   done
 }
 
@@ -123,10 +129,11 @@ run_only() {
   [ "$(count_of s1)" -eq 4 ]
 }
 
-@test "exits 0 on malformed JSON" {
+@test "exits 0 silently on malformed JSON" {
   state_of s1
   run_hook 'not json'
   [ "$status" -eq 0 ]
+  [ -z "$output" ]
   [ "$(count_of s1)" -eq 4 ]
 }
 
