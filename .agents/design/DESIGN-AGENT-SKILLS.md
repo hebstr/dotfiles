@@ -159,6 +159,7 @@ Second instance, 2026-12-24: `unslop-ui`, forked from `heydamir/unslop` (CC BY 4
 The tree was copied byte for byte and every later change is an Edit, so `diff -r` against a clone of upstream shows exactly the fork's changes (`SKILL.md` and `agents/openai.yaml` on the day of the fork).
 Upstream already carries its credit in each reference file and prints `unslop by @heydamir` on every story video, so those stay; `SKILL.md` adds the source commit and a "Changes from upstream" list.
 Upstream is followed by `gh api repos/heydamir/unslop/compare/7b01aa91a3f0...main`.
+The by-hand merge of upstream's later commits is in `PLAN-DEFERRED.md`.
 The comments of its three scripts were removed on 2026-12-24 (`/unslop-comments`), so `diff -r` against upstream also shows that; the reasons they held are in `DESIGN-UNSLOP-UI-SCRIPTS.md`, which an upstream merge of those scripts has to keep true.
 The walkthrough of 2026-12-27 on its three scripts (`posit-dev:critical-code-reviewer`) changed two behaviours, one in `snapshot.mjs` and one in `story.mjs`, so `diff -r` shows them too; they are in the "Changes from upstream" list of its `SKILL.md` and the record is in `DESIGN-UNSLOP-UI-SCRIPTS.md`.
 Walkthrough of 2026-12-24 (`audit:skill-adversary`): `unslop-ui` is explicit-only like its sibling, and the other changes it led to are in the "Changes from upstream" list of its `SKILL.md`.

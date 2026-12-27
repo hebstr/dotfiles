@@ -53,6 +53,9 @@ No test suite was added.
   Measured in Chromium before the fix: `linkHrefs: []`, `hasMainRule: false`, `hasLocalRule: true` for a page linking `../css/main.css` and an in-directory `local.css`.
   After: `linkHrefs` holds the absolute `file://` href of `main.css`, `hasLocalRule: true`.
   The fix adds the sheet to `unreadable` before the `continue`.
+  A deliberate deviation from upstream, found after the commit: its source at `7b01aa91a3f0` says "Only read linked CSS inside the directory of the local input chosen by the caller" and "Keep links to permitted sheets whose styles could not be inlined", comments this fork removed, so dropping the link of a sheet outside that directory is upstream's explicit choice.
+  Decision (user, 2026-12-27): keep the fix, a copy with no styles that prints `saved` being a visible defect, and carry it through the upstream merge.
+  Lesson: on a fork whose comments were removed, read the commented upstream source (`gh api repos/heydamir/unslop/contents/<path>?ref=<fork commit>`) before adjudicating a finding on its behaviour.
 - Point 13, accepted (`story.mjs`, F1, the reviewer's Strong Suggestions): a mode 000 file of the served folder ended the process.
   Measured on a replica of the handler: exit 1 with `EACCES` on the first request.
   After the fix, on the real handler block extracted from `story.mjs`: 500 for the locked file with `cannot read <path>: EACCES` on stderr, 200 for a regular file, exit 0.
@@ -67,13 +70,16 @@ No test suite was added.
 - Point 5, noted: `--play` exits 0 after a printed setup error.
 - Point 6, noted: `data-slop` is concatenated into `innerHTML`; the L1 found the claim overstated, a lone `&` or a `<` followed by a space renders literally, and the label is written by the story's author.
 - Point 7, noted: `.story-frames` is a fixed folder, but the skill renders once per call and in series, and the next run removes a leftover.
+  Fixed upstream since (`560f4c7`, a per-render directory from `mkdtempSync`), which the merge brings.
 - Point 8, noted, decision (user), the first session's F4: the empty `catch {}` of `browserKit()` reports a Playwright that throws on import as not installed (measured by the first session).
   No realistic trigger, and the fix touches two copies with an error-code test; reopen on a real import failure.
 - Point 9, noted: `#section` links are absolutized, which nobody clicks in a snapshot used for captures.
 - Point 10, noted, decision (user), the first session's F3: `letters()` splits by code point.
   Measured in Chromium 159, widths in px as plain / per code point / per grapheme (`Intl.Segmenter`): Devanagari 60.1 / 117 / 60.1, ZWJ family 39.9 / 119.8 / 39.9; Thai, Hebrew with niqqud, NFD accents and Latin unchanged in all three.
   Noted under the stop rule for heuristic code (a real case with no occurrence in the corpus), the fix being a segmenter in place of `[...part]`; reopen when a story animates Indic or ZWJ text.
+  Fixed upstream since (`3d99cb9`, a new `story-letters.mjs` splitting by grapheme with `Intl.Segmenter`), which the merge brings.
 - Point 11, noted: `meta()` reads a commented-out `<meta name="unslop-steps">` first (measured on a string only, no occurrence).
+  Upstream's `252d9e6` reads quoted attribute values but still scans the raw text, so this stays open after the merge.
 - Point 12, rejected: `.gif`, `.ttf` and `.webm` served as `application/octet-stream` all load in Chromium 159 (GIF `naturalWidth` 1, font loaded, video `readyState` 4), which is what the section on `story-path.mjs` states.
   Range is never needed, the runtime seeks no video.
   L1 failed (`unparseable`, its content agreed), L2 invalid.
