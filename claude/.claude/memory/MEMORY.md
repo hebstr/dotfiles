@@ -15,11 +15,8 @@
 - project_qmd_format_hook.md: panache on .qmd/.md: prek gate, excludes, the `smart` and lint toggles, splitter defects, tab loss
 - project_shellharden_dotfiles_normalized.md: shellharden: breaks `for x in $list` anywhere; dotfiles `$VAR` style stays
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
-- project_fast_anything_evaluation.md: Slow R or Python: fast-anything (Rust ports) rejected 2026-11-29
-- project_security_audit_skill_evaluation.md: cloudflare/security-audit-skill rejected 2026-11-29; reviewer trial passed
-- project_closed_tool_evaluations.md: Closed: arity, autoresearch, gortex, pnpm, SAS, guard, YAML, ponytail, cosma, devenv, learn
+- project_closed_tool_evaluations.md: Closed (14): arity gortex pnpm SAS cosma devenv learn fast-anything sec-audit diplodocus +4
 - project_processx_deferred.md: Kept for later: processx (R driving external programs), salsa (Rust LSP, watch mode)
-- project_diplodocus_evaluation.md: diplodocus rejected 2026-12-04; eds-avc successor docs live in README
 - project_overkill_pass.md: Pass on mechanisms costing more than their use: run it from ~/dotfiles PLAN-OVERKILL.md
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
 - project_md_n_render_pitfalls.md: md-N render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
@@ -31,6 +28,7 @@
 - project_typst_skill_evaluation.md: typst skill adopted 2026-10-17; trigger fired 2026-12-24, ruled keep, no issue
 - project_deployment_context.md: site-alisp is internal for review calibration; netlify.toml defeats auto-detection
 - project_collab_comments_evaluation.md: collab-comments on docs_csi + docs_plan_snds: two forks, literal, refs, filePath
+- project_scripta_evaluation.md: Scripta trial 2026-12-28: Android and server pass, Linux client keeps no session
 
 ## Reference
 - reference_zotero_user_js_pref_precedence.md: Why a Zotero or BBT pref reverts at restart, and the citation key facts

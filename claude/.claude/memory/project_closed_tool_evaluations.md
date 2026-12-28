@@ -1,11 +1,11 @@
 ---
 name: Closed tool evaluations, their verdicts and what reopens each
-description: "Eleven closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, cachix/devenv as a Nix per-project toolchain, and DrCatHicks/learning-opportunities with the author's other repos; each analysis is already done, so read the verdict rather than redo it"
+description: "Fourteen closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, cachix/devenv as a Nix per-project toolchain, DrCatHicks/learning-opportunities with the author's other repos, EL4CTEO/fast-anything for slow R code, cloudflare/security-audit-skill and jolars/diplodocus; each analysis is already done, so read the verdict rather than redo it"
 metadata:
   type: project
 ---
 
-Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all eleven cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Six entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace and one at a design note; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
+Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all fourteen cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Nine entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace and one at a design note; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
 
 ## arity, rejected as the air + jarl replacement, 2026-09-10
 
@@ -158,3 +158,32 @@ Assessed the same day: the sibling plugins of the same marketplace, `orient` (wr
 
 **Why:** rationale in the design note named above.
 **How to apply:** a learning session starts with `/learn [topic]`, typed by the user; never reproduce its rules from upstream. Reopen `learning-goal` if the user starts a new learning project.
+
+## fast-anything, rejected for slow R code, 2026-11-29
+
+`EL4CTEO/fast-anything` rejected on 2026-11-29 for the question "a slow R code", and the other uses closed the same day. Nothing installed. Its R backend accepts only atomic vectors and lists (no data frame, factor, date, matrix) from top-level functions run by `Rscript app.R`. The one fitting function found locally is edstr's `.re2_fold`, where the port could not ship in the package. Python reaches further (NumPy, dataclasses, no pandas or polars) but no local CPU-bound workload was found. A fork to close the gaps was declined the same day.
+
+Revisit trigger: a profile of an R or Python script of the user's, outside a package and on shareable data, showing most of its runtime in a hand-written deterministic function on plain data, or upstream `.fa_json` accepting data frames, factors or matrices, or `enable` building into an R package.
+
+**Why:** the tool cannot deliver into a package, and it hands recorded real arguments to the coding agent, which rules it out as is on clinical data.
+**How to apply:** for slow R, profile first, then vectorise or use a compiled package, then port by hand with `Rcpp` or `cpp11` and a differential test. Full reading, usage warnings and revert path: `~/dotfiles/_meta/notes/dev/fast-anything-reco.md`. See [[feedback_benchmark_power_state]].
+
+## cloudflare/security-audit-skill, rejected for site-alisp and for install, 2026-11-29
+
+`cloudflare/security-audit-skill` was evaluated with site-alisp as the use case on 2026-11-29 and rejected, for a full audit run and for install, on reading only. Grounds, token cost excluded since the user does not count it: a few hundred lines whose decisive controls are hosted settings; no `confirmed` verdict without an OS sandbox nobody configured here; the only published comparison found (upstream #20, a competitor's, n = 3, one web service) shows the same median recall as a single agent, lower precision, longer wall time, and 8 of 15 seeds covered over three rounds against 11; upstream has merged nothing since 2026-09-10. Its lighter guidance mode overlaps reviewers already installed. Full record in `~/dotfiles/_meta/notes/agents/security-audit-skill-reco.md`.
+
+One form was then tried the same day: the skill in guidance mode as the reviewer of `audit:walkthrough` on site-alisp (`skills/security-audit/SKILL.md` of a clone, no install). The success criterion, one real finding beyond those already known, was met; no other reviewer ran on the same files, so it is no comparison. The install verdict is unchanged.
+
+Revisit trigger: code of the user's own, run on a server, starts accepting input from lower-trust users (a third-party CMS proxy does not count), and either upstream `main` resumes merging with a source-only confirmation path (#160), or a published comparison shows recall above a single-agent control.
+
+**Why:** the reading cost a session and the answer does not move until the trigger fires.
+**How to apply:** for a security question, review directly and keep the method's discipline: name the lower-trust principal, the boundary crossed and the observed result, otherwise it is a hardening note; mark an unobservable deployment fact as needing validation; say what was not examined; take dependency advisories from a live advisory source, which source reading does not cover.
+
+## diplodocus, rejected for the eds-avc technical docs, 2026-12-04
+
+`jolars/diplodocus` was rejected on 2026-12-04 for the technical documentation of eds-avc, before any install or trial.
+
+Revisit trigger: diplodocus accepting an R target without `DESCRIPTION`, or the eds-avc R helpers becoming a package. A site shared by the user's own packages was not evaluated and is a separate question.
+
+**Why:** eds-avc is an analysis pipeline rather than a set of packages, so its R code gets no API reference, and hand-written pages are already covered by Quarto.
+**How to apply:** the technical documentation of eds-avc, written for a successor, is the section « Reprendre le projet » of its `README.md`, in plain Markdown: extend it there. Reading and trial warning (roxygen regeneration writes into the checkout): `~/dotfiles/_meta/notes/docs/diplodocus-reco.md`.
