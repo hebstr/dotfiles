@@ -54,8 +54,8 @@ printf '== State\n'
 line 'branch' "$(g symbolic-ref --short -q HEAD || printf 'DETACHED')"
 report 'HEAD' g rev-parse HEAD
 report 'commits in all refs' g rev-list --exclude=refs/stash --all --count
-report 'uncommitted entries' count g status --porcelain
-line 'upstream' "$(g rev-parse --abbrev-ref '@{u}' 2>/dev/null || printf 'none')"
+report 'uncommitted entries' count g status --porcelain --untracked-files=normal
+line 'upstream' "$(g rev-parse --verify -q --abbrev-ref '@{u}' 2>/dev/null || printf 'none')"
 report 'merge commits' g rev-list --exclude=refs/stash --all --merges --count
 report 'local branches' count g for-each-ref --format='%(refname:short)' refs/heads
 tracked=$(g for-each-ref --format='%(refname) %(symref)' refs/remotes)
@@ -107,6 +107,8 @@ if [[ $url =~ github\.com[:/]([^/]+/[^/]+)/?$ ]]; then
     probe 'pull requests' gh pr list -R "$slug" --state all --limit 1000 --json number --jq length
     probe 'releases' gh release list -R "$slug" --limit 1000
     probe 'actions secrets' gh secret list -R "$slug"
+    probe 'dependabot secrets' gh secret list -R "$slug" --app dependabot
+    probe 'codespaces secrets' gh secret list -R "$slug" --app codespaces
     probe 'actions variables' gh variable list -R "$slug"
     probe 'deploy keys' gh repo deploy-key list -R "$slug"
     probe 'webhooks' count gh api "repos/$slug/hooks" --paginate --jq '.[].id'

@@ -75,6 +75,13 @@ field() {
   [ "$(field 'fixup or squash commits')" = 1 ]
 }
 
+@test "counts untracked files whatever status.showUntrackedFiles says" {
+  git config status.showUntrackedFiles no
+  printf 'x\n' >untracked
+  run -0 diagnose
+  [ "$(field 'uncommitted entries')" = 1 ]
+}
+
 @test "lists as unpushed only the commits no remote branch holds" {
   git init -q --bare "$BATS_TEST_TMPDIR/remote.git"
   git remote add origin "$BATS_TEST_TMPDIR/remote.git"
@@ -83,6 +90,23 @@ field() {
   run -0 diagnose
   [[ $output == *'not pushed'* ]]
   [[ $output != *"${FIRST:0:7} first"* ]]
+}
+
+@test "reports the upstream, and none when it is absent or gone" {
+  run -0 diagnose
+  [ "$(field upstream)" = none ]
+  git init -q --bare "$BATS_TEST_TMPDIR/remote.git"
+  git remote add origin "$BATS_TEST_TMPDIR/remote.git"
+  git push -q -u origin main
+  run -0 diagnose
+  [ "$(field upstream)" = origin/main ]
+  git push -q origin main:other
+  git branch -q --set-upstream-to=origin/other
+  git push -q origin :other
+  git fetch -q --prune
+  run -0 diagnose
+  [ "$(field upstream)" = none ]
+  [[ $output != *'@{u}'* ]]
 }
 
 @test "lists every fetched remote branch with the commits HEAD lacks" {
@@ -135,6 +159,8 @@ origin/main, commits HEAD lacks: 1" ]
   [ "$(field webhooks)" = 2 ]
   grep -qE '^release list .*--limit 1000' "$GH_LOG"
   grep -qE '^api repos/me/proj/hooks .*--paginate' "$GH_LOG"
+  grep -qE '^secret list .*--app dependabot' "$GH_LOG"
+  grep -qE '^secret list .*--app codespaces' "$GH_LOG"
   [[ $output == *'NOT CHECKED: environments'* ]]
   GH_FAILS='api' run -0 diagnose
   [ "$(field webhooks)" = 'NOT CHECKED (HTTP 403: nope)' ]
