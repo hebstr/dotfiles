@@ -64,6 +64,12 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - The mention search ignores case, GitHub resolving an owner and a repository whatever theirs, and `rg` runs with `--no-config`, since a configuration file can empty a list with no error.
 - Accepted limit, named by a `NOT CHECKED` line: binary files, text held compressed, and what a link leads to outside the searched folders (measurements under "Rejected").
 - Accepted limit, with no line saying so: a hash glued to a word character (the `g<hash>` of `git describe`, an underscore) or in upper case, and the pin of a submodule, which lives under the excluded `.git` of the superproject. On 2026-12-08 no such string under the searched folders resolved to a commit of a local repository, and none of those repositories held a submodule.
+- Accepted limits, no line saying so (walkthrough of 2026-12-28, each measured at 0 occurrences that matter on the 49 repositories under the searched folders):
+  - a file name holding a tab loses its citations, `resolve` reading `path<TAB>line<TAB>match` positionally (0 such names);
+  - a hash glued to an accented letter is read by the commit-message search (awk under `LC_ALL=C`) and not by the file search (ripgrep, Unicode `\b`): 27 distinct hex runs glued to a non-ASCII character, none resolving to a commit;
+  - in map mode `ambiguous` is computed over the changed commits only (0 collisions of 7 characters among the 4642 commits);
+  - an origin with no owner (`ssh://host/repo.git`) gives the generic slug `repo` (0 of 38 origins; an alias such as `hebstr:hebstr/R-hebstr.git` matches neither pattern and prints `NOT CHECKED`).
+- The no-map list of resolvable strings includes the stash commits, which exist: only the messages searched leave `refs/stash` out.
 
 ## The terminal is the barrier, and a weak one
 
@@ -149,6 +155,27 @@ After the fixes: `history-diagnose.bats` 20 of 20, `history-tool.bats` and `hist
   Unreachable on a default configuration (L1, read from the git source: a stash commit gets an `encoding` header only under a non-UTF-8 `i18n.commitEncoding`, and `git stash` signs nothing), unset on the machine, and `rewrite.sh` refuses `refs/stash`.
 - Point 6, noted: the suite pinned none of `upstream`, `signed commits` above 0, `commits with an encoding` and a detached `branch`.
   Points 1 and 2 pin the first and the untracked count; the three others have no defect behind them.
+
+## Walkthrough of 2026-12-28 on `citations.sh` (reviewer `posit-dev:critical-code-reviewer` on Sonnet, 7 points: 0 accepted, 1 rejected, 6 noted)
+
+Scope: `citations.sh` alone, with the citation tests of `history-diagnose.bats`; no file changed.
+The reviewer ran `shellharden --check`, `shfmt -d -i 2` and `shellcheck` (clean) and `history-diagnose.bats` (20 of 20), and probed both modes on witnesses with a private HOME.
+Cross-model: L1 on points 1, 4, 5, 6 and 7 (Agent opus, 4 valid, 1 invalid), L2 on point 1 (`openai/gpt-6.1-sol`, invalid, generation verified 1/1, 0.004399 USD).
+
+- Point 1, rejected (Required Changes): `rev-list --all` lists the stash commits as resolvable where `messages()` leaves the stash out.
+  L1 and L2 both read it as accurate: the message filter chooses which messages are searched, the list names the commits that exist, and stash commits exist.
+  Measured: 1 repository of 49 holds a stash (2 entries), and the prefixes of its stash-only commits are cited 0 times under the searched folders.
+  The test "finds the commits cited in commit messages, the stash aside" pins the message side only.
+- Point 2, noted: an origin with no owner gives the generic slug `repo`. 0 of 38 origins; the fix, if one appears, is `.+/.+` in both captures.
+- Point 3, noted: the reviewer's test gaps are narrower than stated.
+  The suite's repository sits under `$HOME/Documents/user`, so the `inside` branch is exercised, and `ambiguous` is pinned through a map; unpinned remain the slug forms other than the scp one, `ambiguous` in no-map mode and a symlinked root.
+  No defect stands behind them, the precedent of the `diagnose.sh` pass.
+- Point 4, noted: a file name holding a tab drops its citations with no `INCOMPLETE`, reproduced by the reviewer and by L1. 0 such names (`fdfind` and `find`). A fix reads the line and the match from the end of the row.
+- Point 5, noted: reproduced by L1 (`éc7c3735` found by the message search, not by the file search). 27 distinct hex runs glued to a non-ASCII character under the searched folders, none resolving to a commit of the 49 repositories.
+- Point 6, noted: reproduced by reading, no measurement possible beyond the count: 0 collisions of 7 characters among 4642 commits, the largest repository holding 1464.
+- Point 7, noted: the mention search has no boundary, so `hebstr/hebstr` also prints `hebstr/hebstr-doc`, `-book`, `-slide`.
+  Measured on the one repository with that slug: 691 of 2136 matches carry a further name character; L1 counted 116 of 1081 printed lines naming a sibling (about 11%), and the left side is unbounded too (`acme/proj`).
+  Lines are added, none is missed, and the section belongs to the undecided item of "Open" (the matched lines printed up to 200 columns): a boundary regex with an escaped slug is the fix, decided with that item.
 
 ## Open
 
