@@ -18,6 +18,8 @@ A note the repository ignores (`git check-ignore -v`) has no history from the mo
 **Reading the table.** The `Lines` column is the reading taken when a row was last read for a pass: it drifts with the files being worked, and a pass updates the row it touches and no other, so a wrong count there is a dated reading and a note with no row is no defect (ruled 2026-12-08).
 A `Next` cell no later pass rewrote is the verdict of the corpus-grain inventory of 2026-10-13, a row created since excepted.
 
+**The campaign is closed (decided by the user, 2026-12-28).** No pass is owed on any row: "little left" is a verdict and not a queue, and `/prune` runs on any note when the user asks for it, `DESIGN-TYPST-REVIEW.md` (never read for a pass) included.
+
 **The per-pass records are gone, on the user's decision of 2026-10-14: the motifs, and nothing else.**
 From the import to that day this file had grown by 186,159 bytes, 2.64 times what the passes had removed from every other note, and dropping the records took it from 208,337 bytes to 58,720.
 Rejected: keeping the records while cutting their apparatus, which had at most 37 KB of room and reached no objective, and keeping the file as it stood on the ground that the records were the deliverable.
@@ -43,7 +45,7 @@ Rejected: keeping the records while cutting their apparatus, which had at most 3
 | DESIGN-CADRER.md                |    98 | 2026-10-08, 23.0 KB to 14.1 KB, 161 lines to 118; 2026-10-14, 14,438 B to 10,790 and 120 lines to 88; 2026-12-08, 27,107 B to 10,913 and 159 lines to 98 | little left: the 25-invocation audit, the two rejected lists, the `review-comments` residual, the `verifier.md` heading reason and the two open points are the reserve |
 | RECO-CLAUDE-MD-ARCHITECTURE.md  |    81 | 2026-10-13, 18,336 B to 12,893 and 118 lines to 81 | little left: the research grounding two of the design's rejected options, and six of the seven rows of the Pocock table, are the reserve |
 | DESIGN-CPD.md                   |   175 | 2026-12-08, 42,620 B to 19,997, 169 lines to 175, one sentence per line | little left: the rejected lists, the b11065 route `cpd-inference-engine-reco.md` leans on, the VRAM and trial measurements, the fork rejection and the open points are the reserve |
-| DESIGN-TYPST-REVIEW.md          |    84 | — | created 2026-10-17, after the campaign closed; never read for a pass |
+| DESIGN-TYPST-REVIEW.md          |    84 | — | created 2026-10-17, after the inventory of 2026-10-13; never read for a pass |
 | RECO-ANTI-SYCOPHANCY.md         |   100 | 2026-10-14, 11,288 B to 9,927 and 111 lines to 100 | little left: the blinding rejection, the out-of-scope leviers, the calibration and divergence sections and the one-way sources block are the reserve |
 | DESIGN-WINDOWS.md               |   101 | 2026-10-01, 21.8 KB to 13.7 KB, 182 lines to 109; 2026-10-14, 13,985 B to 11,986 and 109 lines to 101 | little left: the three-parameter table with its exclusions, the five rejected and deferred paths, the `/mnt/c` and reclaimable measurements, the seven open points and the frozen point 3 are the reserve |
 | DESIGN-CLAUDE-REPO.md           |   129 | 2026-10-13, 16,075 B to 8,341 and 108 lines to 67; 2026-12-08, 30,792 B to 20,408 and 155 lines to 129 | little left: the three rejected git forms, the three rejected holders, what the paired blocks give up, the four refused gate candidates, the unimported-history analysis, the confidentiality verdicts, the open items and the one-disk price are the reserve |
