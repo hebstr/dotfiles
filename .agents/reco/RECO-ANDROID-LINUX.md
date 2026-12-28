@@ -3,7 +3,8 @@
 Researched 2026-12-28 with `/workflow:reco`.
 Phone as stated by the user (not read from the device): DOOGEE `DOOGEE-S89-EEA`, Android 12.
 This file is tracked in a public repository: it holds no serial number, package list or account name.
-Out of scope here, owed to later chantiers: syncing the Linux home with the fleet (`ju-DG`'s hand-copied `.stignore`), and an implementation design (SSH from `ju-TP`, dotfiles on the phone).
+Out of scope here, owed to a later chantier: syncing the Linux home with the fleet (`ju-DG`'s hand-copied `.stignore`).
+The implementation design (SSH from `ju-TP`, dotfiles on the phone) is `.agents/design/DESIGN-ANDROID-LINUX.md`, decided 2026-12-28.
 
 ## My take
 
