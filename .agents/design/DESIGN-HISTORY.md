@@ -125,6 +125,31 @@ After the fixes: `history-rewrite.bats` 41 of 41, `shellharden`, `shfmt -w -i 2`
   A global `fetch.prune`, `log.showSignature` or `core.abbrev` changes nothing in a rehearsal with a purge and a reword; an empty message, leading blank lines and a Latin-1 body with no encoding header pass; an originally empty commit is kept.
   Not probed, and not filed: partial clones, submodule recursion in the `fetch`, `protocol.file.allow=never`; each would fail loudly in a rehearsal.
 
+## Walkthrough of 2026-12-28 on `diagnose.sh` (reviewer `posit-dev:critical-code-reviewer` on Sonnet, 6 points: 3 accepted, 3 noted, 1 remainder deferred)
+
+Scope: `diagnose.sh` alone, its suite beside it; `citations.sh` is a separate pass, not run.
+The reviewer ran `history-diagnose.bats` once (18 of 18) and probed on witnesses under `mktemp -d`.
+Cross-model: L1 on points 1, 2, 5 and 6 (Agent opus, 4 valid), L2 on points 1 and 2 (`openai/gpt-6.1-sol`, 2 valid, generations verified 2/2, 0.006682 USD).
+After the fixes: `history-diagnose.bats` 20 of 20, `history-tool.bats` and `history-rewrite.bats` 48 of 48, `shellharden`, `shfmt -w -i 2` and `shellcheck` clean on `diagnose.sh`.
+
+- Point 1, accepted (Required Changes): with an upstream configured but gone (`[origin/main: gone]` after `git fetch --prune`), `git rev-parse --abbrev-ref '@{u}'` prints `@{u}` on stdout and exits 128, so the `upstream` line read `@{u}` then a stray `none`.
+  With no upstream configured stdout stays empty and `none` was right.
+  Fix: `--verify -q`. The test "reports the upstream, and none when it is absent or gone" fails on the old line and passes on the new.
+- Point 2, accepted (Required Changes): `status.showUntrackedFiles=no` made `uncommitted entries` read 0 over untracked files.
+  Measured 2026-12-28: no git configuration of the machine sets it (global, `~/.config/git`, `~/dotfiles` and the 32 other repositories at depth 1 and 2 of `~/Documents`), so the reviewer's "common" is false; accepted anyway as a free flag whose direction is the conservative one.
+  Fix: `--untracked-files=normal`, pinned by "counts untracked files whatever status.showUntrackedFiles says".
+  `rewrite.sh` keeps a bare `status --porcelain` at its two dirty-tree checks, out of this pass: under that setting the diagnosis now reports entries the rewrite does not see.
+- Point 3, accepted (Strong Suggestions): `gh secret list -R` reads the Actions app only, and `--app` takes `actions`, `agents`, `codespaces` and `dependabot` (read from `gh secret list --help`).
+  Probes added for `dependabot` and `codespaces`, pinned in "reads the whole GitHub inventory and names what it leaves out"; the `agents` app is not probed.
+  The remainder, naming further objects in the `NOT CHECKED` line, is a hardcoded list left to the user and sits in `PLAN-DEFERRED.md`.
+- Point 4, noted (Strong Suggestions): `log.showSignature=true` adds signature-check lines to the "Unpushed" list.
+  The setting is unset on the machine, the defect is visible rather than a falsified count, and the fixup count is anchored on the hash.
+  A fix is `-c log.showSignature=false` in `g()`; re-raise only with the setting found in a configuration.
+- Point 5, noted: the signed and encoded loop walks `rev-list --all` where the counts exclude `refs/stash`.
+  Unreachable on a default configuration (L1, read from the git source: a stash commit gets an `encoding` header only under a non-UTF-8 `i18n.commitEncoding`, and `git stash` signs nothing), unset on the machine, and `rewrite.sh` refuses `refs/stash`.
+- Point 6, noted: the suite pinned none of `upstream`, `signed commits` above 0, `commits with an encoding` and a detached `branch`.
+  Points 1 and 2 pin the first and the untracked count; the three others have no defect behind them.
+
 ## Open
 
 - Never run on a real repository: no rehearsal and no rewrite outside witness repositories. No repository was known on 2026-12-08 to be waiting for one.
