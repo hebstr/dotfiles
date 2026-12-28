@@ -107,7 +107,7 @@ bash ~/.claude/skills/history/scripts/rewrite.sh rehearse <repository>
 It works on copies and ends by printing the `run` command, with the `HEAD` it obtained.
 Both modes ask each remote what its branch holds, which needs the network and the user's credentials, and refuse commits `HEAD` lacks.
 Ask the user to paste its whole output, once they have checked that no line shows what must not be printed.
-Read its report with the user: the new log, the `pruned:` lines (a commit the purge empties is pruned, a commit that was already empty is kept), the signatures dropped, and above all any purged content that survives under a kept path.
+Read its report with the user: the new log, the `pruned:` lines (a commit the purge empties is pruned, a commit that was already empty is kept), the signatures dropped, the recreated commits whose other headers (a `change-id`, say) are not kept, and above all any purged content that survives under a kept path.
 A root commit emptied by a purge stays, empty.
 
 ```bash

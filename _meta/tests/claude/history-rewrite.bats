@@ -386,6 +386,32 @@ EOF
   [ "$(git --git-dir="$BACKUP/replaced.git" log -1 --format=%s)" = concurrent ]
 }
 
+@test "a commit made between the regrouping and the purge fails the purge, and the restore keeps it" {
+  fixture
+  full_plan
+  rehearsed
+  commits_before git "*\" -C $REPO \"*\" update-ref -m history purge \"*" ''
+  PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
+  [[ $output == *'Restore with'* ]]
+  eval "$(sed -n '/Restore with:/{n;p;}' <<<"$output" | tr -d '\r')"
+  [ "$(git rev-parse HEAD)" = "$HEAD_BEFORE" ]
+  [ "$(git --git-dir="$BACKUP/replaced.git" log -1 --format=%s)" = concurrent ]
+}
+
+@test "a commit-map that lacks a commit stops the purge, and the restore is printed" {
+  fixture
+  full_plan
+  rehearsed
+  real=$(command -v filter-repo-rs)
+  mkdir -p "$BATS_TEST_TMPDIR/stub"
+  # shellcheck disable=SC2016
+  printf '#!/bin/sh\n"%s" "$@" || exit\n[ ! -e "%s/.git" ] || : >.git/filter-repo/commit-map\n' "$real" "$BACKUP" >"$BATS_TEST_TMPDIR/stub/filter-repo-rs"
+  chmod +x "$BATS_TEST_TMPDIR/stub/filter-repo-rs"
+  PATH="$BATS_TEST_TMPDIR/stub:$PATH" run ! typed proj run "$REPO" "$NEW" "$BACKUP"
+  [[ $output == *'the commit-map of filter-repo-rs lacks'* ]]
+  [[ $output == *'Restore with'* ]]
+}
+
 # The stub signals its whole process group. script(1) gives the rewrite a group
 # of its own, and the stub refuses to signal when it finds itself in the one of
 # bats. The outer shell of script ignores the signal so the output survives it.
@@ -698,6 +724,33 @@ sign_head() {
   run -0 typed proj run "$REPO" "$NEW" "$BACKUP"
   [ "$(at 2)" = "$early" ]
   run ! grep -q '^gpgsig' <(git cat-file commit HEAD)
+}
+
+tag_head() {
+  local tagged
+  tagged=$(git cat-file commit HEAD |
+    awk '!done && /^$/ { print "change-id zzzzkkkkllll"; done = 1 } { print }' |
+    git hash-object -t commit -w --stdin)
+  git update-ref refs/heads/main "$tagged"
+}
+
+@test "a header other than the identities is dropped from a recreated commit only, and counted" {
+  printf '.claude/\n' >.gitignore
+  put a 1
+  commit early
+  tag_head
+  early=$(git rev-parse HEAD)
+  put a 2
+  commit middle
+  put a 3
+  commit late
+  tag_head
+  plan "tip $(at 0)" "reword $(at 1) feat: middle"
+  rehearsed
+  [[ $output == *'recreated commits holding other headers (not kept): 1'* ]]
+  run -0 typed proj run "$REPO" "$NEW" "$BACKUP"
+  [ "$(at 2)" = "$early" ]
+  run ! grep -q '^change-id' <(git cat-file commit HEAD)
 }
 
 @test "a message with no final newline keeps its bytes" {

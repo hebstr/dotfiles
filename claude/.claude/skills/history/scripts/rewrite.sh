@@ -140,10 +140,13 @@ check_repository() {
   [[ -z $merges ]] || die 'the history holds a merge'
   mapfile -t commits < <(g rev-list --reverse --topo-order HEAD)
   signed=()
+  headed=()
   for commit in "${commits[@]}"; do
     header=$(g cat-file commit "$commit" | sed -n '1,/^$/p')
     [[ $header != *$'\nencoding '* ]] || die "$commit declares a message encoding"
     [[ $header != *$'\ngpgsig'* ]] || signed+=("$commit")
+    [[ -z $(awk '/^$/ { exit } /^ / { next } $1 !~ /^(tree|parent|author|committer|gpgsig|gpgsig-sha256)$/ { print $1 }' <<<"$header") ]] ||
+      headed+=("$commit")
   done
 }
 
@@ -459,6 +462,11 @@ report() {
     g cat-file -e "$commit" 2>/dev/null || dropped=$((dropped + 1))
   done
   printf 'signatures dropped: %s\n' "$dropped"
+  dropped=0
+  for commit in "${headed[@]}"; do
+    g cat-file -e "$commit" 2>/dev/null || dropped=$((dropped + 1))
+  done
+  printf 'recreated commits holding other headers (not kept): %s\n' "$dropped"
   if ((${#purge_paths[@]} > 0)); then
     printf 'purged blobs gone: %s\n' "$(wc -l <"$work/must-vanish")"
     printf 'purged content that SURVIVES because it also lives under a kept path:\n'
