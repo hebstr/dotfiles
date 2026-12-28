@@ -125,6 +125,31 @@ The 8 L1 prompts carried the reviewer's claim and the code only; the measures be
 - Points 9 to 11, noted, no occurrence: the `@import` after a rule, and the string-form `@import "x.css"` left relative, are point 16; the `<source>`, `<video>` and `#` anchor losses are points 17 and 9; a sheet kept as a `<link>` stays in place while the inlined ones move into one `<style>` at the end of the head, so cascade order can invert when the kept sheet came between two inlined ones (unmeasured), and a `<use href>` to an external sprite keeps its relative URL (unmeasured); a local input leaves its images as `file:` URLs, which still resolve on the same machine.
 - Points 13 and 14, noted: `.live.png` is the first viewport, the size the copy is compared at, and the losses of shadow DOM, `adoptedStyleSheets`, canvas, iframes and inner scroll containers are not stated in the skill.
 
+## Walkthrough of 2026-12-28 on `story.mjs` (reviewer `posit-dev:critical-code-reviewer` on Sonnet, 8 points: 7 noted, 1 rejected), no fix applied
+
+All eight are Suggestions, so the author's defense and the cross-model L1 did not run, and no L2 trigger fired.
+Playwright is not installed here, so the two measures below ran on standalone pages in snap Chromium 159 with a throwaway profile, served by a local Node server from the scratchpad; the rest was read from the code.
+The reviewer was not given the earlier points: points 4, 5 and 8 below repeat decisions already taken.
+
+- Point 1, noted: `spacing()` builds its pairs once, at `show()`, and skips a gap of 2 px or less, so a stack cramped at step 0 whose gap opens in the step gets no ruler.
+  Read from the code, not run, and the line is upstream's (`7b01aa91a3f0`, same condition).
+  No story of the skill has a start gap that small; reopen on one, the remedy being to create the nodes for every pair and let the existing `value < 4` toggle hide the small ones.
+- Point 2, noted: `parseFloat` of a computed `border-radius: 50%` reads 50, so the `r` tag of a `data-radius` element with a percentage radius is wrong whenever the `min(..., width / 2, height / 2)` clamp does not hide it.
+  The skill puts `data-radius` on buttons and cards, and its own warning asks for pill radii in pixels.
+- Point 3, noted, measured: `data-out` forces `display: inline-block` and `overflow: hidden` on the element at `install()`, before step 1, which changes step 0 when the element sits inline in a text line.
+  A paragraph with a padded inline badge measured 28 px as inline, 34 px as `inline-block` and 41 px as `inline-block` with `overflow: hidden` (the baseline of a clipped inline-block is its bottom margin edge).
+  The reviewer's remedy, moving `overflow: hidden` into the `html.sN [data-out]` rule, removes 7 of the 13 px and leaves the 6 from the display switch, which `max-height` needs on an inline element.
+  A flex or grid item is blockified and is not touched; reopen on a story whose `data-out` span is inline.
+  The reviewer's other sub-claim, `max-height` taken from the border box starting the collapse late on a `content-box` element, is a timing offset of (padding + border) / height of the transition, not measured.
+- Point 4, noted: Ctrl-C during a render leaves `unslop-frames-*` in `/tmp`, the case recorded under "Open" below as accepted with point 7 of 2026-12-27.
+- Point 5, noted: `--play` exits 0 after a printed error, point 5 of 2026-12-27.
+- Point 6, noted, measured: the stage and `story.html` are served as `text/html` without a charset, so a `story.html` with no `<meta charset>` is decoded as windows-1252 (`café ✨` read back as `cafÃ© âœ¨`).
+  The stage page carries its own `meta charset`, and a story built from a `snapshot.mjs` copy gets one prepended; `SKILL.md` does not ask for one in a story written from code.
+  No story seen lacks it; reopen on one, the remedy being `text/html; charset=utf-8` in `contentType` and in the stage response.
+- Point 7, rejected: the top-level `frame` (the `unslop-frame` array) and the `frame` inside the `try` (the Playwright iframe) are block-scoped apart and the array is not read after its validation.
+  Style only, under the personal calibration on shadowing that scope resolves unambiguously.
+- Point 8, noted: an unknown flag is dropped without a message, point 3 of 2026-12-27.
+
 ## Merge of 2026-12-27: upstream's 14 commits came in by hand, gated by a comment-stripped diff
 
 Decision (user, 2026-12-27): merge every upstream hunk since `7b01aa91a3f0` (`main` at `86c7e48a902b`, `ahead_by` 14) into the four scripts by hand, hunk by hunk, with Edit.
