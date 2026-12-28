@@ -68,7 +68,8 @@ const { chromium } = await browserKit();
 const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
 try {
   const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, colorScheme: scheme });
-  await page.goto(target, { waitUntil: "networkidle" });
+  const response = await page.goto(target, { waitUntil: "networkidle" });
+  if (response && !response.ok()) console.error(`warning: ${target} answered ${response.status()}, the saved page may be an error page`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
   await page.evaluate(async () => {
@@ -227,6 +228,7 @@ try {
       text = text
         .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${scheme}`, "g"), "min-width: 0px")
         .replace(new RegExp(`prefers-color-scheme\\s*:\\s*${other}`, "g"), "max-width: 0px");
+      text += `\n:root { color-scheme: ${scheme} !important; }`;
       const meta = document.createElement("meta");
       meta.name = "color-scheme";
       meta.content = scheme;
