@@ -31,8 +31,9 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - Without `--partial` the tool removes `origin`; with it the tool still ends on a `git reset --hard`, which overwrites what `git status` does not show (an `assume-unchanged` edit, lines a clean filter strips). The purge therefore runs in a throwaway copy of `.git` with a work tree of its own, and only the filtered branch comes back, by `git fetch` and a compare-and-swap `update-ref`: the tool never writes the real work tree or index, and restoring `.git` is a complete restore. Since 1.2.0 the tool refuses `GIT_WORK_TREE` and `GIT_INDEX_FILE` outright, so redirecting them is no longer possible; its `--no-reset` is debug-gated and no contract to build on.
 - The real index is never reset, so after a purge the script clears its resolve-undo entries, which can hold a purged blob alive.
 - A purged path still in `HEAD` is refused: the final tree has to be identical.
-- A purge removes `.git/lost-found`, where `git fsck --lost-found` writes blobs as plain files that neither `gc` nor the verification reads. Other plain files of `.git` are not searched for purged content (editor backups, edited patches, the state of an interrupted `am`): accepted limit, none of the 53 local git directories held such content on 2026-12-08.
+- A purge removes `.git/lost-found`, where `git fsck --lost-found` writes blobs as plain files that neither `gc` nor the verification reads. It removes `.git/rr-cache` too, whose recorded conflict resolutions hold file contents that can include purged text, and so costs the user their saved resolutions: the backup keeps them. Other plain files of `.git` are not searched for purged content (editor backups, edited patches, the state of an interrupted `am`): accepted limit, none of the 53 local git directories held such content on 2026-12-08.
 - A purge takes the paths named and no other: earlier names of a purged file are looked up by hand while the plan is written (`SKILL.md`), and neither the script nor its survivor report follows a rename.
+- `git commit-tree` writes the tree, the parents, the author, the committer and the message, nothing else: a recreated commit loses any other header (a `change-id` written by jj, a Gerrit or custom header). `check_repository` collects the commits holding a header key other than `tree`, `parent`, `author`, `committer`, `gpgsig` and `gpgsig-sha256` (`encoding` is refused earlier), and the report prints `recreated commits holding other headers (not kept)`, the count of those whose hash no longer exists. Counted and not refused, as signatures are. The verification compares identities and message only and cannot see such a header, so the count is the only trace. None of the 49 `.git` directories under `~/Documents` and `~/dotfiles` held one on 2026-12-28. What `filter-repo-rs` does with such a header on a purge-only plan is not measured, and the count then reads the hashes, not the headers.
 - A message is fed to `git commit-tree` on standard input and not through `-F`, which would add a final newline.
 - A commit declaring an encoding is refused: `git commit-tree` drops the header and the tool transcodes the message.
 - A remote-tracking branch holding commits `HEAD` does not is refused: deleting it would lose them, and the force push that follows would destroy them on the remote.
@@ -50,7 +51,7 @@ Current behaviour, the refusals included, is in those files; what follows keeps 
 - A read whose failure must stop the diagnosis is assigned before it is printed (`report`), and `count` returns the failure of its command: a substitution passed as an argument loses its status, and `count` also runs under the `if` of `probe`, where errexit is off. A failed read stops the diagnosis rather than counting zero.
 - `refs/stash` is left out of the commit and merge counts: a stash commit is a merge.
 - Remote branches are those of the last fetch, each with the commits `HEAD` lacks. The diagnosis does not ask the remotes (`git ls-remote`): both modes of `rewrite.sh` do before writing anything real, so what the remote branch of the same name received since the last fetch shows only there, and other branches and tags not at all.
-- Accepted limit: the refusals of `rewrite.sh` that rest on the layout of `.git` (a link inside it outside `hooks`, a `.git` that is not a plain directory, alternates, `core.worktree`, Git LFS content under a purge) are not announced. The rehearsal refuses before anything real is written, and none of the 51 repositories under `~/Documents` and `~/dotfiles` was in such a state on 2026-12-08. A leftover `.git/filter-repo`, refused too and not announced, is cleared by hand before the rehearsal: one of the 51 held one that day.
+- Accepted limit: the refusals of `rewrite.sh` that rest on the layout of `.git` (a link inside it outside `hooks`, a `.git` that is not a plain directory, alternates, `core.worktree`, Git LFS content under a purge) are not announced. The rehearsal refuses before anything real is written, and none of the 51 repositories under `~/Documents` and `~/dotfiles` was in such a state on 2026-12-08. A leftover `.git/filter-repo`, refused too and not announced, is cleared by hand before the rehearsal: one of the 51 held one that day. An empty author name, which `git commit-tree` refuses, is the same: a purge-only plan keeps such a commit, and the rehearsal fails only once a `reword`, a `squash` or a changed parent recreates it, with nothing real written.
 - Accepted limit: the GitHub inventory reads the `origin` URL in its `github.com/<owner>/<repo>` forms only. An SSH host alias or another remote gets "nothing checked", without the `NOT CHECKED` marker.
 - Accepted limit: issues and pull requests are counted up to 1000 and releases listed up to 1000, with no line saying so.
 - Accepted limit (user, 2026-12-08): the "Unpushed" section prints the subjects of the unpushed commits, so a subject carrying sensitive content is printed before the never-print rule of `SKILL.md` ("What Claude never does") can apply.
@@ -93,6 +94,36 @@ Not measured: whether the shell tool of opencode has a terminal.
 
   Revisit `jj` on a real need to split or reorder commits finely, or across merges.
   Its use to retouch unpushed commits day to day is a separate subject, not decided.
+
+## Walkthrough of 2026-12-28 (reviewer `posit-dev:critical-code-reviewer` on Sonnet, 7 points: 4 accepted, 0 rejected, 3 noted)
+
+Scope: `rewrite.sh` alone, its suite beside it; `diagnose.sh` and `citations.sh` are separate passes, not run.
+The reviewer ran `history-rewrite.bats` once (38 of 38, 1m57s, `filter-repo-rs` 1.3.1, git 2.56.1) and probed `rehearse` only, on witnesses under `mktemp -d` with a private HOME and git config.
+It found the change of `9215aeb` (the purge in a throwaway copy of `.git`) sound: the compare-and-swap, the untouched work tree and index, the restore keeping the current `.git` as `replaced.git`.
+Cross-model: L1 on points 1, 5 and 6 (Agent opus, 3 valid), L2 on point 1 (`openai/gpt-6.1-sol`, valid, generation verified 1/1, 0.003896 USD).
+After the fixes: `history-rewrite.bats` 41 of 41, `shellharden`, `shfmt -w -i 2` and `shellcheck` clean on `rewrite.sh`.
+
+- Point 1, accepted (Required Changes, data integrity): a recreated commit lost every header other than the identities, with no count and no sight of it from the verification.
+  Reproduced by the reviewer on a witness (a `change-id` header after a commit a `reword` rewrites: `REHEARSAL PASSED`, no line naming it).
+  Measured today: no header of that kind in the 49 `.git` directories under `~/Documents` and `~/dotfiles`, and the filter used for it found a synthetic `change-id` and ignored a `gpgsig` block.
+  Fix: `check_repository` collects the commits holding one, `report()` prints `recreated commits holding other headers (not kept): N`, and `SKILL.md` names the line among those to read with the user.
+  Counted rather than refused, as signatures are; the section "What the code cannot say for itself" carries the rule.
+- Point 2, accepted (Suggestion): nothing pinned the compare-and-swap of `purge()`, the mechanism of `9215aeb`.
+  Measured discriminating: with `"$new_tip"` dropped from that `update-ref`, the test fails; restored, it passes.
+  The stub pattern must carry `-C $REPO`, or it also fires in the replay on a copy and commits into the real repository before the run starts.
+- Point 3, accepted (Suggestion): the `die` on a `commit-map` lacking a commit had no test.
+  The stub empties the map only once `$BACKUP/.git` exists, or the replay on a copy fails first and the real run never starts.
+- Point 4, accepted (Suggestion): the removal of `.git/rr-cache` on a purge was written nowhere.
+  Recorded next to the `lost-found` entry of "What the code cannot say for itself".
+- Point 5, noted: an empty author name fails the rehearsal late, once a `reword`, a `squash` or a changed parent recreates the commit; a purge-only plan keeps it.
+  Loud, nothing real written, the same shape as the unannounced layout refusals; recorded in "The diagnosis".
+  L1: valid, with two limits: `filter-repo-rs` keeping the empty name was not executed, and a squash fails only if its last commit has the empty name and the plan has no `identity` line.
+- Point 6, noted: `ls-remote "$remote" "$branch"` reads only the first line, and `check_remotes` runs once, before the typed confirmation.
+  A second line needs a remote ref ending in `/refs/heads/<name>`, not reproduced; the window is covered by the `<held>` against the `old` column of `.claude/history-map.tsv` in "After the run" of `SKILL.md`.
+  L1: valid.
+- Point 7, noted: a positive record, no defect.
+  A global `fetch.prune`, `log.showSignature` or `core.abbrev` changes nothing in a rehearsal with a purge and a reword; an empty message, leading blank lines and a Latin-1 body with no encoding header pass; an originally empty commit is kept.
+  Not probed, and not filed: partial clones, submodule recursion in the `fetch`, `protocol.file.allow=never`; each would fail loudly in a rehearsal.
 
 ## Open
 
