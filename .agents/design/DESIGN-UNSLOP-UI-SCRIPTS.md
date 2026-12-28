@@ -39,6 +39,13 @@ Measured on 2026-12-24 with `playwright-core` 1.66.1 driving Chromium 159.0.8154
 - A page loaded from a `file://` URL cannot `fetch` a `file://` URL (`TypeError: Failed to fetch`), and reading `cssRules` of its own linked local sheet throws `SecurityError`, so the CSS of a local input is read from disk.
 - Reading `cssRules` of a cross-origin sheet served without CORS headers throws `SecurityError`, and `fetch` of it fails the same way as above, so such a sheet can end up with no readable text and keeps its `<link>`.
 
+Two behaviours added by the walkthrough of 2026-12-28, each measured that day:
+
+- A page answering an error status (403, 404, a bot challenge) is still saved, and the script warns on stderr: `goto` does not throw on a status, and a saved error page behind a `saved` line is the silent failure point 1 of the 2026-12-27 walkthrough refused.
+  The warning does not stop the save; a `file:` input has no response and prints nothing.
+- With `--dark` or `--light` the injected `<style>` ends with `:root { color-scheme: <scheme> !important; }`.
+  The `prefers-color-scheme` rewrite alone leaves a page on `color-scheme: light dark` with `light-dark()` colours following the viewer's theme: measured 2026-12-28 in Chromium, a saved copy made with `--dark` rendered white in a light viewer before the pin and black in both viewers after it, a `--light` copy white in both, and a plain `@media (prefers-color-scheme: dark)` page unchanged.
+
 ## `story.mjs`: the injected runtime
 
 - Text in an Arabic or other joining script is animated per word, not per letter: a script whose letters join breaks apart when split into one span each.
@@ -96,6 +103,27 @@ No test suite was added.
 - Point 15, noted: `waitUntil: "networkidle"` has no fallback; a fallback would trade a loud timeout for a snapshot taken before the page settles, not reproduced (no Playwright).
 - Point 16, noted: `@import` after another rule is ignored once the sheets are concatenated (measured in Chromium: an `@import` first applies, one after a rule does not), with no occurrence and a non-trivial fix.
 - Point 17, noted: every `<source>` is removed; hoisting `picture > source` alone would not be enough, since only `a[href]` is made absolute.
+
+## Walkthrough of 2026-12-28 on `snapshot.mjs` (reviewer `posit-dev:critical-code-reviewer` on Sonnet, 14 points: 2 accepted, 1 rejected, 11 noted), fixes not committed when written
+
+Cross-model: L1 on 8 points (Agent opus, 7 valid, 1 invalid), L2 on 2 (`openai/gpt-6.1-sol`, both valid).
+Playwright was not installed here; `playwright-core` 1.66.1 was installed in a throwaway directory outside the repository and drove snap Chromium (`executablePath: /snap/bin/chromium`, `--no-sandbox`, `TMPDIR` under `$HOME`), the real script running on fixtures from the git-ignored `.agents/screenshots/walk-probe/`.
+The 8 L1 prompts carried the reviewer's claim and the code only; the measures below were taken by the main session beside them.
+
+- Points 2 and 12, accepted: the two fixes listed under `snapshot.mjs` above, the error-status warning (point 2) and the `color-scheme` pin (point 12).
+  The idle half of point 2 stays point 15 of the previous walkthrough: a `load` fallback would trade a loud timeout for a snapshot taken before the page settles.
+- Point 1, noted: `scrollBy` and `scrollTo` default to `behavior: "auto"`, which follows a page's `scroll-behavior: smooth`.
+  Measured on a 9,010 px page: 480 px per 150 ms step against 810 px without it, 18 steps against 11, the bottom still reached; the 30-step loop covers about 14,400 px under smooth scrolling against the 20,000 px cap otherwise.
+  The mid-scroll screenshot did not reproduce: `.live.png` showed the top of the page with and without `scroll-behavior: smooth`.
+  Both models called the claim valid, as a mechanism; reopen on a smooth-scrolling page over 14,000 px with lazy content, the remedy being `behavior: "instant"` at the three call sites.
+- Point 4, rejected: `localhost:3000` reaches `goto` unchanged and Playwright completes it to `http://localhost:3000`.
+  Measured: `goto("localhost:8766/cs.html")` answered 200; L1 invalid.
+- Points 6 and 7, noted, measured and valid under L1: a source page without a doctype is saved in standards mode (a table cell holding a 50 px image measured 52 px in quirks mode and 56 px in the copy), and a `rel="alternate stylesheet"` sheet is inlined as active (the copy painted red where the live page did not).
+  Neither has an occurrence among the pages the skill audits.
+- Points 3 and 5, noted: the unknown-flag case is point 3 and the empty `catch {}` of `browserKit()` point 8 of the previous walkthrough, the user's decision standing.
+- Point 8, noted: `out.HTML` yields `out.HTML.live.png`, and the skill always passes `original.html`.
+- Points 9 to 11, noted, no occurrence: the `@import` after a rule, and the string-form `@import "x.css"` left relative, are point 16; the `<source>`, `<video>` and `#` anchor losses are points 17 and 9; a sheet kept as a `<link>` stays in place while the inlined ones move into one `<style>` at the end of the head, so cascade order can invert when the kept sheet came between two inlined ones (unmeasured), and a `<use href>` to an external sprite keeps its relative URL (unmeasured); a local input leaves its images as `file:` URLs, which still resolve on the same machine.
+- Points 13 and 14, noted: `.live.png` is the first viewport, the size the copy is compared at, and the losses of shadow DOM, `adoptedStyleSheets`, canvas, iframes and inner scroll containers are not stated in the skill.
 
 ## Merge of 2026-12-27: upstream's 14 commits came in by hand, gated by a comment-stripped diff
 
