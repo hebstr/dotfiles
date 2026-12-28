@@ -85,12 +85,12 @@ PLAN-AGENT-AGNOSTIC done 2026-12-08: every item applied, the price paid kept as 
 
 ## Light touches
 
-Order (ranked 2026-12-08, none urgent): SSH, POC, UPDATER-HYGIENE, AGENT-SKILLS, PLAN-LUA, then TYPST-REVIEW, DIAGRAM-SKILL, BATS-HOOK, REVIEW-PROSE.
+Order (ranked 2026-12-08, none urgent): POC, UPDATER-HYGIENE, AGENT-SKILLS, PLAN-LUA, then TYPST-REVIEW, DIAGRAM-SKILL, BATS-HOOK, REVIEW-PROSE.
 
 - DESIGN-TRANSCRIPTION done 2026-12-08: the six items applied, three moved paths repointed (two recordings and the labelled json) and the llama.cpp build number dropped, all on the user's call.
 - DESIGN-GPU-REMOTE done 2026-12-08: re-addressing bullet cut (the parenthesis of DESIGN-SSH pointing at it dropped), link bullet corrected, amendment and step 4 compacted, the uv upkeep paragraph and two restatements cut, all on the user's call; the other executed steps, the first-install section and the shell pitfalls kept.
 - DESIGN-AGENT-SKILLS (18 KB): compact the `skills` CLI measurement, "four skills outside stow", updater paragraphs. claude-code issue 16345 closed as duplicate. Do not touch the placement section.
-- DESIGN-SSH (13 KB): merge the keep-alive material of "Open points"; trim the `sshd` section and executed steps. False: `ufw` under "Rejected", exposure "Trade".
+- DESIGN-SSH done 2026-12-28: the `ufw` statements repaired (`Trade` line deleted, update and `Rejected` bullet reworded, `Reason` put in the past tense), the refuted first reading of the keep-alive point and the lines `hardening-ju-tp.md` and the traces hold cut, the Hyper-V-reset bullet and two step 1 clauses cut, all on the user's call; the reserve, the spent-needs sentence with the "Doing nothing" bullet resting on it, and the step ordinals kept.
 - PLAN-LUA (13 KB): steps 2 and 4 to one line, "Objective", "Success criteria". Move `stylua --respect-ignores` to `rules/lua.md` first; that file has no test gate.
 - DESIGN-DIAGRAM-SKILL (11 KB): executed material. Stale: pinned-version claim, "the traps below".
 - DESIGN-TYPST-REVIEW (11 KB): four sections held by the skill and its memory. Dead path `packages/claude-code-plugins`.
