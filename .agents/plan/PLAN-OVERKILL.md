@@ -308,7 +308,11 @@ O10  keep
 O11  keep
 O12  keep
 O13  keep          the user still uses Anki
-O14  keep          unused now; the user may open a chantier to rewrite it
+O14  remove        executed 2026-12-29 after the chantier the keep row left open: 20 scripts (5 tasks,
+                   63 probes, with and without the skill, Sonnet) all passed every probe either way,
+                   so the skill adds no measured correctness; 0 Skill calls in all transcripts; the
+                   only difference is style (more `local`, `readonly`, 4-space indent against the
+                   `shfmt -i 2` gate); untested: hardening an existing script, other models
 O15  keep
 ```
 
