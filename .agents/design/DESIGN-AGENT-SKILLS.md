@@ -38,6 +38,7 @@ Limits accepted:
 - The committed lock no longer names the upstream version the tracked prose matches. It keeps `source` and `skillPath`, which is what a fresh machine needs.
 - The filter holds only where `git/.gitconfig` is stowed, and an undefined filter is ignored without a word.
 - A skill vendored later that ships data takes its own `.gitignore` line: the exclusion is not generic.
+- An `updatedAt` that does not match `YYYY-MM-DDTHH:MM:SS.mmmZ`, or a `commit` or `skillFolderHash` that is not forty lowercase hex, falls through unpinned and the lock shows a diff again.
 
 Tests in `_meta/tests/git/clean-skill-lock.bats`.
 
