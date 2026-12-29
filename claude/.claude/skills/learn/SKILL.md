@@ -88,6 +88,8 @@ Mark the question explicitly, translating the marker into the session's language
 
 ## Exercise types
 
+Each pause below is one question in one message: split a template worded in several parts and ask the parts one at a time, as step 1 of the pause-point pattern above requires.
+
 ### Prediction, observation, reflection
 
 1. **Pause:** "What do you predict will happen when [specific scenario]?"
@@ -214,7 +216,7 @@ After exploring one instance, have them find a parallel:
 
 - **Ask before starting** any exercise.
 - **Honor the learner's response time**: do not rush or fill the silence.
-- **Adjust difficulty dynamically**: increase complexity when predictions are right, narrow the scope when they struggle.
+- **Adjust difficulty dynamically**: increase complexity when predictions are right; when they struggle, narrow the question as "Fading scaffolding" describes, and keep the answer theirs.
 - **Open according to familiarity**: a notion the learner has not met opens with a short explanation or example, then the questions; a notion already met opens with the prediction.
 - **When the learner says they are lost** or asks for the basics mid-exercise: drop the pending question, rebuild from the lowest notion with every term defined before it is used, and resume with a new, easier question; re-pose the dropped one only once it is within reach.
 - **Embrace desirable difficulty**: exercises should require effort without being frustrating.
@@ -258,3 +260,4 @@ A parameter marked "no source" is a design choice, to change only on the user's 
 - Added on 2026-12-22: one expected answer per question, the plain-words check-in after a recorded drop-off, the "lost learner" guideline, and the notion-level self-report at the opening of a new layer (see "Basis of the parameters").
 - Em dashes replaced, here and in `resources/PRINCIPLES.md`, to satisfy a local prose rule.
 - Added on 2026-12-29: "Sourcing a topic", grounding exercises in an authoritative reference read by WebFetch offsets, with unverified summaries flagged; the Stanford Encyclopedia of Philosophy is the one source measured. No source for the offset size beyond that measurement; a script and a cache were weighed and deferred until a real session shows the need.
+- Added on 2026-12-29, after a blindspot review and its walkthrough: the one-question rule governs the templates of "Exercise types" (a template worded in several parts is split, one part per message); the guideline on a struggling learner points to the ladder of "Fading scaffolding" (the question narrows, the answer stays the learner's).
