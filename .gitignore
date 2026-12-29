@@ -14,6 +14,8 @@
 
 **/node_modules/
 
+/agents/.agents/skills/typst/data/
+
 /.stfolder
 
 **/*.reg

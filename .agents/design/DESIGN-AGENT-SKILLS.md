@@ -12,6 +12,35 @@ The convention took its second instance on 2026-10-17, `lucifer1004/claude-skill
 Its 9.4 MB of JSON API indexes put nine files over the 500 KB of `check-added-large-files`, the one hook of `prek.toml` that had no `^agents/` exclusion, so the exclusion was added and the guard now sees nothing any installer vendors.
 Verdict, measurements and revert path in `~/dotfiles/_meta/notes/agents/typst-skill-reco.md`.
 
+## The weekly sync of a skill's data and lock stays out of git
+
+Decided 2026-12-29.
+Since 2026-10-17 the only upstream changes of `typst` are a bot refresh of `data/*.json` (the Typst Universe index: new packages, version bumps) and the lock fields that follow it, `commit`, `skillFolderHash` and `updatedAt`: ten "sync the vendored typst skill" commits by 2026-12-21 and no prose or script change among them.
+Nothing reads the git history of an index, and `agent-skills-update` regenerates it.
+
+Decision: `agents/.agents/skills/typst/data/` is untracked and in `.gitignore`, and a `clean` filter `skill-lock` (`~/.config/git/clean-skill-lock`, attached to the lock by the root `.gitattributes`) pins the three fields to zeros and `1970-01-01T00:00:00.000Z` in what git stores.
+No `smudge`: the working copy keeps the real values, so `skills update -g` still compares the true hash with upstream.
+The fields have a fixed width, so the working-tree size matches the index and `git status` stays clean, which a filter on the data files could not give (measured 2026-12-29: a clean filter that freezes a file whose size changes leaves `git diff` empty and `git status` on `M`, the size mismatch the Positron theme filter accepts).
+
+What stays visible is the review gate: `agent-skills-update` prints `git status --short` under "Changes to review before committing", and prose, scripts and a new or changed lock entry (source, path) still show there.
+The filter and the exclusion cover `data/` and three lock fields only.
+
+Ways ruled out:
+
+- **A freeze filter on the data files** (`git show HEAD:%f`): the permanent `M` above, and a bypass to commit a deliberate refresh.
+- **`git update-index --skip-worktree`**: per clone, invisible, and a fresh clone brings the noise back silently.
+- **Ignoring the lock**: a fresh machine without it gets "nothing to update" from `agent-skills-update` and never restores the skill.
+
+Limits accepted:
+
+- A `pull` or `checkout` that rewrites the lock puts zeros on disk. The next `agent-skills-update` finds the hash stale, reinstalls the skill and writes the real values.
+- The pull that carries the untracking removes `data/` from another clone until that reinstall.
+- The committed lock no longer names the upstream version the tracked prose matches. It keeps `source` and `skillPath`, which is what a fresh machine needs.
+- The filter holds only where `git/.gitconfig` is stowed, and an undefined filter is ignored without a word.
+- A skill vendored later that ships data takes its own `.gitignore` line: the exclusion is not generic.
+
+Tests in `_meta/tests/git/clean-skill-lock.bats`.
+
 ## A single target agent makes the CLI copy instead of symlink
 
 `-a claude-code` alone installs a plain copy into `~/.claude/skills/prek` and nothing under `~/.agents/skills/`, while still writing the lock entry, so the skill silently misses the dotfiles.

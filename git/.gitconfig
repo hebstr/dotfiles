@@ -52,5 +52,7 @@
 	clean = ~/.config/git/clean-out-meta.py
 [filter "positron-theme"]
 	clean = ~/.config/git/clean-positron-theme
+[filter "skill-lock"]
+	clean = ~/.config/git/clean-skill-lock
 [safe]
 	directory = /data2/llama_cpp_bin/llama.cpp

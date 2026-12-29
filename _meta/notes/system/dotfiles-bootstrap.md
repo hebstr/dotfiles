@@ -142,11 +142,13 @@ The CHU workstation `cpd000001` is set up separately, by hand, from `_meta/notes
 ## Git content filter and diff driver
 
 The `git` package ships a `clean` filter named `html-id` and a `textconv` diff driver named `out-textconv`, so `stow git` is the whole setup and a fresh machine needs no extra step.
-Each program is a script in `git/.config/git/` (`clean-html-id`, `clean-positron-theme`, `out-textconv.py`) that `git/.gitconfig` calls by path, so a script added to the package reaches a machine only once `stow --no-folding git` is rerun there.
+Each program is a script in `git/.config/git/` (`clean-html-id`, `clean-positron-theme`, `clean-skill-lock`, `out-textconv.py`) that `git/.gitconfig` calls by path, so a script added to the package reaches a machine only once `stow --no-folding git` is rerun there.
 The filter renumbers the random ids `gt` puts on its tables and `reactable` on its widgets, `gt1` and `htmlwidget-wdg1` upward in order of appearance, and numbers the `reactable` `dataKey` `dk1` upward, so a re-rendered HTML output diffs on content alone (`_meta/notes/dev/git-html-id-filter.md`).
 The driver renders a `.docx`, `.xlsx`, `.pptx` or `.png` as stable text for `git diff`, hiding the metadata every render regenerates; it reads only and never rewrites a stored byte (`_meta/notes/dev/git-out-textconv.md`).
 A second `clean` filter, `positron-theme`, serves this repository alone: it stores `workbench.colorTheme` in the Positron profile settings as `Tomorrow Night` whatever theme is active, so switching themes never reaches a commit or `git diff`.
 `git status` still lists the file after a switch to a theme name of another length, since git reads a size change as a modification without running the filter; staging the file clears it.
+Another `clean` filter, `skill-lock`, also serves this repository alone: it stores the `commit`, `skillFolderHash` and `updatedAt` fields of `agents/.agents/.skill-lock.json` as fixed values, so a weekly skill sync never reaches a commit or `git diff`.
+A machine without the stowed filter ignores the attribute silently and stores the real values (`.agents/design/DESIGN-AGENT-SKILLS.md` § "The weekly sync of a skill's data and lock stays out of git").
 
 A driver is inert until a repository asks for it, and that half stays versioned with each project: one attribute line per pattern in its own `.gitattributes`, of which `_meta/profiles/gitattributes` is the template.
 Declaring the filter in a global attributes file instead would apply it to every repository on the machine, third-party clones included, where it would rewrite ids on `git add` with no warning.

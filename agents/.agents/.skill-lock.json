@@ -2,14 +2,14 @@
   "dismissed": {},
   "skills": {
     "typst": {
-      "commit": "d2721226ef21b15ecbccb440a344302205027366",
+      "commit": "0000000000000000000000000000000000000000",
       "installedAt": "2026-10-17T08:47:06.936Z",
-      "skillFolderHash": "a46ab6b04c2432dfbb3774adbe6061ef9afebc3b",
+      "skillFolderHash": "0000000000000000000000000000000000000000",
       "skillPath": "skills/typst/SKILL.md",
       "source": "lucifer1004/claude-skill-typst",
       "sourceType": "github",
       "sourceUrl": "https://github.com/lucifer1004/claude-skill-typst.git",
-      "updatedAt": "2026-12-21T20:29:29.622Z"
+      "updatedAt": "1970-01-01T00:00:00.000Z"
     }
   },
   "version": 3
