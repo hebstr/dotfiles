@@ -1,11 +1,11 @@
 ---
 name: Closed tool evaluations, their verdicts and what reopens each
-description: "Fourteen closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, cachix/devenv as a Nix per-project toolchain, DrCatHicks/learning-opportunities with the author's other repos, EL4CTEO/fast-anything for slow R code, cloudflare/security-audit-skill and jolars/diplodocus; each analysis is already done, so read the verdict rather than redo it"
+description: "Fifteen closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, cachix/devenv as a Nix per-project toolchain, DrCatHicks/learning-opportunities with the author's other repos, EL4CTEO/fast-anything for slow R code, cloudflare/security-audit-skill, jolars/diplodocus and OpenMono or Maple Mono against Fira Code; each analysis is already done, so read the verdict rather than redo it"
 metadata:
   type: project
 ---
 
-Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all fourteen cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Nine entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace and one at a design note; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
+Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all fifteen cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Ten entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace and one at a design note; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
 
 ## arity, rejected as the air + jarl replacement, 2026-09-10
 
@@ -187,3 +187,13 @@ Revisit trigger: diplodocus accepting an R target without `DESCRIPTION`, or the 
 
 **Why:** eds-avc is an analysis pipeline rather than a set of packages, so its R code gets no API reference, and hand-written pages are already covered by Quarto.
 **How to apply:** the technical documentation of eds-avc, written for a successor, is the section « Reprendre le projet » of its `README.md`, in plain Markdown: extend it there. Reading and trial warning (roxygen regeneration writes into the checkout): `~/dotfiles/_meta/notes/docs/diplodocus-reco.md`.
+
+## OpenMono and Maple Mono, kept out in favour of Fira Code, 2026-12-29
+
+OpenMono 1.002 and Maple Mono v7.9 were measured against the installed Fira Code 6.002, and the user confirmed on 2026-12-29 that Fira Code stays in Positron, VS Code, GNOME Terminal and Windows Terminal.
+Nothing was installed.
+
+Revisit trigger: italics or math glyphs (`≤ ∈ ∑`) missed in the editor or a report, OpenMono past 1.x with a release track record, or `fonts-firacode` dropped from the Ubuntu release in use.
+
+**Why:** the comparison cost a session, and the one open question (rendering at 9 to 12 pt, unhinted files) cannot be settled without a trial in the real terminals.
+**How to apply:** for a font question, read `~/dotfiles/_meta/notes/apps/monospace-font-reco.md`: the measured table, the four profiles to change, the Maple-in-Positron-only trial with its revert, and the headless capture traps.
