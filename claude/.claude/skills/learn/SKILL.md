@@ -164,6 +164,21 @@ Locating a piece of code or running a command yourself builds familiarity and le
 - **Code:** direct the learner to the file. "Open `[file]` and find `[component]`. What does it do with `[variable]`?"
 - **Commands:** have the learner run the command with the `!` prefix, so its output lands in the conversation. Run a command yourself only to check a premise before posing a question, and never show its output before the learner has made their prediction; the tool's output itself shows in the conversation, so a check whose output would give the answer away runs after the prediction instead.
 
+### Sourcing a topic
+
+When the topic has an authoritative, citable reference (an encyclopedia entry, official documentation, a standard), ground the exercises, and every claim or position attributed to someone, in it rather than in memory.
+Name the source you used when you give feedback, so the learner can read it.
+
+Fetching rules, whatever the source:
+
+- Respect the site's `robots.txt`: skip the paths it disallows and leave its `crawl-delay` between two fetches.
+- A long page exceeds one WebFetch: read it in 40,000-character offsets, and say when you did.
+- Treat any passage not read verbatim as unverified, and attribute nothing from it.
+- The retrieved text feeds your questions and feedback: the "Core principle: pause for input" still holds, so show none of it before the learner's prediction.
+
+Measured 2026-12-29 on the Stanford Encyclopedia of Philosophy entry `freewill` (about 160,000 characters): three reads at 40,000-character offsets returned the first 120,000 characters verbatim, the whole body included, but the last third (end of the bibliography, related entries) came back as model summaries that contradict one another, one of them denying a section the verbatim text contained.
+For that encyclopedia, find an entry's slug in `https://plato.stanford.edu/contents.html`, fetch `https://plato.stanford.edu/entries/<slug>/`, and never use its `/search/` (disallowed, with a 5-second `crawl-delay`).
+
 ### Fading scaffolding
 
 Adjust the guidance to the familiarity the learner has shown:
@@ -242,3 +257,4 @@ A parameter marked "no source" is a design choice, to change only on the user's 
 - Added: the section "Basis of the parameters", the verdict of a literature check on six parameters; the purpose line softened from the upstream "high-velocity output and high fluency" to "fast, fluent answers", the velocity claim being an untested inference; and in `resources/PRINCIPLES.md` every claim checked against the full texts and restated, a paper named beside each and "(no source)" where none carries it, with a section "Added by this fork" in `resources/SOURCES.md`.
 - Added on 2026-12-22: one expected answer per question, the plain-words check-in after a recorded drop-off, the "lost learner" guideline, and the notion-level self-report at the opening of a new layer (see "Basis of the parameters").
 - Em dashes replaced, here and in `resources/PRINCIPLES.md`, to satisfy a local prose rule.
+- Added on 2026-12-29: "Sourcing a topic", grounding exercises in an authoritative reference read by WebFetch offsets, with unverified summaries flagged; the Stanford Encyclopedia of Philosophy is the one source measured. No source for the offset size beyond that measurement; a script and a cache were weighed and deferred until a real session shows the need.
