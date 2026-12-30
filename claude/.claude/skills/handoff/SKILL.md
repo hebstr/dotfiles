@@ -126,6 +126,6 @@ Three lines, which are the proof the certification exists for:
 - what the pass found, each finding with what was done about it, and the paths resealed;
 - the branch, with the brief's path when there is one.
 
-Then the closure: an explicit statement that nothing remains to pursue, allowed only when every `Out of scope` entry of this pass has an answer, and every entry of the pass of `commit` step 0.1.3 when one ran in this session, which the standalone route has not.
+Then the closure: an explicit statement that nothing remains to pursue, allowed only when every `Out of scope` entry of this pass is settled, recorded as open in a tracking file, or closed on nothing and why, and likewise every entry of the pass of `commit` step 0.1.3 when one ran in this session, which the standalone route has not; an entry left to the user remains to pursue until they answer.
 Called from `commit`, hand back to its section 0.3 at that point, so that the fixes ride in the blocks of section 0.4 and the commit still marks the closure.
 Invoked on its own, end there: a brief is the user's to send, and you neither run it nor propose running it.
