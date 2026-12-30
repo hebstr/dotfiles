@@ -10,7 +10,7 @@ Conduct the conversation in the user's language, whatever the language of this t
 This skill establishes that the session can be closed, then records that closure in one of two branches: nothing written when the work is finished, or a brief in the project's handoff buffer when the next step needs a conversation this one cannot be.
 What it certifies is the content no verifier pass has read: the writes that followed the last pass of the `commit` verifier, which reach no other mechanism.
 
-It runs no git command and writes no commit block.
+It runs no git write command and writes no commit block.
 Called from section 0.2 of `commit`, it hands back to that skill's section 0.3 once section 5 below has reported; invoked on its own, it ends on that report.
 The design is `~/dotfiles/.agents/design/DESIGN-HANDOFF.md`.
 
@@ -31,7 +31,7 @@ No journal means no write of this session was journaled, which is not proof that
 Exit 3 says `CLAUDE_CODE_SESSION_ID` is unusable; exit 1 says the journal exists and is unreadable, or the stamp exists and is unreadable, or the stamp is not a timestamp, or a journal line is malformed.
 On exit 3, and on the first three shapes of exit 1, nothing is printed, so a failure never reads as an empty scope.
 A non-zero exit is visible: the tool prints `Exit code <n>` ahead of the output, and exit 0 is the absence of that line (measured 2026-11-08).
-A malformed line is the third shape: the valid paths are still printed and stderr names how many lines were skipped, so the scope is that list plus whatever those lines held.
+A malformed line is the fourth shape: the valid paths are still printed and stderr names how many lines were skipped, so the scope is that list plus whatever those lines held.
 The cases are pinned by `_meta/tests/claude/handoff-tail.bats`.
 
 The temporary directories are the one thing dropped, `$TMPDIR` and `/tmp`, the session scratchpad living there and holding no tracking file.
@@ -66,13 +66,13 @@ Otherwise branch 1, and nothing is written.
 An unfinished workstream is not a reason by itself: its plan carries the next step, and a brief that repeats it duplicates the note.
 
 A review of this session's own work is reason 3 when the fresh conversation needs what a command cannot carry: the inputs to read beside the target, the bounds already measured, what it must not redo.
-Whether such a review is owed at all belongs to section 0.3 of `commit`, which runs after this one, and its threshold is not restated here: decide the branch on whether a brief would carry more than the bare `/name`, which this conversation can answer before 0.3 computes anything.
+Whether such a review is owed at all belongs to section 0.3 of `commit`, which runs after this one, and its threshold is not restated here: decide the branch of such a review, whatever reason 1 says of an `/audit:` pass, on whether a brief would carry more than the bare `/name`, which this conversation can answer before 0.3 computes anything.
 
 State the branch and the reason in one line before acting on it.
 
 ## 3. The brief, branch 2 only
 
-The file is the project's `.agents/handoff/HANDOFF.md`, or `.claude/HANDOFF.md` where the project's notes still sit under `.claude/` (`rules/claude-files.md`, section "Where the notes live"); its lifecycle is in the section "The handoff buffer" of the same file: it is overwritten whole, carries one prompt, and is never run or proposed for running by you.
+The file is the buffer of the project the next step runs in, another one under reason 2, since `claude-handoff` reads only the repository it is launched from: its `.agents/handoff/HANDOFF.md`, or `.claude/HANDOFF.md` where that project's notes still sit under `.claude/` (`rules/claude-files.md`, section "Where the notes live"); its lifecycle is in the section "The handoff buffer" of the same file: it is overwritten whole, carries one prompt, and is never run or proposed for running by you.
 Content already there means a previous brief was never consumed: say so and ask before overwriting.
 Declining, write it to a topic-suffixed `HANDOFF-<TOPIC>.md` beside the full one (the topic in upper case, the only form `claude-handoff` resolves), the form `eds-prise` and `R-hebstr` already carry, and report that path as the branch's.
 
@@ -91,8 +91,9 @@ The seven points were derived from `eds-prise/.claude/HANDOFF-COMMENTS.md` of 20
 
 ## 4. The reread
 
-An empty scope means the verifier's own pass already covered every write of the session, which is the case when nothing was written after it: launch no pass, and say so in section 5.
-That is the normal shape of a session whose last act was the pass itself, and it is not a clean bill for anything the pass did not read.
+An empty scope after a stamp means the verifier's own pass already covered every journaled write, which is the case when nothing was written after it: launch no pass, and say so in section 5.
+An empty scope with no stamp means no pass ran, and either no journal exists or it holds nothing outside the temporary directories: launch no pass either, there being no list to read, and report it in section 5 as the residual of section 1, never as coverage.
+The first is the normal shape of a session whose last act was the pass itself, and neither is a clean bill for anything the pass did not read.
 
 Otherwise, mint a new stamp and seal the session's writes under it, the seal being a `sha256` per path rather than their content:
 
@@ -101,7 +102,7 @@ bash ~/.claude/skills/commit/scripts/writes.sh
 ```
 
 Copy `STAMP_FILE`, `STAMP_VALUE` and `SWEEP` as printed, and ignore the path list it prints: the scope is the list of section 1, not this one.
-Steps 0.1.1 and 0.1.4 of `commit` carry the failure handling for both `writes.sh` calls of this section and it is not restated here, with one difference for this caller.
+Steps 0.1.1 and 0.1.4 of `commit` carry the failure handling for both `writes.sh` calls of this section and for a verifier that returns no report, and it is not restated here, with one difference for this caller.
 Exit 3 prints no `STAMP_` line at all, so there is nothing to copy and the pass cannot be certified, which section 5 then says instead of claiming it was.
 Then read `agents/verifier.md` of the `commit` skill and launch a `general-purpose` agent in the foreground, pinned on `sonnet`, whose prompt is that file followed by `REPO`, `WRITES` holding the paths of section 1 alone, `SWEEP`, `STAMP_FILE` and `STAMP_VALUE`.
 A fresh context is the whole point: give it no summary of the session and no opinion on what is up to date.
@@ -122,7 +123,7 @@ Never name in `--restamp` a path no applied finding targets, and never run it wi
 
 Three lines, which are the proof the certification exists for:
 
-- the paths reread, and that the list came from the journal's tail;
+- the paths reread, and whether the list came from the journal's tail alone or in part from you, as section 1 requires;
 - what the pass found, each finding with what was done about it, and the paths resealed;
 - the branch, with the brief's path when there is one.
 

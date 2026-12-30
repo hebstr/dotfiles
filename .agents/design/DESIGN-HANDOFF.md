@@ -204,3 +204,18 @@ Cross-model split on the finding about that final line, raised by the audit of 2
 The brief that opened this audit carried both shapes, a claim the next commit falsifies and a HEAD sha, and the rebase of the same evening proved the second.
 
 **An unconsumed brief the user declines to overwrite goes to a topic-suffixed buffer**, the form `eds-prise` and `R-hebstr` already carry rather than a new one; the line of `rules/claude-files.md` it contradicts is filed in `PLAN-DEFERRED.md`.
+
+## Contract changes of the audit, 2026-12-30
+
+**An empty scope has two shapes in section 4 of the skill.**
+After a stamp it means the verifier's pass covered every journaled write; with no stamp it means no pass ran, and it is reported as the residual of section 1, never as coverage.
+The reading of 2026-11-08 quoted above ("the pass already covered everything") held only for the first.
+
+**The buffer is the one of the project the next step runs in.**
+Under reason 2 that is another repository, since `claude-handoff` reads only the repository it is launched from.
+
+**For a review of the session's own work, the bare-`/name` test outranks reason 1.**
+An `/audit:` pass is gated on a `/name` all the same, and the brief is owed only when it carries more than that command.
+
+**The introduction says "no git write command".**
+The scope never uses git: `writes.sh` runs `git status` for its own seal and the verifier runs `git log`, and the path list of the former is ignored.
