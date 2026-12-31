@@ -11,7 +11,7 @@ Mirroring the conventions of a neighbouring file in the repo is not a substitute
 ## Why
 
 2026-08-19, `~/dotfiles`: a bugfix on `sys-cleanup`'s `claude-versions` module needed bats tests.
-I wrote them by copying the conventions of `_meta/tests/sys-cleanup.bats` (stub factory, `_run` helper, `FAKE_HOME`) without loading `bats-testing-patterns`, although "writing bats tests" and "TDD on a shell utility" are both in its trigger.
+I wrote them by copying the conventions of `_meta/tests/sys-cleanup.bats` (stub factory, `_run` helper, `FAKE_HOME`) without loading the `bats` skill, although "writing bats tests" and "TDD on a shell utility" are both in its trigger.
 
 The tests asserted the removals but never the **reported status**, and the status was the entire bug: the module announced `skipped (no version dir)` while 632 MB of stale Claude Code versions accumulated.
 A test suite that does not assert the status lets the exact regression it was written for pass unnoticed.

@@ -1,5 +1,5 @@
 ---
-name: bats-testing-patterns
+name: bats
 description: "Use when writing or organizing Bats tests for shell scripts, doing TDD on shell utilities, or adding a shell test stage to a CI/CD pipeline."
 ---
 

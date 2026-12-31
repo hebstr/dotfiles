@@ -84,7 +84,7 @@ field() {
   run_hook "$(read_call Write "$WORK/t.bats")"
   [ "$status" -eq 0 ]
   [ "$(field permissionDecision)" = deny ]
-  [[ $(field permissionDecisionReason) == *bats-testing-patterns* ]]
+  [[ $(field permissionDecisionReason) == *"Skill tool on bats before"* ]]
   [ "$(field additionalContext)" = "$(field permissionDecisionReason)" ]
 }
 

@@ -8,7 +8,7 @@ It overturns the "Ways rejected" bullet "Installing a CLI-design agent skill" of
 
 - `cli`: `claude/.claude/skills/cli/`, a fork of the `cli-design` skill of `kergoth/dotfiles`, written like `learn`.
   Provenance line with the upstream commit, a "Changes from upstream" section, `license: CC-BY-SA-4.0`.
-  Model-invocable (no `disable-model-invocation`), description in trigger language ("Use when creating or changing a CLI…"), so a session writing a CLI loads it the way `bats-testing-patterns` is loaded.
+  Model-invocable (no `disable-model-invocation`), description in trigger language ("Use when creating or changing a CLI…"), so a session writing a CLI loads it the way `bats` is loaded.
   Content: a compact `SKILL.md` plus `resources/` holding the clig.dev reference, read by section.
 - `cli-reviewer`: a personal adversarial reviewer on the model of `typst-reviewer`, discovered by `audit:walkthrough --reviewer cli-reviewer`.
   It reads `cli` as its checklist instead of duplicating it, runs the tool (`--help`, output through a pipe, an invalid argument, `NO_COLOR=1`) and reports no finding without the probe output that proves it.
