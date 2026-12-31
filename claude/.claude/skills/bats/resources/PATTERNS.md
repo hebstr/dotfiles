@@ -1,4 +1,4 @@
-# Bats Testing Patterns Implementation Playbook
+# Bats Patterns
 
 This file contains detailed patterns, checklists, and code samples referenced by the skill.
 
@@ -61,7 +61,8 @@ load test_helper
 
 # Setup runs before each test
 setup() {
-    export TEST_DIR=$(mktemp -d)
+    TEST_DIR=$(mktemp -d)
+    export TEST_DIR
 }
 
 # Teardown runs after each test
@@ -273,7 +274,8 @@ load test_helper
 
 # setup_file runs once before all tests
 setup_file() {
-    export SHARED_RESOURCE=$(mktemp -d)
+    SHARED_RESOURCE=$(mktemp -d)
+    export SHARED_RESOURCE
     echo "Expensive setup" > "$SHARED_RESOURCE/data.txt"
 }
 
@@ -553,7 +555,8 @@ assert_file_equals() {
         return 1
     fi
 
-    local actual=$(cat "$file")
+    local actual
+    actual=$(cat "$file")
     if [ "$actual" != "$expected" ]; then
         echo "File contents do not match"
         echo "Expected: $expected"
@@ -564,7 +567,8 @@ assert_file_equals() {
 
 # Create temporary test directory
 setup_test_dir() {
-    export TEST_DIR=$(mktemp -d)
+    TEST_DIR=$(mktemp -d)
+    export TEST_DIR
 }
 
 cleanup_test_dir() {

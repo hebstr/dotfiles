@@ -28,8 +28,8 @@ Guidance for writing comprehensive unit tests for shell scripts using Bats (Bash
 - Write tests for exit codes, output, and side effects, covering failure paths and not only the happy one.
 - Assert that a command fails with `run ! cmd`, and put `bats_require_minimum_version 1.5.0` at the top of the file, without which each `run !` emits warning BW02.
 - Add setup/teardown and run tests in CI.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+- If detailed examples are required, open `resources/PATTERNS.md`.
 
 ## Resources
 
-- `resources/implementation-playbook.md` for detailed patterns and examples.
+- `resources/PATTERNS.md` for detailed patterns and examples.
