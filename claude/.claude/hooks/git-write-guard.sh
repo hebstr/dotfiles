@@ -250,9 +250,12 @@ check_commit_options() {
       skip=0
       continue
     fi
+    if value_option "$tok"; then
+      skip=1
+      continue
+    fi
     case $tok in
     --) break ;;
-    --message | --file | --reuse-message | --reedit-message | --template | --author | --date | --fixup | --squash | --cleanup | --trailer) skip=1 ;;
     --*)
       name=${tok%%=*}
       if ((${#name} >= 6)) && [[ --no-verify == "$name"* ]]; then
@@ -474,6 +477,7 @@ tag_writes() {
 
 tracked=0
 fallback=0
+include=0
 committed_specs=0
 specs=()
 
@@ -513,6 +517,11 @@ long_prefix() {
     [[ $opt == "$name"* ]] && return 0
   done
   return 1
+}
+
+value_option() {
+  [[ $1 != *=* ]] &&
+    long_prefix "$1" --message --file --reuse-message --reedit-message --template --author --date --fixup --squash --cleanup --trailer
 }
 
 forced_add() {
@@ -584,16 +593,21 @@ commit_specs() {
       take "$tok" "${aflags[a]}"
       continue
     fi
+    if value_option "$tok"; then
+      skip=1
+      continue
+    fi
     case $tok in
     --) dashdash=1 ;;
     -a) tracked=1 ;;
     -p) fallback=1 ;;
-    --message | --file | --reuse-message | --reedit-message | --template | --author | --date | --fixup | --squash | --cleanup | --trailer) skip=1 ;;
     --*)
       if long_prefix "$tok" --patch --interactive --pathspec-from-file; then
         fallback=1
       elif long_prefix "$tok" --all; then
         tracked=1
+      elif long_prefix "$tok" --include; then
+        include=1
       fi
       ;;
     -?*)
@@ -601,6 +615,7 @@ commit_specs() {
       for ((k = 0; k < ${#letters}; k++)); do
         case ${letters:k:1} in
         a) tracked=1 ;;
+        i) include=1 ;;
         p) fallback=1 ;;
         [mFCct])
           ((k == ${#letters} - 1)) && skip=1
@@ -881,7 +896,7 @@ for entry in "${entries[@]}"; do
     picked+=("$path")
     continue
   fi
-  if ((! committed_specs)) && [[ ${code:0:1} != [\ ?!] ]]; then
+  if ((! committed_specs || include)) && [[ ${code:0:1} != [\ ?!] ]]; then
     picked+=("$path")
     continue
   fi

@@ -608,6 +608,40 @@ commit_file() {
   done
 }
 
+@test "checks the staged files a commit -i takes beside its pathspec" {
+  commit_file a.sh
+  commit_file b.sh
+  printf 'v2\n' >"$WORK/a.sh"
+  printf 'v2\n' >"$WORK/b.sh"
+  seal "$(date +%s%N)" "$WORK/a.sh" "$WORK/b.sh"
+  printf 'v3\n' >"$WORK/b.sh"
+  git -C "$WORK" add b.sh
+  local c
+  for c in 'git commit -m x -i a.sh' 'git commit -i -m x a.sh' 'git commit -im x a.sh' 'git commit -m x --include a.sh' 'git commit -m x --inc a.sh'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ]
+    [[ $output == *"$WORK/b.sh"* ]]
+  done
+  run_guard 'git commit -m x a.sh'
+  [ "$status" -eq 0 ]
+}
+
+@test "reads the value of an abbreviated long option as its value, not as a pathspec" {
+  commit_file a.sh
+  commit_file b.sh
+  printf 'v2\n' >"$WORK/a.sh"
+  printf 'v2\n' >"$WORK/b.sh"
+  seal "$(date +%s%N)" "$WORK/a.sh" "$WORK/b.sh"
+  printf 'v3\n' >"$WORK/b.sh"
+  git -C "$WORK" add b.sh
+  local c
+  for c in 'git commit --mess x' 'git commit --messag=x' 'git commit --tem t' 'git commit --au a' 'git commit --da d' 'git commit --cl strip' 'git commit --tra k=v' 'git commit --squ HEAD' 'git commit --reu HEAD' 'git commit --ree HEAD'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ]
+    [[ $output == *"$WORK/b.sh"* ]]
+  done
+}
+
 @test "checks a tracked symlink the commit takes, not its target" {
   printf 'a\n' >"$WORK/a.sh"
   printf 'b\n' >"$WORK/b.sh"
