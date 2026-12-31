@@ -415,8 +415,17 @@ commit_file() {
 }
 
 @test "denies -n inside a short option cluster" {
-  run_guard 'git commit -nm "fix: x"'
-  [ "$status" -eq 2 ]
+  local c
+  for c in 'git commit -nm "fix: x"' 'git commit -an -m x' 'git commit -vn -m x' 'git commit -sn -m x'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ]
+    [[ $output == *"--no-verify"* ]]
+  done
+}
+
+@test "passes an n carried by the value of an attached -u" {
+  run_guard 'git commit -uno -m x'
+  [ "$status" -eq 0 ]
 }
 
 @test "passes an n carried by the message of an attached -m" {
@@ -585,6 +594,23 @@ commit_file() {
   [[ $output != *other.md* ]]
 }
 
+@test "checks the tracked files a commit --all takes, abbreviated or not" {
+  commit_file a.sh
+  commit_file b.sh
+  printf 'v2\n' >"$WORK/a.sh"
+  printf 'v2\n' >"$WORK/b.sh"
+  seal "$(date +%s%N)" "$WORK/a.sh" "$WORK/b.sh"
+  printf 'v3\n' >"$WORK/b.sh"
+  printf 'x\n' >"$WORK/other.md"
+  local c
+  for c in 'git commit --all -m x' 'git commit --al -m x'; do
+    run_guard "$c"
+    [ "$status" -eq 2 ]
+    [[ $output == *"$WORK/b.sh"* ]]
+    [[ $output != *other.md* ]]
+  done
+}
+
 @test "reads an abbreviated long option that widens what add or commit takes" {
   commit_file a.sh
   commit_file b.sh
@@ -601,7 +627,7 @@ commit_file() {
     [[ $output == *"$WORK/b.sh"* ]]
     [[ $output != *other.md* ]]
   done
-  for c in 'git add -vA && git commit -m x' 'git commit -p -m x' 'git commit -vp -m x' 'git add --al && git commit -m x' 'git add --no-ignore-r && git commit -m x' 'git add --patc && git commit -m x' 'git add --ed && git commit -m x' 'git add --pathspec-fr=list && git commit -m x' 'git commit --interac -m x' 'git commit --patc -m x'; do
+  for c in 'git add -vA && git commit -m x' 'git commit -p -m x' 'git commit -vp -m x' 'git add --al && git commit -m x' 'git add --no-ignore-r && git commit -m x' 'git add --patc && git commit -m x' 'git add --ed && git commit -m x' 'git add --pathspec-fr=list && git commit -m x' 'git commit --interac -m x' 'git commit --patc -m x' 'git add -p && git commit -m x' 'git add -i && git commit -m x' 'git add -e && git commit -m x' 'git add -pv && git commit -m x'; do
     run_guard "$c"
     [ "$status" -eq 2 ]
     [[ $output == *"$WORK/other.md"* ]]
@@ -764,6 +790,43 @@ commit_file() {
   [[ $output == *"plain path"* ]]
 }
 
+@test "resolves a cd to a tilde path from HOME" {
+  commit_file a.sh
+  printf 'v2\n' >"$WORK/a.sh"
+  seal "$(date +%s%N)" "$WORK/a.sh"
+  printf 'v3\n' >"$WORK/a.sh"
+  ln -s "$WORK" "$FAKE_HOME/proj"
+  run_guard 'cd ~/proj && git add a.sh && git commit -m x' /tmp
+  [ "$status" -eq 2 ]
+  [[ $output == *"$WORK/a.sh"* ]]
+}
+
+@test "resolves a bare cd and a cd to a lone tilde to HOME" {
+  git init -q "$FAKE_HOME"
+  printf 'v1\n' >"$FAKE_HOME/n.sh"
+  git -C "$FAKE_HOME" add n.sh
+  git -C "$FAKE_HOME" -c user.name=t -c user.email=t@t commit -qm init
+  printf 'v2\n' >"$FAKE_HOME/n.sh"
+  seal "$(date +%s%N)" "$FAKE_HOME/n.sh"
+  printf 'v3\n' >"$FAKE_HOME/n.sh"
+  local c
+  for c in 'cd && git add n.sh && git commit -m x' 'cd ~ && git add n.sh && git commit -m x'; do
+    run_guard "$c" /tmp
+    [ "$status" -eq 2 ]
+    [[ $output == *"$FAKE_HOME/n.sh"* ]]
+  done
+}
+
+@test "resolves a relative cd from the directory of the session" {
+  commit_file sub/a.sh
+  printf 'v2\n' >"$WORK/sub/a.sh"
+  seal "$(date +%s%N)" "$WORK/sub/a.sh"
+  printf 'v3\n' >"$WORK/sub/a.sh"
+  run_guard 'cd sub && git add a.sh && git commit -m x'
+  [ "$status" -eq 2 ]
+  [[ $output == *"$WORK/sub/a.sh"* ]]
+}
+
 @test "denies a command holding commits in two directories, whose tracking check reads one repository" {
   commit_file a.sh
   OTHER=$(realpath "$(mktemp -d)")
@@ -822,6 +885,17 @@ commit_file() {
   [ "$status" -eq 2 ]
   [[ $output == *"$WORK/sub/a.sh"* ]]
   [[ $output != *other.md* ]]
+}
+
+@test "resolves a tilde pathspec from HOME" {
+  commit_file a.sh
+  printf 'v2\n' >"$WORK/a.sh"
+  seal "$(date +%s%N)" "$WORK/a.sh"
+  printf 'v3\n' >"$WORK/a.sh"
+  ln -s "$WORK" "$FAKE_HOME/proj"
+  run_guard 'git add ~/proj/a.sh && git commit -m x'
+  [ "$status" -eq 2 ]
+  [[ $output == *"$WORK/a.sh"* ]]
 }
 
 @test "reads git mv through its source paths" {
