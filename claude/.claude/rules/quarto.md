@@ -106,7 +106,6 @@ Do not reconstruct Quarto feature syntax from memory (callouts, cross-references
 
 - `quarto:quarto-authoring` for authoring features, project types, and migration from R Markdown/bookdown/Jupyter
 - `quarto:brand-yml` for `_brand.yml` branding
-- `/ref quarto` for curated theming, extension, and academic-template snippets
 
 ## Useful flags
 

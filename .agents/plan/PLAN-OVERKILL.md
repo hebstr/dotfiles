@@ -84,7 +84,7 @@ A lighter guard has to keep that outcome.
 
 ## Steps
 
-Steps 1 to 4 done on 2026-12-13, every retained reversal executed; O4 waits in `PLAN-DEFERRED.md`.
+Steps 1 to 4 done on 2026-12-13, every retained reversal executed; O4 executed on 2026-12-31 as a deletion (`project_closed_tool_evaluations.md`).
 
 1. This plan, validated by the user before any inventory.
 2. Inventory in parallel, one agent per facet below, the split validated by the user first. Each agent returns candidates with both measures and the command behind each figure, never a verdict.
@@ -283,7 +283,8 @@ O3   lighten       settle the DuckDB formatter watch item (adopt or set aside), 
                    on the installed sqlfluff, trim what serves nothing; executed 2026-12-13, formatter
                    set aside (exits 0 on invalid SQL, no check mode), commit
                    "docs(sql): set the DuckDB formatter aside, re-anchor on sqlfluff 4.6.0"
-O4   deferred      to a rework of the skill, possibly folded into a reco skill (PLAN-DEFERRED.md row)
+O4   remove        deferred 2026-12-13 to a rework; executed 2026-12-31, skill deleted, nothing folded
+                   into reco (project_closed_tool_evaluations.md)
 O5   lighten       drop the "no comments" half of the CLAUDE.md bullet and the comment-grep step of
                    rules/code.md; keep "run the gate"; the hook carries the rule alone; executed
                    2026-12-13, opencode's AGENTS.md copy dropped too, commit

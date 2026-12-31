@@ -1,11 +1,11 @@
 ---
 name: Closed tool evaluations, their verdicts and what reopens each
-description: "Fifteen closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, cachix/devenv as a Nix per-project toolchain, DrCatHicks/learning-opportunities with the author's other repos, EL4CTEO/fast-anything for slow R code, cloudflare/security-audit-skill, jolars/diplodocus and OpenMono or Maple Mono against Fira Code; each analysis is already done, so read the verdict rather than redo it"
+description: "Sixteen closed decisions, each with its date, its verdict and its reopening trigger: arity against the air + jarl R gate, the uditgoenka/autoresearch skill, gortex as a code-intelligence layer, pnpm against the npm footprint, acquiring SAS on Ubuntu, the git write guard's scope over sparse-checkout and submodule update, the dotfiles YAML gate, the DietrichGebert/ponytail lazy-senior-dev plugin, the graphlab-fr/cosma graph viewer for the bibliography, cachix/devenv as a Nix per-project toolchain, DrCatHicks/learning-opportunities with the author's other repos, EL4CTEO/fast-anything for slow R code, cloudflare/security-audit-skill, jolars/diplodocus, OpenMono or Maple Mono against Fira Code and the user's own ref skill; each analysis is already done, so read the verdict rather than redo it"
 metadata:
   type: project
 ---
 
-Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all fifteen cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Ten entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace and one at a design note; the four that do not (gortex, pnpm, the git guard's scope, ponytail) carry their measurements here, no better copy existing.
+Each entry below cost a full session of measurement or reading, and each is closed. The point of the note is the same in all sixteen cases: do not re-run the evaluation, and do not re-propose the tool, unless the entry's revisit trigger has actually fired. Ten entries point at a `~/dotfiles/_meta/notes/` write-up that holds the full trace and one at a design note; the five that do not (gortex, pnpm, the git guard's scope, ponytail, ref) carry their measurements here, no better copy existing.
 
 ## arity, rejected as the air + jarl replacement, 2026-09-10
 
@@ -197,3 +197,13 @@ Revisit trigger: italics or math glyphs (`≤ ∈ ∑`) missed in the editor or 
 
 **Why:** the comparison cost a session, and the one open question (rendering at 9 to 12 pt, unhinted files) cannot be settled without a trial in the real terminals.
 **How to apply:** for a font question, read `~/dotfiles/_meta/notes/apps/monospace-font-reco.md`: the measured table, the four profiles to change, the Maple-in-Positron-only trial with its revert, and the headless capture traps.
+
+## The `ref` skill, deleted rather than folded into `/workflow:reco`, 2026-12-31
+
+The user's own `/ref` skill (nine notes of verbatim extracts from Heiss, Hvitfeldt, Canouil, Pingfan and Sjoberg, with a `--check` / `--update` freshness audit) was deleted on 2026-12-31, together with its pointer in `rules/quarto.md`.
+Nothing was folded into `reco`: its Agent B already grounds a recommendation on named practitioners with verified citations, and a Quarto and biostat practitioner list would bias a generalist skill.
+
+Revisit trigger: `/workflow:reco` repeatedly missing a named practitioner's repo on a Quarto or biostat question, which would justify a short seed list in Agent B's brief, never a restored library.
+
+**Why:** about 2,550 lines pinned at upstream SHAs aged with every upstream commit, the user never invoked it, and its description sat in every session's skill list.
+**How to apply:** do not propose rebuilding a curated extract library or a per-note freshness protocol. The content stays recoverable from git history (commit `7d3c103` vendored it; `git show 7d3c103:claude/.claude/skills/ref/biostat/sjoberg-gtsummary.md` reads a note), which is the answer when a past note is wanted.

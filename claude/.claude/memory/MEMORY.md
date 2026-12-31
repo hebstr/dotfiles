@@ -15,7 +15,7 @@
 - project_qmd_format_hook.md: panache on .qmd/.md: prek gate, excludes, the `smart` and lint toggles, splitter defects, tab loss
 - project_shellharden_dotfiles_normalized.md: shellharden: breaks `for x in $list` anywhere; dotfiles `$VAR` style stays
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
-- project_closed_tool_evaluations.md: Closed (15): arity gortex pnpm SAS cosma devenv learn fast-anything diplodocus fonts +5
+- project_closed_tool_evaluations.md: Closed (16): arity gortex pnpm SAS cosma devenv learn fast-anything diplodocus fonts ref +5
 - project_processx_deferred.md: Kept for later: processx (R driving external programs), salsa (Rust LSP, watch mode)
 - project_overkill_pass.md: Pass on mechanisms costing more than their use: run it from ~/dotfiles PLAN-OVERKILL.md
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
