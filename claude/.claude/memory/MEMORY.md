@@ -16,7 +16,7 @@
 - project_shellharden_dotfiles_normalized.md: shellharden: breaks `for x in $list` anywhere; dotfiles `$VAR` style stays
 - project_litrev_plugin_status.md: litrev paused 2026-10-26 and what serves instead; stays out of hebstr (2026-04-26)
 - project_closed_tool_evaluations.md: Closed (16): arity gortex pnpm SAS cosma devenv learn fast-anything diplodocus fonts ref +5
-- project_processx_deferred.md: Kept for later: processx (R driving external programs), salsa (Rust LSP, watch mode)
+- project_processx_deferred.md: Kept for later: processx (R wrapping CLIs; RCLIAdvent2026 ref), salsa (Rust LSP, watch mode)
 - project_overkill_pass.md: Pass on mechanisms costing more than their use: run it from ~/dotfiles PLAN-OVERKILL.md
 - project_edstr_vignettes_pkgdown_articles.md: edstr vignettes use plain quarto html; the hebstr-doc theme was rolled back
 - project_md_n_render_pitfalls.md: md-N render pitfalls: `stats::filter` masking, dropped labels, commented chunks run
