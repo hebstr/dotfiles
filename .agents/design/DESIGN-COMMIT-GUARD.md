@@ -8,7 +8,7 @@ The artefacts: `claude/.claude/hooks/write-journal.sh`, `write-journal-end.sh`, 
 Current behaviour is in those files and their suites.
 What follows keeps the decisions, their rejected alternatives, the limits that still bind, and the walkthrough records.
 
-Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), an absent write journal that cannot be told from a lost one (2026-11-08), and no adversarial review yet of `a8e2b2d`, the read forms of `git stash` and `git tag` (2026-12-13).
+Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), an absent write journal that cannot be told from a lost one (2026-11-08), and no adversarial review yet of the four `a8e2b2d` cases of `git-write-guard.bats`, the read forms of `git stash` and `git tag` (2026-12-13).
 
 ## Verifier and stamp
 
@@ -321,7 +321,7 @@ Trade: an unquoted `git` read as another program's argument and followed by a wo
 - Finding 3, accepted, **decision (user): inside a shell string, only a git read that git lists by name runs.** The dequoting that implemented it is superseded by option B, and finding 5 of the third walkthrough narrowed the set.
 Cost: `bash -c 'git branch'` is refused even as a listing.
 Residual, not closed: an interpreter that is not a shell (`python3 -c`, `perl -e`, `ssh <host> '…'`); their list is open, the limit finding 4 of the first walkthrough set, and of a script written to a file.
-- Finding 4, accepted: git takes a unique prefix of a long option as the option (gitcli(7), "Abbreviating long options"), so `add` and `commit` read each `--name` as a prefix. No minimum length per option beyond three characters: widening on an ambiguous prefix costs only a command git refuses anyway.
+- Finding 4, accepted: git takes a unique prefix of a long option as the option (gitcli(7), "Abbreviating long options"), so `add` and `commit` read each `--name` as a prefix. No minimum length per option beyond three characters: widening on an ambiguous prefix costs only a command git refuses anyway. Since 2026-12-31 the value-taking options are matched by prefix too (`value_option`), so an abbreviated `--mess x` no longer leaks `x` as a pathspec.
 - Finding 5, accepted, **decision (user): before add, commit, rm or mv, `SKIP=` is the only assignment kept.** `GIT_DIR=`, `GIT_INDEX_FILE=` or `GIT_CONFIG_PARAMETERS` sent the commit to another repository or index than the one checked, or turned the prek hooks off.
 Rejected: the reviewer's named list, which leaves `GIT_OBJECT_DIRECTORY`, `GIT_COMMON_DIR` and a relocated global config open; every `GIT_*` plus `HOME` and `XDG_CONFIG_HOME`, which keeps a list for the rest.
 Of the 13 187 Bash commands in the transcripts, the only assignment before a confirmed verb is `SKIP` (2).
@@ -388,7 +388,7 @@ No mutant was run by the walkthrough itself (the scratchpad copy was refused by 
 
 ### Authorship of a dirty file comes from the write journals, and a pathspec commit is read as git reads it (2026-09-30)
 
-**Decision: the seal records only what the session's own write journal names; a dirty path another session's journal names is refused as that session's work; a dirty path no journal names is the user's own edit and never blocks; and the staged set counts as taken only by a commit carrying no pathspec.**
+**Decision: the seal records only what the session's own write journal names; a dirty path another session's journal names is refused as that session's work; a dirty path no journal names is the user's own edit and never blocks; and the staged set counts as taken only by a commit carrying no pathspec, or `-i`/`--include` (2026-12-31 walkthrough: `-i` takes the staged set beside its pathspec, so `include` lifts the `committed_specs` gate).**
 The enclosing section, "A session is refused only for content its commit takes unverified", settled what the guard and the gate compare, the paths the commit takes, and never where the authorship of a dirty file comes from. Three bugs followed from that gap, two refusing a legitimate commit and one letting another session's work escape, all three hit on 2026-09-30 by `dotfiles-3a` and `dotfiles-78` within the same hour.
 
 1. A2a, the staged set against a pathspec commit. `git help commit` states that with a pathspec git commits the matching files "without recording the changes already added to the index", so a peer's staged work cannot ride along; the guard counted it anyway and refused a commit naming two memory files over `README.md` and `_meta/notes/dotfiles-bootstrap.md`, staged by a peer. `commit_specs` now sets `committed_specs`, and the branch that picks every staged entry runs only when that flag is clear. Pinned by "passes a pathspec commit while another session's work sits staged" and "still denies a pathspec commit whose own file changed after the verification".
@@ -718,6 +718,14 @@ They did (last coupling above), so the move grows and prefiguring is worth weigh
   A session killed by SIGKILL or crashed fires no `SessionEnd`, so its files stay until the next restart and keep its paths `unsealed`: the over-reporting direction, recoverable by the user's commit or a restart.
   A live session left idle keeps its journal, rightly so: liveness is not read, and a process open 26 hours with no activity (`a8445559`, 2026-12-06 to 2026-12-07) holds its paths as a working one does.
   Two processes on one id (`claude --resume <id>` while `<id>` is still open elsewhere) share the files, and the first to end deletes the other's: its paths then read as the user's own edits to a third session, and the survivor restarts at stamp 0. Not measured; nothing in this repository opens a session that way.
+
+## Walkthrough of `git-write-guard.sh` (2026-12-31, `posit-dev:critical-code-reviewer`, L1 opus and L2 `openai/gpt-6.3-astra` on the two accepted)
+
+Six findings, about 250 crafted payloads replayed by the reviewer, every wrapper, quoting, `bash -c`, `eval`, heredoc, `-c core.hooksPath` and `-C` bypass shape refused.
+
+- Accepted and fixed, pinned by two `git-write-guard.bats` cases: `-i`/`--include` took the staged set beside its pathspec while the pick loop skipped it, and an abbreviated value-taking option (`--mess x`) left its value in the pathspec set, so staged files went unchecked.
+- Noted, each measured and re-raised only with a producer exhibited: `cd <missing>; git commit` is unjudged (the `&&` form never runs the commit) and `git branch --contains X <pattern>` is refused where `git tag --contains` passes (fails safe), both with zero occurrence in the project's transcripts; `worktree remove`, `submodule`, `update-index`, `sparse-checkout`, `remote` and `notes` pass, which mirrors the deny list of `settings.json`; `git config include.path` can import a `core.hooksPath` the literal form refuses.
+- `stash_writes` and `tag_writes`, the subject of the 2026-12-13 deferred review, raised nothing beyond the branch and tag asymmetry above. The bats file is not yet reviewed.
 
 ## Open points
 
