@@ -8,7 +8,7 @@ The artefacts: `claude/.claude/hooks/write-journal.sh`, `write-journal-end.sh`, 
 Current behaviour is in those files and their suites.
 What follows keeps the decisions, their rejected alternatives, the limits that still bind, and the walkthrough records.
 
-Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), an absent write journal that cannot be told from a lost one (2026-11-08), and no adversarial review yet of the four `a8e2b2d` cases of `git-write-guard.bats`, the read forms of `git stash` and `git tag` (2026-12-13).
+Four live `PLAN-DEFERRED.md` rows sit against it: ownership evidence not reaching a memory file (2026-09-30), `writes.sh --restamp` moving the scope `tail.sh` reads (2026-11-08), an absent write journal that cannot be told from a lost one (2026-11-08), and two standalone `add` option arms of `git-write-guard.sh` that look dead (2027-01-01).
 
 ## Verifier and stamp
 
@@ -725,7 +725,15 @@ Six findings, about 250 crafted payloads replayed by the reviewer, every wrapper
 
 - Accepted and fixed, pinned by two `git-write-guard.bats` cases: `-i`/`--include` took the staged set beside its pathspec while the pick loop skipped it, and an abbreviated value-taking option (`--mess x`) left its value in the pathspec set, so staged files went unchecked.
 - Noted, each measured and re-raised only with a producer exhibited: `cd <missing>; git commit` is unjudged (the `&&` form never runs the commit) and `git branch --contains X <pattern>` is refused where `git tag --contains` passes (fails safe), both with zero occurrence in the project's transcripts; `worktree remove`, `submodule`, `update-index`, `sparse-checkout`, `remote` and `notes` pass, which mirrors the deny list of `settings.json`; `git config include.path` can import a `core.hooksPath` the literal form refuses.
-- `stash_writes` and `tag_writes`, the subject of the 2026-12-13 deferred review, raised nothing beyond the branch and tag asymmetry above. The bats file is not yet reviewed.
+- `stash_writes` and `tag_writes`, the subject of the 2026-12-13 deferred review, raised nothing beyond the branch and tag asymmetry above.
+
+## Walkthrough of `git-write-guard.bats` (2027-01-01, `posit-dev:critical-code-reviewer`, L1 sonnet on four, L2 `openai/gpt-6.3-astra` on the Required one)
+
+Eight findings, about 30 mutants of the hook tried by the reviewer, the eleven reported as surviving replayed by the walkthrough (all eleven survived the 131 cases): every `stash_writes` and `tag_writes` mutant but the `git tag -` guard was killed, hence the four `a8e2b2d` cases are sound. The gaps sat in the `cd` and path resolution layer and in two commit option branches, each failing open (`unjudged`, exit 0) with the suite green.
+
+- Accepted and fixed, six new cases (131 to 137): a `cd` to `~/x`, a bare `cd` or `cd ~`, a relative `cd`, a tilde pathspec, `commit --all` and its abbreviation, and `-n` in a non-first position of a short cluster plus `-uno` as a value; the `add -p`, `-i`, `-e`, `-pv` forms join the whole-tree fallback loop. Each deny-direction case fails on its mutant and passes on the hook.
+- Noted: the `-C ~/x` base of `local_commit` in `worktree add` has no tilde case (the mutant survives, no consumer); the many status-0 "passes" tests cannot tell judged from unjudged, answered by the deny-direction cases above rather than a rewrite; the `--no-verify` abbreviation threshold mutants (7 and 9 instead of 6) survive and are equivalent, since `--no-veri` is the shortest abbreviation git accepts (`--no-ver` is ambiguous with `--[no-]verbose`) and the existing test pins it.
+- Rejected: `git tag -` is unpinned, but git itself exits 128 on that name and writes nothing.
 
 ## Open points
 
